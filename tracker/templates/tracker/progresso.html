@@ -1,0 +1,75 @@
+{% extends "tracker/base.html" %}{% load tracker_extras %}
+{% block titulo %}Progresso · Academic Tracker{% endblock %}
+{% block conteudo %}
+<h1>Progresso</h1>
+{% with o=p.ofensiva s=p.ofensiva.semana_atual %}
+<div class="cartao">
+  <div class="heroi">
+    <span class="numero">🔥 {{ o.semanas }}</span>
+    <span>semana{{ o.semanas|pluralize }} seguida{{ o.semanas|pluralize }} cumprindo a meta</span>
+  </div>
+  <p style="margin:.75rem 0 .2rem"><strong>Esta semana:</strong>
+    {% if form.instance.tipo == "dias" %}{{ s.dias }} de {{ form.instance.valor }} dias{% else %}{{ s.minutos|horas }} de {{ form.instance.valor|horas }}{% endif %}
+    · {{ s.minutos|horas }} estudados
+    {% if s.cumprida %}<span class="pilula status-concluido">✓ meta cumprida</span>{% endif %}
+  </p>
+  <div class="barra"><span style="width:{{ s.percentual }}%"></span></div>
+  {% if not s.cumprida and o.semanas %}<p class="meta">A sequência continua se você cumprir a meta até domingo.</p>{% endif %}
+  <details style="margin-top:.5rem">
+    <summary class="meta" style="cursor:pointer">mudar a meta</summary>
+    <form class="inline" method="post" style="margin-top:.5rem">
+      {% csrf_token %}
+      {{ form.valor }}{{ form.tipo }}
+      <button class="secundario" type="submit">Salvar</button>
+      {{ form.valor.errors }}
+    </form>
+  </details>
+</div>
+{% endwith %}
+
+<h2>Minutos por semana</h2>
+<p class="meta">Últimas 12 semanas · {{ p.total_minutos|horas }} no total desde o início · ✓ = meta cumprida</p>
+<div class="meta" style="font-size:.75rem">máx. {{ maior_minutos|horas }}</div>
+<div class="grafico" role="img" aria-label="Minutos estudados por semana nas últimas 12 semanas">
+  {% for s, altura in barras %}
+    <div class="col" title="Semana de {{ s.inicio|date:'d/m' }}: {{ s.minutos|horas }}, {{ s.dias }} dia{{ s.dias|pluralize }}"><span class="{% if forloop.last %}atual{% endif %}" style="height:{{ altura }}%"></span></div>
+  {% endfor %}
+</div>
+<div class="eixo">{% for s, _ in barras %}<div>{{ s.inicio|date:"d/m" }}{% if s.cumprida %}<br>✓{% endif %}</div>{% endfor %}</div>
+<details style="margin-top:.5rem"><summary class="meta" style="cursor:pointer">ver como tabela</summary>
+  <table><thead><tr><th>Semana</th><th>Dias</th><th>Tempo</th><th>Meta</th></tr></thead><tbody>
+  {% for s, _ in barras reversed %}<tr><td>{{ s.inicio|date:"d/m" }} a {{ s.fim|date:"d/m" }}</td><td>{{ s.dias }}</td><td>{{ s.minutos|horas }}</td><td>{% if s.cumprida %}✓{% endif %}</td></tr>{% endfor %}
+  </tbody></table>
+</details>
+
+{% if p.por_colecao %}
+<h2>Por coleção</h2>
+<table class="ranking"><tbody>
+{% for nome, cid, t in p.por_colecao %}<tr><td><a href="{% url 'colecao' cid %}">{{ nome }}</a></td><td class="tempo">{{ t|horas }}</td></tr>{% endfor %}
+</tbody></table>
+{% endif %}
+
+{% if p.por_topico %}
+<h2>Por tópico</h2>
+<table class="ranking"><tbody>
+{% for nome, t in p.por_topico %}<tr><td>{{ nome }}</td><td class="barra-cel"><div class="mini" style="width:{% widthratio t maior_topico 100 %}%"></div></td><td class="tempo">{{ t|horas }}</td></tr>{% endfor %}
+</tbody></table>
+<p class="meta">Um item com vários tópicos conta em cada um deles.</p>
+{% endif %}
+
+<h2>Onde foi o seu tempo</h2>
+{% if p.por_item %}
+<table class="ranking"><tbody>
+{% for titulo, rid, t in p.por_item %}<tr><td><a href="{% url 'editar_registro' rid %}">{{ titulo|truncatechars:60 }}</a></td><td class="barra-cel"><div class="mini" style="width:{% widthratio t maior_item 100 %}%"></div></td><td class="tempo">{{ t|horas }}</td></tr>{% endfor %}
+</tbody></table>
+{% else %}
+<p class="vazio">Nenhuma sessão ainda. Abra um item em <a href="{% url 'meus_itens' %}">Meus itens</a> e clique em “Começar agora”, ou lance o tempo à mão.</p>
+{% endif %}
+
+{% if recentes %}
+<h2>Sessões recentes</h2>
+<table><tbody>
+{% for s in recentes %}<tr><td>{{ s.data|date:"d/m" }}</td><td class="tempo">{{ s.minutos|horas }}</td><td><a href="{% url 'editar_registro' s.registro_id %}">{{ s.registro.item.titulo|truncatechars:40 }}</a>{% if s.nota %}<div class="meta">{{ s.nota }}</div>{% endif %}</td></tr>{% endfor %}
+</tbody></table>
+{% endif %}
+{% endblock %}

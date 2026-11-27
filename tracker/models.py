@@ -192,3 +192,46 @@ class Entrada(models.Model):
             )
         ]
         ordering = ["ordem", "adicionada_em"]
+
+
+class Sessao(models.Model):
+    """Um bloco de estudo num item. É a base da ofensiva e do dashboard."""
+
+    usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="sessoes")
+    registro = models.ForeignKey(Registro, on_delete=models.CASCADE, related_name="sessoes")
+    data = models.DateField()
+    minutos = models.PositiveIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(720)]
+    )
+    nota = models.CharField(max_length=500, blank=True)
+    criada_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "sessão"
+        verbose_name_plural = "sessões"
+        ordering = ["-data", "-criada_em"]
+        indexes = [models.Index(fields=["usuario", "data"])]
+
+
+class Cronometro(models.Model):
+    """Sessão em andamento. No máximo uma por usuário."""
+
+    usuario = models.OneToOneField(Usuario, on_delete=models.CASCADE, related_name="cronometro")
+    registro = models.ForeignKey(Registro, on_delete=models.CASCADE)
+    inicio = models.DateTimeField()
+
+
+class TipoMeta(models.TextChoices):
+    DIAS = "dias", "dias de estudo por semana"
+    MINUTOS = "minutos", "minutos de estudo por semana"
+
+
+class MetaEstudo(models.Model):
+    usuario = models.OneToOneField(Usuario, on_delete=models.CASCADE, related_name="meta")
+    tipo = models.CharField(max_length=10, choices=TipoMeta.choices, default=TipoMeta.DIAS)
+    valor = models.PositiveIntegerField(
+        default=4, validators=[MinValueValidator(1), MaxValueValidator(10080)]
+    )
+
+    class Meta:
+        verbose_name = "meta de estudo"

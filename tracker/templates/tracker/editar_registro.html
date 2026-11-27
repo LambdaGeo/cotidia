@@ -1,4 +1,4 @@
-{% extends "tracker/base.html" %}
+{% extends "tracker/base.html" %}{% load tracker_extras %}
 {% block titulo %}{{ registro.item.titulo }} · Academic Tracker{% endblock %}
 {% block conteudo %}
 <p class="meta"><a href="{% url 'meus_itens' %}">← Meus itens</a></p>
@@ -7,6 +7,33 @@
   {{ registro.item.get_tipo_display }}{% if registro.item.autores %} · {{ registro.item.autores }}{% endif %}{% if registro.item.ano %} · {{ registro.item.ano }}{% endif %}
   {% if registro.item.url %} · <a href="{{ registro.item.url }}" rel="noopener nofollow" target="_blank">abrir</a>{% endif %}
 </p>
+
+<div class="cartao">
+  <div class="linha" style="margin-top:0">
+    <strong>Tempo de estudo</strong>
+    <span class="meta">{% if tempo_total %}{{ tempo_total|horas }} no total{% else %}nenhuma sessão ainda{% endif %}</span>
+    {% if cronometro.registro_id != registro.id %}
+      <form method="post" action="{% url 'iniciar_cronometro' registro.id %}" style="margin-left:auto">
+        {% csrf_token %}<button type="submit">⏱ Começar agora</button>
+      </form>
+    {% else %}<span class="meta" style="margin-left:auto">cronômetro rodando ↑</span>{% endif %}
+  </div>
+  <form class="inline" method="post" action="{% url 'lancar_sessao' registro.id %}" style="margin-top:.75rem">
+    {% csrf_token %}
+    <input type="number" name="minutos" min="1" max="720" placeholder="minutos" aria-label="Minutos" style="flex:0 1 7rem" required>
+    <input type="date" name="data" aria-label="Data" style="flex:0 1 10rem">
+    <input type="text" name="nota" placeholder="o que estudou (opcional)" aria-label="Nota">
+    <button class="secundario" type="submit">Lançar</button>
+  </form>
+  {% if sessoes %}
+  <table style="margin-top:.75rem">
+    {% for s in sessoes %}
+    <tr><td>{{ s.data|date:"d/m" }}</td><td class="tempo">{{ s.minutos|horas }}</td><td class="meta">{{ s.nota }}</td>
+      <td><form method="post" action="{% url 'remover_sessao' s.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="link" title="Apagar sessão" style="color:var(--erro)">×</button></form></td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
 
 <form class="cartao campos" method="post">
   {% csrf_token %}

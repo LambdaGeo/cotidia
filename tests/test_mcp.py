@@ -60,6 +60,7 @@ def test_lista_as_ferramentas(asgi):
         "adicionar_item", "atualizar_registro", "listar_meus_itens",
         "buscar_catalogo", "ver_perfil", "atividade_de_quem_sigo",
         "listar_colecoes", "ver_colecao", "criar_colecao", "adicionar_a_colecao",
+        "registrar_estudo", "iniciar_estudo", "parar_estudo", "meu_progresso",
     }
 
 
@@ -119,3 +120,21 @@ def test_mcp_nao_ve_colecao_de_outra_pessoa(chamar, token):
     c = chamar(ana, "criar_colecao", nome="Segredo", publica=True)
     assert "erro" in chamar(bia, "ver_colecao", colecao=str(c["colecao_id"]))
     assert "erro" in chamar(bia, "adicionar_a_colecao", colecao=str(c["colecao_id"]), item="x")
+
+
+def test_estudo_pelo_mcp(chamar, token):
+    t = token("sergio")
+    chamar(t, "adicionar_item", doi_ou_url=DOI_TOMLIN)
+    r = chamar(t, "registrar_estudo", item="cartographic", minutos=40, nota="cap. 2")
+    assert r["registrado"]["minutos"] == 40
+    assert r["semana_atual"]["dias"] == 1
+    assert chamar(t, "iniciar_estudo", item="cartographic")["cronometro"]
+    assert "aviso" in chamar(t, "parar_estudo")  # menos de 1 minuto
+    p = chamar(t, "meu_progresso")
+    assert p["total_minutos"] == 40 and p["por_item"][0]["minutos"] == 40
+
+
+def test_mcp_nao_registra_estudo_em_item_alheio(chamar, token):
+    ana, bia = token("ana"), token("bia")
+    chamar(ana, "adicionar_item", doi_ou_url=DOI_TOMLIN)
+    assert "erro" in chamar(bia, "registrar_estudo", item=DOI_TOMLIN, minutos=10)

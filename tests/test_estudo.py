@@ -1,0 +1,137 @@
+from datetime import date, datetime, timedelta
+
+import pytest
+from conftest import DOI_TOMLIN
+from django.urls import reverse
+from django.utils import timezone
+
+from tracker import estudo, servicos
+from tracker.models import Sessao, TipoMeta
+
+# 2026-11-23 é uma segunda-feira
+SEG = date(2026, 11, 23)
+
+
+@pytest.fixture
+def ana_reg(criar_usuario):
+    ana = criar_usuario("ana")
+    r, _ = servicos.adicionar(ana, DOI_TOMLIN)
+    return ana, r
+
+
+def _sessao(u, r, d, m=30):
+    return Sessao.objects.create(usuario=u, registro=r, data=d, minutos=m)
+
+
+def test_lancar_sessao_valida(ana_reg):
+    ana, r = ana_reg
+    estudo.registrar_sessao(ana, r.id, 40)
+    with pytest.raises(servicos.Invalido):
+        estudo.registrar_sessao(ana, r.id, 0)
+    with pytest.raises(servicos.Invalido):
+        estudo.registrar_sessao(ana, r.id, 10, timezone.localdate() + timedelta(days=1))
+    assert estudo.minutos_por_registro(ana) == {r.id: 40}
+
+
+def test_nao_lanca_em_registro_alheio(ana_reg, criar_usuario):
+    _, r = ana_reg
+    bia = criar_usuario("bia")
+    with pytest.raises(servicos.NaoEncontrado):
+        estudo.registrar_sessao(bia, r.id, 10)
+    with pytest.raises(servicos.NaoEncontrado):
+        estudo.iniciar_cronometro(bia, r.id)
+
+
+def test_cronometro(ana_reg):
+    ana, r = ana_reg
+    t0 = timezone.make_aware(datetime(2026, 11, 25, 9, 0))
+    estudo.iniciar_cronometro(ana, r.id, agora=t0)
+    s = estudo.parar_cronometro(ana, "cap. 1", agora=t0 + timedelta(minutes=47, seconds=50))
+    assert (s.minutos, s.data, s.nota) == (47, date(2026, 11, 25), "cap. 1")
+    assert estudo.cronometro_ativo(ana) is None
+    # menos de 1 minuto: descartado
+    estudo.iniciar_cronometro(ana, r.id, agora=t0)
+    assert estudo.parar_cronometro(ana, agora=t0 + timedelta(seconds=30)) is None
+    # esqueceu ligado: limitado a 12 h
+    estudo.iniciar_cronometro(ana, r.id, agora=t0)
+    assert estudo.parar_cronometro(ana, agora=t0 + timedelta(days=2)).minutos == 720
+
+
+def test_iniciar_outro_encerra_o_anterior(ana_reg):
+    ana, r = ana_reg
+    r2, _ = servicos.adicionar(ana, "https://x.org", titulo="Outro")
+    t0 = timezone.make_aware(datetime(2026, 11, 25, 9, 0))
+    estudo.iniciar_cronometro(ana, r.id, agora=t0)
+    estudo.iniciar_cronometro(ana, r2.id, agora=t0 + timedelta(minutes=20))
+    assert Sessao.objects.get().minutos == 20
+    assert estudo.cronometro_ativo(ana).registro_id == r2.id
+
+
+def test_ofensiva_por_dias(ana_reg):
+    ana, r = ana_reg
+    estudo.definir_meta(ana, TipoMeta.DIAS, 2)
+    # 3 semanas anteriores cumpridas, uma falha antes delas
+    for semanas_atras in (1, 2, 3):
+        s = SEG - timedelta(weeks=semanas_atras)
+        _sessao(ana, r, s)
+        _sessao(ana, r, s + timedelta(days=2))
+    _sessao(ana, r, SEG - timedelta(weeks=4))  # só 1 dia: não cumpriu
+    # semana atual ainda não cumprida: não quebra, mas não conta
+    _sessao(ana, r, SEG)
+    o = estudo.ofensiva(ana, hoje=SEG + timedelta(days=3))
+    assert o.semanas == 3 and o.semana_atual.dias == 1
+    # cumprindo a semana atual, ela entra na conta
+    _sessao(ana, r, SEG + timedelta(days=1))
+    assert estudo.ofensiva(ana, hoje=SEG + timedelta(days=3)).semanas == 4
+
+
+def test_semana_sem_estudo_zera(ana_reg):
+    ana, r = ana_reg
+    estudo.definir_meta(ana, TipoMeta.DIAS, 1)
+    _sessao(ana, r, SEG - timedelta(weeks=2))
+    assert estudo.ofensiva(ana, hoje=SEG).semanas == 0
+
+
+def test_ofensiva_por_minutos(ana_reg):
+    ana, r = ana_reg
+    estudo.definir_meta(ana, TipoMeta.MINUTOS, 120)
+    _sessao(ana, r, SEG - timedelta(weeks=1), 90)
+    _sessao(ana, r, SEG - timedelta(weeks=1) + timedelta(days=4), 40)
+    o = estudo.ofensiva(ana, hoje=SEG)
+    assert o.semanas == 1
+
+
+def test_meta_invalida(ana_reg):
+    ana, _ = ana_reg
+    with pytest.raises(servicos.Invalido):
+        estudo.definir_meta(ana, TipoMeta.DIAS, 8)
+
+
+def test_painel_agrupa_por_topico_e_colecao(ana_reg):
+    from tracker import colecoes
+
+    ana, r = ana_reg
+    servicos.definir_topicos(r, ["gis", "map algebra"])
+    c = colecoes.criar_colecao(ana, "Artigo", "projeto")
+    colecoes.adicionar_a_colecao(ana, c.id, r.id)
+    _sessao(ana, r, SEG, 50)
+    p = estudo.painel(ana, hoje=SEG)
+    assert p.total_minutos == 50
+    assert dict(p.por_topico) == {"gis": 50, "map algebra": 50}
+    assert [(n, t) for n, _, t in p.por_colecao] == [("Artigo", 50)]
+
+
+def test_paginas(client, ana_reg, criar_usuario):
+    ana, r = ana_reg
+    client.force_login(ana)
+    client.post(reverse("lancar_sessao", args=[r.id]), {"minutos": "35", "nota": "intro"})
+    assert Sessao.objects.get().minutos == 35
+    assert "35 min" in client.get(reverse("progresso")).content.decode()
+    client.post(reverse("iniciar_cronometro", args=[r.id]))
+    assert "Parar" in client.get(reverse("meus_itens")).content.decode()
+    # outra pessoa não vê nem apaga as sessões
+    s = Sessao.objects.get()
+    client.force_login(criar_usuario("bia"))
+    assert client.post(reverse("remover_sessao", args=[s.id])).status_code == 404
+    assert client.post(reverse("lancar_sessao", args=[r.id]), {"minutos": "5"}).status_code == 404
+    assert "intro" not in client.get(reverse("perfil", args=["ana"])).content.decode()

@@ -35,7 +35,7 @@
     .abas a.ativa { background: var(--tinta); color: #fff; border-color: var(--tinta); }
     form.campos p { margin: 0 0 .75rem; }
     label { display: block; font-size: .88rem; font-weight: 600; margin-bottom: .2rem; }
-    input[type=text], input[type=password], input[type=search], select, textarea {
+    input[type=text], input[type=password], input[type=search], input[type=number], input[type=date], select, textarea {
       width: 100%; font: inherit; padding: .5rem .6rem; border: 1px solid #c5ccd5; border-radius: 7px; background: #fff;
     }
     textarea { resize: vertical; }
@@ -68,6 +68,20 @@
     .pilula.sit-citada { background: #e6f4ec; border-color: #b9dcc7; color: var(--ok); }
     .pilula.sit-descartada { text-decoration: line-through; }
     .inline { display: flex; gap: .5rem; flex-wrap: wrap; align-items: end; }
+    .cronometro { background: #fff7d6; border-bottom: 1px solid #f0dc8c; }
+    .cronometro .dentro { max-width: 52rem; margin: 0 auto; padding: .6rem 1rem; display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+    .cronometro form { margin: 0 0 0 auto; flex: 1 1 16rem; }
+    .heroi { display: flex; gap: 1rem; align-items: baseline; }
+    .heroi .numero { font-size: 2.6rem; font-weight: 700; line-height: 1; white-space: nowrap; }
+    td.tempo { white-space: nowrap; }
+    .grafico { display: flex; align-items: flex-end; gap: 4px; height: 140px; border-bottom: 1px solid var(--linha); padding-top: .5rem; }
+    .grafico .col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+    .grafico .col span { display: block; background: var(--acento); border-radius: 4px 4px 0 0; min-height: 0; }
+    .grafico .col span.atual { background: #6d9fd6; }
+    .eixo { display: flex; gap: 4px; font-size: .72rem; color: var(--suave); margin-top: .25rem; }
+    .eixo div { flex: 1; text-align: center; }
+    .ranking td.barra-cel { width: 40%; }
+    .ranking .mini { height: 6px; background: var(--acento); border-radius: 3px; }
     .inline select, .inline input { width: auto; flex: 1 1 12rem; min-width: 0; max-width: 100%; }
     .entrada.sem-num { grid-template-columns: 1fr; }
   </style>
@@ -79,6 +93,7 @@
       {% if user.is_authenticated %}
         <a href="{% url 'meus_itens' %}">Meus itens</a>
         <a href="{% url 'colecoes' %}">Coleções</a>
+        <a href="{% url 'progresso' %}">Progresso</a>
         <a href="{% url 'feed' %}">Feed</a>
         <a href="{% url 'perfil' user.username %}">Meu perfil</a>
         <a href="{% url 'tokens' %}">Conectar IA</a>
@@ -89,6 +104,26 @@
       {% endif %}
     </nav>
   </div></header>
+  {% if cronometro %}
+  <div class="cronometro"><div class="dentro">
+    <span>⏱ <strong data-inicio="{{ cronometro.inicio|date:'U' }}" id="decorrido">…</strong> em
+      <a href="{% url 'editar_registro' cronometro.registro.id %}">{{ cronometro.registro.item.titulo|truncatechars:50 }}</a></span>
+    <form method="post" action="{% url 'parar_cronometro' %}" class="inline">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <input type="text" name="nota" placeholder="o que estudou (opcional)" aria-label="Nota da sessão">
+      <button type="submit">Parar</button>
+    </form>
+  </div></div>
+  <script>
+    (function () {
+      var el = document.getElementById("decorrido"), t0 = Number(el.dataset.inicio) * 1000;
+      function tick() { var m = Math.floor((Date.now() - t0) / 60000);
+        el.textContent = m < 60 ? m + " min" : Math.floor(m / 60) + "h" + String(m % 60).padStart(2, "0"); }
+      tick(); setInterval(tick, 30000);
+    })();
+  </script>
+  {% endif %}
   <main>
     {% if messages %}
       <ul class="mensagens">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>

@@ -1,4 +1,4 @@
-{# Um registro. Variáveis: r (Registro), editavel (bool), mostrar_dono (bool) #}
+{% load tracker_extras %}{# Um registro. Variáveis: r (Registro), editavel (bool), mostrar_dono (bool) #}
 <article class="cartao registro">
   <h3><a href="{% url 'item' r.item.id %}">{{ r.item.titulo }}</a></h3>
   <div class="meta">
@@ -10,6 +10,7 @@
     {% if r.avaliacao is not None %}<span class="estrelas" title="{{ r.avaliacao }} de 5">{% for _ in "12345"|make_list %}{% if forloop.counter <= r.avaliacao %}★{% else %}☆{% endif %}{% endfor %}</span>{% endif %}
     {% for t in r.topicos.all %}{% if editavel %}<a class="pilula" href="{% url 'meus_itens' %}?topico={{ t.nome|urlencode }}">{{ t.nome }}</a>{% else %}<span class="pilula">{{ t.nome }}</span>{% endif %}{% endfor %}
     {% if editavel %}
+      {% with t=tempos|de:r.id %}{% if t %}<span class="meta" title="Tempo de estudo">⏱ {{ t|horas }}</span>{% endif %}{% endwith %}
       {% if not r.publico %}<span class="meta" title="Só você vê">🔒 privado</span>{% endif %}
       <a href="{% url 'editar_registro' r.id %}" style="margin-left:auto">editar</a>
     {% endif %}

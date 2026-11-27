@@ -9,12 +9,13 @@ onde o ORM do Django pode ser usado normalmente.
 """
 
 from collections.abc import Callable
+from datetime import date
 from typing import Any
 
 from django.db import close_old_connections
 from mcp.server.mcpserver import Context, MCPServer
 
-from . import colecoes, crossref, servicos
+from . import colecoes, crossref, estudo, servicos
 from .models import Colecao, Registro, Situacao, Status, TipoColecao, Visibilidade
 
 INSTRUCOES = (
@@ -298,6 +299,89 @@ def criar_servidor_mcp() -> MCPServer:
             e = colecoes.adicionar_a_colecao(u, c.id, regs[0].id)
             colecoes.atualizar_entrada(u, e.id, nota=nota or None, situacao=situacao)
             return _descrever_colecao(c, u)
+
+        return _com_usuario(ctx, op)
+
+    def _um_registro(u, item: str):
+        regs = _registros_por_referencia(u, item)
+        if len(regs) == 1:
+            return regs[0]
+        if not regs:
+            return {"erro": "nenhum item seu corresponde"}
+        return {"ambiguo": True,
+                "opcoes": [{"item_id": r.item.id, "titulo": r.item.titulo} for r in regs]}
+
+    def _resumo_progresso(u) -> dict[str, Any]:
+        o = estudo.ofensiva(u)
+        s = o.semana_atual
+        return {
+            "ofensiva_semanas": o.semanas,
+            "meta": {"tipo": s.meta.tipo, "valor": s.meta.valor},
+            "semana_atual": {"inicio": s.inicio.isoformat(), "dias": s.dias,
+                             "minutos": s.minutos, "cumprida": s.cumprida},
+        }
+
+    @mcp.tool()
+    def registrar_estudo(
+        item: str,
+        minutos: int,
+        ctx: Context,
+        nota: str = "",
+        data: date | None = None,
+    ) -> dict[str, Any]:
+        """Registra uma sessão de estudo já feita (ex.: "estudei 40 min o artigo do Tomlin").
+        `item`: id, DOI ou trecho do título. `data` padrão: hoje."""
+
+        def op(u):
+            r = _um_registro(u, item)
+            if isinstance(r, dict):
+                return r
+            s = estudo.registrar_sessao(u, r.id, minutos, data, nota)
+            return {"registrado": {"item": r.item.titulo, "minutos": s.minutos,
+                                   "data": s.data.isoformat()}, **_resumo_progresso(u)}
+
+        return _com_usuario(ctx, op)
+
+    @mcp.tool()
+    def iniciar_estudo(item: str, ctx: Context) -> dict[str, Any]:
+        """Liga o cronômetro num item ("vou começar a ler X agora")."""
+
+        def op(u):
+            r = _um_registro(u, item)
+            if isinstance(r, dict):
+                return r
+            c = estudo.iniciar_cronometro(u, r.id)
+            return {"cronometro": {"item": r.item.titulo, "inicio": c.inicio.isoformat()}}
+
+        return _com_usuario(ctx, op)
+
+    @mcp.tool()
+    def parar_estudo(ctx: Context, nota: str = "") -> dict[str, Any]:
+        """Desliga o cronômetro e grava a sessão ("terminei")."""
+
+        def op(u):
+            s = estudo.parar_cronometro(u, nota)
+            if not s:
+                return {"aviso": "nenhum cronômetro ligado, ou menos de 1 minuto"}
+            return {"registrado": {"item": s.registro.item.titulo, "minutos": s.minutos},
+                    **_resumo_progresso(u)}
+
+        return _com_usuario(ctx, op)
+
+    @mcp.tool()
+    def meu_progresso(ctx: Context) -> dict[str, Any]:
+        """Ofensiva (semanas seguidas cumprindo a meta), semana atual e onde foi o tempo."""
+
+        def op(u):
+            p = estudo.painel(u)
+            return {
+                **_resumo_progresso(u),
+                "total_minutos": p.total_minutos,
+                "ultimas_semanas": [{"inicio": s.inicio.isoformat(), "minutos": s.minutos,
+                                     "cumprida": s.cumprida} for s in p.semanas],
+                "por_item": [{"item": t, "minutos": m} for t, _, m in p.por_item],
+                "por_topico": [{"topico": t, "minutos": m} for t, m in p.por_topico],
+            }
 
         return _com_usuario(ctx, op)
 

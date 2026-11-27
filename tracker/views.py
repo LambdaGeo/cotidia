@@ -10,8 +10,17 @@ from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from . import colecoes, servicos
-from .forms import AdicionarForm, CadastroForm, ColecaoForm, EntradaForm, RegistroForm, TokenForm
+from . import colecoes, estudo, servicos
+from .forms import (
+    AdicionarForm,
+    CadastroForm,
+    ColecaoForm,
+    EntradaForm,
+    MetaForm,
+    RegistroForm,
+    SessaoForm,
+    TokenForm,
+)
 from .models import Item, Registro, Status, Topico, Visibilidade
 
 
@@ -51,6 +60,7 @@ def meus_itens(request):
             "topico_atual": topico,
             "texto": texto or "",
             "topicos": topicos,
+            "tempos": estudo.minutos_por_registro(request.user),
         },
     )
 
@@ -118,6 +128,9 @@ def editar_registro(request, registro_id):
             "outras_colecoes": colecoes.minhas_colecoes(request.user).exclude(
                 entradas__registro=registro
             ),
+            "sessao_form": SessaoForm(),
+            "sessoes": estudo.sessoes_do_registro(request.user, registro.id),
+            "tempo_total": estudo.minutos_por_registro(request.user).get(registro.id, 0),
         },
     )
 
@@ -349,3 +362,76 @@ def bibtex_colecao(request, colecao_id):
     resposta = HttpResponse(colecoes.bibtex(c, leitor), content_type="text/plain; charset=utf-8")
     resposta["Content-Disposition"] = f'attachment; filename="colecao-{c.id}.bib"'
     return resposta
+
+
+# --- Estudo: sessões, cronômetro, progresso ---------------------------------
+
+
+@login_required
+@require_POST
+def lancar_sessao(request, registro_id):
+    form = SessaoForm(request.POST)
+    if form.is_valid():
+        d = form.cleaned_data
+        try:
+            estudo.registrar_sessao(request.user, registro_id, d["minutos"], d["data"], d["nota"])
+            messages.success(request, f"{estudo.horas(d['minutos'])} registrados.")
+        except servicos.NaoEncontrado:
+            raise Http404 from None
+        except servicos.Invalido as e:
+            messages.error(request, str(e))
+    else:
+        messages.error(request, "Informe os minutos (1 a 720).")
+    return redirect("editar_registro", registro_id)
+
+
+@login_required
+@require_POST
+def remover_sessao(request, sessao_id):
+    _404(estudo.remover_sessao, request.user, sessao_id)
+    return _voltar(request, reverse("progresso"))
+
+
+@login_required
+@require_POST
+def iniciar_cronometro(request, registro_id):
+    _404(estudo.iniciar_cronometro, request.user, registro_id)
+    return _voltar(request, reverse("editar_registro", args=[registro_id]))
+
+
+@login_required
+@require_POST
+def parar_cronometro(request):
+    s = estudo.parar_cronometro(request.user, request.POST.get("nota", ""))
+    if s:
+        messages.success(
+            request, f"Sessão de {estudo.horas(s.minutos)} em “{s.registro.item.titulo}”."
+        )
+    else:
+        messages.info(request, "Cronômetro parado (menos de 1 minuto, nada registrado).")
+    return _voltar(request, reverse("progresso"))
+
+
+@login_required
+def progresso(request):
+    meta = estudo.meta_de(request.user)
+    form = MetaForm(request.POST or None, instance=meta)
+    if request.method == "POST" and form.is_valid():
+        try:
+            estudo.definir_meta(request.user, form.cleaned_data["tipo"],
+                                form.cleaned_data["valor"])
+            messages.success(request, "Meta atualizada.")
+            return redirect("progresso")
+        except servicos.Invalido as e:
+            form.add_error("valor", str(e))
+    p = estudo.painel(request.user)
+    maior = max([s.minutos for s in p.semanas] + [1])
+    return render(request, "tracker/progresso.html", {
+        "p": p,
+        "form": form,
+        "barras": [(s, round(100 * s.minutos / maior)) for s in p.semanas],
+        "maior_minutos": maior,
+        "maior_item": max([t for _, _, t in p.por_item] + [1]),
+        "maior_topico": max([t for _, t in p.por_topico] + [1]),
+        "recentes": request.user.sessoes.select_related("registro__item")[:15],
+    })

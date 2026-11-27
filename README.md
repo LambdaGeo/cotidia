@@ -2,7 +2,7 @@
 
 Organize o que você estuda (artigos, livros, cursos, vídeos) e compartilhe com quem estuda com você. É um Goodreads para estudos acadêmicos: estrutura pronta, em vez de uma página em branco, e uma camada social.
 
-Versão 0.3: Django, com páginas web, coleções, admin e servidor MCP.
+Versão 0.4: Django, com páginas web, coleções, tempo de estudo e ofensiva, admin e servidor MCP.
 
 ## O que tem
 
@@ -11,12 +11,15 @@ Versão 0.3: Django, com páginas web, coleções, admin e servidor MCP.
 | Meus itens | `/meus/` | adicionar por DOI ou link, filtrar por status, tópico ou texto |
 | Editar registro | `/meus/<id>/` | status, avaliação (0–5), notas, tópicos, visibilidade |
 | Coleções | `/colecoes/` | trilhas de estudo (em ordem, com progresso) e projetos de escrita (referências com nota de uso, situação e exportação BibTeX) |
+| Progresso | `/progresso/` | ofensiva, meta semanal, minutos por semana, tempo por coleção, tópico e item |
 | Feed | `/feed/` | registros públicos de quem você segue |
 | Perfil público | `/u/<username>/` | o que alguém estuda e já concluiu; seguir |
 | Item | `/item/<id>/` | média das avaliações públicas e quem registrou |
 | Conectar IA | `/tokens/` | gerar e revogar tokens pessoais para o MCP |
 | Admin | `/admin/` | ver e corrigir qualquer dado (só superusuário) |
 | Servidor MCP | `/mcp/` | as mesmas operações para assistentes de IA |
+
+**Tempo de estudo:** na página de um item, "Começar agora" liga um cronômetro (fica visível no topo de todas as páginas até você parar), ou lance os minutos à mão. A **ofensiva** conta semanas seguidas cumprindo a meta (padrão: 4 dias por semana; dá para trocar por minutos semanais). A semana atual só entra na conta quando a meta é batida, mas também não quebra a sequência antes de domingo. Sessões e metas são sempre privadas.
 
 Um item pode estar em várias coleções, e cada coleção guarda a própria nota sobre ele ("usar na seção 2").
 
@@ -55,9 +58,9 @@ claude mcp add --transport http academic-tracker http://localhost:8000/mcp/ \
 
 Funciona com qualquer cliente MCP que permita definir cabeçalhos. Conectores que exigem OAuth ficam para uma versão futura.
 
-Ferramentas: `adicionar_item`, `atualizar_registro`, `listar_meus_itens`, `buscar_catalogo`, `ver_perfil`, `atividade_de_quem_sigo`, `listar_colecoes`, `ver_colecao`, `criar_colecao`, `adicionar_a_colecao`.
+Ferramentas: `adicionar_item`, `atualizar_registro`, `listar_meus_itens`, `buscar_catalogo`, `ver_perfil`, `atividade_de_quem_sigo`, `listar_colecoes`, `ver_colecao`, `criar_colecao`, `adicionar_a_colecao`, `registrar_estudo`, `iniciar_estudo`, `parar_estudo`, `meu_progresso`.
 
-Exemplo: "cria um projeto 'Artigo DisSModel' e põe o livro do Tomlin nele, com a nota 'base da álgebra de mapas, seção 2'".
+Exemplos: "estudei 40 minutos o artigo do Tomlin", "vou começar a ler o OWL Primer" e depois "terminei", "como está minha ofensiva?", "cria um projeto 'Artigo DisSModel' e põe o livro do Tomlin nele, com a nota 'base da álgebra de mapas, seção 2'".
 
 ## Estrutura
 
@@ -67,6 +70,7 @@ tracker/
   models.py        Item = catálogo compartilhado; Registro = sua relação com o item
   servicos.py      regras de negócio e autorização (páginas e MCP passam por aqui)
   colecoes.py      coleções: trilhas, projetos, ordem, progresso, BibTeX
+  estudo.py        sessões, cronômetro, meta semanal, ofensiva, dashboard
   views.py         páginas (só traduzem HTTP <-> serviços)
   servidor_mcp.py  ferramentas MCP (só traduzem MCP <-> serviços)
   crossref.py      metadados por DOI

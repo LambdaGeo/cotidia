@@ -28,6 +28,12 @@ urlpatterns = [
     path("entradas/<int:entrada_id>/", views.editar_entrada, name="editar_entrada"),
     path("entradas/<int:entrada_id>/mover/", views.mover_entrada, name="mover_entrada"),
     path("entradas/<int:entrada_id>/remover/", views.remover_entrada, name="remover_entrada"),
+    path("meus/<int:registro_id>/sessoes/", views.lancar_sessao, name="lancar_sessao"),
+    path("meus/<int:registro_id>/cronometro/", views.iniciar_cronometro,
+         name="iniciar_cronometro"),
+    path("cronometro/parar/", views.parar_cronometro, name="parar_cronometro"),
+    path("sessoes/<int:sessao_id>/remover/", views.remover_sessao, name="remover_sessao"),
+    path("progresso/", views.progresso, name="progresso"),
     path("tokens/", views.tokens, name="tokens"),
     path("tokens/<int:token_id>/revogar/", views.revogar_token, name="revogar_token"),
 ]

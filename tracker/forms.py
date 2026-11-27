@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import Colecao, Entrada, Registro, Status, TipoItem, Visibilidade
+from .models import Colecao, Entrada, MetaEstudo, Registro, Status, TipoItem, Visibilidade
 
 
 class CadastroForm(UserCreationForm):
@@ -91,3 +91,21 @@ class EntradaForm(forms.ModelForm):
         model = Entrada
         fields = ["situacao", "nota"]
         widgets = {"nota": forms.Textarea(attrs={"rows": 2})}
+
+
+class SessaoForm(forms.Form):
+    minutos = forms.IntegerField(min_value=1, max_value=720,
+                                 widget=forms.NumberInput(attrs={"placeholder": "min"}))
+    data = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
+    nota = forms.CharField(
+        required=False,
+        max_length=500,
+        widget=forms.TextInput(attrs={"placeholder": "o que estudou (opcional)"}),
+    )
+
+
+class MetaForm(forms.ModelForm):
+    class Meta:
+        model = MetaEstudo
+        fields = ["valor", "tipo"]
+        labels = {"valor": "Meta", "tipo": ""}
