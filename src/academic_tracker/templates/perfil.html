@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ perfil.usuario.nome }} · Academic Tracker</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1f2328; }
+    header p { color: #59636e; margin: .25rem 0; }
+    h2 { font-size: 1.1rem; border-bottom: 1px solid #d1d9e0; padding-bottom: .25rem; margin-top: 2rem; }
+    article { margin: 1rem 0; }
+    .meta { color: #59636e; font-size: .9rem; }
+    .topico { background: #ddf4ff; border-radius: 1rem; padding: 0 .5rem; font-size: .8rem; margin-right: .25rem; }
+    blockquote { margin: .25rem 0 0; padding-left: .75rem; border-left: 3px solid #d1d9e0; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>{{ perfil.usuario.nome }}</h1>
+    <p>@{{ perfil.usuario.username }} · {{ perfil.seguidores }} seguidores · seguindo {{ perfil.seguindo }}</p>
+    {% if perfil.usuario.bio %}<p>{{ perfil.usuario.bio }}</p>{% endif %}
+  </header>
+
+  {% for rotulo, registros in grupos.items() if registros %}
+  <section>
+    <h2>{{ rotulo }} ({{ registros|length }})</h2>
+    {% for d in registros %}
+    <article>
+      <strong>{% if d.item.url %}<a href="{{ d.item.url }}" rel="nofollow noopener">{{ d.item.titulo }}</a>{% else %}{{ d.item.titulo }}{% endif %}</strong>
+      <div class="meta">
+        {{ d.item.tipo.value }}{% if d.item.autores %} · {{ d.item.autores }}{% endif %}{% if d.item.ano %} · {{ d.item.ano }}{% endif %}
+        {% if d.registro.avaliacao is not none %} · {{ "★" * d.registro.avaliacao }}{{ "☆" * (5 - d.registro.avaliacao) }}{% endif %}
+      </div>
+      {% for t in d.topicos %}<span class="topico">{{ t }}</span>{% endfor %}
+      {% if d.registro.notas %}<blockquote>{{ d.registro.notas }}</blockquote>{% endif %}
+    </article>
+    {% endfor %}
+  </section>
+  {% else %}
+  <p>Nenhum registro público ainda.</p>
+  {% endfor %}
+</body>
+</html>

@@ -1,0 +1,60 @@
+"""Busca de metadados por DOI no Crossref."""
+
+from dataclasses import dataclass
+from typing import Protocol
+
+import httpx
+
+from .models import TipoItem
+
+_TIPOS = {
+    "journal-article": TipoItem.ARTIGO,
+    "proceedings-article": TipoItem.ARTIGO,
+    "posted-content": TipoItem.ARTIGO,
+    "book": TipoItem.LIVRO,
+    "monograph": TipoItem.LIVRO,
+    "book-chapter": TipoItem.LIVRO,
+}
+
+
+@dataclass
+class Metadados:
+    titulo: str
+    autores: str
+    ano: int | None
+    tipo: TipoItem
+    url: str | None
+
+
+class BuscaMetadados(Protocol):
+    def __call__(self, doi: str) -> Metadados | None: ...
+
+
+def normalizar_doi(texto: str) -> str | None:
+    """Aceita '10.x/y', 'doi:10.x/y' ou 'https://doi.org/10.x/y'."""
+    t = texto.strip()
+    for prefixo in ("https://doi.org/", "http://doi.org/", "https://dx.doi.org/", "doi:"):
+        if t.lower().startswith(prefixo):
+            t = t[len(prefixo):]
+    return t.lower() if t.startswith("10.") and "/" in t else None
+
+
+def buscar_no_crossref(doi: str) -> Metadados | None:
+    """Nunca levanta exceção: se o Crossref falhar, o item é salvo com os dados informados."""
+    try:
+        r = httpx.get(f"https://api.crossref.org/works/{doi}", timeout=5.0)
+        r.raise_for_status()
+        m = r.json()["message"]
+    except (httpx.HTTPError, KeyError, ValueError):
+        return None
+    autores = ", ".join(
+        f"{a.get('given', '')} {a.get('family', '')}".strip() for a in m.get("author", [])
+    )
+    partes = m.get("issued", {}).get("date-parts", [[None]])
+    return Metadados(
+        titulo=(m.get("title") or ["(sem título)"])[0],
+        autores=autores,
+        ano=partes[0][0] if partes and partes[0] else None,
+        tipo=_TIPOS.get(m.get("type", ""), TipoItem.OUTRO),
+        url=m.get("URL"),
+    )
