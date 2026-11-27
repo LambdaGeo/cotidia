@@ -53,12 +53,13 @@ def token(criar_usuario):
     return criar
 
 
-def test_lista_as_seis_ferramentas(asgi):
+def test_lista_as_ferramentas(asgi):
     r = asgi.post("/mcp/", headers=CABECALHOS,
                   json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
     assert {t["name"] for t in r.json()["result"]["tools"]} == {
         "adicionar_item", "atualizar_registro", "listar_meus_itens",
         "buscar_catalogo", "ver_perfil", "atividade_de_quem_sigo",
+        "listar_colecoes", "ver_colecao", "criar_colecao", "adicionar_a_colecao",
     }
 
 
@@ -98,3 +99,23 @@ def test_ver_perfil_mostra_so_publicos(chamar, token):
     chamar(ana, "adicionar_item", doi_ou_url="https://c.org", titulo="Curso público", publico=True)
     titulos = [r["item"]["titulo"] for r in chamar(bia, "ver_perfil", username="ana")["registros"]]
     assert titulos == ["Curso público"]
+
+
+def test_colecao_pelo_mcp(chamar, token):
+    t = token("sergio")
+    chamar(t, "criar_colecao", nome="Artigo DisSModel", tipo="projeto")
+    r = chamar(t, "adicionar_item", doi_ou_url=DOI_TOMLIN, colecao="dissmodel",
+               nota_na_colecao="trabalhos relacionados")
+    assert r["colecao"] == "Artigo DisSModel"
+    c = chamar(t, "adicionar_a_colecao", colecao="dissmodel", item="cartographic",
+               situacao="citada")
+    assert c["itens"][0]["situacao"] == "citada"
+    assert c["itens"][0]["nota_na_colecao"] == "trabalhos relacionados"
+    assert [x["nome"] for x in chamar(t, "listar_colecoes")] == ["Artigo DisSModel"]
+
+
+def test_mcp_nao_ve_colecao_de_outra_pessoa(chamar, token):
+    ana, bia = token("ana"), token("bia")
+    c = chamar(ana, "criar_colecao", nome="Segredo", publica=True)
+    assert "erro" in chamar(bia, "ver_colecao", colecao=str(c["colecao_id"]))
+    assert "erro" in chamar(bia, "adicionar_a_colecao", colecao=str(c["colecao_id"]), item="x")

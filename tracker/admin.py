@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Item, Registro, Seguir, TokenPessoal, Topico
+from .models import Colecao, Entrada, Item, Registro, Seguir, TokenPessoal, Topico
 
 
 @admin.register(Item)
@@ -33,3 +33,17 @@ class SeguirAdmin(admin.ModelAdmin):
 class TokenPessoalAdmin(admin.ModelAdmin):
     list_display = ["usuario", "nome", "revogado", "criado_em", "usado_em"]
     readonly_fields = ["token_hash"]
+
+
+class EntradaInline(admin.TabularInline):
+    model = Entrada
+    extra = 0
+    autocomplete_fields = ["registro"]
+
+
+@admin.register(Colecao)
+class ColecaoAdmin(admin.ModelAdmin):
+    list_display = ["nome", "usuario", "tipo", "visibilidade", "atualizado_em"]
+    list_filter = ["tipo", "visibilidade"]
+    search_fields = ["nome", "descricao"]
+    inlines = [EntradaInline]

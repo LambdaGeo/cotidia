@@ -21,6 +21,22 @@
   <button type="submit">Salvar</button>
 </form>
 
+<div class="cartao">
+  <strong>Coleções</strong>
+  {% if nas_colecoes %}
+    <div class="linha">{% for c in nas_colecoes %}<a class="pilula" href="{% url 'colecao' c.id %}">{{ c.nome }}</a>{% endfor %}</div>
+  {% else %}<p class="meta">Ainda não está em nenhuma coleção.</p>{% endif %}
+  {% if outras_colecoes %}
+    <form class="inline" method="post" action="{% url 'registro_para_colecao' registro.id %}" style="margin-top:.75rem">
+      {% csrf_token %}
+      <select name="colecao_id" aria-label="Coleção">
+        {% for c in outras_colecoes %}<option value="{{ c.id }}">{{ c.nome }}</option>{% endfor %}
+      </select>
+      <button class="secundario" type="submit">Adicionar à coleção</button>
+    </form>
+  {% else %}<p class="meta"><a href="{% url 'colecoes' %}">Criar uma coleção</a></p>{% endif %}
+</div>
+
 <form method="post" action="{% url 'remover_registro' registro.id %}">
   {% csrf_token %}
   <button class="perigo" type="submit">Remover da minha lista</button>

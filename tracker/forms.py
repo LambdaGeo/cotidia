@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import Registro, Status, TipoItem, Visibilidade
+from .models import Colecao, Entrada, Registro, Status, TipoItem, Visibilidade
 
 
 class CadastroForm(UserCreationForm):
@@ -71,3 +71,23 @@ class TokenForm(forms.Form):
         initial="claude",
         help_text="Para lembrar onde ele está em uso.",
     )
+
+
+class ColecaoForm(forms.ModelForm):
+    class Meta:
+        model = Colecao
+        fields = ["nome", "tipo", "visibilidade", "descricao"]
+        widgets = {"descricao": forms.Textarea(attrs={"rows": 3})}
+        help_texts = {
+            "tipo": "Trilha: itens em ordem, com progresso. Projeto: referências de um "
+            "trabalho, com nota de uso e exportação BibTeX.",
+            "visibilidade": "Numa coleção pública, os outros só veem os itens que você "
+            "registrou como públicos.",
+        }
+
+
+class EntradaForm(forms.ModelForm):
+    class Meta:
+        model = Entrada
+        fields = ["situacao", "nota"]
+        widgets = {"nota": forms.Textarea(attrs={"rows": 2})}

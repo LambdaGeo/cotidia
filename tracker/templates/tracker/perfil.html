@@ -14,6 +14,11 @@
 </div>
 {% if eh_eu %}<p class="meta">É assim que os outros veem seu perfil: só registros públicos aparecem.</p>{% endif %}
 
+{% if colecoes %}
+  <h2>Coleções</h2>
+  <div class="linha">{% for c in colecoes %}<a class="pilula" href="{% url 'colecao' c.id %}">{{ c.nome }} · {{ c.get_tipo_display|lower }}</a>{% endfor %}</div>
+{% endif %}
+
 {% for rotulo, registros in grupos %}
   {% if registros %}
     <h2>{{ rotulo }} ({{ registros|length }})</h2>

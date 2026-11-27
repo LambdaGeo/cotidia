@@ -1,0 +1,34 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}Coleções · Academic Tracker{% endblock %}
+{% block conteudo %}
+<h1>Coleções</h1>
+<p class="meta">Trilhas de estudo e referências de trabalhos. Um item pode estar em várias coleções.</p>
+
+{% for c, p in lista %}
+  <a class="cartao" href="{% url 'colecao' c.id %}" style="display:block;color:inherit;text-decoration:none">
+    <strong style="color:var(--acento)">{{ c.nome }}</strong>
+    <div class="meta">{{ c.get_tipo_display }} · {{ p.total }} ite{{ p.total|pluralize:"m,ns" }}{% if not c.publica %} · 🔒 privada{% endif %}</div>
+    {% if c.tipo == "trilha" and p.total %}
+      <div class="barra" title="{{ p.percentual }}%"><span style="width:{{ p.percentual }}%"></span></div>
+      <div class="meta">{{ p.concluidos }} de {{ p.total }} concluídos</div>
+    {% endif %}
+  </a>
+{% empty %}
+  <p class="vazio">Nenhuma coleção ainda.</p>
+{% endfor %}
+
+<details class="cartao adicionar" {% if not lista or form.errors %}open{% endif %}>
+  <summary>+ Nova coleção</summary>
+  <form class="campos" method="post">
+    {% csrf_token %}
+    <p>{{ form.nome.label_tag }}{{ form.nome }}{{ form.nome.errors }}</p>
+    <div class="grade">
+      <p>{{ form.tipo.label_tag }}{{ form.tipo }}</p>
+      <p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}</p>
+    </div>
+    <p class="ajuda">{{ form.tipo.help_text }}</p>
+    <p>{{ form.descricao.label_tag }}{{ form.descricao }}</p>
+    <button type="submit">Criar</button>
+  </form>
+</details>
+{% endblock %}

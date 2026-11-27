@@ -122,3 +122,73 @@ class TokenPessoal(models.Model):
         verbose_name = "token pessoal"
         verbose_name_plural = "tokens pessoais"
         ordering = ["-criado_em"]
+
+
+class TipoColecao(models.TextChoices):
+    TRILHA = "trilha", "Trilha de estudo"
+    PROJETO = "projeto", "Projeto de escrita"
+
+
+class Situacao(models.TextChoices):
+    """Papel de uma referência num projeto de escrita (independe do status de estudo)."""
+
+    CANDIDATA = "candidata", "Candidata"
+    CITADA = "citada", "Citada"
+    DESCARTADA = "descartada", "Descartada"
+
+
+class Colecao(models.Model):
+    """Agrupa registros do dono: uma trilha de estudo ou as referências de um trabalho.
+    Um mesmo registro pode estar em várias coleções."""
+
+    usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="colecoes")
+    nome = models.CharField(max_length=200)
+    descricao = models.TextField("descrição", blank=True)
+    tipo = models.CharField(max_length=10, choices=TipoColecao.choices, default=TipoColecao.TRILHA)
+    visibilidade = models.CharField(
+        max_length=10, choices=Visibilidade.choices, default=Visibilidade.PRIVADO
+    )
+    registros = models.ManyToManyField(
+        Registro, through="Entrada", related_name="colecoes", blank=True
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "coleção"
+        verbose_name_plural = "coleções"
+        ordering = ["-atualizado_em"]
+
+    def __str__(self) -> str:
+        return self.nome
+
+    @property
+    def publica(self) -> bool:
+        return self.visibilidade == Visibilidade.PUBLICO
+
+    @property
+    def eh_projeto(self) -> bool:
+        return self.tipo == TipoColecao.PROJETO
+
+
+class Entrada(models.Model):
+    """Um registro dentro de uma coleção, com o que só faz sentido naquele contexto."""
+
+    colecao = models.ForeignKey(Colecao, on_delete=models.CASCADE, related_name="entradas")
+    registro = models.ForeignKey(Registro, on_delete=models.CASCADE, related_name="entradas")
+    ordem = models.PositiveIntegerField(default=0)
+    nota = models.TextField(
+        "nota no contexto", blank=True, help_text="Ex.: usar na seção de trabalhos relacionados."
+    )
+    situacao = models.CharField(
+        "situação", max_length=12, choices=Situacao.choices, default=Situacao.CANDIDATA
+    )
+    adicionada_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["colecao", "registro"], name="registro_uma_vez_por_colecao"
+            )
+        ]
+        ordering = ["ordem", "adicionada_em"]

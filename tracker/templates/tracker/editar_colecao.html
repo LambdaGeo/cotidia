@@ -1,0 +1,22 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}Editar {{ colecao.nome }} · Academic Tracker{% endblock %}
+{% block conteudo %}
+<p class="meta"><a href="{% url 'colecao' colecao.id %}">← {{ colecao.nome }}</a></p>
+<h1>Editar coleção</h1>
+<form class="cartao campos" method="post">
+  {% csrf_token %}
+  <p>{{ form.nome.label_tag }}{{ form.nome }}{{ form.nome.errors }}</p>
+  <div class="grade">
+    <p>{{ form.tipo.label_tag }}{{ form.tipo }}</p>
+    <p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}</p>
+  </div>
+  <p class="ajuda">{{ form.visibilidade.help_text }}</p>
+  <p>{{ form.descricao.label_tag }}{{ form.descricao }}</p>
+  <button type="submit">Salvar</button>
+</form>
+<form method="post" action="{% url 'excluir_colecao' colecao.id %}">
+  {% csrf_token %}
+  <button class="perigo" type="submit">Excluir coleção</button>
+  <span class="ajuda">Os itens continuam na sua lista.</span>
+</form>
+{% endblock %}

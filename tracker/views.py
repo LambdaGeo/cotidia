@@ -4,12 +4,14 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from . import servicos
-from .forms import AdicionarForm, CadastroForm, RegistroForm, TokenForm
+from . import colecoes, servicos
+from .forms import AdicionarForm, CadastroForm, ColecaoForm, EntradaForm, RegistroForm, TokenForm
 from .models import Item, Registro, Status, Topico, Visibilidade
 
 
@@ -106,7 +108,18 @@ def editar_registro(request, registro_id):
         )
         messages.success(request, "Registro salvo.")
         return redirect("meus_itens")
-    return render(request, "tracker/editar_registro.html", {"form": form, "registro": registro})
+    return render(
+        request,
+        "tracker/editar_registro.html",
+        {
+            "form": form,
+            "registro": registro,
+            "nas_colecoes": registro.colecoes.all(),
+            "outras_colecoes": colecoes.minhas_colecoes(request.user).exclude(
+                entradas__registro=registro
+            ),
+        },
+    )
 
 
 @login_required
@@ -158,6 +171,7 @@ def perfil(request, username):
             "grupos": grupos,
             "eh_eu": autenticado and request.user == p.usuario,
             "sigo": autenticado and servicos.segue(request.user, p.usuario),
+            "colecoes": colecoes.colecoes_publicas_de(p.usuario),
         },
     )
 
@@ -205,3 +219,133 @@ def revogar_token(request, token_id):
         raise Http404 from None
     messages.success(request, "Token revogado.")
     return redirect("tokens")
+
+
+# --- Coleções ---------------------------------------------------------------
+
+
+def _voltar(request, padrao):
+    """Redireciona para `next` só se for um caminho deste site (evita open redirect)."""
+    destino = request.POST.get("next") or request.GET.get("next")
+    if destino and url_has_allowed_host_and_scheme(destino, allowed_hosts={request.get_host()}):
+        return redirect(destino)
+    return redirect(padrao)
+
+
+def _404(funcao, *args, **kwargs):
+    try:
+        return funcao(*args, **kwargs)
+    except servicos.NaoEncontrado:
+        raise Http404 from None
+
+
+@login_required
+def lista_colecoes(request):
+    form = ColecaoForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        c = colecoes.criar_colecao(request.user, **form.cleaned_data)
+        messages.success(request, f"Coleção “{c.nome}” criada.")
+        return redirect("colecao", c.id)
+    lista = [
+        (c, colecoes.progresso(c.entradas.all()))
+        for c in colecoes.minhas_colecoes(request.user)
+    ]
+    return render(request, "tracker/colecoes.html", {"lista": lista, "form": form})
+
+
+def detalhe_colecao(request, colecao_id):
+    leitor = request.user if request.user.is_authenticated else None
+    c = _404(colecoes.colecao_visivel, leitor, colecao_id)
+    entradas = colecoes.entradas_visiveis(c, leitor)
+    eh_dono = leitor == c.usuario
+    contexto = {
+        "colecao": c,
+        "eh_dono": eh_dono,
+        "progresso": colecoes.progresso(entradas),
+        "linhas": [(e, EntradaForm(instance=e, prefix=f"e{e.id}") if eh_dono else None)
+                   for e in entradas],
+    }
+    if eh_dono:
+        contexto["disponiveis"] = colecoes.registros_fora_da_colecao(leitor, c)
+    return render(request, "tracker/colecao.html", contexto)
+
+
+@login_required
+def editar_colecao(request, colecao_id):
+    c = _404(colecoes.minha_colecao, request.user, colecao_id)
+    form = ColecaoForm(request.POST or None, instance=c)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Coleção salva.")
+        return redirect("colecao", c.id)
+    return render(request, "tracker/editar_colecao.html", {"form": form, "colecao": c})
+
+
+@login_required
+@require_POST
+def excluir_colecao(request, colecao_id):
+    _404(colecoes.excluir_colecao, request.user, colecao_id)
+    messages.success(request, "Coleção excluída. Os itens continuam na sua lista.")
+    return redirect("colecoes")
+
+
+@login_required
+@require_POST
+def adicionar_a_colecao(request, colecao_id):
+    try:
+        registro_id = int(request.POST.get("registro_id", ""))
+    except ValueError:
+        messages.error(request, "Escolha um item.")
+        return _voltar(request, reverse("colecao", args=[colecao_id]))
+    _404(colecoes.adicionar_a_colecao, request.user, colecao_id, registro_id,
+         request.POST.get("nota", ""))
+    messages.success(request, "Adicionado à coleção.")
+    return _voltar(request, reverse("colecao", args=[colecao_id]))
+
+
+@login_required
+@require_POST
+def registro_para_colecao(request, registro_id):
+    try:
+        colecao_id = int(request.POST.get("colecao_id", ""))
+    except ValueError:
+        raise Http404 from None
+    c = _404(colecoes.minha_colecao, request.user, colecao_id)
+    _404(colecoes.adicionar_a_colecao, request.user, c.id, registro_id)
+    messages.success(request, f"Adicionado a “{c.nome}”.")
+    return redirect("editar_registro", registro_id)
+
+
+@login_required
+@require_POST
+def editar_entrada(request, entrada_id):
+    e = _404(colecoes._minha_entrada, request.user, entrada_id)
+    form = EntradaForm(request.POST, instance=e, prefix=f"e{e.id}")
+    if form.is_valid():
+        colecoes.atualizar_entrada(request.user, e.id, **form.cleaned_data)
+        messages.success(request, "Entrada salva.")
+    return redirect(reverse("colecao", args=[e.colecao_id]) + f"#entrada-{e.id}")
+
+
+@login_required
+@require_POST
+def mover_entrada(request, entrada_id):
+    passo = -1 if request.POST.get("direcao") == "subir" else 1
+    c = _404(colecoes.mover_entrada, request.user, entrada_id, passo)
+    return redirect(reverse("colecao", args=[c.id]) + f"#entrada-{entrada_id}")
+
+
+@login_required
+@require_POST
+def remover_entrada(request, entrada_id):
+    c = _404(colecoes.remover_entrada, request.user, entrada_id)
+    messages.success(request, "Removido da coleção (continua na sua lista).")
+    return redirect("colecao", c.id)
+
+
+def bibtex_colecao(request, colecao_id):
+    leitor = request.user if request.user.is_authenticated else None
+    c = _404(colecoes.colecao_visivel, leitor, colecao_id)
+    resposta = HttpResponse(colecoes.bibtex(c, leitor), content_type="text/plain; charset=utf-8")
+    resposta["Content-Disposition"] = f'attachment; filename="colecao-{c.id}.bib"'
+    return resposta

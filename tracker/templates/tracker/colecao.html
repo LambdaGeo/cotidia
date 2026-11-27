@@ -1,0 +1,75 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}{{ colecao.nome }} · Academic Tracker{% endblock %}
+{% block conteudo %}
+{% if eh_dono %}<p class="meta"><a href="{% url 'colecoes' %}">← Coleções</a></p>{% endif %}
+<h1>{{ colecao.nome }}</h1>
+<div class="linha" style="margin-bottom:.75rem">
+  <span class="pilula">{{ colecao.get_tipo_display }}</span>
+  {% if not colecao.publica %}<span class="meta">🔒 privada</span>{% endif %}
+  {% if not eh_dono %}<span class="meta">por <a href="{% url 'perfil' colecao.usuario.username %}">@{{ colecao.usuario.username }}</a></span>{% endif %}
+  <span style="margin-left:auto" class="linha">
+    {% if colecao.eh_projeto %}<a href="{% url 'bibtex' colecao.id %}">Exportar BibTeX</a>{% endif %}
+    {% if eh_dono %}<a href="{% url 'editar_colecao' colecao.id %}">editar</a>{% endif %}
+  </span>
+</div>
+{% if colecao.descricao %}<p>{{ colecao.descricao|linebreaksbr }}</p>{% endif %}
+
+{% if colecao.tipo == "trilha" and progresso.total %}
+  <div class="barra"><span style="width:{{ progresso.percentual }}%"></span></div>
+  <p class="meta">{{ progresso.concluidos }} de {{ progresso.total }} concluídos ({{ progresso.percentual }}%)</p>
+{% endif %}
+
+{% for e, form in linhas %}
+  <article class="cartao entrada{% if colecao.eh_projeto %} sem-num{% endif %}" id="entrada-{{ e.id }}">
+    {% if not colecao.eh_projeto %}<div class="num">{{ forloop.counter }}</div>{% endif %}
+    <div>
+      <h3 style="font-size:1.02rem;margin:0 0 .2rem"><a href="{% url 'item' e.registro.item.id %}">{{ e.registro.item.titulo }}</a></h3>
+      <div class="meta">{{ e.registro.item.get_tipo_display }}{% if e.registro.item.autores %} · {{ e.registro.item.autores|truncatechars:80 }}{% endif %}{% if e.registro.item.ano %} · {{ e.registro.item.ano }}{% endif %}</div>
+      <div class="linha">
+        <span class="pilula status-{{ e.registro.status }}">{{ e.registro.get_status_display }}</span>
+        {% if colecao.eh_projeto %}<span class="pilula sit-{{ e.situacao }}">{{ e.get_situacao_display }}</span>{% endif %}
+        {% if eh_dono and not e.registro.publico %}<span class="meta">🔒</span>{% endif %}
+      </div>
+      {% if e.nota %}<p class="contexto">{{ e.nota }}</p>{% endif %}
+      {% if eh_dono %}
+        <details style="margin-top:.5rem">
+          <summary class="meta" style="cursor:pointer">editar nota{% if colecao.eh_projeto %} e situação{% endif %}</summary>
+          <form class="campos" method="post" action="{% url 'editar_entrada' e.id %}" style="margin-top:.5rem">
+            {% csrf_token %}
+            {% if colecao.eh_projeto %}<p>{{ form.situacao.label_tag }}{{ form.situacao }}</p>{% else %}<input type="hidden" name="{{ form.situacao.html_name }}" value="{{ e.situacao }}">{% endif %}
+            <p>{{ form.nota.label_tag }}{{ form.nota }}</p>
+            <button class="secundario" type="submit">Salvar</button>
+          </form>
+        </details>
+        <div class="acoes">
+          {% if colecao.tipo == "trilha" %}
+            {% if not forloop.first %}<form method="post" action="{% url 'mover_entrada' e.id %}">{% csrf_token %}<input type="hidden" name="direcao" value="subir"><button class="link" title="Subir">↑ subir</button></form>{% endif %}
+            {% if not forloop.last %}<form method="post" action="{% url 'mover_entrada' e.id %}">{% csrf_token %}<input type="hidden" name="direcao" value="descer"><button class="link" title="Descer">↓ descer</button></form>{% endif %}
+          {% endif %}
+          <a href="{% url 'editar_registro' e.registro.id %}">meu registro</a>
+          <form method="post" action="{% url 'remover_entrada' e.id %}" style="margin-left:auto">{% csrf_token %}<button class="link" style="color:var(--erro)">tirar da coleção</button></form>
+        </div>
+      {% endif %}
+    </div>
+  </article>
+{% empty %}
+  <p class="vazio">{% if eh_dono %}Coleção vazia. Adicione itens da sua lista abaixo.{% else %}Nenhum item público nesta coleção.{% endif %}</p>
+{% endfor %}
+
+{% if eh_dono %}
+  <div class="cartao">
+    <strong>Adicionar da minha lista</strong>
+    {% if disponiveis %}
+      <form class="campos inline" method="post" action="{% url 'adicionar_a_colecao' colecao.id %}" style="margin-top:.5rem">
+        {% csrf_token %}
+        <select name="registro_id" aria-label="Item">
+          {% for r in disponiveis %}<option value="{{ r.id }}">{{ r.item.titulo|truncatechars:70 }}</option>{% endfor %}
+        </select>
+        <button type="submit">Adicionar</button>
+      </form>
+    {% else %}
+      <p class="meta">Todos os seus itens já estão aqui. <a href="{% url 'meus_itens' %}">Adicione novos em Meus itens.</a></p>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}
