@@ -16,10 +16,12 @@ jobs:
       - name: Instalar
         run: pip install -e ".[dev]"
       - name: Lint (ruff)
-        run: ruff check src tests
+        run: ruff check .
+      - name: Migrações em dia
+        run: python manage.py makemigrations --check --dry-run
       - name: Testes (pytest)
         run: pytest -q
       - name: Análise de segurança (bandit)
-        run: bandit -q -r src
+        run: bandit -q -r config tracker -x tracker/migrations
       - name: Dependências vulneráveis (pip-audit)
         run: pip-audit

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Academic Tracker{% endblock %}</title>
+  <style>
+    :root {
+      --tinta: #1d232b; --suave: #5d6875; --linha: #dde2e8; --fundo: #f7f8fa; --cartao: #fff;
+      --acento: #1f5fa8; --acento-claro: #e7f0fa; --ok: #1d7a46; --erro: #b3261e;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--tinta); background: var(--fundo); }
+    a { color: var(--acento); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header.topo { background: var(--cartao); border-bottom: 1px solid var(--linha); }
+    header.topo .dentro { max-width: 52rem; margin: 0 auto; padding: .75rem 1rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+    .marca { font-weight: 700; color: var(--tinta); margin-right: auto; }
+    nav { display: flex; gap: .9rem; align-items: center; flex-wrap: wrap; font-size: .95rem; }
+    nav form { margin: 0; }
+    main { max-width: 52rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+    h1 { font-size: 1.5rem; margin: .25rem 0 1rem; }
+    h2 { font-size: 1.1rem; margin: 1.75rem 0 .5rem; }
+    .cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: 1rem 1.1rem; margin-bottom: .75rem; }
+    .registro h3 { font-size: 1.02rem; margin: 0 0 .2rem; }
+    .meta { color: var(--suave); font-size: .88rem; }
+    .linha { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-top: .45rem; }
+    .pilula { font-size: .78rem; padding: .05rem .55rem; border-radius: 999px; border: 1px solid var(--linha); color: var(--suave); background: var(--fundo); }
+    .pilula.status-estudando { background: var(--acento-claro); border-color: #bcd3ee; color: var(--acento); }
+    .pilula.status-concluido { background: #e6f4ec; border-color: #b9dcc7; color: var(--ok); }
+    .estrelas { color: #b8860b; letter-spacing: .05em; font-size: .9rem; }
+    .notas { white-space: pre-wrap; margin: .5rem 0 0; padding-left: .75rem; border-left: 3px solid var(--linha); color: #36404b; font-size: .95rem; }
+    .abas { display: flex; gap: .35rem; flex-wrap: wrap; margin: .5rem 0 1rem; }
+    .abas a { padding: .3rem .75rem; border-radius: 999px; border: 1px solid var(--linha); background: var(--cartao); color: var(--tinta); font-size: .9rem; }
+    .abas a.ativa { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+    form.campos p { margin: 0 0 .75rem; }
+    label { display: block; font-size: .88rem; font-weight: 600; margin-bottom: .2rem; }
+    input[type=text], input[type=password], input[type=search], select, textarea {
+      width: 100%; font: inherit; padding: .5rem .6rem; border: 1px solid #c5ccd5; border-radius: 7px; background: #fff;
+    }
+    textarea { resize: vertical; }
+    .helptext, .ajuda { display: block; color: var(--suave); font-size: .8rem; margin-top: .15rem; }
+    .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem; }
+    button, .botao { font: inherit; padding: .5rem 1rem; border-radius: 7px; border: 1px solid var(--acento); background: var(--acento); color: #fff; cursor: pointer; }
+    button.secundario { background: #fff; color: var(--acento); }
+    button.perigo { background: #fff; color: var(--erro); border-color: #e3b6b2; }
+    button.link { background: none; border: 0; padding: 0; color: var(--acento); }
+    .mensagens { list-style: none; padding: 0; margin: 0 0 1rem; }
+    .mensagens li { padding: .6rem .9rem; border-radius: 8px; margin-bottom: .4rem; background: var(--acento-claro); }
+    .mensagens li.success { background: #e6f4ec; }
+    .mensagens li.error { background: #fbe9e7; color: var(--erro); }
+    ul.errorlist { color: var(--erro); padding-left: 1rem; margin: .2rem 0; font-size: .88rem; }
+    .vazio { color: var(--suave); text-align: center; padding: 2rem 1rem; }
+    details.adicionar summary { cursor: pointer; font-weight: 600; color: var(--acento); }
+    details.adicionar[open] summary { margin-bottom: .75rem; }
+    code.token { display: block; padding: .75rem; background: #fffbe6; border: 1px solid #f0dc8c; border-radius: 8px; word-break: break-all; font-size: .9rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    th, td { text-align: left; padding: .45rem .3rem; border-bottom: 1px solid var(--linha); }
+    .filtros { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .filtros input, .filtros select { width: auto; flex: 1 1 10rem; }
+  </style>
+</head>
+<body>
+  <header class="topo"><div class="dentro">
+    <a class="marca" href="{% url 'inicio' %}">Academic Tracker</a>
+    <nav>
+      {% if user.is_authenticated %}
+        <a href="{% url 'meus_itens' %}">Meus itens</a>
+        <a href="{% url 'feed' %}">Feed</a>
+        <a href="{% url 'perfil' user.username %}">Meu perfil</a>
+        <a href="{% url 'tokens' %}">Conectar IA</a>
+        <form method="post" action="{% url 'sair' %}">{% csrf_token %}<button class="link">Sair</button></form>
+      {% else %}
+        <a href="{% url 'entrar' %}">Entrar</a>
+        <a href="{% url 'cadastro' %}">Criar conta</a>
+      {% endif %}
+    </nav>
+  </div></header>
+  <main>
+    {% if messages %}
+      <ul class="mensagens">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% block conteudo %}{% endblock %}
+  </main>
+</body>
+</html>

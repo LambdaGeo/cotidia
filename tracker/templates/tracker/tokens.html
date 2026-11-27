@@ -1,0 +1,43 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}Conectar IA · Academic Tracker{% endblock %}
+{% block conteudo %}
+<h1>Conectar um assistente de IA</h1>
+<p>Com um token pessoal, um assistente compatível com MCP (Claude, ChatGPT, Copilot…) pode adicionar itens, atualizar registros e consultar sua lista por você.</p>
+
+{% if novo %}
+<div class="cartao">
+  <p><strong>Copie o token agora.</strong> Ele não será mostrado de novo.</p>
+  <code class="token">{{ novo }}</code>
+  <p class="meta" style="margin-top:.75rem">No Claude Code:</p>
+  <code class="token">claude mcp add --transport http academic-tracker {{ url_mcp }} --header "Authorization: Bearer {{ novo }}"</code>
+</div>
+{% endif %}
+
+<form class="cartao campos" method="post">
+  {% csrf_token %}
+  <p>{{ form.nome.label_tag }}{{ form.nome }}<span class="ajuda">{{ form.nome.help_text }}</span></p>
+  <button type="submit">Gerar token</button>
+</form>
+
+<h2>Seus tokens</h2>
+{% if tokens %}
+<table>
+  <thead><tr><th>Nome</th><th>Criado</th><th>Último uso</th><th></th></tr></thead>
+  <tbody>
+  {% for t in tokens %}
+    <tr>
+      <td>{{ t.nome }}</td>
+      <td>{{ t.criado_em|date:"d/m/Y" }}</td>
+      <td>{% if t.usado_em %}{{ t.usado_em|date:"d/m/Y H:i" }}{% else %}nunca{% endif %}</td>
+      <td>
+        {% if t.revogado %}<span class="meta">revogado</span>
+        {% else %}
+          <form method="post" action="{% url 'revogar_token' t.id %}">{% csrf_token %}<button class="perigo">Revogar</button></form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="meta">Nenhum token ainda.</p>{% endif %}
+{% endblock %}

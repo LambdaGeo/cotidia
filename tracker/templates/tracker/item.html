@@ -1,0 +1,34 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}{{ item.titulo }} · Academic Tracker{% endblock %}
+{% block conteudo %}
+<h1>{{ item.titulo }}</h1>
+<p class="meta">
+  {{ item.get_tipo_display }}{% if item.autores %} · {{ item.autores }}{% endif %}{% if item.ano %} · {{ item.ano }}{% endif %}
+  {% if item.doi %} · DOI {{ item.doi }}{% endif %}
+  {% if item.url %} · <a href="{{ item.url }}" rel="noopener nofollow" target="_blank">abrir</a>{% endif %}
+</p>
+<p>
+  {% if avaliacoes.media is not None %}
+    <span class="estrelas">★</span> {{ avaliacoes.media }} de 5 em {{ avaliacoes.total }} avaliaç{{ avaliacoes.total|pluralize:"ão,ões" }} pública{{ avaliacoes.total|pluralize }}
+  {% else %}<span class="meta">Ainda sem avaliações públicas.</span>{% endif %}
+</p>
+{% if meu %}
+  <p><a class="botao" href="{% url 'editar_registro' meu.id %}">Meu registro: {{ meu.get_status_display }}</a></p>
+{% elif user.is_authenticated %}
+  <form method="post" action="{% url 'adicionar' %}">
+    {% csrf_token %}
+    <input type="hidden" name="doi_ou_url" value="{% if item.doi %}{{ item.doi }}{% else %}{{ item.url }}{% endif %}">
+    <input type="hidden" name="titulo" value="{{ item.titulo }}">
+    <input type="hidden" name="status" value="quero_estudar">
+    <input type="hidden" name="visibilidade" value="privado">
+    <button type="submit">Quero estudar</button>
+  </form>
+{% endif %}
+
+<h2>Quem registrou publicamente</h2>
+{% for r in publicos %}
+  {% include "tracker/_registro.html" with r=r mostrar_dono=True %}
+{% empty %}
+  <p class="meta">Ninguém ainda.</p>
+{% endfor %}
+{% endblock %}

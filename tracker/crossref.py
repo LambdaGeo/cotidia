@@ -22,8 +22,8 @@ class Metadados:
     titulo: str
     autores: str
     ano: int | None
-    tipo: TipoItem
-    url: str | None
+    tipo: str
+    url: str
 
 
 class BuscaMetadados(Protocol):
@@ -42,7 +42,11 @@ def normalizar_doi(texto: str) -> str | None:
 def buscar_no_crossref(doi: str) -> Metadados | None:
     """Nunca levanta exceção: se o Crossref falhar, o item é salvo com os dados informados."""
     try:
-        r = httpx.get(f"https://api.crossref.org/works/{doi}", timeout=5.0)
+        r = httpx.get(
+            f"https://api.crossref.org/works/{doi}",
+            timeout=5.0,
+            headers={"User-Agent": "AcademicTracker/0.2 (https://github.com/lambdageo-edu)"},
+        )
         r.raise_for_status()
         m = r.json()["message"]
     except (httpx.HTTPError, KeyError, ValueError):
@@ -56,5 +60,9 @@ def buscar_no_crossref(doi: str) -> Metadados | None:
         autores=autores,
         ano=partes[0][0] if partes and partes[0] else None,
         tipo=_TIPOS.get(m.get("type", ""), TipoItem.OUTRO),
-        url=m.get("URL"),
+        url=m.get("URL") or f"https://doi.org/{doi}",
     )
+
+
+# Ponto único de troca: os testes substituem esta função para não acessar a rede.
+buscar_metadados: BuscaMetadados = buscar_no_crossref

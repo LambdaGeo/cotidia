@@ -1,0 +1,70 @@
+"""Fluxo de uso pelas páginas."""
+
+from conftest import DOI_TOMLIN, SENHA
+from django.urls import reverse
+
+from tracker.models import Registro, TokenPessoal
+
+
+def test_cadastro_e_login(client, db):
+    r = client.post(
+        reverse("cadastro"),
+        {"username": "sergio", "first_name": "Sérgio", "password1": SENHA, "password2": SENHA},
+    )
+    assert r.status_code == 302
+    assert client.get(reverse("meus_itens")).status_code == 200
+
+
+def test_adicionar_editar_e_remover(client, logado):
+    ana = logado("ana")
+    r = client.post(
+        reverse("adicionar"),
+        {"doi_ou_url": DOI_TOMLIN, "status": "estudando", "visibilidade": "privado",
+         "topicos": "GIS, map algebra"},
+    )
+    reg = Registro.objects.get(usuario=ana)
+    assert r.url == reverse("editar_registro", args=[reg.id])
+
+    client.post(
+        reverse("editar_registro", args=[reg.id]),
+        {"status": "concluido", "avaliacao": "5", "visibilidade": "publico",
+         "notas": "operadores focais", "topicos_texto": "gis"},
+    )
+    reg.refresh_from_db()
+    assert (reg.status, reg.avaliacao, reg.visibilidade) == ("concluido", 5, "publico")
+    assert [t.nome for t in reg.topicos.all()] == ["gis"]
+
+    pagina = client.get(reverse("meus_itens") + "?status=concluido").content.decode()
+    assert "Geographic Information Systems" in pagina
+
+    client.post(reverse("remover_registro", args=[reg.id]))
+    assert not Registro.objects.filter(id=reg.id).exists()
+
+
+def test_limpar_avaliacao(client, logado):
+    ana = logado("ana")
+    client.post(reverse("adicionar"), {"doi_ou_url": DOI_TOMLIN, "status": "estudando",
+                                       "visibilidade": "privado"})
+    reg = Registro.objects.get(usuario=ana)
+    dados = {"status": "estudando", "visibilidade": "privado", "notas": "", "topicos_texto": ""}
+    client.post(reverse("editar_registro", args=[reg.id]), {**dados, "avaliacao": "3"})
+    client.post(reverse("editar_registro", args=[reg.id]), {**dados, "avaliacao": ""})
+    reg.refresh_from_db()
+    assert reg.avaliacao is None
+
+
+def test_seguir_pelo_perfil(client, logado, criar_usuario):
+    criar_usuario("ana")
+    bia = logado("bia")
+    client.post(reverse("seguir", args=["ana"]))
+    assert bia.seguindo.count() == 1
+    client.post(reverse("seguir", args=["ana"]), {"acao": "deixar"})
+    assert bia.seguindo.count() == 0
+
+
+def test_token_aparece_uma_vez(client, logado):
+    logado("ana")
+    html = client.post(reverse("tokens"), {"nome": "claude"}).content.decode()
+    assert "at_" in html
+    assert TokenPessoal.objects.count() == 1
+    assert "at_" not in client.get(reverse("tokens")).content.decode()

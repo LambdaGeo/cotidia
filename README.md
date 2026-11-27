@@ -2,51 +2,48 @@
 
 Organize o que você estuda (artigos, livros, cursos, vídeos) e compartilhe com quem estuda com você. É um Goodreads para estudos acadêmicos: estrutura pronta, em vez de uma página em branco, e uma camada social.
 
-Versão 0.1 (MVP). A especificação está no documento "Academic Tracker — Especificação do MVP".
+Versão 0.2: Django, com páginas web, admin e servidor MCP.
 
-## Três interfaces, uma camada de regras
+## O que tem
 
-| Interface | Endereço | Para quem |
+| Interface | Endereço | Para quê |
 |---|---|---|
-| API REST | `/api` (documentação em `/docs`) | clientes HTTP, testes, um futuro frontend |
-| Servidor MCP | `/mcp/` | assistentes de IA (Claude, ChatGPT, Copilot…) |
-| Páginas públicas | `/u/{username}` | qualquer visitante, só leitura |
+| Meus itens | `/meus/` | adicionar por DOI ou link, filtrar por status, tópico ou texto |
+| Editar registro | `/meus/<id>/` | status, avaliação (0–5), notas, tópicos, visibilidade |
+| Feed | `/feed/` | registros públicos de quem você segue |
+| Perfil público | `/u/<username>/` | o que alguém estuda e já concluiu; seguir |
+| Item | `/item/<id>/` | média das avaliações públicas e quem registrou |
+| Conectar IA | `/tokens/` | gerar e revogar tokens pessoais para o MCP |
+| Admin | `/admin/` | ver e corrigir qualquer dado (só superusuário) |
+| Servidor MCP | `/mcp/` | as mesmas operações para assistentes de IA |
 
-Todas chamam `servicos.py`, onde ficam as regras de negócio **e a autorização**. Nenhuma interface consegue contornar uma regra que outra respeita.
+Registros são **privados por padrão**. Só os marcados como públicos aparecem no perfil, no feed, na página do item e na média de avaliações.
 
 ## Rodar
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-export AT_CHAVE_SECRETA="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
-uvicorn academic_tracker.main:app_padrao --factory --reload
+python manage.py migrate
+python manage.py createsuperuser        # sua conta (também dá acesso ao /admin/)
+uvicorn config.asgi:application --reload
 ```
+
+Abra http://localhost:8000. O banco é um arquivo SQLite (`academic_tracker.db`), sem servidor de banco para instalar.
+
+`python manage.py runserver` também funciona, mas só serve as páginas web, sem o MCP.
 
 | Variável | Padrão | Uso |
 |---|---|---|
-| `AT_CHAVE_SECRETA` | chave de desenvolvimento (com aviso) | assina os JWT |
-| `AT_DATABASE_URL` | `sqlite:///academic_tracker.db` | banco |
-| `AT_MINUTOS_TOKEN` | `60` | validade do JWT |
-| `AT_HOSTS_PERMITIDOS` | `127.0.0.1:*,localhost:*` | hosts aceitos pelo MCP; em produção, o domínio real |
-
-## Primeiros passos
-
-```bash
-# cadastro e login
-curl -X POST localhost:8000/api/auth/cadastro -H 'Content-Type: application/json' \
-  -d '{"username":"sergio","nome":"Sérgio","senha":"uma-senha-boa"}'
-TOKEN=$(curl -s -X POST localhost:8000/api/auth/login -H 'Content-Type: application/json' \
-  -d '{"username":"sergio","senha":"uma-senha-boa"}' | python -c 'import sys,json; print(json.load(sys.stdin)["access_token"])')
-
-# token pessoal para o MCP (aparece uma única vez)
-curl -X POST localhost:8000/api/me/tokens -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' -d '{"nome":"claude"}'
-```
+| `AT_DEBUG` | `1` | `0` em produção (liga cookies seguros e exige chave) |
+| `AT_CHAVE_SECRETA` | chave de desenvolvimento | `SECRET_KEY` do Django; obrigatória com `AT_DEBUG=0` |
+| `AT_HOSTS` | `127.0.0.1,localhost` | hosts aceitos (Django e MCP) |
+| `AT_ORIGENS_CONFIAVEIS` | vazio | origens para CSRF, ex. `https://tracker.exemplo.org` |
+| `AT_BANCO` | `academic_tracker.db` | caminho do arquivo SQLite |
 
 ## Conectar um assistente de IA
 
-O servidor MCP usa transporte HTTP e autentica pelo cabeçalho `Authorization: Bearer at_...`. No Claude Code:
+Em **Conectar IA** (`/tokens/`), gere um token. A página mostra o comando pronto para o Claude Code:
 
 ```bash
 claude mcp add --transport http academic-tracker http://localhost:8000/mcp/ \
@@ -60,25 +57,26 @@ Ferramentas: `adicionar_item`, `atualizar_registro`, `listar_meus_itens`, `busca
 ## Estrutura
 
 ```
-src/academic_tracker/
-  models.py        tabelas (Item = catálogo; Registro = relação pessoal com o item)
-  servicos.py      regras de negócio e autorização
-  api.py           rotas REST (só traduzem HTTP <-> serviços)
+config/            settings, urls, asgi (Django em /, MCP em /mcp/)
+tracker/
+  models.py        Item = catálogo compartilhado; Registro = sua relação com o item
+  servicos.py      regras de negócio e autorização (páginas e MCP passam por aqui)
+  views.py         páginas (só traduzem HTTP <-> serviços)
   servidor_mcp.py  ferramentas MCP (só traduzem MCP <-> serviços)
-  web.py           páginas públicas (Jinja2, autoescape)
-  seguranca.py     senha (Argon2), JWT, tokens pessoais
   crossref.py      metadados por DOI
-  main.py          monta tudo
-tests/             pytest; test_privacidade.py guarda a regra principal
+  admin.py         configuração do /admin/
+  templates/       HTML
+tests/             pytest-django; test_privacidade.py guarda a regra principal
 ```
 
 ## Qualidade e segurança
 
 ```bash
-ruff check src tests     # lint
-pytest -q                # testes
-bandit -q -r src         # análise estática de segurança
-pip-audit                # dependências vulneráveis
+ruff check .                                   # lint (inclui regras de segurança)
+python manage.py makemigrations --check        # migrações em dia
+pytest -q                                      # testes
+bandit -q -r config tracker -x tracker/migrations
+pip-audit                                      # dependências vulneráveis
 ```
 
 O mesmo roda no GitHub Actions (`.github/workflows/ci.yml`) a cada push.

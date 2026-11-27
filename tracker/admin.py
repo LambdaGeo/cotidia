@@ -1,0 +1,35 @@
+from django.contrib import admin
+
+from .models import Item, Registro, Seguir, TokenPessoal, Topico
+
+
+@admin.register(Item)
+class ItemAdmin(admin.ModelAdmin):
+    list_display = ["titulo", "tipo", "autores", "ano", "doi"]
+    list_filter = ["tipo"]
+    search_fields = ["titulo", "autores", "doi"]
+
+
+@admin.register(Registro)
+class RegistroAdmin(admin.ModelAdmin):
+    list_display = ["item", "usuario", "status", "avaliacao", "visibilidade", "atualizado_em"]
+    list_filter = ["status", "visibilidade", "topicos"]
+    search_fields = ["item__titulo", "usuario__username", "notas"]
+    autocomplete_fields = ["item"]
+    filter_horizontal = ["topicos"]
+
+
+@admin.register(Topico)
+class TopicoAdmin(admin.ModelAdmin):
+    search_fields = ["nome"]
+
+
+@admin.register(Seguir)
+class SeguirAdmin(admin.ModelAdmin):
+    list_display = ["seguidor", "seguido", "criado_em"]
+
+
+@admin.register(TokenPessoal)
+class TokenPessoalAdmin(admin.ModelAdmin):
+    list_display = ["usuario", "nome", "revogado", "criado_em", "usado_em"]
+    readonly_fields = ["token_hash"]

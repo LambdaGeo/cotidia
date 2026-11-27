@@ -1,0 +1,28 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}{{ registro.item.titulo }} · Academic Tracker{% endblock %}
+{% block conteudo %}
+<p class="meta"><a href="{% url 'meus_itens' %}">← Meus itens</a></p>
+<h1>{{ registro.item.titulo }}</h1>
+<p class="meta">
+  {{ registro.item.get_tipo_display }}{% if registro.item.autores %} · {{ registro.item.autores }}{% endif %}{% if registro.item.ano %} · {{ registro.item.ano }}{% endif %}
+  {% if registro.item.url %} · <a href="{{ registro.item.url }}" rel="noopener nofollow" target="_blank">abrir</a>{% endif %}
+</p>
+
+<form class="cartao campos" method="post">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="grade">
+    <p>{{ form.status.label_tag }}{{ form.status }}</p>
+    <p>{{ form.avaliacao.label_tag }}{{ form.avaliacao }}</p>
+    <p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}<span class="ajuda">Público aparece no seu perfil e no feed de quem te segue.</span></p>
+  </div>
+  <p>{{ form.topicos_texto.label_tag }}{{ form.topicos_texto }}</p>
+  <p>{{ form.notas.label_tag }}{{ form.notas }}{{ form.notas.errors }}</p>
+  <button type="submit">Salvar</button>
+</form>
+
+<form method="post" action="{% url 'remover_registro' registro.id %}">
+  {% csrf_token %}
+  <button class="perigo" type="submit">Remover da minha lista</button>
+</form>
+{% endblock %}

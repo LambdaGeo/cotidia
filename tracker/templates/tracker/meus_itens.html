@@ -1,0 +1,46 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}Meus itens · Academic Tracker{% endblock %}
+{% block conteudo %}
+<h1>Meus itens</h1>
+
+<details class="cartao adicionar" {% if total == 0 %}open{% endif %}>
+  <summary>+ Adicionar item</summary>
+  <form class="campos" method="post" action="{% url 'adicionar' %}">
+    {% csrf_token %}
+    <p>{{ form.doi_ou_url.label_tag }}{{ form.doi_ou_url }}</p>
+    <p>{{ form.titulo.label_tag }}{{ form.titulo }}<span class="ajuda">{{ form.titulo.help_text }}</span></p>
+    <div class="grade">
+      <p>{{ form.tipo.label_tag }}{{ form.tipo }}</p>
+      <p>{{ form.status.label_tag }}{{ form.status }}</p>
+      <p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}</p>
+    </div>
+    <p>{{ form.topicos.label_tag }}{{ form.topicos }}</p>
+    <button type="submit">Adicionar</button>
+  </form>
+</details>
+
+<nav class="abas" aria-label="Filtrar por status">
+  <a href="?" class="{% if not status_atual %}ativa{% endif %}">Todos ({{ total }})</a>
+  {% for valor, rotulo, n in abas %}
+    <a href="?status={{ valor }}" class="{% if status_atual == valor %}ativa{% endif %}">{{ rotulo }} ({{ n }})</a>
+  {% endfor %}
+</nav>
+
+<form class="filtros" method="get">
+  {% if status_atual %}<input type="hidden" name="status" value="{{ status_atual }}">{% endif %}
+  <input type="search" name="q" value="{{ texto }}" placeholder="Buscar por título ou autor" aria-label="Buscar">
+  <select name="topico" aria-label="Tópico">
+    <option value="">todos os tópicos</option>
+    {% for t in topicos %}<option value="{{ t.nome }}" {% if t.nome == topico_atual %}selected{% endif %}>{{ t.nome }}</option>{% endfor %}
+  </select>
+  <button class="secundario" type="submit">Filtrar</button>
+</form>
+
+<div style="margin-top:1rem">
+{% for r in registros %}
+  {% include "tracker/_registro.html" with r=r editavel=True %}
+{% empty %}
+  <p class="vazio">{% if total %}Nada com esses filtros.{% else %}Sua lista está vazia. Comece adicionando um DOI ou link acima.{% endif %}</p>
+{% endfor %}
+</div>
+{% endblock %}

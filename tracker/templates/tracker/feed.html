@@ -1,0 +1,11 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}Feed · Academic Tracker{% endblock %}
+{% block conteudo %}
+<h1>Feed</h1>
+<p class="meta">O que as pessoas que você segue registraram como público.</p>
+{% for r in registros %}
+  {% include "tracker/_registro.html" with r=r mostrar_dono=True %}
+{% empty %}
+  <p class="vazio">Nada por aqui ainda. Siga alguém pelo perfil (<code>/u/username</code>).</p>
+{% endfor %}
+{% endblock %}

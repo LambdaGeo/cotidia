@@ -1,0 +1,24 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}{{ perfil.usuario.get_full_name|default:perfil.usuario.username }} · Academic Tracker{% endblock %}
+{% block conteudo %}
+<h1>{{ perfil.usuario.get_full_name|default:perfil.usuario.username }}</h1>
+<div class="linha" style="margin-bottom:1rem">
+  <span class="meta">@{{ perfil.usuario.username }} · {{ perfil.seguidores }} seguidor{{ perfil.seguidores|pluralize:"es" }} · seguindo {{ perfil.seguindo }}</span>
+  {% if user.is_authenticated and not eh_eu %}
+    <form method="post" action="{% url 'seguir' perfil.usuario.username %}" style="margin-left:auto">
+      {% csrf_token %}
+      {% if sigo %}<input type="hidden" name="acao" value="deixar"><button class="secundario">Deixar de seguir</button>
+      {% else %}<button>Seguir</button>{% endif %}
+    </form>
+  {% endif %}
+</div>
+{% if eh_eu %}<p class="meta">É assim que os outros veem seu perfil: só registros públicos aparecem.</p>{% endif %}
+
+{% for rotulo, registros in grupos %}
+  {% if registros %}
+    <h2>{{ rotulo }} ({{ registros|length }})</h2>
+    {% for r in registros %}{% include "tracker/_registro.html" with r=r %}{% endfor %}
+  {% endif %}
+{% empty %}{% endfor %}
+{% if not perfil.registros %}<p class="vazio">Nenhum registro público ainda.</p>{% endif %}
+{% endblock %}
