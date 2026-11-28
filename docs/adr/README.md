@@ -24,6 +24,6 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0016 | [Docker: imagem única, SQLite em volume e recusa de chave fraca](0016-docker-imagem-unica.md) | Aceita |
 | 0017 | [Boas-vindas pulável e cartão de primeiros passos](0017-boas-vindas-e-primeiros-passos.md) | Aceita |
 | 0018 | [Exportação e importação em JSON versionado, mesclando sem duplicar](0018-exportacao-importacao-json.md) | Aceita |
-| 0019 | [Exportação em Markdown portátil (GitHub, MkDocs e Obsidian)](0019-exportacao-markdown-portavel.md) | Proposta |
+| 0019 | [Exportação em Markdown portátil (GitHub, MkDocs e Obsidian)](0019-exportacao-markdown-portavel.md) | Aceita |
 | 0020 | [Markdown nas notas, renderizado e sanitizado no servidor](0020-markdown-nas-notas.md) | Aceita (implementada em 2026-11-28) |
 | 0021 | [Autores e veículos como tabelas compartilhadas](0021-autores-e-veiculos.md) | Aceita |

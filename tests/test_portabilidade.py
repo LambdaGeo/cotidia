@@ -136,8 +136,8 @@ def test_nao_json():
 def test_fluxo_web(client, dados_da_ana, criar_usuario):
     ana, _ = dados_da_ana
     client.force_login(ana)
-    resposta = client.get(reverse("exportar"))
-    assert resposta["Content-Disposition"].startswith('attachment; filename="academic-tracker-ana')
+    resposta = client.get(reverse("exportar") + "?escopo=tudo&formato=json")
+    assert 'filename="academic-tracker-ana' in resposta["Content-Disposition"]
     conteudo = resposta.content
     caio = criar_usuario("caio")
     client.force_login(caio)
@@ -152,3 +152,35 @@ def test_fluxo_web(client, dados_da_ana, criar_usuario):
 
 def test_exportar_exige_login(client, db):
     assert client.get(reverse("exportar")).status_code == 302
+
+
+def test_exportar_so_colecoes_escolhidas(dados_da_ana, criar_usuario):
+    ana, _ = dados_da_ana
+    solto, _ = servicos.adicionar(ana, "", titulo="Fora de coleção")
+    outra = colecoes.criar_colecao(ana, "Outra", "trilha")
+    colecoes.adicionar_a_colecao(ana, outra.id, solto.id)
+    mestrado = Colecao.objects.get(usuario=ana, nome="Mestrado")
+    dados = portabilidade.exportar(ana, [mestrado.id])
+    assert [c["nome"] for c in dados["colecoes"]] == ["Mestrado"]
+    assert {i["titulo"] for i in dados["itens"]} == {"Map Algebra", "RDF"}
+    assert len(dados["sessoes"]) == 1
+    assert dados["perfil"] is None and dados["meta"] is None and dados["seguindo"] == []
+    caio = criar_usuario("caio")
+    assert portabilidade.importar(caio, dados).colecoes_novas == 1  # o arquivo parcial importa
+
+
+def test_pagina_de_exportacao(client, dados_da_ana):
+    ana, _ = dados_da_ana
+    client.force_login(ana)
+    assert "Mestrado" in client.get(reverse("exportar")).content.decode()
+    r = client.get(reverse("exportar") + "?escopo=colecoes&formato=md")
+    assert r.status_code == 302  # nenhuma coleção marcada
+
+
+def test_nao_exporta_colecao_de_outra_pessoa(client, dados_da_ana, criar_usuario):
+    ana, _ = dados_da_ana
+    caio = criar_usuario("caio")
+    alheia = colecoes.criar_colecao(caio, "Segredo do Caio", "trilha")
+    client.force_login(ana)
+    r = client.get(reverse("exportar") + f"?escopo=colecoes&formato=json&colecao={alheia.id}")
+    assert r.status_code == 302

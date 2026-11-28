@@ -9,10 +9,10 @@ from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.http import content_disposition_header, url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from . import catalogo, colecoes, estudo, portabilidade, servicos
+from . import catalogo, colecoes, estudo, exportar_md, portabilidade, servicos
 from .forms import (
     SUGESTOES_INTERESSES,
     AdicionarForm,
@@ -705,13 +705,47 @@ def pagina_veiculo(request, veiculo_id):
 # --- Exportação e importação (ADR 0018) --------------------------------------
 
 
+def _baixar(conteudo, nome: str, tipo: str) -> HttpResponse:
+    resposta = HttpResponse(conteudo, content_type=tipo)
+    # filename* (RFC 6266) preserva acentos: "Web Semântica.md" não vira "Web .md".
+    resposta["Content-Disposition"] = content_disposition_header(True, nome)
+    return resposta
+
+
 @login_required
 def exportar(request):
-    nome = f"academic-tracker-{request.user.username}-{timezone.localdate():%Y-%m-%d}.json"
-    resposta = HttpResponse(portabilidade.exportar_texto(request.user),
-                            content_type="application/json; charset=utf-8")
-    resposta["Content-Disposition"] = f'attachment; filename="{nome}"'
-    return resposta
+    """Sem parâmetros, mostra a página de escolha; com `formato`, baixa o arquivo."""
+    minhas = list(colecoes.minhas_colecoes(request.user).order_by("nome"))
+    formato = request.GET.get("formato")
+    if formato not in ("json", "md"):
+        return render(request, "tracker/exportar.html", {"colecoes": minhas})
+    tudo = request.GET.get("escopo", "tudo") == "tudo"
+    pedidas = set(request.GET.getlist("colecao"))
+    escolhidas = minhas if tudo else [c for c in minhas if str(c.id) in pedidas]
+    if formato == "md" or not tudo:
+        if not escolhidas:
+            messages.error(request, "Escolha pelo menos uma coleção.")
+            return redirect("exportar")
+    hoje = f"{timezone.localdate():%Y-%m-%d}"
+    if formato == "json":
+        ids = None if tudo else [c.id for c in escolhidas]
+        return _baixar(portabilidade.exportar_texto(request.user, ids),
+                       f"academic-tracker-{request.user.username}-{hoje}.json",
+                       "application/json; charset=utf-8")
+    if len(escolhidas) == 1:
+        c = escolhidas[0]
+        return _baixar(exportar_md.colecao_markdown(c, request.user),
+                       exportar_md.nome_de_arquivo(c.nome, set()),
+                       "text/markdown; charset=utf-8")
+    return _baixar(exportar_md.colecoes_zip(escolhidas, request.user),
+                   f"colecoes-{request.user.username}-{hoje}.zip", "application/zip")
+
+
+def markdown_colecao(request, colecao_id):
+    leitor = request.user if request.user.is_authenticated else None
+    c = _404(colecoes.colecao_visivel, leitor, colecao_id)
+    return _baixar(exportar_md.colecao_markdown(c, leitor),
+                   exportar_md.nome_de_arquivo(c.nome, set()), "text/markdown; charset=utf-8")
 
 
 _CHAVE_IMPORTACAO = "importacao_pendente"

@@ -8,6 +8,7 @@
   {% if not colecao.publica %}<span class="meta">🔒 privada</span>{% endif %}
   {% if not eh_dono %}<span class="meta">por <a href="{% url 'perfil' colecao.usuario.username %}">@{{ colecao.usuario.username }}</a></span>{% endif %}
   <span style="margin-left:auto" class="linha">
+    <a href="{% url 'markdown_colecao' colecao.id %}">Exportar Markdown</a>
     {% if colecao.eh_projeto %}<a href="{% url 'bibtex' colecao.id %}">Exportar BibTeX</a>{% endif %}
     {% if eh_dono %}<a href="{% url 'editar_colecao' colecao.id %}">editar</a>{% endif %}
   </span>

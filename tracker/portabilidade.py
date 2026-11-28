@@ -54,10 +54,18 @@ def _iso(valor):
     return valor.isoformat() if valor else None
 
 
-def exportar(usuario) -> dict:
-    """Tudo o que é da pessoa; nada de senha, tokens ou dados de outras pessoas."""
+def exportar(usuario, colecao_ids: list[int] | None = None) -> dict:
+    """Tudo o que é da pessoa; nada de senha, tokens ou dados de outras pessoas.
+    Com `colecao_ids`, só essas coleções e os itens (com notas e sessões) que estão nelas;
+    perfil, meta e quem a pessoa segue ficam de fora."""
+    minhas = Colecao.objects.filter(usuario=usuario)
+    if colecao_ids is not None:
+        minhas = minhas.filter(id__in=colecao_ids)
+    filtro = Registro.objects.filter(usuario=usuario)
+    if colecao_ids is not None:
+        filtro = filtro.filter(entradas__colecao__in=minhas).distinct()
     registros = list(
-        Registro.objects.filter(usuario=usuario)
+        filtro
         .select_related("item", "item__onde", "item__editora")
         .prefetch_related("topicos", "item__autorias__autor")
         .order_by("criado_em", "id")
@@ -78,7 +86,7 @@ def exportar(usuario) -> dict:
     perfil = perfil_de(usuario)
     meta = MetaEstudo.objects.filter(usuario=usuario).first()
     colecoes = []
-    for c in Colecao.objects.filter(usuario=usuario).order_by("criado_em", "id"):
+    for c in minhas.order_by("criado_em", "id"):
         entradas = c.entradas.select_related("secao", "registro").order_by("ordem", "id")
         colecoes.append({
             "nome": c.nome, "descricao": c.descricao, "tipo": c.tipo,
@@ -89,15 +97,17 @@ def exportar(usuario) -> dict:
                           "nota": e.nota, "situacao": e.situacao}
                          for e in entradas if e.registro.item_id in ref],
         })
+    completo = colecao_ids is None
     return {
         "formato": FORMATO, "versao": VERSAO, "exportado_em": timezone.now().isoformat(),
         "usuario": usuario.username,
+        "escopo": "tudo" if completo else "colecoes",
         "perfil": {"nome": usuario.get_full_name(), "bio": perfil.bio,
                    "interesses": perfil.interesses,
-                   "visibilidade_padrao": perfil.visibilidade_padrao},
-        "meta": {"tipo": meta.tipo, "valor": meta.valor} if meta else None,
+                   "visibilidade_padrao": perfil.visibilidade_padrao} if completo else None,
+        "meta": {"tipo": meta.tipo, "valor": meta.valor} if (meta and completo) else None,
         "seguindo": sorted(Seguir.objects.filter(seguidor=usuario)
-                           .values_list("seguido__username", flat=True)),
+                           .values_list("seguido__username", flat=True)) if completo else [],
         "itens": itens,
         "registros": [{
             "item": ref[r.item_id], "status": r.status, "avaliacao": r.avaliacao,
@@ -107,14 +117,14 @@ def exportar(usuario) -> dict:
         } for r in registros],
         "sessoes": [{"item": ref[s.registro.item_id], "data": s.data.isoformat(),
                      "minutos": s.minutos, "nota": s.nota}
-                    for s in Sessao.objects.filter(usuario=usuario)
+                    for s in Sessao.objects.filter(usuario=usuario, registro__in=registros)
                     .select_related("registro").order_by("data", "id")],
         "colecoes": colecoes,
     }
 
 
-def exportar_texto(usuario) -> str:
-    return json.dumps(exportar(usuario), ensure_ascii=False, indent=2)
+def exportar_texto(usuario, colecao_ids: list[int] | None = None) -> str:
+    return json.dumps(exportar(usuario, colecao_ids), ensure_ascii=False, indent=2)
 
 
 # --- Validação --------------------------------------------------------------

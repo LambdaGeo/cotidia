@@ -95,7 +95,8 @@ Um único processo serve as páginas e o MCP. O roteador Starlette entrega `/mcp
 | `normalizacao.py` | Chaves sem acento e sem caixa que identificam a mesma pessoa ou veículo |
 | `crossref.py` | Busca de metadados por DOI, inclusive periódico, editora, volume e páginas (substituível nos testes) |
 | `oembed.py` | Título e canal de vídeos do YouTube (substituível nos testes) |
-| `portabilidade.py` | Exportação e importação em JSON versionado, com validação e prévia |
+| `portabilidade.py` | Exportação (tudo ou coleções escolhidas) e importação em JSON versionado, com validação e prévia |
+| `exportar_md.py` | Coleções em Markdown portátil (GitHub, MkDocs, Obsidian) |
 | `markdown.py` | Notas em Markdown: renderização sanitizada e resumo em texto puro |
 | `views.py`, `urls.py`, `forms.py`, `templates/` | Interface web; só traduzem HTTP ↔ serviços |
 | `servidor_mcp.py` | Ferramentas MCP; só traduzem MCP ↔ serviços |

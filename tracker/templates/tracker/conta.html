@@ -2,8 +2,8 @@
 {% block titulo %}Conta · Academic Tracker
 <h2>Backup</h2>
 <div class="cartao">
-  <p>Baixe tudo o que é seu (itens, notas, coleções, sessões, meta e quem você segue) num arquivo JSON. Senha e tokens de IA não vão no arquivo.</p>
-  <p><a href="{% url 'exportar' %}">Exportar meus dados (JSON)</a></p>
+  <p>Baixe tudo o que é seu, ou só algumas coleções: em JSON, para guardar ou importar em outra conta, ou em Markdown, para ler no GitHub, MkDocs ou Obsidian.</p>
+  <p><a href="{% url 'exportar' %}">Exportar…</a></p>
 </div>
 <form class="cartao campos" method="post" action="{% url 'importar' %}" enctype="multipart/form-data">
   {% csrf_token %}
@@ -29,8 +29,8 @@
 
 <h2>Backup</h2>
 <div class="cartao">
-  <p>Baixe tudo o que é seu (itens, notas, coleções, sessões, meta e quem você segue) num arquivo JSON. Senha e tokens de IA não vão no arquivo.</p>
-  <p><a href="{% url 'exportar' %}">Exportar meus dados (JSON)</a></p>
+  <p>Baixe tudo o que é seu, ou só algumas coleções: em JSON, para guardar ou importar em outra conta, ou em Markdown, para ler no GitHub, MkDocs ou Obsidian.</p>
+  <p><a href="{% url 'exportar' %}">Exportar…</a></p>
 </div>
 <form class="cartao campos" method="post" action="{% url 'importar' %}" enctype="multipart/form-data">
   {% csrf_token %}

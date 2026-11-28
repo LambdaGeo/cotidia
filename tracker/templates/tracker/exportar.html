@@ -1,0 +1,36 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}Exportar · Academic Tracker{% endblock %}
+{% block conteudo %}
+<p class="meta"><a href="{% url 'conta' %}">← Conta</a></p>
+<h1>Exportar</h1>
+<form class="cartao campos" method="get" action="{% url 'exportar' %}" id="exportar">
+  <fieldset>
+    <legend>O quê</legend>
+    <p><label><input type="radio" name="escopo" value="tudo" checked> Tudo</label>
+      <span class="ajuda">Itens, notas, coleções, sessões, meta e quem você segue. Senha e tokens de IA não vão.</span></p>
+    <p><label><input type="radio" name="escopo" value="colecoes"> Só as coleções marcadas</label>
+      <span class="ajuda">Leva as coleções e os itens que estão nelas, com notas e sessões.</span></p>
+    {% if colecoes %}
+    <ul class="escolhas" id="lista-colecoes">
+      {% for c in colecoes %}
+      <li><label><input type="checkbox" name="colecao" value="{{ c.id }}"> {{ c.nome }} <span class="meta">· {{ c.get_tipo_display }} · {{ c.entradas.count }} itens</span></label></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="meta">Você ainda não tem coleções.</p>{% endif %}
+  </fieldset>
+  <fieldset>
+    <legend>Formato</legend>
+    <p><label><input type="radio" name="formato" value="json" checked> JSON</label>
+      <span class="ajuda">Para guardar ou importar (aqui ou em outra conta).</span></p>
+    <p><label><input type="radio" name="formato" value="md" id="formato-md"> Markdown</label>
+      <span class="ajuda">Para ler e publicar: GitHub, MkDocs, Obsidian. Trilha vira checklist; projeto, a lista de recursos com a situação. Uma coleção baixa um .md; várias (ou “tudo”), um .zip com um arquivo por coleção. Só exportação: para reimportar, use o JSON.</span></p>
+  </fieldset>
+  <button type="submit">Baixar</button>
+</form>
+<script>
+// Marcar uma coleção já escolhe "só as coleções marcadas".
+document.querySelectorAll('#exportar input[name=colecao]').forEach(cb => cb.addEventListener("change", () => {
+  if (cb.checked) document.querySelector('#exportar input[name=escopo][value=colecoes]').checked = true;
+}));
+</script>
+{% endblock %}
