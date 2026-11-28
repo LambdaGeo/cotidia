@@ -1,0 +1,28 @@
+# Registros de decisão de arquitetura (ADRs)
+
+Formato [MADR](https://adr.github.io/madr/). Como funciona: [0001](0001-registrar-decisoes-em-adrs.md). Visão geral do sistema: [arquitetura.md](../arquitetura.md).
+
+Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
+
+| Nº | Decisão | Status |
+|---|---|---|
+| 0001 | [Registrar decisões de arquitetura em ADRs](0001-registrar-decisoes-em-adrs.md) | Aceita |
+| 0002 | [Django com SQLite como base do sistema](0002-django-e-sqlite.md) | Aceita (substitui a v0.1 em FastAPI) |
+| 0003 | [Sem API REST no MVP; o MCP é a interface programática](0003-sem-api-rest-no-mvp.md) | Aceita |
+| 0004 | [Autorização centralizada na camada de serviços](0004-autorizacao-na-camada-de-servicos.md) | Aceita |
+| 0005 | [Responder 404, e não 403, a recursos privados de outra pessoa](0005-404-para-recursos-de-outros.md) | Aceita |
+| 0006 | [Catálogo compartilhado (Item) separado do registro pessoal (Registro)](0006-catalogo-compartilhado-e-registro-pessoal.md) | Aceita |
+| 0007 | [Privado por padrão, com visibilidade padrão configurável](0007-privado-por-padrao.md) | Aceita (ajustada em 2026-11-28) |
+| 0008 | [Servidor MCP via HTTP, autenticado por token pessoal](0008-mcp-com-token-pessoal.md) | Aceita |
+| 0009 | [Metadados pelo Crossref e itens só com título](0009-metadados-crossref-e-item-sem-link.md) | Aceita (item sem link em 2026-11-28) |
+| 0010 | [Coleções com dois tipos, seções e dados por entrada](0010-colecoes-trilhas-e-projetos.md) | Aceita (situações revistas em 0011) |
+| 0011 | [Projeto genérico, com situações Em avaliação, Em uso e Descartada](0011-projeto-generico.md) | Aceita (revê parte de 0010) |
+| 0012 | [Ofensiva conta semanas cumprindo uma meta semanal](0012-ofensiva-semanal.md) | Aceita |
+| 0013 | [Sessões de estudo, com cronômetro e lançamento manual](0013-sessoes-e-cronometro.md) | Aceita |
+| 0014 | [Cinco estados de estudo](0014-estados-de-estudo.md) | Aceita |
+| 0015 | [Três visões fixas (Cards, Tabela, Kanban), lembradas por página](0015-visoes-fixas.md) | Aceita |
+| 0016 | [Docker: imagem única, SQLite em volume e recusa de chave fraca](0016-docker-imagem-unica.md) | Aceita |
+| 0017 | [Boas-vindas pulável e cartão de primeiros passos](0017-boas-vindas-e-primeiros-passos.md) | Aceita |
+| 0018 | [Exportação e importação em JSON versionado, mesclando sem duplicar](0018-exportacao-importacao-json.md) | Proposta |
+| 0019 | [Exportação em Markdown portátil (GitHub, MkDocs e Obsidian)](0019-exportacao-markdown-portavel.md) | Proposta |
+| 0020 | [Markdown nas notas, renderizado e sanitizado no servidor](0020-markdown-nas-notas.md) | Aceita (implementação em andamento) |

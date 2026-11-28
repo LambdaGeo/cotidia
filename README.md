@@ -35,6 +35,11 @@ Um item pode estar em várias coleções, e cada coleção guarda a própria not
 
 Registros e coleções são **privados por padrão**. Em **Conta**, dá para fazer os novos itens nascerem públicos (vale também para o que for adicionado pelo Claude). Quem ainda não tem nada público não aparece na lista de Pessoas, só numa busca pelo username exato. Só os marcados como públicos aparecem no perfil, no feed, na página do item e na média de avaliações.
 
+## Documentação
+
+- [Arquitetura](docs/arquitetura.md): visão geral no modelo arc42, com diagramas C4, modelo de dados, segurança e riscos.
+- [Decisões de arquitetura (ADRs)](docs/adr/README.md): o porquê de cada escolha, no formato MADR. Toda decisão nova ganha um ADR.
+
 ## Rodar com Docker (recomendado para testar em outra máquina)
 
 Só precisa do Docker. O banco SQLite fica num volume (`dados`), então sobrevive a `docker compose down` e a atualizações da imagem.

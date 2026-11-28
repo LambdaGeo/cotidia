@@ -1,0 +1,247 @@
+# Arquitetura do Academic Tracker
+
+Documento no modelo [arc42](https://arc42.org) (versão enxuta), com diagramas no estilo [C4](https://c4model.com) em Mermaid. As decisões que justificam cada escolha estão nos [ADRs](adr/README.md); este documento descreve o sistema como ele é e aponta para elas.
+
+Última revisão: 2026-11-28 (v0.4 + seções, visões, boas-vindas).
+
+## 1. Introdução e objetivos
+
+O Academic Tracker organiza o que uma pessoa estuda (artigos, livros, cursos, vídeos, documentação, repositórios), acompanha o ritmo de estudo e, se a pessoa quiser, compartilha esses estudos com quem estuda com ela. É uma alternativa estruturada e social a montar um tracker à mão no Notion. A ideia vem do TCC de Carlos Eduardo Ferreira Silva e Daniel Tavares de Souza (BICT/UFMA, 2022).
+
+**Requisitos principais**
+
+| Requisito | Onde |
+|---|---|
+| Registrar itens por DOI, link ou só título, com estado, avaliação, notas e tópicos | Meus itens |
+| Organizar em coleções (trilhas e projetos), com seções e notas por contexto | Coleções |
+| Medir tempo de estudo e manter o ritmo com meta semanal e ofensiva | Progresso |
+| Perfil público, seguir pessoas, feed | Pessoas, Feed, Perfil |
+| Operar pelo assistente de IA (MCP) | `/mcp/` |
+
+**Objetivos de qualidade**, em ordem de prioridade:
+
+1. **Privacidade:** nada privado aparece para outra pessoa, por nenhuma interface.
+2. **Baixo atrito de uso:** registrar algo deve levar segundos (Crossref, cronômetro, MCP).
+3. **Simplicidade de operação:** rodar com um comando, sem serviços externos obrigatórios.
+4. **Manutenibilidade:** código legível e testado, servindo também de referência para ensino.
+
+**Partes interessadas:** o autor (primeiro usuário e product owner), colegas e orientandos que compartilham estudos, e estudantes da disciplina de Projeto e Desenvolvimento de Software, que usarão o sistema como base.
+
+## 2. Restrições
+
+- Python 3.12+, Django 5, SQLite ([0002](adr/0002-django-e-sqlite.md)).
+- Software livre; sem dependência de serviço pago. O Crossref é opcional (o sistema funciona se ele falhar).
+- Interface em português do Brasil, fuso `America/Fortaleza`.
+- Deve rodar num computador comum e num servidor pequeno, via Docker ([0016](adr/0016-docker-imagem-unica.md)).
+
+## 3. Contexto e escopo
+
+```mermaid
+flowchart LR
+    pessoa["Pessoa que estuda<br/>(navegador)"]
+    visitante["Visitante<br/>(perfil e coleções públicas)"]
+    ia["Assistente de IA<br/>(Claude, ChatGPT, Copilot)"]
+    sistema["Academic Tracker"]
+    crossref["Crossref<br/>(metadados por DOI)"]
+
+    pessoa -- "HTTPS, sessão" --> sistema
+    visitante -- "HTTPS, sem login" --> sistema
+    ia -- "MCP sobre HTTP,<br/>token pessoal" --> sistema
+    sistema -- "HTTPS, consulta por DOI" --> crossref
+```
+
+**Fora do escopo:** gerenciamento de tarefas e issues, armazenamento de PDFs, mensagens diretas, vagas, feed de posts livres (lições do TCC de 2022), grupos.
+
+## 4. Estratégia de solução
+
+| Objetivo | Estratégia |
+|---|---|
+| Privacidade | Toda autorização numa camada de serviços única ([0004](adr/0004-autorizacao-na-camada-de-servicos.md)); 404 para recursos alheios ([0005](adr/0005-404-para-recursos-de-outros.md)); privado por padrão ([0007](adr/0007-privado-por-padrao.md)) |
+| Baixo atrito | Crossref por DOI ([0009](adr/0009-metadados-crossref-e-item-sem-link.md)); cronômetro e MCP ([0013](adr/0013-sessoes-e-cronometro.md), [0008](adr/0008-mcp-com-token-pessoal.md)); boas-vindas ([0017](adr/0017-boas-vindas-e-primeiros-passos.md)) |
+| Operação simples | Monólito Django + SQLite num processo ASGI, numa imagem Docker |
+| Manutenibilidade | Views e ferramentas MCP finas sobre serviços testados; CI com lint, testes, análise de segurança e build da imagem |
+
+## 5. Visão de blocos
+
+### 5.1 Contêineres (C4 nível 2)
+
+```mermaid
+flowchart TB
+    subgraph proc["Processo ASGI (Uvicorn): config/asgi.py"]
+        direction TB
+        web["Django<br/>páginas, sessões, admin"]
+        mcp["Servidor MCP<br/>/mcp/ (SDK oficial)"]
+        serv["Camada de serviços<br/>regras e autorização"]
+        web --> serv
+        mcp --> serv
+    end
+    db[("SQLite<br/>/data/academic_tracker.db")]
+    cr["Crossref"]
+    serv --> db
+    serv --> cr
+```
+
+Um único processo serve as páginas e o MCP. O roteador Starlette entrega `/mcp/` ao MCP e o resto ao Django.
+
+### 5.2 Componentes (app `tracker`)
+
+| Módulo | Responsabilidade |
+|---|---|
+| `models.py` | Modelo de dados (seção 5.3) |
+| `servicos.py` | Itens, registros, social, perfil, tokens, visões, boas-vindas |
+| `colecoes.py` | Coleções, seções, entradas, progresso, BibTeX |
+| `estudo.py` | Sessões, cronômetro, meta, ofensiva, painel |
+| `crossref.py` | Busca de metadados (substituível nos testes) |
+| `views.py`, `urls.py`, `forms.py`, `templates/` | Interface web; só traduzem HTTP ↔ serviços |
+| `servidor_mcp.py` | Ferramentas MCP; só traduzem MCP ↔ serviços |
+| `contexto.py`, `templatetags/` | Dados comuns a todas as páginas (cronômetro), filtros de template |
+| `admin.py` | Admin do Django |
+
+### 5.3 Modelo de dados
+
+```mermaid
+erDiagram
+    User ||--o| Perfil : tem
+    User ||--o| MetaEstudo : define
+    User ||--o{ Registro : registra
+    User ||--o{ Colecao : possui
+    User ||--o{ Sessao : estuda
+    User ||--o| Cronometro : "liga (no máx. 1)"
+    User ||--o{ TokenPessoal : gera
+    User ||--o{ Seguir : segue
+    Item ||--o{ Registro : "é registrado em"
+    Registro }o--o{ Topico : classifica
+    Registro ||--o{ Sessao : "recebe tempo"
+    Colecao ||--o{ Secao : "divide-se em"
+    Colecao ||--o{ Entrada : contem
+    Registro ||--o{ Entrada : "aparece em"
+    Secao |o--o{ Entrada : agrupa
+```
+
+- **Item** é o catálogo compartilhado; **Registro** é a relação pessoal com ele ([0006](adr/0006-catalogo-compartilhado-e-registro-pessoal.md)).
+- **Entrada** liga um registro a uma coleção, com ordem, nota de contexto, situação e seção ([0010](adr/0010-colecoes-trilhas-e-projetos.md)).
+- Restrições no banco: um registro por pessoa e item; uma entrada por coleção e registro; ninguém segue a si mesmo; avaliação até 5.
+
+## 6. Visão de execução
+
+### 6.1 Adicionar um item por DOI
+
+```mermaid
+sequenceDiagram
+    actor P as Pessoa
+    participant V as View (Django)
+    participant S as servicos.adicionar
+    participant C as Crossref
+    participant DB as SQLite
+    P->>V: POST /meus/adicionar/ (DOI)
+    V->>S: adicionar(usuario, doi, ...)
+    S->>DB: item com este DOI já existe?
+    alt já existe
+        DB-->>S: item
+    else novo
+        S->>C: GET /works/{doi} (5 s)
+        C-->>S: título, autores, ano, tipo (ou falha)
+        S->>DB: cria Item
+    end
+    S->>DB: cria Registro (visibilidade padrão da pessoa)
+    S-->>V: registro
+    V-->>P: redireciona para editar o registro
+```
+
+### 6.2 Uma ferramenta MCP
+
+```mermaid
+sequenceDiagram
+    participant IA as Assistente de IA
+    participant M as Servidor MCP
+    participant S as Serviços
+    IA->>M: tools/call registrar_estudo (Bearer at_...)
+    M->>S: usuario_por_token(hash do token)
+    alt token inválido ou revogado
+        M-->>IA: erro
+    else válido
+        M->>S: registrar_sessao(usuario, item, minutos)
+        Note over S: só registros do próprio usuário (0004)
+        S-->>M: sessão + ofensiva
+        M-->>IA: resultado estruturado
+    end
+```
+
+### 6.3 Mover um cartão no kanban
+
+O cartão é arrastado no navegador, que envia um `POST` por `fetch` com o token CSRF. O servidor aplica a mudança pelo serviço e responde `204`. Sem JavaScript, ou no celular, o menu "mover para…" envia o mesmo `POST` como formulário e recebe um redirecionamento ([0015](adr/0015-visoes-fixas.md)).
+
+## 7. Implantação
+
+```mermaid
+flowchart LR
+    subgraph host["Máquina com Docker"]
+        subgraph c["Contêiner web (usuário app, sem root)"]
+            u["Uvicorn :8000<br/>migrate na subida<br/>healthcheck /entrar/"]
+        end
+        vol[("Volume dados<br/>/data")]
+        u --- vol
+    end
+    navegador["Navegador / cliente MCP"] -- ":8000" --> u
+```
+
+- Configuração por `.env` (`AT_CHAVE_SECRETA`, `AT_HOSTS`, `AT_HTTPS`, `AT_ORIGENS_CONFIAVEIS`). Com `AT_DEBUG=0`, a aplicação recusa chave fraca.
+- Atrás de HTTPS (proxy reverso), usar `AT_HTTPS=1` para cookies seguros.
+- Backup: copiar `/data/academic_tracker.db` (`docker compose cp`); a exportação JSON está proposta em [0018](adr/0018-exportacao-importacao-json.md).
+
+## 8. Conceitos transversais
+
+**Autorização e privacidade.** Funções de serviço recebem o usuário e só devolvem o que ele pode ver ou alterar. Registros, coleções e entradas de outra pessoa respondem 404. Em coleções e perfis públicos, registros privados são filtrados no serviço, inclusive no BibTeX. Sessões e metas nunca são expostas.
+
+**Segurança da aplicação.**
+- Templates do Django escapam todo texto; URLs de itens só aceitam http(s) (evita `javascript:` em links públicos).
+- CSRF em todo `POST`, inclusive no arrastar do kanban; redirecionamentos `next` só para o próprio site.
+- Senhas com Argon2; tokens do MCP guardados como hash, exibidos uma vez, revogáveis.
+- MCP aceita só os hosts configurados (proteção contra DNS rebinding).
+- Notas em Markdown: renderização no servidor, HTML desligado, sanitização e sem imagens ([0020](adr/0020-markdown-nas-notas.md), em implementação).
+
+**Persistência.** ORM do Django com migrações versionadas; migrações de dados quando um valor muda (ex.: situações em [0011](adr/0011-projeto-generico.md), reversível). Trocar SQLite por PostgreSQL é mudança de configuração.
+
+**Tempo e fuso.** Datas guardadas em UTC; "hoje" e semanas (segunda a domingo) calculados no fuso do sistema.
+
+**Testes e CI.** `pytest-django` cobre serviços, páginas, privacidade e o MCP de ponta a ponta (pela aplicação ASGI). O Crossref é substituído por uma função falsa. O CI roda `ruff` (incluindo regras de segurança), checagem de migrações pendentes, testes, `bandit`, `pip-audit` e um job que sobe o `docker compose` e testa as páginas.
+
+## 9. Decisões de arquitetura
+
+Ver o [índice de ADRs](adr/README.md).
+
+## 10. Requisitos de qualidade (cenários)
+
+| Qualidade | Cenário | Resposta esperada |
+|---|---|---|
+| Privacidade | Uma pessoa troca o id na URL para o registro privado de outra | 404, idêntico a id inexistente |
+| Privacidade | Um visitante abre uma coleção pública com itens privados | Vê só os itens públicos, também no BibTeX |
+| Segurança | Uma nota pública contém `<script>` | Exibida como texto, sem executar |
+| Atrito | Cadastro por DOI | Título, autores, ano e tipo preenchidos em até 5 s |
+| Operação | Máquina nova com Docker | Rodando com quatro comandos (README) |
+| Robustez | Crossref fora do ar | Item salvo com os dados informados |
+
+## 11. Riscos e dívida técnica
+
+| Item | Impacto | Mitigação ou plano |
+|---|---|---|
+| SQLite com muitas escritas simultâneas | Bloqueios sob uso intenso | Trocar para PostgreSQL ao abrir para turmas grandes |
+| Sem exportação e importação | Perda de dados depende de backup manual do arquivo | [0018](adr/0018-exportacao-importacao-json.md) |
+| MCP sem OAuth | Não conecta a clientes que exigem OAuth | Implementar OAuth quando houver uso por terceiros |
+| Catálogo editável só pelo autor do item | Erros em itens de quem saiu ficam sem correção | Moderação pelo admin |
+| Menu do topo com 9 links | Quebra em duas linhas | Agrupar perfil, conta e IA num menu |
+| Sem moderação de conteúdo público | Abuso se o sistema for aberto a qualquer pessoa | Cadastro por convite ou moderação antes de abrir |
+
+## 12. Glossário
+
+| Termo | Significado |
+|---|---|
+| Item | Um recurso do catálogo compartilhado (artigo, livro, curso…) |
+| Registro | A relação de uma pessoa com um item: estado, avaliação, notas, tópicos, visibilidade |
+| Coleção | Conjunto de registros do dono: **trilha** (em ordem, com progresso) ou **projeto** (com situação) |
+| Seção | Subtítulo que agrupa itens dentro de uma coleção |
+| Entrada | Um registro dentro de uma coleção, com ordem, nota de contexto, situação e seção |
+| Situação | Papel do recurso num projeto: em avaliação, em uso ou descartada |
+| Sessão | Um bloco de estudo num item, com data e minutos |
+| Meta / Ofensiva | Meta semanal em dias ou minutos / semanas seguidas cumprindo a meta |
+| Token pessoal | Credencial do MCP, revogável, guardada como hash |
