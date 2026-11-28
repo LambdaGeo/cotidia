@@ -28,6 +28,8 @@ urlpatterns = [
     path("colecoes/<int:colecao_id>/adicionar/", views.adicionar_a_colecao,
          name="adicionar_a_colecao"),
     path("colecoes/<int:colecao_id>/bibtex/", views.bibtex_colecao, name="bibtex"),
+    path("colecoes/<int:colecao_id>/secoes/", views.criar_secao, name="criar_secao"),
+    path("secoes/<int:secao_id>/", views.editar_secao, name="editar_secao"),
     path("entradas/<int:entrada_id>/", views.editar_entrada, name="editar_entrada"),
     path("entradas/<int:entrada_id>/mover/", views.mover_entrada, name="mover_entrada"),
     path("entradas/<int:entrada_id>/remover/", views.remover_entrada, name="remover_entrada"),

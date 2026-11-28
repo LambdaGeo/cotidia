@@ -107,9 +107,10 @@ def _descrever_colecao(c: Colecao, leitor) -> dict[str, Any]:
         "visibilidade": c.visibilidade,
         "descricao": c.descricao,
         "progresso": {"concluidos": p.concluidos, "total": p.total},
+        "secoes": [s.nome for s in c.secoes.all()],
         "itens": [
-            {"posicao": i + 1, "nota_na_colecao": e.nota, "situacao": e.situacao,
-             **descrever(e.registro)}
+            {"posicao": i + 1, "secao": e.secao.nome if e.secao else None,
+             "nota_na_colecao": e.nota, "situacao": e.situacao, **descrever(e.registro)}
             for i, e in enumerate(entradas)
         ],
     }
@@ -321,9 +322,11 @@ def criar_servidor_mcp() -> MCPServer:
         ctx: Context,
         nota: str = "",
         situacao: Situacao | None = None,
+        secao: str | None = None,
     ) -> dict[str, Any]:
-        """Põe um item que já está na lista do usuário numa coleção (ou atualiza a nota e a
-        situação, se já estiver lá). `item`: id, DOI ou trecho do título."""
+        """Põe um item que já está na lista do usuário numa coleção (ou atualiza a nota, a
+        situação e a seção, se já estiver lá). `item`: id, DOI ou trecho do título.
+        `secao`: nome da seção dentro da coleção (criada se não existir)."""
 
         def op(u):
             c = _minha_colecao(u, colecao)
@@ -337,6 +340,8 @@ def criar_servidor_mcp() -> MCPServer:
                 }
             e = colecoes.adicionar_a_colecao(u, c.id, regs[0].id)
             colecoes.atualizar_entrada(u, e.id, nota=nota or None, situacao=situacao)
+            if secao:
+                colecoes.mudar_secao(u, e.id, colecoes.criar_secao(u, c.id, secao).id)
             return _descrever_colecao(c, u)
 
         return _com_usuario(ctx, op)

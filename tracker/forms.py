@@ -89,8 +89,14 @@ class ColecaoForm(forms.ModelForm):
 class EntradaForm(forms.ModelForm):
     class Meta:
         model = Entrada
-        fields = ["situacao", "nota"]
+        fields = ["secao", "situacao", "nota"]
         widgets = {"nota": forms.Textarea(attrs={"rows": 2})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Só as seções desta coleção podem ser escolhidas.
+        self.fields["secao"].queryset = self.instance.colecao.secoes.all()
+        self.fields["secao"].empty_label = "sem seção"
 
 
 class SessaoForm(forms.Form):

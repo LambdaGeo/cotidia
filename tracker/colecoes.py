@@ -15,7 +15,16 @@ from dataclasses import dataclass
 from django.db import transaction
 from django.db.models import Max, QuerySet
 
-from .models import Colecao, Entrada, Registro, Situacao, Status, TipoItem, Visibilidade
+from .models import (
+    Colecao,
+    Entrada,
+    Registro,
+    Secao,
+    Situacao,
+    Status,
+    TipoItem,
+    Visibilidade,
+)
 from .servicos import Invalido, NaoEncontrado, meu_registro
 
 
@@ -56,7 +65,9 @@ def colecao_visivel(leitor, colecao_id: int) -> Colecao:
 
 
 def entradas_visiveis(colecao: Colecao, leitor) -> QuerySet[Entrada]:
-    qs = colecao.entradas.select_related("registro__item").prefetch_related("registro__topicos")
+    qs = (colecao.entradas.select_related("registro__item", "secao")
+          .prefetch_related("registro__topicos")
+          .order_by("secao__ordem", "secao_id", "ordem", "adicionada_em"))
     if leitor != colecao.usuario:
         qs = qs.filter(registro__visibilidade=Visibilidade.PUBLICO)
     return qs
@@ -89,16 +100,22 @@ def excluir_colecao(usuario, colecao_id: int) -> None:
     minha_colecao(usuario, colecao_id).delete()
 
 
+def _proxima_ordem(colecao: Colecao, secao: Secao | None) -> int:
+    ultima = colecao.entradas.filter(secao=secao).aggregate(m=Max("ordem"))["m"]
+    return 0 if ultima is None else ultima + 1
+
+
 @transaction.atomic
-def adicionar_a_colecao(usuario, colecao_id: int, registro_id: int, nota: str = "") -> Entrada:
+def adicionar_a_colecao(usuario, colecao_id: int, registro_id: int, nota: str = "",
+                        secao_id: int | None = None) -> Entrada:
     c = minha_colecao(usuario, colecao_id)
     r = meu_registro(usuario, registro_id)  # só registros do próprio dono
+    secao = _secao_da_colecao(c, secao_id)
     existente = Entrada.objects.filter(colecao=c, registro=r).first()
     if existente:
         return existente
-    ultima = c.entradas.aggregate(m=Max("ordem"))["m"]
     entrada = Entrada.objects.create(
-        colecao=c, registro=r, nota=nota, ordem=0 if ultima is None else ultima + 1
+        colecao=c, registro=r, nota=nota, secao=secao, ordem=_proxima_ordem(c, secao)
     )
     c.save(update_fields=["atualizado_em"])
     return entrada
@@ -137,7 +154,7 @@ def remover_entrada(usuario, entrada_id: int) -> Colecao:
 def mover_entrada(usuario, entrada_id: int, passo: int) -> Colecao:
     """Sobe (passo=-1) ou desce (passo=+1) uma posição na ordem da coleção."""
     e = _minha_entrada(usuario, entrada_id)
-    ordem = list(e.colecao.entradas.all())
+    ordem = list(e.colecao.entradas.filter(secao=e.secao))
     i = next(k for k, x in enumerate(ordem) if x.id == e.id)
     j = i + passo
     if 0 <= j < len(ordem):
@@ -147,6 +164,114 @@ def mover_entrada(usuario, entrada_id: int, passo: int) -> Colecao:
             x.ordem = k
             x.save(update_fields=["ordem"])
     return e.colecao
+
+
+# --- Seções -----------------------------------------------------------------
+
+
+def _secao_da_colecao(colecao: Colecao, secao_id: int | None) -> Secao | None:
+    """A seção precisa ser da mesma coleção; None significa 'sem seção'."""
+    if secao_id is None:
+        return None
+    try:
+        return colecao.secoes.get(id=secao_id)
+    except Secao.DoesNotExist:
+        raise NaoEncontrado("seção não encontrada") from None
+
+
+def _minha_secao(usuario, secao_id: int) -> Secao:
+    try:
+        return Secao.objects.select_related("colecao").get(
+            id=secao_id, colecao__usuario=usuario
+        )
+    except Secao.DoesNotExist:
+        raise NaoEncontrado("seção não encontrada") from None
+
+
+def criar_secao(usuario, colecao_id: int, nome: str) -> Secao:
+    """Cria a seção no fim da coleção; se já existir uma com esse nome, devolve ela."""
+    c = minha_colecao(usuario, colecao_id)
+    nome = nome.strip()
+    if not nome:
+        raise Invalido("dê um nome à seção")
+    existente = c.secoes.filter(nome__iexact=nome).first()
+    if existente:
+        return existente
+    ultima = c.secoes.aggregate(m=Max("ordem"))["m"]
+    return Secao.objects.create(colecao=c, nome=nome, ordem=0 if ultima is None else ultima + 1)
+
+
+def renomear_secao(usuario, secao_id: int, nome: str) -> Secao:
+    s = _minha_secao(usuario, secao_id)
+    if not nome.strip():
+        raise Invalido("dê um nome à seção")
+    s.nome = nome.strip()
+    s.save(update_fields=["nome"])
+    return s
+
+
+@transaction.atomic
+def excluir_secao(usuario, secao_id: int) -> Colecao:
+    """Apaga a seção; os itens dela vão para o fim de 'sem seção'."""
+    s = _minha_secao(usuario, secao_id)
+    c = s.colecao
+    proxima = _proxima_ordem(c, None)
+    for k, e in enumerate(s.entradas.all()):
+        e.secao, e.ordem = None, proxima + k
+        e.save(update_fields=["secao", "ordem"])
+    s.delete()
+    return c
+
+
+@transaction.atomic
+def mover_secao(usuario, secao_id: int, passo: int) -> Colecao:
+    s = _minha_secao(usuario, secao_id)
+    ordem = list(s.colecao.secoes.all())
+    i = next(k for k, x in enumerate(ordem) if x.id == s.id)
+    j = i + passo
+    if 0 <= j < len(ordem):
+        ordem[i], ordem[j] = ordem[j], ordem[i]
+    for k, x in enumerate(ordem):
+        if x.ordem != k:
+            x.ordem = k
+            x.save(update_fields=["ordem"])
+    return s.colecao
+
+
+def mudar_secao(usuario, entrada_id: int, secao_id: int | None) -> Entrada:
+    e = _minha_entrada(usuario, entrada_id)
+    destino = _secao_da_colecao(e.colecao, secao_id)
+    if destino != e.secao:
+        e.secao, e.ordem = destino, _proxima_ordem(e.colecao, destino)
+        e.save(update_fields=["secao", "ordem"])
+    return e
+
+
+@dataclass
+class Grupo:
+    secao: Secao | None
+    entradas: list[Entrada]
+
+    @property
+    def progresso(self) -> Progresso:
+        return Progresso(
+            sum(1 for e in self.entradas if e.registro.status == Status.CONCLUIDO),
+            len(self.entradas),
+        )
+
+
+def agrupar(colecao: Colecao, entradas: QuerySet[Entrada], incluir_vazias: bool) -> list[Grupo]:
+    """Itens sem seção primeiro, depois cada seção na ordem. Seções vazias só para o dono."""
+    lista = list(entradas)
+    grupos = []
+    soltas = [e for e in lista if e.secao_id is None]
+    if soltas:
+        grupos.append(Grupo(None, soltas))
+    for s in colecao.secoes.all():
+        dela = [e for e in lista if e.secao_id == s.id]
+        if dela or incluir_vazias:
+            grupos.append(Grupo(s, dela))
+    return grupos
 
 
 def registros_fora_da_colecao(usuario, colecao: Colecao) -> QuerySet[Registro]:
@@ -193,7 +318,12 @@ def _campo(valor: str) -> str:
 def bibtex(colecao: Colecao, leitor) -> str:
     """BibTeX das entradas visíveis ao leitor, sem as referências descartadas."""
     linhas, usadas = [], set()
+    secao_atual = 0  # nenhuma ainda (None é "sem seção")
     for e in entradas_visiveis(colecao, leitor).exclude(situacao=Situacao.DESCARTADA):
+        if e.secao_id != secao_atual:
+            secao_atual = e.secao_id
+            if e.secao is not None:
+                linhas.append(f"% --- {e.secao.nome} ---")
         item = e.registro.item
         campos = {
             "title": "{" + _campo(item.titulo) + "}",

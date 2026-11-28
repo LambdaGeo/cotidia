@@ -180,10 +180,30 @@ class Colecao(models.Model):
         return self.tipo == TipoColecao.PROJETO
 
 
+class Secao(models.Model):
+    """Subtítulo dentro de uma coleção: um módulo da trilha ou uma seção do artigo."""
+
+    colecao = models.ForeignKey(Colecao, on_delete=models.CASCADE, related_name="secoes")
+    nome = models.CharField(max_length=200)
+    ordem = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        verbose_name = "seção"
+        verbose_name_plural = "seções"
+        ordering = ["ordem", "id"]
+
+    def __str__(self) -> str:
+        return self.nome
+
+
 class Entrada(models.Model):
     """Um registro dentro de uma coleção, com o que só faz sentido naquele contexto."""
 
     colecao = models.ForeignKey(Colecao, on_delete=models.CASCADE, related_name="entradas")
+    secao = models.ForeignKey(
+        Secao, on_delete=models.SET_NULL, null=True, blank=True, related_name="entradas",
+        verbose_name="seção",
+    )
     registro = models.ForeignKey(Registro, on_delete=models.CASCADE, related_name="entradas")
     ordem = models.PositiveIntegerField(default=0)
     nota = models.TextField(

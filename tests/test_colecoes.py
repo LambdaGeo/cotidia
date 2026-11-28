@@ -133,3 +133,90 @@ def test_bibtex_tese_e_dissertacao(criar_usuario):
         colecoes.adicionar_a_colecao(ana, c.id, r.id)
     bib = colecoes.bibtex(c, ana)
     assert "@phdthesis{" in bib and "@mastersthesis{" in bib
+
+
+def test_secoes_agrupam_e_ordenam(ana_com_itens):
+    ana, (r1, r2, r3) = ana_com_itens
+    c = colecoes.criar_colecao(ana, "Web Semântica", TipoColecao.TRILHA)
+    rdf = colecoes.criar_secao(ana, c.id, "RDF")
+    owl = colecoes.criar_secao(ana, c.id, "OWL")
+    assert colecoes.criar_secao(ana, c.id, "rdf").id == rdf.id  # mesmo nome: reaproveita
+    colecoes.adicionar_a_colecao(ana, c.id, r1.id, secao_id=owl.id)
+    colecoes.adicionar_a_colecao(ana, c.id, r2.id, secao_id=rdf.id)
+    colecoes.adicionar_a_colecao(ana, c.id, r3.id)  # sem seção
+    grupos = colecoes.agrupar(c, colecoes.entradas_visiveis(c, ana), incluir_vazias=True)
+    assert [(g.secao.nome if g.secao else None, [e.registro_id for e in g.entradas])
+            for g in grupos] == [(None, [r3.id]), ("RDF", [r2.id]), ("OWL", [r1.id])]
+    assert grupos[2].progresso.concluidos == 1  # r1 está concluído
+    colecoes.mover_secao(ana, owl.id, -1)
+    assert [s.nome for s in c.secoes.all()] == ["OWL", "RDF"]
+
+
+def test_mover_entrada_fica_na_propria_secao(ana_com_itens):
+    ana, (r1, r2, r3) = ana_com_itens
+    c = colecoes.criar_colecao(ana, "T", TipoColecao.TRILHA)
+    s = colecoes.criar_secao(ana, c.id, "Módulo 1")
+    e1 = colecoes.adicionar_a_colecao(ana, c.id, r1.id, secao_id=s.id)
+    e2 = colecoes.adicionar_a_colecao(ana, c.id, r2.id, secao_id=s.id)
+    colecoes.adicionar_a_colecao(ana, c.id, r3.id)
+    colecoes.mover_entrada(ana, e2.id, -1)
+    assert [e.registro_id for e in s.entradas.order_by("ordem")] == [r2.id, r1.id]
+    colecoes.mudar_secao(ana, e1.id, None)
+    e1.refresh_from_db()
+    assert e1.secao is None
+
+
+def test_excluir_secao_preserva_itens(ana_com_itens):
+    ana, (r1, *_) = ana_com_itens
+    c = colecoes.criar_colecao(ana, "T", TipoColecao.TRILHA)
+    s = colecoes.criar_secao(ana, c.id, "Módulo")
+    e = colecoes.adicionar_a_colecao(ana, c.id, r1.id, secao_id=s.id)
+    colecoes.excluir_secao(ana, s.id)
+    e.refresh_from_db()
+    assert e.secao is None and c.entradas.count() == 1
+
+
+def test_secao_de_outra_colecao_ou_pessoa(ana_com_itens, criar_usuario):
+    ana, (r1, *_) = ana_com_itens
+    a = colecoes.criar_colecao(ana, "A", TipoColecao.TRILHA)
+    b = colecoes.criar_colecao(ana, "B", TipoColecao.TRILHA)
+    s_b = colecoes.criar_secao(ana, b.id, "Só da B")
+    with pytest.raises(servicos.NaoEncontrado):
+        colecoes.adicionar_a_colecao(ana, a.id, r1.id, secao_id=s_b.id)
+    e = colecoes.adicionar_a_colecao(ana, a.id, r1.id)
+    with pytest.raises(servicos.NaoEncontrado):
+        colecoes.mudar_secao(ana, e.id, s_b.id)
+    bia = criar_usuario("bia")
+    with pytest.raises(servicos.NaoEncontrado):
+        colecoes.renomear_secao(bia, s_b.id, "invadida")
+    with pytest.raises(servicos.NaoEncontrado):
+        colecoes.criar_secao(bia, a.id, "x")
+
+
+def test_bibtex_separado_por_secao(ana_com_itens):
+    ana, (r1, r2, _) = ana_com_itens
+    c = colecoes.criar_colecao(ana, "Artigo", TipoColecao.PROJETO)
+    intro = colecoes.criar_secao(ana, c.id, "Introdução")
+    colecoes.adicionar_a_colecao(ana, c.id, r1.id, secao_id=intro.id)
+    colecoes.adicionar_a_colecao(ana, c.id, r2.id)
+    bib = colecoes.bibtex(c, ana)
+    assert bib.index("OWL Primer") < bib.index("% --- Introdução ---") < bib.index("tomlin")
+
+
+def test_secoes_pela_web(client, ana_com_itens, criar_usuario):
+    ana, (r1, *_) = ana_com_itens
+    c = colecoes.criar_colecao(ana, "T", TipoColecao.TRILHA, visibilidade="publico")
+    client.force_login(ana)
+    client.post(reverse("criar_secao", args=[c.id]), {"nome": "RDF"})
+    s = c.secoes.get()
+    client.post(reverse("adicionar_a_colecao", args=[c.id]),
+                {"registro_id": r1.id, "secao_id": s.id})
+    assert c.entradas.get().secao == s
+    client.post(reverse("editar_secao", args=[s.id]), {"acao": "renomear", "nome": "RDF 1.1"})
+    s.refresh_from_db()
+    assert s.nome == "RDF 1.1"
+    assert "RDF 1.1" in client.get(reverse("colecao", args=[c.id])).content.decode()
+    client.force_login(criar_usuario("bia"))
+    assert client.post(reverse("editar_secao", args=[s.id]),
+                       {"acao": "excluir"}).status_code == 404
+    assert client.post(reverse("criar_secao", args=[c.id]), {"nome": "x"}).status_code == 404

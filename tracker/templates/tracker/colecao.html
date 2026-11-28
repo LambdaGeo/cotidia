@@ -19,9 +19,37 @@
   <p class="meta">{{ progresso.concluidos }} de {{ progresso.total }} concluídos ({{ progresso.percentual }}%)</p>
 {% endif %}
 
-{% for e, form in linhas %}
+{% for g in grupos %}
+  {% if g.secao %}
+  <section class="secao" id="secao-{{ g.secao.id }}">
+    <div class="linha cabecalho-secao">
+      <h2 style="margin:0">{{ g.secao.nome }}</h2>
+      {% if colecao.tipo == "trilha" and g.progresso.total %}<span class="meta">{{ g.progresso.concluidos }}/{{ g.progresso.total }}</span>{% endif %}
+      {% if eh_dono %}
+      <details class="acoes-secao">
+        <summary class="meta">seção</summary>
+        <form class="inline" method="post" action="{% url 'editar_secao' g.secao.id %}">
+          {% csrf_token %}
+          <input type="text" name="nome" value="{{ g.secao.nome }}" aria-label="Nome da seção">
+          <button class="secundario" name="acao" value="renomear">Renomear</button>
+        </form>
+        <form class="linha" method="post" action="{% url 'editar_secao' g.secao.id %}">
+          {% csrf_token %}
+          <button class="link" name="acao" value="subir">↑ subir</button>
+          <button class="link" name="acao" value="descer">↓ descer</button>
+          <button class="link" name="acao" value="excluir" style="color:var(--erro)">excluir seção</button>
+        </form>
+      </details>
+      {% endif %}
+    </div>
+    {% if colecao.tipo == "trilha" and g.progresso.total %}<div class="barra fina"><span style="width:{{ g.progresso.percentual }}%"></span></div>{% endif %}
+  {% elif tem_secoes %}
+  <section class="secao"><h2 class="meta" style="margin-bottom:.5rem">Sem seção</h2>
+  {% else %}<section>{% endif %}
+
+  {% for e in g.entradas %}
   <article class="cartao entrada{% if colecao.eh_projeto %} sem-num{% endif %}" id="entrada-{{ e.id }}">
-    {% if not colecao.eh_projeto %}<div class="num">{{ forloop.counter }}</div>{% endif %}
+    {% if not colecao.eh_projeto %}<div class="num">{{ e.numero }}</div>{% endif %}
     <div>
       <h3 style="font-size:1.02rem;margin:0 0 .2rem"><a href="{% url 'item' e.registro.item.id %}">{{ e.registro.item.titulo }}</a></h3>
       <div class="meta">{{ e.registro.item.get_tipo_display }}{% if e.registro.item.autores %} · {{ e.registro.item.autores|truncatechars:80 }}{% endif %}{% if e.registro.item.ano %} · {{ e.registro.item.ano }}{% endif %}</div>
@@ -33,11 +61,12 @@
       {% if e.nota %}<p class="contexto">{{ e.nota }}</p>{% endif %}
       {% if eh_dono %}
         <details style="margin-top:.5rem">
-          <summary class="meta" style="cursor:pointer">editar nota{% if colecao.eh_projeto %} e situação{% endif %}</summary>
+          <summary class="meta" style="cursor:pointer">editar{% if tem_secoes %} seção,{% endif %} nota{% if colecao.eh_projeto %} e situação{% endif %}</summary>
           <form class="campos" method="post" action="{% url 'editar_entrada' e.id %}" style="margin-top:.5rem">
             {% csrf_token %}
-            {% if colecao.eh_projeto %}<p>{{ form.situacao.label_tag }}{{ form.situacao }}</p>{% else %}<input type="hidden" name="{{ form.situacao.html_name }}" value="{{ e.situacao }}">{% endif %}
-            <p>{{ form.nota.label_tag }}{{ form.nota }}</p>
+            {% if tem_secoes %}<p>{{ e.form.secao.label_tag }}{{ e.form.secao }}</p>{% else %}<input type="hidden" name="{{ e.form.secao.html_name }}" value="">{% endif %}
+            {% if colecao.eh_projeto %}<p>{{ e.form.situacao.label_tag }}{{ e.form.situacao }}</p>{% else %}<input type="hidden" name="{{ e.form.situacao.html_name }}" value="{{ e.situacao }}">{% endif %}
+            <p>{{ e.form.nota.label_tag }}{{ e.form.nota }}</p>
             <button class="secundario" type="submit">Salvar</button>
           </form>
         </details>
@@ -52,6 +81,10 @@
       {% endif %}
     </div>
   </article>
+  {% empty %}
+    <p class="meta">Seção vazia. Mova itens para cá em “editar”, ou adicione abaixo.</p>
+  {% endfor %}
+  </section>
 {% empty %}
   <p class="vazio">{% if eh_dono %}Coleção vazia. Adicione itens da sua lista abaixo.{% else %}Nenhum item público nesta coleção.{% endif %}</p>
 {% endfor %}
@@ -65,11 +98,26 @@
         <select name="registro_id" aria-label="Item">
           {% for r in disponiveis %}<option value="{{ r.id }}">{{ r.item.titulo|truncatechars:70 }}</option>{% endfor %}
         </select>
+        {% if tem_secoes %}
+        <select name="secao_id" aria-label="Seção" style="flex:0 1 12rem">
+          <option value="">sem seção</option>
+          {% for s in colecao.secoes.all %}<option value="{{ s.id }}">{{ s.nome }}</option>{% endfor %}
+        </select>
+        {% endif %}
         <button type="submit">Adicionar</button>
       </form>
     {% else %}
       <p class="meta">Todos os seus itens já estão aqui. <a href="{% url 'meus_itens' %}">Adicione novos em Meus itens.</a></p>
     {% endif %}
+  </div>
+  <div class="cartao">
+    <strong>Nova seção</strong>
+    <p class="meta" style="margin:.2rem 0 0">{% if colecao.tipo == "trilha" %}Módulos da trilha, ex.: RDF, SPARQL, OWL.{% else %}Partes do trabalho, ex.: Introdução, Trabalhos relacionados, Método.{% endif %}</p>
+    <form class="inline" method="post" action="{% url 'criar_secao' colecao.id %}" style="margin-top:.5rem">
+      {% csrf_token %}
+      <input type="text" name="nome" placeholder="nome da seção" aria-label="Nome da seção" required>
+      <button class="secundario" type="submit">Criar seção</button>
+    </form>
   </div>
 {% endif %}
 {% endblock %}

@@ -161,3 +161,13 @@ def test_mcp_usa_visibilidade_padrao(chamar, token):
     assert chamar(t, "adicionar_item", doi_ou_url=DOI_TOMLIN)["visibilidade"] == "publico"
     r = chamar(t, "adicionar_item", doi_ou_url="https://x.org", titulo="X", publico=False)
     assert r["visibilidade"] == "privado"
+
+
+def test_secao_pelo_mcp(chamar, token):
+    t = token("sergio")
+    chamar(t, "criar_colecao", nome="Artigo DisSModel", tipo="projeto")
+    chamar(t, "adicionar_item", doi_ou_url=DOI_TOMLIN)
+    c = chamar(t, "adicionar_a_colecao", colecao="dissmodel", item="cartographic",
+               secao="Trabalhos relacionados")
+    assert c["secoes"] == ["Trabalhos relacionados"]
+    assert c["itens"][0]["secao"] == "Trabalhos relacionados"

@@ -326,12 +326,19 @@ def detalhe_colecao(request, colecao_id):
     c = _404(colecoes.colecao_visivel, leitor, colecao_id)
     entradas = colecoes.entradas_visiveis(c, leitor)
     eh_dono = leitor == c.usuario
+    grupos = colecoes.agrupar(c, entradas, incluir_vazias=eh_dono)
+    numero = 0
+    for g in grupos:
+        for e in g.entradas:
+            numero += 1
+            e.numero = numero  # numeração contínua da trilha, atravessando as seções
+            e.form = EntradaForm(instance=e, prefix=f"e{e.id}") if eh_dono else None
     contexto = {
         "colecao": c,
         "eh_dono": eh_dono,
         "progresso": colecoes.progresso(entradas),
-        "linhas": [(e, EntradaForm(instance=e, prefix=f"e{e.id}") if eh_dono else None)
-                   for e in entradas],
+        "grupos": grupos,
+        "tem_secoes": c.secoes.exists(),
     }
     if eh_dono:
         contexto["disponiveis"] = colecoes.registros_fora_da_colecao(leitor, c)
@@ -365,8 +372,9 @@ def adicionar_a_colecao(request, colecao_id):
     except ValueError:
         messages.error(request, "Escolha um item.")
         return _voltar(request, reverse("colecao", args=[colecao_id]))
+    secao_id = request.POST.get("secao_id") or None
     _404(colecoes.adicionar_a_colecao, request.user, colecao_id, registro_id,
-         request.POST.get("nota", ""))
+         request.POST.get("nota", ""), int(secao_id) if secao_id else None)
     messages.success(request, "Adicionado à coleção.")
     return _voltar(request, reverse("colecao", args=[colecao_id]))
 
@@ -390,7 +398,9 @@ def editar_entrada(request, entrada_id):
     e = _404(colecoes._minha_entrada, request.user, entrada_id)
     form = EntradaForm(request.POST, instance=e, prefix=f"e{e.id}")
     if form.is_valid():
-        colecoes.atualizar_entrada(request.user, e.id, **form.cleaned_data)
+        d = form.cleaned_data
+        colecoes.atualizar_entrada(request.user, e.id, nota=d["nota"], situacao=d["situacao"])
+        colecoes.mudar_secao(request.user, e.id, d["secao"].id if d["secao"] else None)
         messages.success(request, "Entrada salva.")
     return redirect(reverse("colecao", args=[e.colecao_id]) + f"#entrada-{e.id}")
 
@@ -409,6 +419,35 @@ def remover_entrada(request, entrada_id):
     c = _404(colecoes.remover_entrada, request.user, entrada_id)
     messages.success(request, "Removido da coleção (continua na sua lista).")
     return redirect("colecao", c.id)
+
+
+@login_required
+@require_POST
+def criar_secao(request, colecao_id):
+    try:
+        _404(colecoes.criar_secao, request.user, colecao_id, request.POST.get("nome", ""))
+    except servicos.Invalido as e:
+        messages.error(request, str(e))
+    return redirect("colecao", colecao_id)
+
+
+@login_required
+@require_POST
+def editar_secao(request, secao_id):
+    acao = request.POST.get("acao")
+    try:
+        if acao == "excluir":
+            c = _404(colecoes.excluir_secao, request.user, secao_id)
+            messages.success(request, "Seção excluída; os itens foram para “sem seção”.")
+        elif acao in ("subir", "descer"):
+            c = _404(colecoes.mover_secao, request.user, secao_id, -1 if acao == "subir" else 1)
+        else:
+            c = _404(colecoes.renomear_secao, request.user, secao_id,
+                     request.POST.get("nome", "")).colecao
+    except servicos.Invalido as e:
+        messages.error(request, str(e))
+        c = _404(colecoes._minha_secao, request.user, secao_id).colecao
+    return redirect(reverse("colecao", args=[c.id]) + f"#secao-{secao_id}")
 
 
 def bibtex_colecao(request, colecao_id):
