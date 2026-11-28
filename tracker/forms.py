@@ -15,6 +15,7 @@ class AdicionarForm(forms.Form):
     doi_ou_url = forms.CharField(
         label="DOI ou URL",
         max_length=1000,
+        required=False,
         widget=forms.TextInput(
             attrs={"placeholder": "10.1234/abcd ou https://...", "autofocus": True}
         ),
@@ -23,7 +24,7 @@ class AdicionarForm(forms.Form):
         label="Título",
         max_length=500,
         required=False,
-        help_text="Com DOI, vem do Crossref. Com URL, é obrigatório.",
+        help_text="Com DOI, vem do Crossref. Com URL, ou sem link nenhum, é obrigatório.",
     )
     tipo = forms.ChoiceField(
         label="Tipo", choices=[("", "detectar")] + TipoItem.choices, required=False
@@ -34,6 +35,44 @@ class AdicionarForm(forms.Form):
         label="Tópicos",
         required=False,
         widget=forms.TextInput(attrs={"placeholder": "separados por vírgula"}),
+    )
+
+    def clean(self):
+        d = super().clean()
+        if not (d.get("doi_ou_url", "").strip() or d.get("titulo", "").strip()):
+            raise forms.ValidationError("Informe um DOI, um link ou pelo menos o título.")
+        return d
+
+
+SUGESTOES_INTERESSES = [
+    "web semântica", "ontologias", "GIS", "sensoriamento remoto", "ciência de dados",
+    "aprendizado de máquina", "compiladores", "programação funcional", "banco de dados",
+    "engenharia de software", "estatística", "modelagem ambiental",
+]
+
+
+class BoasVindasForm(forms.Form):
+    doi_ou_url = forms.CharField(
+        label="DOI ou link", max_length=1000, required=False,
+        widget=forms.TextInput(attrs={"placeholder": "10.1234/abcd ou https://..."}),
+    )
+    titulo = forms.CharField(
+        label="Título", max_length=500, required=False,
+        help_text="Com DOI, vem sozinho. Sem link (um livro impresso, uma disciplina), "
+        "basta o título.",
+    )
+    interesses = forms.CharField(
+        label="Sobre o quê?", max_length=300, required=False,
+        widget=forms.TextInput(attrs={"placeholder": "assuntos, separados por vírgula"}),
+    )
+    dias_por_semana = forms.TypedChoiceField(
+        label="Quantos dias por semana você quer estudar?",
+        choices=[(i, str(i)) for i in range(1, 8)], coerce=int, initial=4,
+    )
+    publico = forms.TypedChoiceField(
+        label="Seus estudos aparecem no seu perfil?",
+        choices=[("nao", "Não, deixo tudo privado"), ("sim", "Sim, por padrão")],
+        coerce=lambda v: v == "sim", initial="nao", widget=forms.RadioSelect,
     )
 
 
@@ -126,6 +165,10 @@ class ItemForm(forms.ModelForm):
 
 class ContaForm(forms.Form):
     nome = forms.CharField(max_length=300)
+    interesses = forms.CharField(
+        max_length=300, required=False,
+        help_text="Assuntos de estudo, separados por vírgula. Aparecem no seu perfil.",
+    )
     bio = forms.CharField(
         max_length=300, required=False, widget=forms.Textarea(attrs={"rows": 2}),
         help_text="Aparece no seu perfil público. Ex.: área de pesquisa, instituição.",

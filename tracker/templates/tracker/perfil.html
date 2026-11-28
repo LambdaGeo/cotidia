@@ -13,6 +13,7 @@
   {% endif %}
 </div>
 {% if bio %}<p>{{ bio }}</p>{% endif %}
+{% if interesses %}<div class="linha" style="margin-bottom:1rem">{% for i in interesses %}<span class="pilula">{{ i }}</span>{% endfor %}</div>{% endif %}
 {% if eh_eu %}<p class="meta">É assim que os outros veem seu perfil: só registros públicos aparecem. <a href="{% url 'conta' %}">Editar nome e bio</a></p>{% endif %}
 
 {% if colecoes %}

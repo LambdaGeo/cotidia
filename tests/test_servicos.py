@@ -29,7 +29,13 @@ def test_url_exige_titulo_e_rejeita_javascript(criar_usuario):
     with pytest.raises(servicos.Invalido):
         servicos.adicionar(ana, "javascript:alert(1)", titulo="x")
     with pytest.raises(servicos.Invalido):
-        servicos.adicionar(ana, "   ", titulo="x")
+        servicos.adicionar(ana, "   ")  # nem link nem título
+
+
+def test_item_so_com_titulo(criar_usuario):
+    ana = criar_usuario("ana")
+    r, _ = servicos.adicionar(ana, "", titulo="Livro impresso da biblioteca", tipo="livro")
+    assert (r.item.titulo, r.item.url, r.item.doi) == ("Livro impresso da biblioteca", "", None)
 
 
 def test_adicionar_duas_vezes_devolve_o_mesmo_registro(criar_usuario):

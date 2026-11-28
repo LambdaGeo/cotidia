@@ -5,6 +5,7 @@
 <form class="cartao campos" method="post">
   {% csrf_token %}
   <p>{{ form.nome.label_tag }}{{ form.nome }}{{ form.nome.errors }}</p>
+  <p>{{ form.interesses.label_tag }}{{ form.interesses }}<span class="ajuda">{{ form.interesses.help_text }}</span></p>
   <p>{{ form.bio.label_tag }}{{ form.bio }}<span class="ajuda">{{ form.bio.help_text }}</span></p>
   <p>{{ form.visibilidade_padrao.label_tag }}{{ form.visibilidade_padrao }}<span class="ajuda">{{ form.visibilidade_padrao.help_text }}</span></p>
   <button type="submit">Salvar</button>

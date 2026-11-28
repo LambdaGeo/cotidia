@@ -3,6 +3,25 @@
 {% block conteudo %}
 <h1>Meus itens</h1>
 
+{% if passos %}
+<div class="cartao passos">
+  <div class="linha" style="margin-top:0"><strong>Primeiros passos</strong>
+    <form method="post" action="{% url 'ocultar_passos' %}" style="margin-left:auto">{% csrf_token %}<button class="link meta" title="Ocultar">ocultar</button></form>
+  </div>
+  <ol>
+  {% for p in passos %}
+    <li class="{% if p.feito %}feito{% endif %}">{% if p.feito %}✓ {% endif %}
+      {% if p.chave == "item" %}{{ p.texto }} (abaixo)
+      {% elif p.chave == "tempo" %}{{ p.texto }}: abra um item e clique em “Começar agora”
+      {% elif p.chave == "colecao" %}<a href="{% url 'colecoes' %}">{{ p.texto }}</a>
+      {% elif p.chave == "seguir" %}<a href="{% url 'pessoas' %}">{{ p.texto }}</a>
+      {% else %}<a href="{% url 'tokens' %}">{{ p.texto }}</a>{% endif %}
+    </li>
+  {% endfor %}
+  </ol>
+</div>
+{% endif %}
+
 <details class="cartao adicionar" {% if total == 0 %}open{% endif %}>
   <summary>+ Adicionar item</summary>
   <form class="campos" method="post" action="{% url 'adicionar' %}">

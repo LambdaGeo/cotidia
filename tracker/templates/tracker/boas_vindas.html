@@ -1,0 +1,56 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}Boas-vindas · Academic Tracker{% endblock %}
+{% block conteudo %}
+<div style="max-width:34rem;margin:0 auto">
+<h1>Bem-vindo{% if user.first_name %}, {{ user.first_name }}{% endif %}!</h1>
+<p>O Academic Tracker organiza o que você estuda (artigos, livros, cursos, vídeos), acompanha seu ritmo e, se você quiser, mostra seus estudos para quem estuda com você. Quatro perguntas rápidas e você começa.</p>
+
+<form class="campos" method="post">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <section class="cartao">
+    <h2 style="margin-top:0">1. O que você está estudando agora?</h2>
+    <p>{{ form.doi_ou_url.label_tag }}{{ form.doi_ou_url }}</p>
+    <p>{{ form.titulo.label_tag }}{{ form.titulo }}<span class="ajuda">{{ form.titulo.help_text }}</span>{{ form.titulo.errors }}</p>
+  </section>
+
+  <section class="cartao">
+    <h2 style="margin-top:0">2. Sobre o quê?</h2>
+    <p>{{ form.interesses }}<span class="ajuda">Clique para adicionar:</span></p>
+    <div class="linha" data-sugestoes>
+      {% for s in sugestoes %}<button type="button" class="pilula sugestao">{{ s }}</button>{% endfor %}
+    </div>
+  </section>
+
+  <section class="cartao">
+    <h2 style="margin-top:0">3. Qual o seu ritmo?</h2>
+    <p>{{ form.dias_por_semana.label_tag }}{{ form.dias_por_semana }}
+      <span class="ajuda">Vira sua meta semanal. A ofensiva conta as semanas seguidas em que você cumpre a meta.</span></p>
+  </section>
+
+  <section class="cartao">
+    <h2 style="margin-top:0">4. {{ form.publico.label }}</h2>
+    <div class="opcoes">{% for opcao in form.publico %}<label class="opcao">{{ opcao.tag }} {{ opcao.choice_label }}</label>{% endfor %}</div>
+    <span class="ajuda">Vale para o que você adicionar daqui em diante. Dá para mudar item a item e em Conta.</span>
+  </section>
+
+  <div class="linha" style="margin-top:1rem">
+    <button type="submit">Começar</button>
+    <a href="{% url 'meus_itens' %}" style="margin-left:auto">pular por agora</a>
+  </div>
+</form>
+</div>
+<script>
+  (function () {
+    var campo = document.getElementById("id_interesses");
+    document.querySelectorAll("[data-sugestoes] .sugestao").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var atuais = campo.value.split(",").map(function (t) { return t.trim(); }).filter(Boolean);
+        if (atuais.indexOf(b.textContent) < 0) atuais.push(b.textContent);
+        campo.value = atuais.join(", ");
+        b.classList.add("escolhida");
+      });
+    });
+  })();
+</script>
+{% endblock %}

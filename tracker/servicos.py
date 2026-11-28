@@ -37,6 +37,7 @@ from .models import (
     Seguir,
     Status,
     TipoItem,
+    TipoMeta,
     TokenPessoal,
     Topico,
     Visibilidade,
@@ -75,9 +76,14 @@ def _validar_url(url: str) -> None:
 def obter_ou_criar_item(
     usuario, doi_ou_url: str, titulo: str = "", tipo: str | None = None
 ) -> tuple[Item, bool]:
-    """Reaproveita o item com o mesmo DOI (ou URL); senão cria, com metadados do Crossref."""
+    """Reaproveita o item com o mesmo DOI (ou URL); senão cria, com metadados do Crossref.
+    Sem DOI nem URL, basta o título (um livro impresso, uma aula presencial)."""
     if not doi_ou_url or not doi_ou_url.strip():
-        raise Invalido("informe um DOI ou uma URL")
+        if not titulo.strip():
+            raise Invalido("informe um DOI, uma URL ou pelo menos o título")
+        item = Item.objects.create(titulo=titulo.strip(), tipo=tipo or TipoItem.OUTRO,
+                                   criado_por=usuario)
+        return item, True
     doi = crossref.normalizar_doi(doi_ou_url)
     if doi:
         existente = Item.objects.filter(doi=doi).first()
@@ -172,7 +178,7 @@ def _validar_avaliacao(avaliacao: int | None) -> None:
 @transaction.atomic
 def adicionar(
     usuario,
-    doi_ou_url: str,
+    doi_ou_url: str = "",
     *,
     titulo: str = "",
     tipo: str | None = None,
@@ -194,6 +200,20 @@ def adicionar(
     if criado and topicos:
         definir_topicos(registro, topicos)
     return registro, criado
+
+
+def registrar_item(usuario, item_id: int, *, status: str = Status.QUERO_ESTUDAR,
+                   visibilidade: str | None = None) -> tuple[Registro, bool]:
+    """Põe na lista um item que já está no catálogo (ex.: botão "Quero estudar")."""
+    try:
+        item = Item.objects.get(id=item_id)
+    except Item.DoesNotExist:
+        raise NaoEncontrado("item não encontrado") from None
+    if visibilidade is None:
+        visibilidade = perfil_de(usuario).visibilidade_padrao
+    return Registro.objects.get_or_create(
+        usuario=usuario, item=item, defaults={"status": status, "visibilidade": visibilidade}
+    )
 
 
 def meu_registro(usuario, registro_id: int) -> Registro:
@@ -300,7 +320,8 @@ def visao(usuario, pagina: str, pedida: str | None) -> str:
     return p.visoes.get(pagina, "cards")
 
 
-def atualizar_conta(usuario, *, nome: str, bio: str, visibilidade_padrao: str) -> None:
+def atualizar_conta(usuario, *, nome: str, bio: str, visibilidade_padrao: str,
+                    interesses: str | None = None) -> None:
     if visibilidade_padrao not in Visibilidade.values:
         raise Invalido("visibilidade inválida")
     partes = nome.strip().split(" ", 1)
@@ -309,7 +330,61 @@ def atualizar_conta(usuario, *, nome: str, bio: str, visibilidade_padrao: str) -
     usuario.save(update_fields=["first_name", "last_name"])
     p = perfil_de(usuario)
     p.bio, p.visibilidade_padrao = bio.strip()[:300], visibilidade_padrao
+    if interesses is not None:
+        p.interesses = ", ".join(
+            dict.fromkeys(i.strip().lower() for i in interesses.split(",") if i.strip())
+        )[:300]
     p.save()
+
+
+@transaction.atomic
+def concluir_boas_vindas(usuario, *, doi_ou_url: str = "", titulo: str = "",
+                         interesses: list[str], dias_por_semana: int, publico: bool
+                         ) -> Registro | None:
+    """Aplica as respostas da tela de boas-vindas. Devolve o primeiro registro, se houver."""
+    from .estudo import definir_meta  # import tardio: estudo importa este módulo
+
+    p = perfil_de(usuario)
+    p.visibilidade_padrao = Visibilidade.PUBLICO if publico else Visibilidade.PRIVADO
+    p.interesses = ", ".join(sorted({i.strip().lower() for i in interesses if i.strip()}))
+    p.save()
+    definir_meta(usuario, TipoMeta.DIAS, dias_por_semana)
+    if not (doi_ou_url.strip() or titulo.strip()):
+        return None
+    registro, _ = adicionar(usuario, doi_ou_url, titulo=titulo, status=Status.ESTUDANDO,
+                            topicos=interesses)
+    return registro
+
+
+@dataclass
+class Passo:
+    chave: str
+    texto: str
+    feito: bool
+
+
+def proximos_passos(usuario) -> list[Passo] | None:
+    """Os primeiros passos e se já foram feitos; None se a pessoa ocultou o cartão
+    ou se já fez tudo."""
+    p = perfil_de(usuario)
+    if p.ocultar_proximos_passos:
+        return None
+    passos = [
+        Passo("item", "Adicionar o primeiro item", usuario.registros.exists()),
+        Passo("tempo", "Registrar um tempo de estudo (cronômetro ou à mão)",
+              usuario.sessoes.exists()),
+        Passo("colecao", "Criar uma coleção: uma trilha ou as referências de um trabalho",
+              usuario.colecoes.exists()),
+        Passo("seguir", "Seguir alguém", usuario.seguindo.exists()),
+        Passo("ia", "Conectar o Claude (ou outro assistente)", usuario.tokens.exists()),
+    ]
+    return None if all(x.feito for x in passos) else passos
+
+
+def ocultar_proximos_passos(usuario) -> None:
+    p = perfil_de(usuario)
+    p.ocultar_proximos_passos = True
+    p.save(update_fields=["ocultar_proximos_passos"])
 
 
 @dataclass

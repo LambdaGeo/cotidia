@@ -67,8 +67,6 @@ def test_quero_estudar_respeita_padrao(client, criar_usuario, logado):
     r, _ = servicos.adicionar(ana, DOI_TOMLIN, visibilidade=Visibilidade.PUBLICO)
     bia = logado("bia")
     servicos.atualizar_conta(bia, nome="Bia", bio="", visibilidade_padrao="publico")
-    html = client.get(reverse("item", args=[r.item_id])).content.decode()
-    assert 'name="visibilidade" value="publico"' in html
-    client.post(reverse("adicionar"), {"doi_ou_url": DOI_TOMLIN, "status": "quero_estudar",
-                                       "visibilidade": "publico"})
-    assert Registro.objects.get(usuario=bia).visibilidade == "publico"
+    client.post(reverse("quero_estudar", args=[r.item_id]))
+    meu = Registro.objects.get(usuario=bia)
+    assert meu.item_id == r.item_id and meu.visibilidade == "publico"

@@ -283,8 +283,12 @@ class Perfil(models.Model):
         default=Visibilidade.PRIVADO,
         help_text="Vale para o que você adicionar daqui em diante. Dá para mudar item a item.",
     )
+    interesses = models.CharField(
+        max_length=300, blank=True, help_text="Assuntos de estudo, separados por vírgula."
+    )
     # Visão escolhida por página: {"meus": "tabela", "colecao:12": "cards", ...}
     visoes = models.JSONField(default=dict, blank=True)
+    ocultar_proximos_passos = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = "perfil"

@@ -13,7 +13,9 @@ from django.views.decorators.http import require_POST
 
 from . import colecoes, estudo, servicos
 from .forms import (
+    SUGESTOES_INTERESSES,
     AdicionarForm,
+    BoasVindasForm,
     CadastroForm,
     ColecaoForm,
     ContaForm,
@@ -36,8 +38,39 @@ def cadastro(request):
     if request.method == "POST" and form.is_valid():
         user = form.save()
         login(request, user)
-        return redirect("meus_itens")
+        return redirect("boas_vindas")
     return render(request, "registration/cadastro.html", {"form": form})
+
+
+@login_required
+def boas_vindas(request):
+    form = BoasVindasForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        d = form.cleaned_data
+        try:
+            r = servicos.concluir_boas_vindas(
+                request.user,
+                doi_ou_url=d["doi_ou_url"],
+                titulo=d["titulo"],
+                interesses=servicos.topicos_de_texto(d["interesses"]),
+                dias_por_semana=d["dias_por_semana"],
+                publico=d["publico"],
+            )
+        except servicos.Invalido as e:
+            form.add_error("titulo", str(e))
+        else:
+            if r:
+                messages.success(request, f"“{r.item.titulo}” está na sua lista, como Estudando.")
+            return redirect("meus_itens")
+    return render(request, "tracker/boas_vindas.html",
+                  {"form": form, "sugestoes": SUGESTOES_INTERESSES})
+
+
+@login_required
+@require_POST
+def ocultar_passos(request):
+    servicos.ocultar_proximos_passos(request.user)
+    return redirect("meus_itens")
 
 
 @login_required
@@ -81,8 +114,18 @@ def meus_itens(request):
             "texto": texto or "",
             "topicos": topicos,
             "tempos": estudo.minutos_por_registro(request.user),
+            "passos": servicos.proximos_passos(request.user),
         },
     )
+
+
+@login_required
+@require_POST
+def quero_estudar(request, item_id):
+    registro, criado = _404(servicos.registrar_item, request.user, item_id)
+    if criado:
+        messages.success(request, f"“{registro.item.titulo}” adicionado à sua lista.")
+    return redirect("editar_registro", registro.id)
 
 
 @login_required
@@ -109,7 +152,8 @@ def adicionar(request):
         else:
             messages.info(request, "Esse item já estava na sua lista.")
         return redirect("editar_registro", registro.id)
-    messages.error(request, "Confira os campos do formulário.")
+    erros = form.non_field_errors()
+    messages.error(request, erros[0] if erros else "Confira os campos do formulário.")
     return redirect("meus_itens")
 
 
@@ -180,10 +224,6 @@ def detalhe_item(request, item_id):
             "avaliacoes": servicos.avaliacoes_publicas(item),
             "publicos": publicos,
             "meu": meu,
-            "visibilidade_padrao": (
-                servicos.perfil_de(request.user).visibilidade_padrao
-                if request.user.is_authenticated else None
-            ),
         },
     )
 
@@ -224,6 +264,7 @@ def conta(request):
     form = ContaForm(request.POST or None, initial={
         "nome": request.user.get_full_name() or request.user.username,
         "bio": perfil.bio,
+        "interesses": perfil.interesses,
         "visibilidade_padrao": perfil.visibilidade_padrao,
     })
     if request.method == "POST" and form.is_valid():
@@ -255,6 +296,7 @@ def perfil(request, username):
             "sigo": autenticado and servicos.segue(request.user, p.usuario),
             "colecoes": colecoes.colecoes_publicas_de(p.usuario),
             "bio": servicos.perfil_de(p.usuario).bio,
+            "interesses": [i for i in servicos.perfil_de(p.usuario).interesses.split(", ") if i],
         },
     )
 
