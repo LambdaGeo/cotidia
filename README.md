@@ -41,10 +41,17 @@ Só precisa do Docker. O banco SQLite fica num volume (`dados`), então sobreviv
 
 ```bash
 git clone https://github.com/lambdageo-edu/academic-tracker && cd academic-tracker
-cp .env.exemplo .env           # troque AT_CHAVE_SECRETA (o arquivo diz como gerar)
+cp .env.exemplo .env
+# gera uma chave secreta aleatória e grava no .env
+sed -i "s/^AT_CHAVE_SECRETA=.*/AT_CHAVE_SECRETA=$(openssl rand -hex 32)/" .env
 docker compose up -d --build
+docker compose ps              # espere aparecer "Up ... (healthy)"
 docker compose exec web python manage.py createsuperuser
 ```
+
+> **Não pule a chave.** Com a chave de exemplo (`troque-esta-chave`), o app se recusa a subir e o container fica reiniciando (`Restarting (1)` no `docker compose ps`). Para confirmar, rode `docker compose logs web --tail 20`: a última linha diz `defina uma AT_CHAVE_SECRETA própria`. Gere a chave com o comando `sed` acima e rode `docker compose up -d` de novo.
+>
+> No macOS, o `sed` precisa de `-i ''` em vez de `-i`. Sem `openssl`, gere a chave com `python3 -c "import secrets; print(secrets.token_hex(32))"` e cole no `.env`.
 
 Abra http://localhost:8000. Para acessar de outro computador da rede, inclua o IP da máquina em `AT_HOSTS` no `.env` (ex.: `localhost,127.0.0.1,192.168.0.10`) e rode `docker compose up -d` de novo.
 
