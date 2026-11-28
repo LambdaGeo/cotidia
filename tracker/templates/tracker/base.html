@@ -31,7 +31,7 @@
     .pilula.status-abandonado { color: var(--suave); text-decoration: line-through; }
     .pilula.status-concluido { background: #e6f4ec; border-color: #b9dcc7; color: var(--ok); }
     .estrelas { color: #b8860b; letter-spacing: .05em; font-size: .9rem; }
-    .notas { white-space: pre-wrap; margin: .5rem 0 0; padding-left: .75rem; border-left: 3px solid var(--linha); color: #36404b; font-size: .95rem; }
+    .notas { margin: .5rem 0 0; padding-left: .75rem; border-left: 3px solid var(--linha); color: #36404b; font-size: .95rem; }
     .abas { display: flex; gap: .35rem; flex-wrap: wrap; margin: .5rem 0 1rem; }
     .abas a { padding: .3rem .75rem; border-radius: 999px; border: 1px solid var(--linha); background: var(--cartao); color: var(--tinta); font-size: .9rem; }
     .abas a.ativa { background: var(--tinta); color: #fff; border-color: var(--tinta); }
@@ -66,7 +66,26 @@
     .entrada .num { color: var(--suave); font-weight: 600; text-align: right; padding-top: .1rem; }
     .entrada .acoes { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-top: .5rem; }
     .entrada .acoes form { margin: 0; }
-    .contexto { margin: .5rem 0 0; padding: .5rem .7rem; background: #fffbe6; border-radius: 7px; font-size: .92rem; white-space: pre-wrap; }
+    .contexto { margin: .5rem 0 0; padding: .5rem .7rem; background: #fffbe6; border-radius: 7px; font-size: .92rem; }
+    .md > :first-child { margin-top: 0; } .md > :last-child { margin-bottom: 0; }
+    .md p, .md ul, .md ol, .md blockquote, .md pre, .md table { margin: .45rem 0; }
+    .md ul, .md ol { padding-left: 1.3rem; }
+    .md li.task-list-item { list-style: none; margin-left: -1.2rem; }
+    .md li.task-list-item input { margin-right: .35rem; }
+    .md h1, .md h2, .md h3, .md h4, .md h5, .md h6 { font-size: 1rem; margin: .7rem 0 .3rem; }
+    .md code { background: #eef1f4; padding: .05rem .3rem; border-radius: 4px; font-size: .88em; }
+    .md pre { background: #eef1f4; padding: .6rem .75rem; border-radius: 7px; overflow-x: auto; }
+    .md pre code { background: none; padding: 0; }
+    .md blockquote { border-left: 3px solid var(--linha); padding-left: .7rem; color: var(--suave); }
+    .md table { border-collapse: collapse; font-size: .9em; }
+    .md th, .md td { border: 1px solid var(--linha); padding: .25rem .5rem; }
+    .editor-md textarea { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9rem; }
+    .abas-editor { display: flex; gap: .25rem; align-items: center; flex-wrap: wrap; margin-bottom: .3rem; }
+    .abas-editor button { font: inherit; font-size: .85rem; padding: .2rem .7rem; border: 1px solid var(--linha); background: var(--cartao); color: var(--tinta); border-radius: 6px; cursor: pointer; }
+    .abas-editor button.ativa { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+    .abas-editor .dica { margin-left: auto; font-size: .78rem; }
+    .previa { min-height: 6rem; border: 1px solid #c5ccd5; border-radius: 7px; padding: .6rem .75rem; background: #fff; }
+    .campo-nota { margin: 0 0 .75rem; }
     .pilula.sit-em_uso { background: #e6f4ec; border-color: #b9dcc7; color: var(--ok); }
     .pilula.sit-descartada { text-decoration: line-through; }
     .inline { display: flex; gap: .5rem; flex-wrap: wrap; align-items: end; }
@@ -178,5 +197,30 @@
     {% endif %}
     {% block conteudo %}{% endblock %}
   </main>
+<script>
+  // Editor de notas: abas Escrever | Visualizar. A pré-visualização é feita pelo servidor,
+  // com o mesmo renderizador e sanitizador da exibição (ADR 0020).
+  document.querySelectorAll(".editor-md").forEach(function (ed) {
+    var area = ed.querySelector("textarea"), previa = ed.querySelector(".previa");
+    var form = ed.closest("form"), csrf = form && form.querySelector("input[name=csrfmiddlewaretoken]");
+    ed.querySelectorAll("[data-aba]").forEach(function (botao) {
+      botao.addEventListener("click", function () {
+        var ver = botao.dataset.aba === "visualizar";
+        ed.querySelectorAll("[data-aba]").forEach(function (b) {
+          b.classList.toggle("ativa", b === botao); b.setAttribute("aria-selected", b === botao);
+        });
+        area.hidden = ver; previa.hidden = !ver;
+        if (!ver) { area.focus(); return; }
+        previa.textContent = "carregando…";
+        var dados = new FormData(); dados.append("texto", area.value);
+        fetch(ed.dataset.previaUrl, {method: "POST", body: dados, credentials: "same-origin",
+          headers: {"X-CSRFToken": csrf ? csrf.value : ""}})
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+          .then(function (html) { previa.innerHTML = html || "<p class='meta'>Nada para visualizar.</p>"; })
+          .catch(function () { previa.textContent = "Não foi possível gerar a pré-visualização."; });
+      });
+    });
+  });
+</script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # 0020. Markdown nas notas, renderizado e sanitizado no servidor
 
-- **Status:** Aceita (implementação em andamento)
+- **Status:** Aceita (implementada em 2026-11-28)
 - **Data:** 2026-11-28
 - **Relacionadas:** 0004, 0007, 0019
 

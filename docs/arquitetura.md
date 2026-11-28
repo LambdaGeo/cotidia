@@ -92,6 +92,7 @@ Um único processo serve as páginas e o MCP. O roteador Starlette entrega `/mcp
 | `colecoes.py` | Coleções, seções, entradas, progresso, BibTeX |
 | `estudo.py` | Sessões, cronômetro, meta, ofensiva, painel |
 | `crossref.py` | Busca de metadados (substituível nos testes) |
+| `markdown.py` | Notas em Markdown: renderização sanitizada e resumo em texto puro |
 | `views.py`, `urls.py`, `forms.py`, `templates/` | Interface web; só traduzem HTTP ↔ serviços |
 | `servidor_mcp.py` | Ferramentas MCP; só traduzem MCP ↔ serviços |
 | `contexto.py`, `templatetags/` | Dados comuns a todas as páginas (cronômetro), filtros de template |
@@ -198,7 +199,7 @@ flowchart LR
 - CSRF em todo `POST`, inclusive no arrastar do kanban; redirecionamentos `next` só para o próprio site.
 - Senhas com Argon2; tokens do MCP guardados como hash, exibidos uma vez, revogáveis.
 - MCP aceita só os hosts configurados (proteção contra DNS rebinding).
-- Notas em Markdown: renderização no servidor, HTML desligado, sanitização e sem imagens ([0020](adr/0020-markdown-nas-notas.md), em implementação).
+- Notas em Markdown: renderização no servidor (`markdown-it-py`), HTML desligado, sanitização com `nh3` (lista fechada de tags; links só http(s)/mailto) e sem imagens ([0020](adr/0020-markdown-nas-notas.md)). A pré-visualização usa o mesmo renderizador.
 
 **Persistência.** ORM do Django com migrações versionadas; migrações de dados quando um valor muda (ex.: situações em [0011](adr/0011-projeto-generico.md), reversível). Trocar SQLite por PostgreSQL é mudança de configuração.
 

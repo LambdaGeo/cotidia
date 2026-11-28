@@ -24,7 +24,7 @@
 
 <h2>Quem registrou publicamente</h2>
 {% for r in publicos %}
-  {% include "tracker/_registro.html" with r=r mostrar_dono=True %}
+  {% include "tracker/_registro.html" with r=r mostrar_dono=True completas=True %}
 {% empty %}
   <p class="meta">Ninguém ainda.</p>
 {% endfor %}

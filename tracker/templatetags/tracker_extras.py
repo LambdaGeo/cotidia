@@ -37,3 +37,19 @@ def coluna(context, campo, rotulo):
     proxima = f"-{campo}" if atual == campo else campo
     seta = "▲" if atual == campo else "▼" if atual == f"-{campo}" else ""
     return {"request": context["request"], "proxima": proxima, "rotulo": rotulo, "seta": seta}
+
+
+@register.filter
+def markdown(texto):
+    """Nota em Markdown -> HTML sanitizado (ADR 0020)."""
+    from ..markdown import renderizar
+
+    return renderizar(texto)
+
+
+@register.filter
+def resumo(texto, limite=160):
+    """Nota em Markdown -> texto puro curto, para cartões e listas."""
+    from ..markdown import resumo as _resumo
+
+    return _resumo(texto, int(limite))

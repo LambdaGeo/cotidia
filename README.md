@@ -23,6 +23,8 @@ Versão 0.4: Django, com páginas web, coleções, tempo de estudo e ofensiva, a
 
 **Primeiro acesso:** depois de criar a conta, uma tela de boas-vindas pergunta o que você está estudando agora, sobre quais assuntos, quantos dias por semana quer estudar e se seus estudos aparecem no perfil (tudo pode ser pulado). Em Meus itens, um cartão de primeiros passos mostra o que falta experimentar e some quando tudo é feito (ou quando você oculta).
 
+**Notas em Markdown:** as notas de um item e as notas de contexto nas coleções aceitam Markdown (negrito, listas, checklists `- [ ]`, tabelas, código, citações, links), com abas *Escrever | Visualizar*. Por segurança, HTML embutido aparece como texto e imagens não são carregadas.
+
 **Item sem link:** um livro impresso ou uma disciplina presencial pode ser cadastrado só pelo título.
 
 **Tipos de item:** artigo, livro, capítulo, tese (doutorado), dissertação (mestrado), curso, vídeo, palestra, podcast, documentação, repositório/código e outro. Com DOI, o tipo vem do Crossref; com link, escolha no cadastro. Quem cadastrou pode corrigir tipo, título, autores, ano e URL depois (o item é compartilhado, então a correção vale para todos).

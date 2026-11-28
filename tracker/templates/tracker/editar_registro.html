@@ -45,7 +45,7 @@
     <p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}<span class="ajuda">Público aparece no seu perfil e no feed de quem te segue.</span></p>
   </div>
   <p>{{ form.topicos_texto.label_tag }}{{ form.topicos_texto }}</p>
-  <p>{{ form.notas.label_tag }}{{ form.notas }}{{ form.notas.errors }}</p>
+  <div class="campo-nota">{{ form.notas.label_tag }}{% include "tracker/_editor_markdown.html" with campo=form.notas %}{{ form.notas.errors }}</div>
   <button type="submit">Salvar</button>
 </form>
 

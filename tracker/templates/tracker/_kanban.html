@@ -19,7 +19,7 @@
         <a href="{% if editavel %}{% url 'editar_registro' r.id %}{% else %}{% url 'item' r.item.id %}{% endif %}"><strong>{{ r.item.titulo|truncatechars:70 }}</strong></a>{% if editavel and not r.publico %} <span title="Privado">🔒</span>{% endif %}
         <div class="meta">{{ r.item.get_tipo_display }}{% if e.secao %} · {{ e.secao.nome }}{% endif %}</div>
         {% if colecao.eh_projeto %}<div class="linha"><span class="pilula status-{{ r.status }}">{{ r.get_status_display }}</span></div>{% endif %}
-        {% if e.nota %}<p class="contexto">{{ e.nota|truncatechars:140 }}</p>{% endif %}
+        {% if e.nota %}<p class="contexto">{{ e.nota|resumo:140 }}</p>{% endif %}
         {% if editavel %}
           {% if colecao.eh_projeto %}{% include "tracker/_mover.html" with campo="situacao" atual=e.situacao opcoes=opcoes_situacao url_nome="mudar_situacao" alvo=e.id %}
           {% else %}{% include "tracker/_mover.html" with campo="status" atual=r.status opcoes=opcoes_status url_nome="mudar_status" alvo=r.id %}{% endif %}

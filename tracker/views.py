@@ -26,6 +26,7 @@ from .forms import (
     SessaoForm,
     TokenForm,
 )
+from .markdown import renderizar as renderizar_markdown
 from .models import Item, Registro, Situacao, Status, Topico, Visibilidade
 
 
@@ -64,6 +65,14 @@ def boas_vindas(request):
             return redirect("meus_itens")
     return render(request, "tracker/boas_vindas.html",
                   {"form": form, "sugestoes": SUGESTOES_INTERESSES})
+
+
+@login_required
+@require_POST
+def previa_markdown(request):
+    """Pré-visualização das notas: mesmo renderizador e sanitizador da exibição."""
+    texto = request.POST.get("texto", "")[:20000]
+    return HttpResponse(renderizar_markdown(texto), content_type="text/html; charset=utf-8")
 
 
 @login_required

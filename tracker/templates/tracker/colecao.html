@@ -42,7 +42,7 @@
       {% if tem_secoes %}<td>{% if g.secao %}{{ g.secao.nome }}{% else %}<span class="meta">–</span>{% endif %}</td>{% endif %}
       <td><span class="pilula status-{{ e.registro.status }}">{{ e.registro.get_status_display }}</span></td>
       {% if colecao.eh_projeto %}<td><span class="pilula sit-{{ e.situacao }}">{{ e.get_situacao_display }}</span></td>{% endif %}
-      <td class="meta">{{ e.nota|truncatechars:120 }}</td>
+      <td class="meta">{{ e.nota|resumo:120 }}</td>
     </tr>
   {% endfor %}{% empty %}
     <tr><td colspan="6" class="vazio">Coleção vazia.</td></tr>
@@ -91,7 +91,7 @@
         {% if colecao.eh_projeto %}<span class="pilula sit-{{ e.situacao }}">{{ e.get_situacao_display }}</span>{% endif %}
         {% if eh_dono and not e.registro.publico %}<span class="meta">🔒</span>{% endif %}
       </div>
-      {% if e.nota %}<p class="contexto">{{ e.nota }}</p>{% endif %}
+      {% if e.nota %}<div class="contexto md">{{ e.nota|markdown }}</div>{% endif %}
       {% if eh_dono %}
         <details style="margin-top:.5rem">
           <summary class="meta" style="cursor:pointer">editar{% if tem_secoes %} seção,{% endif %} nota{% if colecao.eh_projeto %} e situação{% endif %}</summary>
@@ -99,7 +99,7 @@
             {% csrf_token %}
             {% if tem_secoes %}<p>{{ e.form.secao.label_tag }}{{ e.form.secao }}</p>{% else %}<input type="hidden" name="{{ e.form.secao.html_name }}" value="">{% endif %}
             {% if colecao.eh_projeto %}<p>{{ e.form.situacao.label_tag }}{{ e.form.situacao }}</p>{% else %}<input type="hidden" name="{{ e.form.situacao.html_name }}" value="{{ e.situacao }}">{% endif %}
-            <p>{{ e.form.nota.label_tag }}{{ e.form.nota }}</p>
+            <div class="campo-nota">{{ e.form.nota.label_tag }}{% include "tracker/_editor_markdown.html" with campo=e.form.nota %}</div>
             <button class="secundario" type="submit">Salvar</button>
           </form>
         </details>

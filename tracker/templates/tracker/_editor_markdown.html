@@ -1,0 +1,10 @@
+{# Editor de nota em Markdown com pré-visualização no servidor (ADR 0020). Variável: campo #}
+<div class="editor-md" data-previa-url="{% url 'previa_markdown' %}">
+  <div class="abas-editor" role="tablist">
+    <button type="button" role="tab" class="ativa" data-aba="escrever" aria-selected="true">Escrever</button>
+    <button type="button" role="tab" data-aba="visualizar" aria-selected="false">Visualizar</button>
+    <span class="meta dica">Markdown: **negrito**, *itálico*, - lista, - [ ] tarefa, [link](https://…)</span>
+  </div>
+  {{ campo }}
+  <div class="previa md" hidden aria-live="polite"></div>
+</div>

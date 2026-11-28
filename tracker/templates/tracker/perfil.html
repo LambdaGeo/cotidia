@@ -24,7 +24,7 @@
 {% for rotulo, registros in grupos %}
   {% if registros %}
     <h2>{{ rotulo }} ({{ registros|length }})</h2>
-    {% for r in registros %}{% include "tracker/_registro.html" with r=r %}{% endfor %}
+    {% for r in registros %}{% include "tracker/_registro.html" with r=r completas=True %}{% endfor %}
   {% endif %}
 {% empty %}{% endfor %}
 {% if not perfil.registros %}<p class="vazio">Nenhum registro público ainda.</p>{% endif %}
