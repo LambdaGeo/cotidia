@@ -25,7 +25,7 @@
   <p>{{ form.visibilidade_padrao.label_tag }}{{ form.visibilidade_padrao }}<span class="ajuda">{{ form.visibilidade_padrao.help_text }}</span></p>
   <button type="submit">Salvar</button>
 </form>
-<p class="meta">Seu perfil público: <a href="{% url 'perfil' user.username %}">/u/{{ user.username }}/</a> · <a href="{% url 'tokens' %}">Conectar IA</a></p>
+<p class="meta">{% if recursos.social %}Seu perfil público: <a href="{% url 'perfil' user.username %}">/u/{{ user.username }}/</a> · {% endif %}<a href="{% url 'tokens' %}">Conectar IA</a></p>
 
 <h2>Backup</h2>
 <div class="cartao">

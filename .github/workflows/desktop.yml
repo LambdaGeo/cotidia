@@ -1,0 +1,75 @@
+name: Desktop
+
+# Gera o app desktop para Windows, macOS e Linux (ADR 0022) e confere que cada
+# executável abre, entra com o segredo e responde. Numa tag v*, publica uma release.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  executavel:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar
+        run: pip install ".[desktop]"
+      - name: Empacotar (PyInstaller)
+        run: pyinstaller --noconfirm desktop/academic-tracker.spec
+      - name: Verificar (Linux)
+        if: runner.os == 'Linux'
+        env:
+          AT_PASTA_LOCAL: ${{ runner.temp }}/at
+        run: ./dist/academic-tracker --verificar
+      - name: Verificar (macOS)
+        if: runner.os == 'macOS'
+        env:
+          AT_PASTA_LOCAL: ${{ runner.temp }}/at
+        run: '"dist/Academic Tracker.app/Contents/MacOS/Academic Tracker" --verificar'
+      - name: Verificar (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          AT_PASTA_LOCAL: ${{ runner.temp }}\at
+        run: |
+          $p = Start-Process dist\academic-tracker.exe -ArgumentList '--verificar' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content "$env:AT_PASTA_LOCAL\academic-tracker.log" -ErrorAction SilentlyContinue; exit $p.ExitCode }
+      - name: Preparar arquivo
+        shell: bash
+        run: |
+          mkdir pacote
+          case "${{ runner.os }}" in
+            Windows) cp dist/academic-tracker.exe pacote/academic-tracker-windows.exe ;;
+            macOS) ditto -c -k --keepParent "dist/Academic Tracker.app" pacote/academic-tracker-macos.zip ;;
+            Linux) cp dist/academic-tracker pacote/academic-tracker-linux ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: academic-tracker-${{ runner.os }}
+          path: pacote/*
+          retention-days: 14
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: executavel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: pacote
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: pacote/*
+          generate_release_notes: true

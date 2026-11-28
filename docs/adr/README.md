@@ -27,3 +27,5 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0019 | [Exportação em Markdown portátil (GitHub, MkDocs e Obsidian)](0019-exportacao-markdown-portavel.md) | Aceita |
 | 0020 | [Markdown nas notas, renderizado e sanitizado no servidor](0020-markdown-nas-notas.md) | Aceita (implementada em 2026-11-28) |
 | 0021 | [Autores e veículos como tabelas compartilhadas](0021-autores-e-veiculos.md) | Aceita |
+| 0022 | [Modo desktop: o mesmo código, avisado pelo lançador](0022-modo-desktop.md) | Aceita |
+| 0023 | [Sincronização pessoal por pasta (Google Drive) e espelho no Obsidian](0023-sincronizacao-pessoal.md) | Aceita |

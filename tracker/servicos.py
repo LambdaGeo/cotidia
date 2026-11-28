@@ -29,7 +29,7 @@ from django.db.models import (
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
-from . import catalogo, crossref, oembed
+from . import catalogo, crossref, oembed, recursos
 from .models import (
     Item,
     Perfil,
@@ -415,7 +415,8 @@ def proximos_passos(usuario) -> list[Passo] | None:
               usuario.sessoes.exists()),
         Passo("colecao", "Criar uma coleção: uma trilha ou um projeto",
               usuario.colecoes.exists()),
-        Passo("seguir", "Seguir alguém", usuario.seguindo.exists()),
+        *([Passo("seguir", "Seguir alguém", usuario.seguindo.exists())]
+          if recursos.ligado("social") else []),
         Passo("ia", "Conectar o Claude (ou outro assistente)", usuario.tokens.exists()),
     ]
     return None if all(x.feito for x in passos) else passos

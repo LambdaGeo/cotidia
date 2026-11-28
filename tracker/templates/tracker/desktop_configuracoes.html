@@ -1,0 +1,43 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}Configurações · Academic Tracker{% endblock %}
+{% block conteudo %}
+<h1>Configurações</h1>
+{% if primeira %}
+<div class="cartao"><p><strong>Bem-vindo!</strong> Seus dados já estão sendo salvos neste computador. Se quiser usar em mais de um computador, ou ver suas coleções no celular pelo Obsidian, escolha as pastas abaixo. Dá para fazer isso depois, em Configurações.</p>
+<p><a href="{% url 'inicio' %}">Pular por enquanto</a></p></div>
+{% endif %}
+{% for aviso in estado.avisos %}<div class="cartao aviso"><p>⚠ {{ aviso }}</p></div>{% endfor %}
+<form class="cartao campos" method="post">
+  {% csrf_token %}
+  {% for campo in form %}
+  <p>{{ campo.label_tag }}
+    <span class="linha"><span style="flex:1">{{ campo }}</span>
+      <button type="button" class="secundario escolher" data-campo="{{ campo.id_for_label }}" hidden>Escolher…</button></span>
+    {{ campo.errors }}<span class="ajuda">{{ campo.help_text }}</span></p>
+  {% endfor %}
+  <button type="submit">Salvar</button>
+</form>
+<div class="cartao">
+  <h2>Situação</h2>
+  <ul>
+    {% if sincronizando %}
+    <li>Sincronizando com <code>{{ estado.config.pasta_sincronizada }}</code>{% if ultimo_envio %} · último envio em {{ ultimo_envio }}{% endif %}</li>
+    {% else %}<li>Sem pasta sincronizada: os dados ficam só neste computador.</li>{% endif %}
+    {% if estado.config.pasta_obsidian %}<li>Espelho em <code>{{ estado.config.pasta_obsidian }}/Academic Tracker</code></li>{% endif %}
+    <li>Dados deste computador: <code>{{ estado.local }}</code></li>
+    <li>MCP (LM Studio, Claude Code…): <code>http://127.0.0.1:{{ porta }}/mcp/</code> com um token de <a href="{% url 'tokens' %}">Conectar IA</a></li>
+  </ul>
+</div>
+<script>
+// Na janela do app (pywebview), "Escolher…" abre o seletor de pastas do sistema.
+window.addEventListener("pywebviewready", () => {
+  document.querySelectorAll("button.escolher").forEach(b => {
+    b.hidden = false;
+    b.addEventListener("click", async () => {
+      const pasta = await window.pywebview.api.escolher_pasta();
+      if (pasta) document.getElementById(b.dataset.campo).value = pasta;
+    });
+  });
+});
+</script>
+{% endblock %}

@@ -48,6 +48,7 @@
     legend { font-weight: 600; margin-bottom: .3rem; }
     ul.escolhas { list-style: none; padding-left: 1.6rem; margin: .2rem 0 .6rem; }
     ul.escolhas li { margin: .25rem 0; }
+    .cartao.aviso { border-color: #e0b84d; background: #fff8e6; }
     button.secundario { background: #fff; color: var(--acento); }
     button.perigo { background: #fff; color: var(--erro); border-color: #e3b6b2; }
     button.link { background: none; border: 0; padding: 0; color: var(--acento); }
@@ -162,12 +163,20 @@
         <a href="{% url 'meus_itens' %}">Meus itens</a>
         <a href="{% url 'colecoes' %}">Coleções</a>
         <a href="{% url 'progresso' %}">Progresso</a>
+        {% if recursos.social %}
         <a href="{% url 'feed' %}">Feed</a>
         <a href="{% url 'pessoas' %}">Pessoas</a>
         <a href="{% url 'perfil' user.username %}">Meu perfil</a>
+        {% endif %}
         <a href="{% url 'conta' %}">Conta</a>
         <a href="{% url 'tokens' %}">Conectar IA</a>
+        {% if recursos.desktop %}
+        <a href="{% url 'desktop_configuracoes' %}">Configurações</a>
+        <form method="post" action="{% url 'desktop_encerrar' %}">{% csrf_token %}<button class="link">Encerrar</button></form>
+        {% endif %}
+        {% if recursos.login %}
         <form method="post" action="{% url 'sair' %}">{% csrf_token %}<button class="link">Sair</button></form>
+        {% endif %}
       {% else %}
         <a href="{% url 'pessoas' %}">Pessoas</a>
         <a href="{% url 'entrar' %}">Entrar</a>

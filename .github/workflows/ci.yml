@@ -22,7 +22,7 @@ jobs:
       - name: Testes (pytest)
         run: pytest -q
       - name: Análise de segurança (bandit)
-        run: bandit -q -r config tracker -x tracker/migrations
+        run: bandit -q -r config tracker desktop -x tracker/migrations
       - name: Dependências vulneráveis (pip-audit)
         run: pip-audit
 

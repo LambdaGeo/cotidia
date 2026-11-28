@@ -5,6 +5,23 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Modo de execução (ADR 0022): "web" (Docker, servidor) ou "desktop" (definido pelo
+# lançador em desktop/). O código consulta RECURSOS, nunca o modo diretamente.
+MODO = os.environ.get("AT_MODO", "web")
+if MODO not in ("web", "desktop"):
+    raise RuntimeError(f"AT_MODO desconhecido: {MODO!r} (use web ou desktop)")
+_DESKTOP = MODO == "desktop"
+RECURSOS = {
+    "social": not _DESKTOP,    # feed, pessoas, perfil público, seguir
+    "cadastro": not _DESKTOP,  # criar conta
+    "login": not _DESKTOP,     # telas de entrar e sair
+    "desktop": _DESKTOP,       # acesso local, configurações, sincronização, espelho
+}
+# Segredo da janela do app desktop, gerado pelo lançador a cada execução.
+SEGREDO_JANELA = os.environ.get("AT_SEGREDO_JANELA", "")
+if _DESKTOP and len(SEGREDO_JANELA) < 32:
+    raise RuntimeError("o modo desktop precisa de AT_SEGREDO_JANELA (use o lançador)")
+
 _CHAVE_DEV = "chave-de-desenvolvimento-troque-em-producao-" + "x" * 20
 SECRET_KEY = os.environ.get("AT_CHAVE_SECRETA", _CHAVE_DEV)
 DEBUG = os.environ.get("AT_DEBUG", "1") == "1"
@@ -39,6 +56,8 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+if _DESKTOP:
+    MIDDLEWARE.append("tracker.acesso_local.AcessoLocal")
 
 ROOT_URLCONF = "config.urls"
 ASGI_APPLICATION = "config.asgi.application"
@@ -54,6 +73,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "tracker.contexto.cronometro",
+                "tracker.contexto.recursos",
             ],
         },
     },
@@ -87,7 +107,8 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-WHITENOISE_USE_FINDERS = DEBUG
+# No desktop não há collectstatic: o WhiteNoise acha os arquivos nos apps.
+WHITENOISE_USE_FINDERS = DEBUG or _DESKTOP
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

@@ -1,6 +1,6 @@
 [project]
 name = "academic-tracker"
-version = "0.4.0"
+version = "0.5.0"
 description = "Tracker de estudos acadêmicos com compartilhamento: web, admin e servidor MCP"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -18,10 +18,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# No Linux, o app abre no navegador (pywebview exigiria GTK ou Qt).
+desktop = ["pywebview>=5.3; sys_platform != 'linux'", "pyinstaller>=6.10"]
 dev = ["pytest>=8", "pytest-django>=4.9", "ruff>=0.6", "bandit>=1.7", "pip-audit>=2.7"]
 
 [tool.setuptools]
-packages = ["config", "tracker"]
+packages = ["config", "tracker", "desktop"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"

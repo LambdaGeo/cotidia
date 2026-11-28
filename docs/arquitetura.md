@@ -93,6 +93,8 @@ Um único processo serve as páginas e o MCP. O roteador Starlette entrega `/mcp
 | `estudo.py` | Sessões, cronômetro, meta, ofensiva, painel |
 | `catalogo.py` | Autores e veículos compartilhados: reaproveitar, sugerir, mesclar, detectar plataforma, páginas visíveis |
 | `normalizacao.py` | Chaves sem acento e sem caixa que identificam a mesma pessoa ou veículo |
+| `recursos.py` | O que está ligado em cada modo (web, desktop) e o decorador `requer_recurso` |
+| `desktop.py`, `acesso_local.py`, `views_desktop.py` | Modo desktop: trava, sincronização por pasta, backup diário, espelho no Obsidian, acesso com segredo, configurações |
 | `crossref.py` | Busca de metadados por DOI, inclusive periódico, editora, volume e páginas (substituível nos testes) |
 | `oembed.py` | Título e canal de vídeos do YouTube (substituível nos testes) |
 | `portabilidade.py` | Exportação (tudo ou coleções escolhidas) e importação em JSON versionado, com validação e prévia |
@@ -200,6 +202,37 @@ flowchart LR
 - Atrás de HTTPS (proxy reverso), usar `AT_HTTPS=1` para cookies seguros.
 - Backup: copiar `/data/academic_tracker.db` (`docker compose cp`), ou exportar em JSON pela página Conta ([0018](adr/0018-exportacao-importacao-json.md)).
 
+### 7.1 App desktop ([0022](adr/0022-modo-desktop.md), [0023](adr/0023-sincronizacao-pessoal.md))
+
+```mermaid
+flowchart LR
+    subgraph pc["Computador da pessoa"]
+        lanc["Lançador (desktop/)<br/>AT_MODO=desktop"]
+        janela["Janela (pywebview)<br/>ou navegador"]
+        srv["Uvicorn 127.0.0.1:8765<br/>Django + MCP"]
+        local[("Pasta local<br/>trabalho.db, chave, config")]
+        tarefas["Tarefas em 2º plano<br/>espelho, envio, trava, backup"]
+        lanc --> srv & tarefas & janela
+        janela -- "segredo da execução" --> srv
+        srv --- local
+        tarefas --- local
+    end
+    subgraph nuvem["Pasta sincronizada (Google Drive…)"]
+        copia[("academic-tracker.db<br/>estado.json, trava, backups/")]
+    end
+    subgraph cofre["Cofre do Obsidian"]
+        md["Academic Tracker/*.md"]
+    end
+    tarefas -- "cópia consistente" --> copia
+    copia -- "ao abrir, se mais nova" --> local
+    tarefas --> md
+    llm["LM Studio, Claude Code…"] -- "token" --> srv
+```
+
+- O mesmo código da versão web; `settings.RECURSOS` liga e desliga social, cadastro, login e as peças do desktop.
+- Executáveis gerados pelo workflow `desktop.yml` (PyInstaller) para Windows, macOS e Linux, cada um verificado com `--verificar`.
+- Mais de um computador: um por vez, com trava; conflitos vão para `conflitos/` sem perder dados.
+
 ## 8. Conceitos transversais
 
 **Autorização e privacidade.** Funções de serviço recebem o usuário e só devolvem o que ele pode ver ou alterar. Registros, coleções e entradas de outra pessoa respondem 404. Em coleções e perfis públicos, registros privados são filtrados no serviço, inclusive no BibTeX. Sessões e metas nunca são expostas.
@@ -213,9 +246,11 @@ flowchart LR
 
 **Persistência.** ORM do Django com migrações versionadas; migrações de dados quando um valor muda (ex.: situações em [0011](adr/0011-projeto-generico.md), reversível). Trocar SQLite por PostgreSQL é mudança de configuração.
 
+**Modos de execução.** O modo (web ou desktop) é definido por quem inicia o processo, nunca adivinhado, e vira uma lista de recursos em `settings.RECURSOS`. Views de recurso desligado respondem 404; templates escondem os links. Regras de negócio e MCP não mudam entre modos ([0022](adr/0022-modo-desktop.md)).
+
 **Tempo e fuso.** Datas guardadas em UTC; "hoje" e semanas (segunda a domingo) calculados no fuso do sistema.
 
-**Testes e CI.** `pytest-django` cobre serviços, páginas, privacidade e o MCP de ponta a ponta (pela aplicação ASGI). O Crossref é substituído por uma função falsa. O CI roda `ruff` (incluindo regras de segurança), checagem de migrações pendentes, testes, `bandit`, `pip-audit` e um job que sobe o `docker compose` e testa as páginas.
+**Testes e CI.** `pytest-django` cobre serviços, páginas, privacidade e o MCP de ponta a ponta (pela aplicação ASGI). O Crossref é substituído por uma função falsa. O CI roda `ruff` (incluindo regras de segurança), checagem de migrações pendentes, testes, `bandit`, `pip-audit` e um job que sobe o `docker compose` e testa as páginas. Outro workflow empacota o app desktop nos três sistemas e abre cada executável em modo de verificação.
 
 ## 9. Decisões de arquitetura
 

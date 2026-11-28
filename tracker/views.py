@@ -40,12 +40,14 @@ from .models import (
     Veiculo,
     Visibilidade,
 )
+from .recursos import requer_recurso
 
 
 def inicio(request):
     return redirect("meus_itens" if request.user.is_authenticated else "entrar")
 
 
+@requer_recurso("cadastro")
 def cadastro(request):
     form = CadastroForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -282,6 +284,7 @@ def editar_item(request, item_id):
                    "rotulos": ROTULOS_POR_TIPO, "categorias": CATEGORIA_POR_TIPO})
 
 
+@requer_recurso("social")
 def pessoas(request):
     leitor = request.user if request.user.is_authenticated else None
     texto = request.GET.get("q", "")
@@ -307,11 +310,13 @@ def conta(request):
     return render(request, "tracker/conta.html", {"form": form})
 
 
+@requer_recurso("social")
 @login_required
 def feed(request):
     return render(request, "tracker/feed.html", {"registros": servicos.feed(request.user)})
 
 
+@requer_recurso("social")
 def perfil(request, username):
     try:
         p = servicos.perfil_publico(username)
@@ -334,6 +339,7 @@ def perfil(request, username):
     )
 
 
+@requer_recurso("social")
 @login_required
 @require_POST
 def seguir(request, username):

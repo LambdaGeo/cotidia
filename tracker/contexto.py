@@ -1,3 +1,5 @@
+from django.conf import settings
+
 from .estudo import cronometro_ativo
 from .models import Situacao, Status
 
@@ -8,3 +10,8 @@ def cronometro(request):
     if request.user.is_authenticated:
         base["cronometro"] = cronometro_ativo(request.user)
     return base
+
+
+def recursos(request):
+    """O que está ligado neste modo (ADR 0022): os templates escondem o resto."""
+    return {"recursos": settings.RECURSOS}

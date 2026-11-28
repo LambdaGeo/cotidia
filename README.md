@@ -2,7 +2,7 @@
 
 Organize o que você estuda (artigos, livros, cursos, vídeos) e compartilhe com quem estuda com você. É um Goodreads para estudos acadêmicos: estrutura pronta, em vez de uma página em branco, e uma camada social.
 
-Versão 0.4: Django, com páginas web, coleções, tempo de estudo e ofensiva, admin e servidor MCP.
+Versão 0.5: Django, com páginas web, coleções, tempo de estudo e ofensiva, admin, servidor MCP e app desktop com sincronização por pasta.
 
 ## O que tem
 
@@ -45,6 +45,27 @@ Registros e coleções são **privados por padrão**. Em **Conta**, dá para faz
 
 - [Arquitetura](docs/arquitetura.md): visão geral no modelo arc42, com diagramas C4, modelo de dados, segurança e riscos.
 - [Decisões de arquitetura (ADRs)](docs/adr/README.md): o porquê de cada escolha, no formato MADR. Toda decisão nova ganha um ADR.
+
+## App desktop (uso pessoal, sem instalar nada)
+
+Baixe o executável do seu sistema na aba **Actions** do GitHub (workflow *Desktop*, artefatos) ou, quando houver, em **Releases**:
+
+- **Windows:** `academic-tracker-windows.exe`. Na primeira vez, o SmartScreen avisa que o app não é assinado: *Mais informações → Executar assim mesmo*.
+- **macOS:** descompacte `academic-tracker-macos.zip` e abra *Academic Tracker*. Na primeira vez: clique com o botão direito → *Abrir* (o app não é assinado pela Apple).
+- **Linux:** `chmod +x academic-tracker-linux && ./academic-tracker-linux`. Abre no navegador padrão.
+
+O app abre numa janela própria, já com você dentro (sem conta nem senha). Feed, pessoas e perfil público ficam escondidos: é o modo de uma pessoa só. Para fechar, feche a janela ou use **Encerrar**.
+
+Em **Configurações**, duas pastas opcionais:
+
+- **Pasta sincronizada** (Google Drive, Dropbox, iCloud, OneDrive): para usar em mais de um computador, **um por vez**. O app trabalha numa cópia local e grava na pasta uma cópia consistente do banco, um backup JSON por dia (guarda 30) e uma trava. Se abrir em outro computador com o app ainda aberto no primeiro, ele avisa. Se dois computadores mudarem sem sincronizar, a versão da pasta vale e a outra vai para `conflitos/`, sem perder nada (recupere com a importação JSON). Vale ao reabrir o app.
+- **Cofre do Obsidian:** as coleções aparecem em `Academic Tracker/` dentro do cofre, atualizadas poucos segundos depois de cada mudança. É só leitura: edições lá são sobrescritas. Com o cofre sincronizado, dá para consultar as trilhas no celular.
+
+Para trazer os dados do Docker: exporte em JSON na versão web e importe em **Conta** no app desktop.
+
+**IA local:** o MCP fica em `http://127.0.0.1:8765/mcp/` (o endereço aparece em Configurações). Gere um token em **Conectar IA** e use no LM Studio (`mcp.json` com `url` e `headers: {"Authorization": "Bearer at_..."}`), no Open WebUI (*MCP (Streamable HTTP)*) ou no Claude Code.
+
+Para rodar o modo desktop a partir do código: `pip install -e ".[desktop]"` e `python -m desktop` (`--sem-janela` abre no navegador; `--forcar` ignora a trava).
 
 ## Rodar com Docker (recomendado para testar em outra máquina)
 
@@ -117,9 +138,12 @@ Exemplos: "estudei 40 minutos o artigo do Tomlin", "vou começar a ler o OWL Pri
 
 ```
 config/            settings, urls, asgi (Django em /, MCP em /mcp/)
+desktop/           lançador do app desktop e receita do PyInstaller
 tracker/
   models.py        Item = catálogo compartilhado; Registro = sua relação com o item
   servicos.py      regras de negócio e autorização (páginas e MCP passam por aqui)
+  recursos.py      o que está ligado em cada modo (web, desktop)
+  desktop.py       trava, sincronização por pasta, backup diário, espelho no Obsidian
   portabilidade.py exportação e importação em JSON
   exportar_md.py   coleções em Markdown
   catalogo.py      autores e veículos compartilhados (sugestões, mesclagem, plataformas)
