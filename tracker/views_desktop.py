@@ -57,9 +57,16 @@ def configuracoes(request):
         cfg.pasta_obsidian = form.cleaned_data["pasta_obsidian"]
         cfg.salvar(estado.local)
         estado.sujo_espelho = True  # o espelho vale na hora
-        if mudou_sinc:
-            messages.info(request, "Configurações salvas. Feche e abra o app para começar "
-                                   "a usar a nova pasta sincronizada.")
+        resultado = desktop.trocar_pasta_sincronizada(estado) if mudou_sinc else ""
+        if resultado == "ativa":
+            messages.success(request, "Configurações salvas. A sincronização começou: o banco "
+                                      "aparece na pasta em alguns segundos.")
+        elif resultado == "reabrir":
+            messages.info(request, "Configurações salvas. Essa pasta já tem dados de outro "
+                                   "computador: encerre e abra o app para trazê-los.")
+        elif resultado == "ocupada":
+            messages.warning(request, "Configurações salvas, mas o app está aberto em outro "
+                                      "computador com essa pasta. Feche lá e reabra o app aqui.")
         else:
             messages.success(request, "Configurações salvas.")
         return redirect("desktop_configuracoes")

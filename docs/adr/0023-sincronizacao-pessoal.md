@@ -17,7 +17,7 @@ No modo desktop, a pessoa quer os mesmos dados em mais de um computador (casa e 
 - **Backup diário** em JSON (0018) em `backups/` dentro da pasta sincronizada, guardando os 30 mais recentes.
 - **Espelho no Obsidian (só leitura).** Se a pessoa escolher uma pasta do cofre, o app reescreve as coleções em Markdown (0019) em `Academic Tracker/` dentro dela, mais um `index.md`, poucos segundos depois de cada mudança. Cada arquivo começa com um comentário invisível marcando que foi gerado pelo app; edições feitas no Obsidian são sobrescritas. Só são apagados arquivos que têm essa marca, nunca notas da pessoa. Arquivos iguais não são regravados, para não gerar tráfego de sincronização.
 - **Mudanças detectadas por sinais do Django** (salvar e apagar em qualquer modelo do app), que marcam "há o que enviar" e "há o que espelhar"; um laço em segundo plano faz o trabalho.
-- **Configuração** numa página do próprio app (Configurações): pasta sincronizada e pasta do Obsidian, ambas opcionais. Trocar a pasta sincronizada vale ao reabrir o app; o espelho passa a valer na hora.
+- **Configuração** numa página do próprio app (Configurações): pasta sincronizada e pasta do Obsidian, ambas opcionais. Escolher uma pasta sincronizada vazia (primeiro computador) começa a sincronizar na hora; uma pasta que já tem banco de outro computador vale ao reabrir o app, porque a cópia precisa ser trazida antes de o Django abrir o banco local. O espelho passa a valer na hora.
 
 ## Consequências
 

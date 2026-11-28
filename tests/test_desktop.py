@@ -244,3 +244,23 @@ def test_pagina_de_configuracoes(client, db, tmp_path, monkeypatch):
     client.post(url, {"pasta_sincronizada": "", "pasta_obsidian": str(cofre)})
     assert desktop.Config.carregar(tmp_path).pasta_obsidian == str(cofre)
     assert "Situação" in client.get(url).content.decode()
+
+
+def test_escolher_pasta_vazia_sincroniza_sem_reabrir(criar_usuario, tmp_path):
+    u = criar_usuario("ana")
+    local, drive = tmp_path / "local", tmp_path / "drive"
+    local.mkdir(), drive.mkdir()
+    _banco(local / "trabalho.db", "dados")
+    estado = desktop.Estado(local=local, config=desktop.Config(pasta_sincronizada=str(drive)))
+    assert desktop.trocar_pasta_sincronizada(estado) == "ativa"
+    desktop.Tarefas(estado, u.id).passo()
+    assert _valor(drive / desktop.NOME_BANCO) == "dados"
+    assert (drive / desktop.NOME_TRAVA).exists()
+    outro = tmp_path / "outro"
+    outro.mkdir()
+    (outro / desktop.NOME_BANCO).write_bytes((drive / desktop.NOME_BANCO).read_bytes())
+    estado.config.pasta_sincronizada = str(outro)
+    assert desktop.trocar_pasta_sincronizada(estado) == "reabrir"  # tem dados: trazer ao abrir
+    assert not (drive / desktop.NOME_TRAVA).exists()  # largou a trava da pasta anterior
+    estado.config.pasta_sincronizada = ""
+    assert desktop.trocar_pasta_sincronizada(estado) == "desligada"

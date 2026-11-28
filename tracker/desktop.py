@@ -371,6 +371,31 @@ class Estado:
 ESTADO: Estado | None = None
 
 
+def trocar_pasta_sincronizada(estado: Estado) -> str:
+    """Aplica a pasta escolhida em Configurações sem reabrir o app, quando é seguro.
+
+    "ativa": a pasta não tem banco (primeiro computador); a sincronização começa já.
+    "reabrir": a pasta já tem um banco, que precisa ser trazido antes de o Django abrir
+    o local; vale ao reabrir. "ocupada": outro computador está com a trava.
+    "desligada": a pasta foi apagada da configuração."""
+    if estado.trava:
+        estado.trava.liberar()
+    estado.trava = estado.sincronizador = None
+    if not estado.config.pasta_sincronizada:
+        return "desligada"
+    pasta = Path(estado.config.pasta_sincronizada)
+    if (pasta / NOME_BANCO).exists():
+        return "reabrir"
+    trava = Trava(pasta)
+    if trava.adquirir():
+        return "ocupada"
+    estado.trava = trava
+    estado.sincronizador = Sincronizador(estado.local, pasta)
+    estado.sujo_envio = True
+    estado.ultima_mudanca = 0.0  # envia no próximo passo
+    return "ativa"
+
+
 class Tarefas(threading.Thread):
     """Em segundo plano: espelha, envia a cópia, bate a trava, faz o backup do dia."""
 

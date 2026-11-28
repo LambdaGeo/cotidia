@@ -58,7 +58,7 @@ O app abre numa janela própria, já com você dentro (sem conta nem senha). Fee
 
 Em **Configurações**, duas pastas opcionais:
 
-- **Pasta sincronizada** (Google Drive, Dropbox, iCloud, OneDrive): para usar em mais de um computador, **um por vez**. O app trabalha numa cópia local e grava na pasta uma cópia consistente do banco, um backup JSON por dia (guarda 30) e uma trava. Se abrir em outro computador com o app ainda aberto no primeiro, ele avisa. Se dois computadores mudarem sem sincronizar, a versão da pasta vale e a outra vai para `conflitos/`, sem perder nada (recupere com a importação JSON). Vale ao reabrir o app.
+- **Pasta sincronizada** (Google Drive, Dropbox, iCloud, OneDrive): para usar em mais de um computador, **um por vez**. O app trabalha numa cópia local e grava na pasta uma cópia consistente do banco, um backup JSON por dia (guarda 30) e uma trava. Se abrir em outro computador com o app ainda aberto no primeiro, ele avisa. Se dois computadores mudarem sem sincronizar, a versão da pasta vale e a outra vai para `conflitos/`, sem perder nada (recupere com a importação JSON). No primeiro computador, começa a valer na hora; nos outros, que precisam trazer os dados da pasta, ao reabrir o app.
 - **Cofre do Obsidian:** as coleções aparecem em `Academic Tracker/` dentro do cofre, atualizadas poucos segundos depois de cada mudança. É só leitura: edições lá são sobrescritas. Com o cofre sincronizado, dá para consultar as trilhas no celular.
 
 Para trazer os dados do Docker: exporte em JSON na versão web e importe em **Conta** no app desktop.
