@@ -1,4 +1,4 @@
-{% extends "tracker/base.html" %}
+{% extends "tracker/base.html" %}{% load tracker_extras %}
 {% block titulo %}{{ colecao.nome }} · Academic Tracker{% endblock %}
 {% block conteudo %}
 {% if eh_dono %}<p class="meta"><a href="{% url 'colecoes' %}">← Coleções</a></p>{% endif %}
@@ -19,6 +19,36 @@
   <p class="meta">{{ progresso.concluidos }} de {{ progresso.total }} concluídos ({{ progresso.percentual }}%)</p>
 {% endif %}
 
+{% include "tracker/_alternar_visao.html" %}
+{% if visao == "tabela" %}
+<div class="tabela-rolagem">
+<table class="dados">
+  <thead><tr>
+    {% if colecao.tipo == "trilha" %}<th scope="col">#</th>{% endif %}
+    <th scope="col">Título</th>
+    {% if tem_secoes %}<th scope="col">Seção</th>{% endif %}
+    <th scope="col">Status</th>
+    {% if colecao.eh_projeto %}<th scope="col">Situação</th>{% endif %}
+    <th scope="col">Nota na coleção</th>
+  </tr></thead>
+  <tbody>
+  {% for g in grupos %}{% for e in g.entradas %}
+    <tr>
+      {% if colecao.tipo == "trilha" %}<td class="meta">{{ e.numero }}</td>{% endif %}
+      <td class="titulo"><a href="{% if eh_dono %}{% url 'editar_registro' e.registro.id %}{% else %}{% url 'item' e.registro.item.id %}{% endif %}">{{ e.registro.item.titulo|truncatechars:70 }}</a>{% if eh_dono and not e.registro.publico %} <span title="Privado">🔒</span>{% endif %}<div class="meta">{{ e.registro.item.get_tipo_display }}{% if e.registro.item.ano %} · {{ e.registro.item.ano }}{% endif %}</div></td>
+      {% if tem_secoes %}<td>{% if g.secao %}{{ g.secao.nome }}{% else %}<span class="meta">–</span>{% endif %}</td>{% endif %}
+      <td><span class="pilula status-{{ e.registro.status }}">{{ e.registro.get_status_display }}</span></td>
+      {% if colecao.eh_projeto %}<td><span class="pilula sit-{{ e.situacao }}">{{ e.get_situacao_display }}</span></td>{% endif %}
+      <td class="meta">{{ e.nota|truncatechars:120 }}</td>
+    </tr>
+  {% endfor %}{% empty %}
+    <tr><td colspan="6" class="vazio">Coleção vazia.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if eh_dono %}<p class="meta">Para editar seção, nota ou ordem, use a visão <a href="{% com visao='cards' %}">Cards</a>.</p>{% endif %}
+{% else %}
 {% for g in grupos %}
   {% if g.secao %}
   <section class="secao" id="secao-{{ g.secao.id }}">
@@ -88,6 +118,7 @@
 {% empty %}
   <p class="vazio">{% if eh_dono %}Coleção vazia. Adicione itens da sua lista abaixo.{% else %}Nenhum item público nesta coleção.{% endif %}</p>
 {% endfor %}
+{% endif %}
 
 {% if eh_dono %}
   <div class="cartao">

@@ -15,3 +15,25 @@ def horas(minutos):
 def de(dicionario, chave):
     """Lê um dicionário no template: {{ tempos|de:r.id }}."""
     return (dicionario or {}).get(chave, 0)
+
+
+@register.simple_tag(takes_context=True)
+def com(context, **mudancas):
+    """A URL atual com alguns parâmetros trocados: {% com visao='tabela' %}.
+    Valor vazio remove o parâmetro."""
+    params = context["request"].GET.copy()
+    for chave, valor in mudancas.items():
+        if valor in ("", None):
+            params.pop(chave, None)
+        else:
+            params[chave] = valor
+    return "?" + params.urlencode() if params else "?"
+
+
+@register.inclusion_tag("tracker/_cabecalho_ordem.html", takes_context=True)
+def coluna(context, campo, rotulo):
+    """Cabeçalho de tabela que alterna a ordenação asc/desc por `campo`."""
+    atual = context["request"].GET.get("ordem", "")
+    proxima = f"-{campo}" if atual == campo else campo
+    seta = "▲" if atual == campo else "▼" if atual == f"-{campo}" else ""
+    return {"request": context["request"], "proxima": proxima, "rotulo": rotulo, "seta": seta}

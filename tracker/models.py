@@ -283,6 +283,8 @@ class Perfil(models.Model):
         default=Visibilidade.PRIVADO,
         help_text="Vale para o que você adicionar daqui em diante. Dá para mudar item a item.",
     )
+    # Visão escolhida por página: {"meus": "tabela", "colecao:12": "cards", ...}
+    visoes = models.JSONField(default=dict, blank=True)
 
     class Meta:
         verbose_name = "perfil"

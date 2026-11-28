@@ -14,7 +14,19 @@ from dataclasses import dataclass
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from django.db.models import Avg, Count, Q, QuerySet
+from django.db.models import (
+    Avg,
+    Case,
+    Count,
+    F,
+    IntegerField,
+    Q,
+    QuerySet,
+    Sum,
+    Value,
+    When,
+)
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from . import crossref
@@ -191,10 +203,41 @@ def meu_registro(usuario, registro_id: int) -> Registro:
         raise NaoEncontrado("registro não encontrado") from None  # 404, não 403
 
 
+# Ordenações aceitas na tabela (nome na URL -> expressão). O status segue o fluxo de
+# estudo, não a ordem alfabética.
+_ORDEM_STATUS = Case(
+    *[When(status=v, then=Value(i)) for i, v in enumerate(
+        [Status.ESTUDANDO, Status.PAUSADO, Status.QUERO_ESTUDAR, Status.CONCLUIDO,
+         Status.ABANDONADO])],
+    output_field=IntegerField(),
+)
+ORDENACOES = {
+    "titulo": "item__titulo",
+    "tipo": "item__tipo",
+    "status": "status_ordem",
+    "avaliacao": "avaliacao",
+    "tempo": "tempo",
+    "atualizado": "atualizado_em",
+}
+
+
+def ordenar(qs: QuerySet[Registro], ordem: str | None) -> QuerySet[Registro]:
+    """Aplica `ordem` ("campo" ou "-campo"); valores desconhecidos são ignorados."""
+    campo = (ordem or "").lstrip("-")
+    if campo not in ORDENACOES:
+        return qs
+    expr = ORDENACOES[campo]
+    desc = (ordem or "").startswith("-")
+    nulos = {"nulls_last": True}
+    chave = F(expr).desc(**nulos) if desc else F(expr).asc(**nulos)
+    return qs.order_by(chave, "item__titulo")
+
+
 def meus_registros(
     usuario, status: str | None = None, topico: str | None = None, texto: str | None = None
 ) -> QuerySet[Registro]:
-    qs = Registro.objects.filter(usuario=usuario).select_related("item")
+    qs = (Registro.objects.filter(usuario=usuario).select_related("item")
+          .annotate(tempo=Coalesce(Sum("sessoes__minutos"), 0), status_ordem=_ORDEM_STATUS))
     if status:
         qs = qs.filter(status=status)
     if topico:
@@ -241,6 +284,20 @@ def remover_registro(usuario, registro_id: int) -> None:
 
 def perfil_de(usuario) -> Perfil:
     return Perfil.objects.get_or_create(usuario=usuario)[0]
+
+
+VISOES = ("cards", "tabela")
+
+
+def visao(usuario, pagina: str, pedida: str | None) -> str:
+    """Visão da página: a pedida na URL (e passa a ser lembrada) ou a última usada."""
+    p = perfil_de(usuario)
+    if pedida in VISOES:
+        if p.visoes.get(pagina) != pedida:
+            p.visoes[pagina] = pedida
+            p.save(update_fields=["visoes"])
+        return pedida
+    return p.visoes.get(pagina, "cards")
 
 
 def atualizar_conta(usuario, *, nome: str, bio: str, visibilidade_padrao: str) -> None:

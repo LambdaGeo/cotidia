@@ -1,0 +1,4 @@
+{% load tracker_extras %}<div class="alternar" role="group" aria-label="Visão">
+  <a href="{% com visao='cards' ordem='' %}" class="{% if visao == 'cards' %}ativa{% endif %}" {% if visao == 'cards' %}aria-current="true"{% endif %}>Cards</a>
+  <a href="{% com visao='tabela' %}" class="{% if visao == 'tabela' %}ativa{% endif %}" {% if visao == 'tabela' %}aria-current="true"{% endif %}>Tabela</a>
+</div>

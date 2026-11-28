@@ -45,6 +45,10 @@ def meus_itens(request):
     status = request.GET.get("status") or None
     topico = request.GET.get("topico") or None
     texto = request.GET.get("q") or None
+    visao = servicos.visao(request.user, "meus", request.GET.get("visao"))
+    registros = servicos.meus_registros(request.user, status, topico, texto)
+    if visao == "tabela":
+        registros = servicos.ordenar(registros, request.GET.get("ordem"))
     contagem = dict(
         Registro.objects.filter(usuario=request.user)
         .values_list("status")
@@ -55,7 +59,8 @@ def meus_itens(request):
         request,
         "tracker/meus_itens.html",
         {
-            "registros": servicos.meus_registros(request.user, status, topico, texto),
+            "registros": registros,
+            "visao": visao,
             "form": AdicionarForm(
                 initial={"visibilidade": servicos.perfil_de(request.user).visibilidade_padrao}
             ),
@@ -333,7 +338,13 @@ def detalhe_colecao(request, colecao_id):
             numero += 1
             e.numero = numero  # numeração contínua da trilha, atravessando as seções
             e.form = EntradaForm(instance=e, prefix=f"e{e.id}") if eh_dono else None
+    pedida = request.GET.get("visao")
+    if eh_dono:
+        visao = servicos.visao(leitor, f"colecao:{c.id}", pedida)
+    else:
+        visao = pedida if pedida in servicos.VISOES else "cards"
     contexto = {
+        "visao": visao,
         "colecao": c,
         "eh_dono": eh_dono,
         "progresso": colecoes.progresso(entradas),
