@@ -38,7 +38,8 @@ def descrever(r: Registro) -> dict[str, Any]:
             "id": r.item.id,
             "titulo": r.item.titulo,
             "tipo": r.item.tipo,
-            "autores": r.item.autores,
+            "autores": [a.nome_citacao for a in r.item.lista_autores],
+            "onde": r.item.onde.nome if r.item.onde else None,
             "ano": r.item.ano,
             "doi": r.item.doi,
             "url": r.item.url,
@@ -131,11 +132,14 @@ def criar_servidor_mcp() -> MCPServer:
         publico: bool | None = None,
         colecao: str | None = None,
         nota_na_colecao: str = "",
+        autores: list[str] | None = None,
     ) -> dict[str, Any]:
         """Cadastra um item (por DOI ou URL) e o registra para o usuário.
-        Com DOI, título, autores e tipo vêm do Crossref; com URL, informe o título e o
-        tipo (artigo, livro, capitulo, tese, dissertacao, curso, video, palestra, podcast,
-        documentacao, repositorio, outro).
+        Com DOI, título, autores, periódico e editora vêm do Crossref. Com link do YouTube,
+        título e canal vêm sozinhos, e a plataforma é detectada pelo endereço. Nos demais
+        links, informe o título, o tipo (artigo, livro, capitulo, tese, dissertacao, curso,
+        video, palestra, podcast, documentacao, repositorio, outro) e, se souber, os
+        `autores` ("Sobrenome, Nome", um por item da lista).
         Se o usuário já tinha o item, devolve o registro existente sem alterá-lo.
         Sem `publico`, vale a visibilidade padrão escolhida pelo usuário.
         Opcional: `colecao` (id ou nome) para já colocar o item numa coleção."""
@@ -149,6 +153,7 @@ def criar_servidor_mcp() -> MCPServer:
                 status=status,
                 visibilidade=_visibilidade(publico),
                 topicos=topicos,
+                autores=autores,
             )
             resposta = {"ja_existia": not criado, **descrever(r)}
             if colecao:
@@ -212,7 +217,9 @@ def criar_servidor_mcp() -> MCPServer:
 
         def op(u):
             return [
-                {"id": i.id, "titulo": i.titulo, "tipo": i.tipo, "autores": i.autores,
+                {"id": i.id, "titulo": i.titulo, "tipo": i.tipo,
+                 "autores": [a.nome_citacao for a in i.lista_autores],
+                 "onde": i.onde.nome if i.onde else None,
                  "ano": i.ano, "doi": i.doi, "url": i.url}
                 for i in servicos.buscar_itens(texto)
             ]
@@ -247,26 +254,42 @@ def criar_servidor_mcp() -> MCPServer:
         ctx: Context,
         titulo: str | None = None,
         tipo: TipoItem | None = None,
-        autores: str | None = None,
+        autores: list[str] | None = None,
         ano: int | None = None,
         url: str | None = None,
+        onde: str | None = None,
+        editora: str | None = None,
+        volume: str | None = None,
+        numero: str | None = None,
+        paginas: str | None = None,
+        edicao: str | None = None,
     ) -> dict[str, Any]:
-        """Corrige os dados de um item do catálogo (título, tipo, autores, ano, URL).
-        Só funciona para itens que o próprio usuário cadastrou."""
+        """Corrige os dados de um item do catálogo. Só funciona para itens que o próprio
+        usuário cadastrou. `autores` substitui a lista inteira ("Sobrenome, Nome").
+        `onde` é o periódico, evento, plataforma (YouTube, Coursera…) ou instituição;
+        nomes já cadastrados são reaproveitados, sem criar variações."""
 
         def op(u):
             r = _um_registro(u, item)
             if isinstance(r, dict):
                 return r
             i = r.item
+
+            def ou(novo, atual):
+                return novo if novo is not None else atual
+
             try:
                 servicos.editar_item(
                     u, i.id,
-                    titulo=titulo if titulo is not None else i.titulo,
-                    tipo=tipo or i.tipo,
-                    autores=autores if autores is not None else i.autores,
-                    ano=ano if ano is not None else i.ano,
-                    url=url if url is not None else i.url,
+                    titulo=ou(titulo, i.titulo), tipo=tipo or i.tipo,
+                    autores=autores,  # None mantém os atuais
+                    ano=ou(ano, i.ano), url=ou(url, i.url),
+                    onde=ou(onde, i.onde.nome if i.onde else ""),
+                    onde_categoria=i.onde.categoria if (i.onde and onde is None) else "",
+                    editora=ou(editora, i.editora.nome if i.editora else ""),
+                    titulo_obra=i.titulo_obra,
+                    volume=ou(volume, i.volume), numero=ou(numero, i.numero),
+                    paginas=ou(paginas, i.paginas), edicao=ou(edicao, i.edicao),
                 )
             except servicos.Proibido as e:
                 return {"erro": str(e)}

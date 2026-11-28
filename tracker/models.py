@@ -40,13 +40,128 @@ class Visibilidade(models.TextChoices):
     PUBLICO = "publico", "Público"
 
 
+class Autor(models.Model):
+    """Autor, instrutor ou palestrante. Compartilhado por todo o catálogo (ADR 0021)."""
+
+    nome = models.CharField(max_length=200, blank=True, help_text="Prenomes, ex.: Gilberto")
+    sobrenome = models.CharField(max_length=200, help_text="Ex.: Câmara")
+    chave = models.CharField(max_length=420, unique=True, editable=False)
+    orcid = models.CharField("ORCID", max_length=19, blank=True)
+    criado_por = models.ForeignKey(Usuario, on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name="+")
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "autor"
+        verbose_name_plural = "autores"
+        ordering = ["sobrenome", "nome"]
+
+    def save(self, *args, **kwargs):
+        from .normalizacao import chave_autor
+
+        self.chave = chave_autor(self.nome, self.sobrenome)
+        super().save(*args, **kwargs)
+
+    @property
+    def nome_completo(self) -> str:
+        return f"{self.nome} {self.sobrenome}".strip()
+
+    @property
+    def nome_citacao(self) -> str:
+        """Forma do BibTeX: 'Sobrenome, Nome'."""
+        return f"{self.sobrenome}, {self.nome}" if self.nome else self.sobrenome
+
+    def __str__(self) -> str:
+        return self.nome_completo
+
+
+class CategoriaVeiculo(models.TextChoices):
+    PERIODICO = "periodico", "Periódico"
+    EVENTO = "evento", "Evento"
+    EDITORA = "editora", "Editora"
+    PLATAFORMA = "plataforma", "Plataforma"
+    INSTITUICAO = "instituicao", "Instituição"
+    ORGANIZACAO = "organizacao", "Organização"
+
+
+# Categoria sugerida para "onde" conforme o tipo do item.
+CATEGORIA_POR_TIPO = {
+    "artigo": CategoriaVeiculo.PERIODICO,
+    "livro": CategoriaVeiculo.EDITORA,
+    "capitulo": CategoriaVeiculo.EDITORA,
+    "tese": CategoriaVeiculo.INSTITUICAO,
+    "dissertacao": CategoriaVeiculo.INSTITUICAO,
+    "curso": CategoriaVeiculo.PLATAFORMA,
+    "video": CategoriaVeiculo.PLATAFORMA,
+    "palestra": CategoriaVeiculo.EVENTO,
+    "podcast": CategoriaVeiculo.PLATAFORMA,
+    "documentacao": CategoriaVeiculo.ORGANIZACAO,
+    "repositorio": CategoriaVeiculo.PLATAFORMA,
+    "outro": CategoriaVeiculo.PLATAFORMA,
+}
+
+# Como chamar "autores" e "onde" em cada tipo (rótulos da interface).
+ROTULOS_POR_TIPO = {
+    "artigo": ("Autores", "Periódico ou evento"),
+    "livro": ("Autores", "Editora"),
+    "capitulo": ("Autores", "Editora"),
+    "tese": ("Autor", "Instituição"),
+    "dissertacao": ("Autor", "Instituição"),
+    "curso": ("Instrutores", "Plataforma"),
+    "video": ("Autores ou canal", "Plataforma"),
+    "palestra": ("Palestrantes", "Evento ou plataforma"),
+    "podcast": ("Apresentadores", "Plataforma"),
+    "documentacao": ("Autores", "Organização"),
+    "repositorio": ("Mantenedores", "Plataforma"),
+    "outro": ("Autores", "Onde"),
+}
+
+
+class Veiculo(models.Model):
+    """Onde algo foi publicado ou está disponível: periódico, evento, editora,
+    plataforma (YouTube, Coursera…), instituição ou organização (ADR 0021)."""
+
+    nome = models.CharField(max_length=300)
+    categoria = models.CharField(max_length=12, choices=CategoriaVeiculo.choices)
+    chave = models.CharField(max_length=300, unique=True, editable=False)
+    site = models.URLField(max_length=500, blank=True)
+    criado_por = models.ForeignKey(Usuario, on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name="+")
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "veículo"
+        verbose_name_plural = "veículos"
+        ordering = ["nome"]
+
+    def save(self, *args, **kwargs):
+        from .normalizacao import chave_texto
+
+        self.chave = chave_texto(self.nome)
+        super().save(*args, **kwargs)
+
+    def __str__(self) -> str:
+        return self.nome
+
+
 class Item(models.Model):
     tipo = models.CharField(max_length=15, choices=TipoItem.choices, default=TipoItem.OUTRO)
     titulo = models.CharField("título", max_length=500)
-    autores = models.CharField(max_length=1000, blank=True)
     ano = models.PositiveSmallIntegerField(null=True, blank=True)
     doi = models.CharField("DOI", max_length=200, unique=True, null=True, blank=True)
     url = models.URLField("URL", max_length=1000, blank=True)
+    onde = models.ForeignKey(Veiculo, on_delete=models.SET_NULL, null=True, blank=True,
+                             related_name="itens", verbose_name="onde")
+    editora = models.ForeignKey(Veiculo, on_delete=models.SET_NULL, null=True, blank=True,
+                                related_name="itens_editados")
+    titulo_obra = models.CharField(
+        "título da obra", max_length=500, blank=True,
+        help_text="Para capítulos: o livro (ou os anais) em que o capítulo saiu.",
+    )
+    volume = models.CharField(max_length=30, blank=True)
+    numero = models.CharField("número", max_length=30, blank=True)
+    paginas = models.CharField("páginas", max_length=30, blank=True)
+    edicao = models.CharField("edição", max_length=30, blank=True)
     criado_por = models.ForeignKey(Usuario, on_delete=models.PROTECT, related_name="itens_criados")
     criado_em = models.DateTimeField(auto_now_add=True)
 
@@ -57,6 +172,28 @@ class Item(models.Model):
 
     def __str__(self) -> str:
         return self.titulo
+
+    @property
+    def lista_autores(self) -> list["Autor"]:
+        # .all() aproveita o prefetch_related("autorias__autor") quando ele foi feito.
+        return [a.autor for a in sorted(self.autorias.all(), key=lambda a: a.ordem)]
+
+    @property
+    def autores(self) -> str:
+        """Autores em texto, para exibir: 'Gilberto Câmara, Sérgio Souza Costa'."""
+        return ", ".join(a.nome_completo for a in self.lista_autores)
+
+
+class Autoria(models.Model):
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="autorias")
+    autor = models.ForeignKey(Autor, on_delete=models.PROTECT, related_name="autorias")
+    ordem = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["ordem"]
+        constraints = [
+            models.UniqueConstraint(fields=["item", "autor"], name="autor_uma_vez_por_item")
+        ]
 
 
 class Topico(models.Model):

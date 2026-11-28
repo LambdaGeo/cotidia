@@ -1,0 +1,8 @@
+{% for i in itens %}
+  <article class="cartao registro">
+    <h3><a href="{% url 'item' i.id %}">{{ i.titulo }}</a></h3>
+    <div class="meta">{{ i.get_tipo_display }}{% if i.autores %} · {{ i.autores|truncatechars:90 }}{% endif %}{% if i.onde %} · {{ i.onde.nome }}{% endif %}{% if i.ano %} · {{ i.ano }}{% endif %}</div>
+  </article>
+{% empty %}
+  <p class="vazio">Nada público por aqui ainda.</p>
+{% endfor %}

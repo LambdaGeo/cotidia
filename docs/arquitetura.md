@@ -91,7 +91,10 @@ Um único processo serve as páginas e o MCP. O roteador Starlette entrega `/mcp
 | `servicos.py` | Itens, registros, social, perfil, tokens, visões, boas-vindas |
 | `colecoes.py` | Coleções, seções, entradas, progresso, BibTeX |
 | `estudo.py` | Sessões, cronômetro, meta, ofensiva, painel |
-| `crossref.py` | Busca de metadados (substituível nos testes) |
+| `catalogo.py` | Autores e veículos compartilhados: reaproveitar, sugerir, mesclar, detectar plataforma, páginas visíveis |
+| `normalizacao.py` | Chaves sem acento e sem caixa que identificam a mesma pessoa ou veículo |
+| `crossref.py` | Busca de metadados por DOI, inclusive periódico, editora, volume e páginas (substituível nos testes) |
+| `oembed.py` | Título e canal de vídeos do YouTube (substituível nos testes) |
 | `markdown.py` | Notas em Markdown: renderização sanitizada e resumo em texto puro |
 | `views.py`, `urls.py`, `forms.py`, `templates/` | Interface web; só traduzem HTTP ↔ serviços |
 | `servidor_mcp.py` | Ferramentas MCP; só traduzem MCP ↔ serviços |
@@ -111,6 +114,10 @@ erDiagram
     User ||--o{ TokenPessoal : gera
     User ||--o{ Seguir : segue
     Item ||--o{ Registro : "é registrado em"
+    Item ||--o{ Autoria : "tem (em ordem)"
+    Autor ||--o{ Autoria : assina
+    Veiculo |o--o{ Item : "publica (onde)"
+    Veiculo |o--o{ Item : "edita (editora)"
     Registro }o--o{ Topico : classifica
     Registro ||--o{ Sessao : "recebe tempo"
     Colecao ||--o{ Secao : "divide-se em"
@@ -120,6 +127,7 @@ erDiagram
 ```
 
 - **Item** é o catálogo compartilhado; **Registro** é a relação pessoal com ele ([0006](adr/0006-catalogo-compartilhado-e-registro-pessoal.md)).
+- **Autor** e **Veiculo** (periódico, evento, editora, plataforma, instituição, organização) são tabelas compartilhadas; uma chave normalizada impede variações de grafia. Qualquer pessoa logada cria, só o admin edita e mescla; as páginas de autor e veículo mostram só itens com registro público, mais os do leitor ([0021](adr/0021-autores-e-veiculos.md)).
 - **Entrada** liga um registro a uma coleção, com ordem, nota de contexto, situação e seção ([0010](adr/0010-colecoes-trilhas-e-projetos.md)).
 - Restrições no banco: um registro por pessoa e item; uma entrada por coleção e registro; ninguém segue a si mesmo; avaliação até 5.
 
@@ -231,6 +239,7 @@ Ver o [índice de ADRs](adr/README.md).
 | MCP sem OAuth | Não conecta a clientes que exigem OAuth | Implementar OAuth quando houver uso por terceiros |
 | Catálogo editável só pelo autor do item | Erros em itens de quem saiu ficam sem correção | Moderação pelo admin |
 | Menu do topo com 9 links | Quebra em duas linhas | Agrupar perfil, conta e IA num menu |
+| Autores e veículos sem moderação prévia | Duplicatas que a chave não pega ("Tomlin, Dana" × "Tomlin, C. Dana") | Mesclar pelo admin; ORCID quando houver |
 | Sem moderação de conteúdo público | Abuso se o sistema for aberto a qualquer pessoa | Cadastro por convite ou moderação antes de abrir |
 
 ## 12. Glossário
@@ -242,6 +251,8 @@ Ver o [índice de ADRs](adr/README.md).
 | Coleção | Conjunto de registros do dono: **trilha** (em ordem, com progresso) ou **projeto** (com situação) |
 | Seção | Subtítulo que agrupa itens dentro de uma coleção |
 | Entrada | Um registro dentro de uma coleção, com ordem, nota de contexto, situação e seção |
+| Autor | Pessoa ou canal que assina itens; compartilhado e citado como "Sobrenome, Nome" |
+| Veículo | Onde o item saiu: periódico, evento, editora, plataforma, instituição ou organização |
 | Situação | Papel do recurso num projeto: em avaliação, em uso ou descartada |
 | Sessão | Um bloco de estudo num item, com data e minutos |
 | Meta / Ofensiva | Meta semanal em dias ou minutos / semanas seguidas cumprindo a meta |

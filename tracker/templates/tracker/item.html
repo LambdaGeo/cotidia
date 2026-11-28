@@ -3,11 +3,19 @@
 {% block conteudo %}
 <h1>{{ item.titulo }}</h1>
 <p class="meta">
-  {{ item.get_tipo_display }}{% if item.autores %} · {{ item.autores }}{% endif %}{% if item.ano %} · {{ item.ano }}{% endif %}
+  {{ item.get_tipo_display }}{% if item.ano %} · {{ item.ano }}{% endif %}
   {% if item.doi %} · DOI {{ item.doi }}{% endif %}
   {% if item.url %} · <a href="{{ item.url }}" rel="noopener nofollow" target="_blank">abrir</a>{% endif %}
   {% if item.criado_por_id == user.id %} · <a href="{% url 'editar_item' item.id %}">corrigir dados</a>{% endif %}
 </p>
+{% if item.lista_autores %}<p>{% for a in item.lista_autores %}<a href="{% url 'autor' a.id %}">{{ a.nome_completo }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+{% if item.onde or item.editora or item.titulo_obra %}
+<p class="meta">
+  {% if item.titulo_obra %}Em: {{ item.titulo_obra }} · {% endif %}
+  {% if item.onde %}<a href="{% url 'veiculo' item.onde.id %}">{{ item.onde.nome }}</a>{% endif %}{% if item.volume %}, v. {{ item.volume }}{% endif %}{% if item.numero %}, n. {{ item.numero }}{% endif %}{% if item.paginas %}, p. {{ item.paginas }}{% endif %}
+  {% if item.editora and item.editora != item.onde %} · <a href="{% url 'veiculo' item.editora.id %}">{{ item.editora.nome }}</a>{% endif %}{% if item.edicao %} · {{ item.edicao }}ª ed.{% endif %}
+</p>
+{% endif %}
 <p>
   {% if avaliacoes.media is not None %}
     <span class="estrelas">★</span> {{ avaliacoes.media }} de 5 em {{ avaliacoes.total }} avaliaç{{ avaliacoes.total|pluralize:"ão,ões" }} pública{{ avaliacoes.total|pluralize }}

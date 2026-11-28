@@ -1,0 +1,9 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}{{ veiculo.nome }} · Academic Tracker{% endblock %}
+{% block conteudo %}
+<h1>{{ veiculo.nome }}</h1>
+<p class="meta">{{ veiculo.get_categoria_display }}{% if veiculo.site %} · <a href="{{ veiculo.site }}" rel="noopener nofollow">site</a>{% endif %}</p>
+<h2>No catálogo ({{ itens|length }})</h2>
+{% include "tracker/_lista_itens.html" %}
+<p class="meta">Aparecem os itens que alguém registrou como público, e os seus.</p>
+{% endblock %}

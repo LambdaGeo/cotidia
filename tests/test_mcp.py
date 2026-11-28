@@ -73,7 +73,7 @@ def test_sem_token_ou_token_invalido_falha(chamar):
 def test_fluxo_adicionar_e_atualizar(chamar, token):
     t = token("sergio")
     reg = chamar(t, "adicionar_item", doi_ou_url=DOI_TOMLIN, status="estudando", topicos=["GIS"])
-    assert reg["item"]["autores"] == "C. Dana Tomlin"
+    assert reg["item"]["autores"] == ["Tomlin, C. Dana"]
     assert reg["visibilidade"] == "privado" and reg["topicos"] == ["gis"]
 
     reg = chamar(t, "atualizar_registro", item="cartographic", status="concluido", avaliacao=5)
@@ -171,3 +171,14 @@ def test_secao_pelo_mcp(chamar, token):
                secao="Trabalhos relacionados")
     assert c["secoes"] == ["Trabalhos relacionados"]
     assert c["itens"][0]["secao"] == "Trabalhos relacionados"
+
+
+def test_mcp_autores_e_onde(chamar, token):
+    t = token("sergio")
+    r = chamar(t, "adicionar_item", doi_ou_url="https://www.udemy.com/course/django",
+               titulo="Django do zero", tipo="curso", autores=["Lima, Ana"])
+    assert r["item"]["onde"] == "Udemy" and r["item"]["autores"] == ["Lima, Ana"]
+    r = chamar(t, "corrigir_item", item="django do zero", onde="Coursera",
+               autores=["Lima, Ana", "Costa, Sérgio"])
+    assert r["item"]["onde"] == "Coursera"
+    assert r["item"]["autores"] == ["Lima, Ana", "Costa, Sérgio"]

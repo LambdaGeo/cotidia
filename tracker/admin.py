@@ -1,6 +1,9 @@
 from django.contrib import admin
 
+from . import catalogo
 from .models import (
+    Autor,
+    Autoria,
     Colecao,
     Entrada,
     Item,
@@ -11,14 +14,54 @@ from .models import (
     Sessao,
     TokenPessoal,
     Topico,
+    Veiculo,
 )
+
+
+class AutoriaInline(admin.TabularInline):
+    model = Autoria
+    extra = 0
+    autocomplete_fields = ["autor"]
 
 
 @admin.register(Item)
 class ItemAdmin(admin.ModelAdmin):
-    list_display = ["titulo", "tipo", "autores", "ano", "doi"]
-    list_filter = ["tipo"]
-    search_fields = ["titulo", "autores", "doi"]
+    list_display = ["titulo", "tipo", "autores", "onde", "ano", "doi"]
+    list_filter = ["tipo", "onde__categoria"]
+    search_fields = ["titulo", "doi", "autorias__autor__sobrenome", "autorias__autor__nome"]
+    autocomplete_fields = ["onde", "editora"]
+    inlines = [AutoriaInline]
+
+
+@admin.action(description="Mesclar os selecionados no mais usado")
+def mesclar_autores(modeladmin, request, queryset):
+    lista = sorted(queryset, key=lambda a: -a.autorias.count())
+    movidas = catalogo.mesclar_autores(lista[0], lista[1:])
+    modeladmin.message_user(request, f"{len(lista) - 1} mesclado(s) em “{lista[0]}”; "
+                                      f"{movidas} autoria(s) movida(s).")
+
+
+@admin.action(description="Mesclar os selecionados no mais usado")
+def mesclar_veiculos(modeladmin, request, queryset):
+    lista = sorted(queryset, key=lambda v: -(v.itens.count() + v.itens_editados.count()))
+    movidos = catalogo.mesclar_veiculos(lista[0], lista[1:])
+    modeladmin.message_user(request, f"{len(lista) - 1} mesclado(s) em “{lista[0]}”; "
+                                      f"{movidos} referência(s) movida(s).")
+
+
+@admin.register(Autor)
+class AutorAdmin(admin.ModelAdmin):
+    list_display = ["sobrenome", "nome", "orcid", "criado_em"]
+    search_fields = ["sobrenome", "nome", "orcid"]
+    actions = [mesclar_autores]
+
+
+@admin.register(Veiculo)
+class VeiculoAdmin(admin.ModelAdmin):
+    list_display = ["nome", "categoria", "site", "criado_em"]
+    list_filter = ["categoria"]
+    search_fields = ["nome"]
+    actions = [mesclar_veiculos]
 
 
 @admin.register(Registro)

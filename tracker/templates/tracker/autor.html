@@ -1,0 +1,9 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}{{ autor.nome_completo }} · Academic Tracker{% endblock %}
+{% block conteudo %}
+<h1>{{ autor.nome_completo }}</h1>
+<p class="meta">Autor · citado como “{{ autor.nome_citacao }}”{% if autor.orcid %} · <a href="https://orcid.org/{{ autor.orcid }}" rel="noopener nofollow">ORCID {{ autor.orcid }}</a>{% endif %}</p>
+<h2>No catálogo ({{ itens|length }})</h2>
+{% include "tracker/_lista_itens.html" %}
+<p class="meta">Aparecem os itens que alguém registrou como público, e os seus.</p>
+{% endblock %}

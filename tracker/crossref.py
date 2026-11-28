@@ -25,10 +25,18 @@ _TIPOS = {
 @dataclass
 class Metadados:
     titulo: str
-    autores: str
+    autores: list[tuple[str, str]]  # (nome, sobrenome), na ordem da publicação
     ano: int | None
     tipo: str
     url: str
+    onde: str = ""  # periódico, evento ou instituição
+    onde_categoria: str = ""
+    editora: str = ""
+    titulo_obra: str = ""  # livro ou anais, para capítulos e artigos de evento
+    volume: str = ""
+    numero: str = ""
+    paginas: str = ""
+    edicao: str = ""
 
 
 class BuscaMetadados(Protocol):
@@ -56,16 +64,38 @@ def buscar_no_crossref(doi: str) -> Metadados | None:
         m = r.json()["message"]
     except (httpx.HTTPError, KeyError, ValueError):
         return None
-    autores = ", ".join(
-        f"{a.get('given', '')} {a.get('family', '')}".strip() for a in m.get("author", [])
-    )
+    autores = [
+        (a.get("given", "").strip(), (a.get("family") or a.get("name") or "").strip())
+        for a in m.get("author", [])
+        if a.get("family") or a.get("name")
+    ]
     partes = m.get("issued", {}).get("date-parts", [[None]])
+    tipo_cr = m.get("type", "")
+    container = (m.get("container-title") or [""])[0]
+    onde, categoria, obra = "", "", ""
+    if tipo_cr == "journal-article":
+        onde, categoria = container, "periodico"
+    elif tipo_cr == "proceedings-article":
+        onde, categoria, obra = (m.get("event") or {}).get("name") or container, "evento", container
+    elif tipo_cr in ("book-chapter", "book-section"):
+        obra = container
+    elif tipo_cr == "dissertation":
+        onde = ((m.get("institution") or [{}])[0]).get("name", "")
+        categoria = "instituicao"
     return Metadados(
         titulo=(m.get("title") or ["(sem título)"])[0],
         autores=autores,
         ano=partes[0][0] if partes and partes[0] else None,
-        tipo=_TIPOS.get(m.get("type", ""), TipoItem.OUTRO),
+        tipo=_TIPOS.get(tipo_cr, TipoItem.OUTRO),
         url=m.get("URL") or f"https://doi.org/{doi}",
+        onde=onde,
+        onde_categoria=categoria,
+        editora=m.get("publisher", ""),
+        titulo_obra=obra,
+        volume=str(m.get("volume", "")),
+        numero=str(m.get("issue", "")),
+        paginas=str(m.get("page", "")),
+        edicao=str(m.get("edition-number", "")),
     )
 
 

@@ -1,7 +1,16 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import Colecao, Entrada, Item, MetaEstudo, Registro, Status, TipoItem, Visibilidade
+from .models import (
+    CategoriaVeiculo,
+    Colecao,
+    Entrada,
+    MetaEstudo,
+    Registro,
+    Status,
+    TipoItem,
+    Visibilidade,
+)
 
 
 class CadastroForm(UserCreationForm):
@@ -28,6 +37,11 @@ class AdicionarForm(forms.Form):
     )
     tipo = forms.ChoiceField(
         label="Tipo", choices=[("", "detectar")] + TipoItem.choices, required=False
+    )
+    autores = forms.CharField(
+        label="Autores", required=False,
+        widget=forms.Textarea(attrs={"rows": 2, "placeholder": "um por linha: Sobrenome, Nome"}),
+        help_text="Com DOI, vêm do Crossref. Um por linha; prefira “Sobrenome, Nome”.",
     )
     status = forms.ChoiceField(choices=Status.choices, initial=Status.QUERO_ESTUDAR)
     visibilidade = forms.ChoiceField(choices=Visibilidade.choices, initial=Visibilidade.PRIVADO)
@@ -157,11 +171,30 @@ class MetaForm(forms.ModelForm):
         labels = {"valor": "Meta", "tipo": ""}
 
 
-class ItemForm(forms.ModelForm):
-    class Meta:
-        model = Item
-        fields = ["titulo", "tipo", "autores", "ano", "url"]
-        help_texts = {"autores": "Separados por vírgula."}
+class ItemForm(forms.Form):
+    """Dados do item no catálogo (ADR 0021). Autores e "onde" são escolhidos das
+    tabelas compartilhadas; um nome novo cria o registro."""
+
+    titulo = forms.CharField(label="Título", max_length=500)
+    tipo = forms.ChoiceField(choices=TipoItem.choices)
+    autores = forms.CharField(
+        label="Autores", required=False,
+        widget=forms.Textarea(attrs={"rows": 3, "placeholder": "um por linha: Sobrenome, Nome"}),
+        help_text="Um por linha. Prefira “Sobrenome, Nome” (ex.: Câmara, Gilberto).",
+    )
+    ano = forms.IntegerField(required=False, min_value=1000, max_value=2100)
+    onde = forms.CharField(label="Onde", max_length=300, required=False)
+    onde_categoria = forms.ChoiceField(label="Categoria", choices=CategoriaVeiculo.choices,
+                                       required=False)
+    editora = forms.CharField(max_length=300, required=False)
+    titulo_obra = forms.CharField(label="Livro ou anais", max_length=500, required=False)
+    volume = forms.CharField(max_length=30, required=False)
+    numero = forms.CharField(label="Número", max_length=30, required=False)
+    paginas = forms.CharField(label="Páginas", max_length=30, required=False,
+                              widget=forms.TextInput(attrs={"placeholder": "ex.: 101-120"}))
+    edicao = forms.CharField(label="Edição", max_length=30, required=False)
+    url = forms.URLField(label="URL", max_length=1000, required=False, assume_scheme="https")
+
 
 
 class ContaForm(forms.Form):

@@ -29,7 +29,7 @@ from django.db.models import (
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
-from . import crossref
+from . import catalogo, crossref, oembed
 from .models import (
     Item,
     Perfil,
@@ -74,15 +74,18 @@ def _validar_url(url: str) -> None:
 
 
 def obter_ou_criar_item(
-    usuario, doi_ou_url: str, titulo: str = "", tipo: str | None = None
+    usuario, doi_ou_url: str, titulo: str = "", tipo: str | None = None,
+    autores: list[str] | None = None,
 ) -> tuple[Item, bool]:
-    """Reaproveita o item com o mesmo DOI (ou URL); senão cria, com metadados do Crossref.
+    """Reaproveita o item com o mesmo DOI (ou URL); senão cria, com metadados do Crossref
+    (por DOI) ou do link (plataforma detectada; título e canal de vídeos do YouTube).
     Sem DOI nem URL, basta o título (um livro impresso, uma aula presencial)."""
     if not doi_ou_url or not doi_ou_url.strip():
         if not titulo.strip():
             raise Invalido("informe um DOI, uma URL ou pelo menos o título")
         item = Item.objects.create(titulo=titulo.strip(), tipo=tipo or TipoItem.OUTRO,
                                    criado_por=usuario)
+        catalogo.definir_autores(usuario, item, autores or [])
         return item, True
     doi = crossref.normalizar_doi(doi_ou_url)
     if doi:
@@ -97,18 +100,36 @@ def obter_ou_criar_item(
     meta = crossref.buscar_metadados(doi) if doi else None
     url = (meta.url if meta else f"https://doi.org/{doi}") if doi else doi_ou_url.strip()
     _validar_url(url)
-    titulo_final = titulo.strip() or (meta.titulo if meta else "")
+    video = None if (doi or titulo.strip()) else oembed.buscar_video(url)
+    titulo_final = (titulo.strip() or (meta.titulo if meta else "")
+                    or (video.titulo if video else ""))
     if not titulo_final:
-        raise Invalido("informe o título (não foi possível obtê-lo pelo DOI)")
-    item = Item.objects.create(
-        titulo=titulo_final,
-        tipo=tipo or (meta.tipo if meta else TipoItem.OUTRO),
-        autores=meta.autores if meta else "",
-        ano=meta.ano if meta else None,
-        doi=doi,
-        url=url,
-        criado_por=usuario,
+        raise Invalido("informe o título (não foi possível obtê-lo pelo link)")
+    tipo_final = tipo or (meta.tipo if meta else (TipoItem.VIDEO if video else TipoItem.OUTRO))
+    item = Item(
+        titulo=titulo_final, tipo=tipo_final, ano=meta.ano if meta else None,
+        doi=doi, url=url, criado_por=usuario,
     )
+    if meta:
+        item.onde = catalogo.obter_ou_criar_veiculo(
+            usuario, meta.onde, meta.onde_categoria or catalogo.categoria_padrao(tipo_final))
+        item.editora = catalogo.obter_ou_criar_veiculo(usuario, meta.editora, "editora")
+        if tipo_final == TipoItem.LIVRO and item.onde is None:
+            item.onde, item.editora = item.editora, None
+        item.titulo_obra, item.volume = meta.titulo_obra[:500], meta.volume[:30]
+        item.numero, item.paginas = meta.numero[:30], meta.paginas[:30]
+        item.edicao = meta.edicao[:30]
+    else:
+        plataforma = catalogo.detectar_plataforma(url)
+        if plataforma:
+            item.onde = catalogo.obter_ou_criar_veiculo(usuario, plataforma, "plataforma")
+    item.save()
+    if autores:
+        catalogo.definir_autores(usuario, item, autores)
+    elif meta:
+        catalogo.definir_autores(usuario, item, meta.autores)
+    elif video and video.canal:
+        catalogo.definir_autores(usuario, item, [("", video.canal)])
     return item, True
 
 
@@ -116,10 +137,15 @@ def pode_editar_item(usuario, item: Item) -> bool:
     return item.criado_por_id == usuario.id
 
 
-def editar_item(usuario, item_id: int, *, titulo: str, tipo: str, autores: str = "",
-                ano: int | None = None, url: str = "") -> Item:
+@transaction.atomic
+def editar_item(usuario, item_id: int, *, titulo: str, tipo: str,
+                autores: list[str] | None = None, ano: int | None = None, url: str = "",
+                onde: str = "", onde_categoria: str = "", editora: str = "",
+                titulo_obra: str = "", volume: str = "", numero: str = "",
+                paginas: str = "", edicao: str = "") -> Item:
     """Corrige os dados de um item do catálogo. Só quem o cadastrou pode editar,
-    porque o item é compartilhado por todos que o registraram."""
+    porque o item é compartilhado por todos que o registraram.
+    `autores=None` mantém os autores; uma lista (mesmo vazia) os substitui."""
     try:
         item = Item.objects.get(id=item_id)
     except Item.DoesNotExist:
@@ -131,17 +157,24 @@ def editar_item(usuario, item_id: int, *, titulo: str, tipo: str, autores: str =
     if tipo not in TipoItem.values:
         raise Invalido("tipo inválido")
     _validar_url(url.strip())
-    item.titulo, item.tipo, item.autores = titulo.strip(), tipo, autores.strip()
-    item.ano, item.url = ano, url.strip()
+    item.titulo, item.tipo, item.ano, item.url = titulo.strip(), tipo, ano, url.strip()
+    item.onde = catalogo.obter_ou_criar_veiculo(
+        usuario, onde, onde_categoria or catalogo.categoria_padrao(tipo))
+    item.editora = catalogo.obter_ou_criar_veiculo(usuario, editora, "editora")
+    item.titulo_obra, item.volume, item.numero = titulo_obra.strip(), volume.strip(), numero.strip()
+    item.paginas, item.edicao = paginas.strip(), edicao.strip()
     item.save()
+    if autores is not None:
+        catalogo.definir_autores(usuario, item, autores)
     return item
 
 
 def buscar_itens(texto: str, limite: int = 20) -> QuerySet[Item]:
     t = texto.strip()
     return Item.objects.filter(
-        Q(titulo__icontains=t) | Q(autores__icontains=t) | Q(doi__icontains=t)
-    )[:limite]
+        Q(titulo__icontains=t) | Q(doi__icontains=t)
+        | Q(autorias__autor__sobrenome__icontains=t) | Q(autorias__autor__nome__icontains=t)
+    ).distinct().prefetch_related("autorias__autor")[:limite]
 
 
 @dataclass
@@ -185,13 +218,14 @@ def adicionar(
     status: str = Status.QUERO_ESTUDAR,
     visibilidade: str | None = None,
     topicos: list[str] | None = None,
+    autores: list[str] | None = None,
 ) -> tuple[Registro, bool]:
     """Cadastra (ou reaproveita) o item e cria o registro do usuário.
     Sem visibilidade informada, usa a preferência do usuário (privado, se não definiu).
     Se o usuário já tinha registrado o item, devolve o registro existente."""
     if visibilidade is None:
         visibilidade = perfil_de(usuario).visibilidade_padrao
-    item, _ = obter_ou_criar_item(usuario, doi_ou_url, titulo, tipo)
+    item, _ = obter_ou_criar_item(usuario, doi_ou_url, titulo, tipo, autores)
     registro, criado = Registro.objects.get_or_create(
         usuario=usuario,
         item=item,
@@ -256,15 +290,21 @@ def ordenar(qs: QuerySet[Registro], ordem: str | None) -> QuerySet[Registro]:
 def meus_registros(
     usuario, status: str | None = None, topico: str | None = None, texto: str | None = None
 ) -> QuerySet[Registro]:
-    qs = (Registro.objects.filter(usuario=usuario).select_related("item")
+    qs = (Registro.objects.filter(usuario=usuario).select_related("item", "item__onde")
           .annotate(tempo=Coalesce(Sum("sessoes__minutos"), 0), status_ordem=_ORDEM_STATUS))
     if status:
         qs = qs.filter(status=status)
     if topico:
         qs = qs.filter(topicos__nome=topico.strip().lower())
     if texto:
-        qs = qs.filter(Q(item__titulo__icontains=texto) | Q(item__autores__icontains=texto))
-    return qs.prefetch_related("topicos")
+        # Subconsulta: um join com autores aqui multiplicaria a soma de tempo anotada.
+        casam = Registro.objects.filter(
+            Q(item__titulo__icontains=texto)
+            | Q(item__autorias__autor__sobrenome__icontains=texto)
+            | Q(item__autorias__autor__nome__icontains=texto)
+        ).values("id")
+        qs = qs.filter(id__in=casam)
+    return qs.prefetch_related("topicos", "item__autorias__autor")
 
 
 @transaction.atomic
@@ -437,10 +477,10 @@ def perfil_publico(username: str) -> PerfilPublico:
         u = User.objects.get(username=username)
     except User.DoesNotExist:
         raise NaoEncontrado("usuário não encontrado") from None
-    regs = _publicos(Registro.objects.filter(usuario=u)).select_related("item")
+    regs = _publicos(Registro.objects.filter(usuario=u)).select_related("item", "item__onde")
     return PerfilPublico(
         u,
-        regs.prefetch_related("topicos"),
+        regs.prefetch_related("topicos", "item__autorias__autor"),
         Seguir.objects.filter(seguido=u).count(),
         Seguir.objects.filter(seguidor=u).count(),
     )
@@ -464,7 +504,8 @@ def deixar_de_seguir(usuario, username: str) -> None:
 def feed(usuario, limite: int = 50) -> QuerySet[Registro]:
     seguidos = Seguir.objects.filter(seguidor=usuario).values("seguido")
     qs = _publicos(Registro.objects.filter(usuario__in=seguidos))
-    return qs.select_related("item", "usuario").prefetch_related("topicos")[:limite]
+    qs = qs.select_related("item", "item__onde", "usuario")
+    return qs.prefetch_related("topicos", "item__autorias__autor")[:limite]
 
 
 # --- Tokens pessoais (MCP) --------------------------------------------------

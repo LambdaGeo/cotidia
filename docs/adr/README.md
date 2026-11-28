@@ -26,3 +26,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0018 | [Exportação e importação em JSON versionado, mesclando sem duplicar](0018-exportacao-importacao-json.md) | Proposta |
 | 0019 | [Exportação em Markdown portátil (GitHub, MkDocs e Obsidian)](0019-exportacao-markdown-portavel.md) | Proposta |
 | 0020 | [Markdown nas notas, renderizado e sanitizado no servidor](0020-markdown-nas-notas.md) | Aceita (implementada em 2026-11-28) |
+| 0021 | [Autores e veículos como tabelas compartilhadas](0021-autores-e-veiculos.md) | Aceita |

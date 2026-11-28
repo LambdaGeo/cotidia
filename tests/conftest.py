@@ -1,7 +1,7 @@
 import pytest
 from django.contrib.auth import get_user_model
 
-from tracker import crossref
+from tracker import crossref, oembed
 from tracker.models import TipoItem
 
 DOI_TOMLIN = "10.5555/tomlin.1990"
@@ -13,7 +13,7 @@ def crossref_falso(doi: str) -> crossref.Metadados | None:
     if doi == DOI_TOMLIN:
         return crossref.Metadados(
             titulo="Geographic Information Systems and Cartographic Modeling",
-            autores="C. Dana Tomlin",
+            autores=[("C. Dana", "Tomlin")],
             ano=1990,
             tipo=TipoItem.LIVRO,
             url=f"https://doi.org/{DOI_TOMLIN}",
@@ -21,9 +21,16 @@ def crossref_falso(doi: str) -> crossref.Metadados | None:
     return None
 
 
+def youtube_falso(url: str):
+    if "youtu" in url:
+        return oembed.Video("Aula de RDF", "Canal LambdaGeo")
+    return None
+
+
 @pytest.fixture(autouse=True)
 def sem_rede(monkeypatch):
     monkeypatch.setattr(crossref, "buscar_metadados", crossref_falso)
+    monkeypatch.setattr(oembed, "buscar_video", youtube_falso)
 
 
 @pytest.fixture

@@ -4,14 +4,14 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db.models import Count
-from django.http import Http404, HttpResponse
+from django.db.models import Count, Q
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from . import colecoes, estudo, servicos
+from . import catalogo, colecoes, estudo, servicos
 from .forms import (
     SUGESTOES_INTERESSES,
     AdicionarForm,
@@ -27,7 +27,18 @@ from .forms import (
     TokenForm,
 )
 from .markdown import renderizar as renderizar_markdown
-from .models import Item, Registro, Situacao, Status, Topico, Visibilidade
+from .models import (
+    CATEGORIA_POR_TIPO,
+    ROTULOS_POR_TIPO,
+    Autor,
+    Item,
+    Registro,
+    Situacao,
+    Status,
+    Topico,
+    Veiculo,
+    Visibilidade,
+)
 
 
 def inicio(request):
@@ -152,6 +163,7 @@ def adicionar(request):
                 status=d["status"],
                 visibilidade=d["visibilidade"],
                 topicos=servicos.topicos_de_texto(d["topicos"]),
+                autores=catalogo.autores_de_texto(d["autores"]),
             )
         except servicos.Invalido as e:
             messages.error(request, str(e))
@@ -242,12 +254,22 @@ def editar_item(request, item_id):
     item = get_object_or_404(Item, id=item_id)
     if not servicos.pode_editar_item(request.user, item):
         raise PermissionDenied
-    form = ItemForm(request.POST or None, instance=item)
+    inicial = {
+        "titulo": item.titulo, "tipo": item.tipo, "ano": item.ano, "url": item.url,
+        "autores": "\n".join(a.nome_citacao for a in item.lista_autores),
+        "onde": item.onde.nome if item.onde else "",
+        "onde_categoria": (item.onde.categoria if item.onde
+                           else catalogo.categoria_padrao(item.tipo)),
+        "editora": item.editora.nome if item.editora else "",
+        "titulo_obra": item.titulo_obra, "volume": item.volume, "numero": item.numero,
+        "paginas": item.paginas, "edicao": item.edicao,
+    }
+    form = ItemForm(request.POST or None, initial=inicial)
     if request.method == "POST" and form.is_valid():
-        d = form.cleaned_data
+        d = dict(form.cleaned_data)
+        d["autores"] = catalogo.autores_de_texto(d["autores"])
         try:
-            servicos.editar_item(request.user, item.id, titulo=d["titulo"], tipo=d["tipo"],
-                                 autores=d["autores"], ano=d["ano"], url=d["url"])
+            servicos.editar_item(request.user, item.id, **d)
         except servicos.Invalido as e:
             form.add_error(None, str(e))
         else:
@@ -255,7 +277,8 @@ def editar_item(request, item_id):
             return _voltar(request, reverse("item", args=[item.id]))
     usuarios = item.registros.exclude(usuario=request.user).count()
     return render(request, "tracker/editar_item.html",
-                  {"form": form, "item": item, "outros": usuarios})
+                  {"form": form, "item": item, "outros": usuarios,
+                   "rotulos": ROTULOS_POR_TIPO, "categorias": CATEGORIA_POR_TIPO})
 
 
 def pessoas(request):
@@ -642,3 +665,37 @@ def mudar_situacao(request, entrada_id):
         return HttpResponse("situação inválida", status=400)
     e = _404(colecoes.atualizar_entrada, request.user, entrada_id, situacao=nova)
     return _resposta_movimento(request, reverse("colecao", args=[e.colecao_id]))
+
+
+
+# --- Autores e veículos (ADR 0021) ------------------------------------------
+
+
+@login_required
+def sugestoes(request, tabela):
+    """Sugestões para os campos de autor e de veículo, enquanto se digita."""
+    texto = request.GET.get("q", "")[:100]
+    if tabela == "autores":
+        dados = catalogo.sugerir_autores(texto)
+    elif tabela == "veiculos":
+        dados = catalogo.sugerir_veiculos(texto, request.GET.get("categoria"))
+    else:
+        raise Http404
+    return JsonResponse({"sugestoes": dados})
+
+
+def pagina_autor(request, autor_id):
+    autor = get_object_or_404(Autor, id=autor_id)
+    leitor = request.user if request.user.is_authenticated else None
+    itens = catalogo.itens_visiveis(Item.objects.filter(autorias__autor=autor), leitor)
+    return render(request, "tracker/autor.html",
+                  {"autor": autor, "itens": itens.order_by("-ano", "titulo")})
+
+
+def pagina_veiculo(request, veiculo_id):
+    veiculo = get_object_or_404(Veiculo, id=veiculo_id)
+    leitor = request.user if request.user.is_authenticated else None
+    qs = Item.objects.filter(Q(onde=veiculo) | Q(editora=veiculo))
+    itens = catalogo.itens_visiveis(qs, leitor)
+    return render(request, "tracker/veiculo.html",
+                  {"veiculo": veiculo, "itens": itens.order_by("-ano", "titulo")})

@@ -2,7 +2,7 @@
 <article class="cartao registro">
   <h3><a href="{% url 'item' r.item.id %}">{{ r.item.titulo }}</a></h3>
   <div class="meta">
-    {{ r.item.get_tipo_display }}{% if r.item.autores %} · {{ r.item.autores|truncatechars:90 }}{% endif %}{% if r.item.ano %} · {{ r.item.ano }}{% endif %}
+    {{ r.item.get_tipo_display }}{% if r.item.autores %} · {{ r.item.autores|truncatechars:90 }}{% endif %}{% if r.item.onde %} · {{ r.item.onde.nome }}{% endif %}{% if r.item.ano %} · {{ r.item.ano }}{% endif %}
     {% if mostrar_dono %} · por <a href="{% url 'perfil' r.usuario.username %}">@{{ r.usuario.username }}</a>{% endif %}
   </div>
   <div class="linha">

@@ -28,6 +28,7 @@
     {% csrf_token %}
     <p>{{ form.doi_ou_url.label_tag }}{{ form.doi_ou_url }}</p>
     <p>{{ form.titulo.label_tag }}{{ form.titulo }}<span class="ajuda">{{ form.titulo.help_text }}</span></p>
+    <p>{{ form.autores.label_tag }}{{ form.autores }}<span class="ajuda">{{ form.autores.help_text }}</span></p>
     <div class="grade">
       <p>{{ form.tipo.label_tag }}{{ form.tipo }}</p>
       <p>{{ form.status.label_tag }}{{ form.status }}</p>

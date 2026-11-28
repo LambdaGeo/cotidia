@@ -1,0 +1,39 @@
+<script>
+// Sugestões dos autores e veículos já cadastrados (ADR 0021): escolher o existente
+// evita grafias diferentes da mesma pessoa ou plataforma.
+(function () {
+  var base = "{% url 'sugestoes' 'TABELA' %}";
+  document.querySelectorAll("[data-sugestoes]").forEach(function (campo) {
+    var lista = document.getElementById(campo.getAttribute("list")), espera;
+    campo.addEventListener("input", function () {
+      clearTimeout(espera);
+      espera = setTimeout(function () {
+        if (campo.value.trim().length < 2) return;
+        var url = base.replace("TABELA", campo.dataset.sugestoes) + "?q=" + encodeURIComponent(campo.value);
+        var cat = campo.dataset.categoria || (document.getElementById("id_onde_categoria") || {}).value;
+        if (campo.dataset.sugestoes === "veiculos" && cat) url += "&categoria=" + encodeURIComponent(cat);
+        fetch(url, {credentials: "same-origin"}).then(function (r) { return r.json(); }).then(function (d) {
+          lista.innerHTML = "";
+          d.sugestoes.forEach(function (s) {
+            var op = document.createElement("option");
+            op.value = s.nome;
+            op.label = (s.rotulo || s.categoria || "") + " · " + s.usos + " ite" + (s.usos === 1 ? "m" : "ns");
+            lista.appendChild(op);
+          });
+        });
+      }, 200);
+    });
+  });
+  document.querySelectorAll("[data-acrescentar]").forEach(function (botao) {
+    var alvo = document.getElementById(botao.dataset.acrescentar);
+    var campo = botao.parentElement.querySelector("input");
+    function incluir() {
+      var v = campo.value.trim(); if (!v) return;
+      alvo.value = (alvo.value.trim() ? alvo.value.trim() + "\n" : "") + v;
+      campo.value = ""; campo.focus();
+    }
+    botao.addEventListener("click", incluir);
+    campo.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); incluir(); } });
+  });
+})();
+</script>

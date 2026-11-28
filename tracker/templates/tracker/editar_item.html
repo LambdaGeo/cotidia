@@ -4,7 +4,7 @@
 <p class="meta"><a href="{% url 'item' item.id %}">← {{ item.titulo|truncatechars:60 }}</a></p>
 <h1>Dados do item</h1>
 {% if outros %}<p class="meta">Este item é do catálogo compartilhado: {{ outros }} outra{{ outros|pluralize }} pessoa{{ outros|pluralize }} também o registr{{ outros|pluralize:"ou,aram" }} e verá{{ outros|pluralize:",ão" }} a correção.</p>{% endif %}
-<form class="cartao campos" method="post">
+<form class="cartao campos" method="post" id="form-item">
   {% csrf_token %}
   {{ form.non_field_errors }}
   <input type="hidden" name="next" value="{{ request.GET.next }}">
@@ -13,9 +13,63 @@
     <p>{{ form.tipo.label_tag }}{{ form.tipo }}</p>
     <p>{{ form.ano.label_tag }}{{ form.ano }}{{ form.ano.errors }}</p>
   </div>
-  <p>{{ form.autores.label_tag }}{{ form.autores }}<span class="ajuda">{{ form.autores.help_text }}</span></p>
+
+  <div class="campo-nota">
+    <label for="id_autores" data-rotulo="autores">Autores:</label>
+    {{ form.autores }}
+    <div class="inline" style="margin-top:.35rem">
+      <input type="text" list="lista-autores" data-sugestoes="autores" data-alvo="id_autores"
+             placeholder="buscar autor já cadastrado…" aria-label="Buscar autor" autocomplete="off">
+      <button type="button" class="secundario" data-acrescentar="id_autores">+ incluir</button>
+    </div>
+    <datalist id="lista-autores"></datalist>
+    <span class="ajuda">{{ form.autores.help_text }} Escolher um já cadastrado evita grafias diferentes da mesma pessoa.</span>
+  </div>
+
+  <div class="grade">
+    <p><label for="id_onde" data-rotulo="onde">Onde:</label>
+      <input type="text" name="onde" id="id_onde" value="{{ form.onde.value|default:'' }}" list="lista-onde"
+             data-sugestoes="veiculos" autocomplete="off" maxlength="300">
+      <datalist id="lista-onde"></datalist></p>
+    <p>{{ form.onde_categoria.label_tag }}{{ form.onde_categoria }}</p>
+  </div>
+  <div data-mostrar="artigo capitulo livro">
+    <p>{{ form.editora.label_tag }}<input type="text" name="editora" id="id_editora" value="{{ form.editora.value|default:'' }}"
+       list="lista-editora" data-sugestoes="veiculos" data-categoria="editora" autocomplete="off" maxlength="300">
+       <datalist id="lista-editora"></datalist></p>
+  </div>
+  <p data-mostrar="capitulo artigo">{{ form.titulo_obra.label_tag }}{{ form.titulo_obra }}<span class="ajuda">Para capítulos: o livro. Para artigos de evento: os anais.</span></p>
+  <div class="grade" data-mostrar="artigo capitulo livro">
+    <p data-mostrar="artigo">{{ form.volume.label_tag }}{{ form.volume }}</p>
+    <p data-mostrar="artigo">{{ form.numero.label_tag }}{{ form.numero }}</p>
+    <p data-mostrar="artigo capitulo">{{ form.paginas.label_tag }}{{ form.paginas }}</p>
+    <p data-mostrar="livro">{{ form.edicao.label_tag }}{{ form.edicao }}</p>
+  </div>
   <p>{{ form.url.label_tag }}{{ form.url }}{{ form.url.errors }}</p>
   {% if item.doi %}<p class="meta">DOI {{ item.doi }} (não editável)</p>{% endif %}
   <button type="submit">Salvar</button>
 </form>
+{{ rotulos|json_script:"rotulos-por-tipo" }}
+{{ categorias|json_script:"categorias-por-tipo" }}
+<script>
+(function () {
+  var form = document.getElementById("form-item"), tipo = document.getElementById("id_tipo");
+  var rotulos = JSON.parse(document.getElementById("rotulos-por-tipo").textContent);
+  var categorias = JSON.parse(document.getElementById("categorias-por-tipo").textContent);
+  var categoria = document.getElementById("id_onde_categoria");
+  var categoriaTocada = false;
+  categoria.addEventListener("change", function () { categoriaTocada = true; });
+  function aplicarTipo() {
+    var t = tipo.value, r = rotulos[t] || ["Autores", "Onde"];
+    form.querySelector("[data-rotulo=autores]").textContent = r[0] + ":";
+    form.querySelector("[data-rotulo=onde]").textContent = r[1] + ":";
+    form.querySelectorAll("[data-mostrar]").forEach(function (el) {
+      el.hidden = el.dataset.mostrar.split(" ").indexOf(t) < 0;
+    });
+    if (!categoriaTocada && !document.getElementById("id_onde").value) categoria.value = categorias[t];
+  }
+  tipo.addEventListener("change", aplicarTipo); aplicarTipo();
+})();
+</script>
+{% include "tracker/_sugestoes.html" %}
 {% endblock %}

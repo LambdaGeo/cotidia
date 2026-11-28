@@ -16,6 +16,7 @@ from django.db import transaction
 from django.db.models import Max, QuerySet
 
 from .models import (
+    CategoriaVeiculo,
     Colecao,
     Entrada,
     Registro,
@@ -65,8 +66,8 @@ def colecao_visivel(leitor, colecao_id: int) -> Colecao:
 
 
 def entradas_visiveis(colecao: Colecao, leitor) -> QuerySet[Entrada]:
-    qs = (colecao.entradas.select_related("registro__item", "secao")
-          .prefetch_related("registro__topicos")
+    qs = (colecao.entradas.select_related("registro__item", "registro__item__onde", "secao")
+          .prefetch_related("registro__topicos", "registro__item__autorias__autor")
           .order_by("secao__ordem", "secao_id", "ordem", "adicionada_em"))
     if leitor != colecao.usuario:
         qs = qs.filter(registro__visibilidade=Visibilidade.PUBLICO)
@@ -300,7 +301,8 @@ def _ascii(texto: str) -> str:
 
 def _chave(entrada: Entrada, usadas: set[str]) -> str:
     item = entrada.registro.item
-    primeiro_autor = (item.autores.split(",")[0].split() or ["anon"])[-1]
+    autores = item.lista_autores
+    primeiro_autor = autores[0].sobrenome.split()[-1] if autores else "anon"
     palavra = next((p for p in re.findall(r"\w+", _ascii(item.titulo)) if len(p) > 3), "item")
     base = re.sub(r"\W", "", _ascii(f"{primeiro_autor}{item.ano or ''}{palavra}")).lower()
     chave, n = base, 1
@@ -315,6 +317,44 @@ def _campo(valor: str) -> str:
     return valor.replace("\\", "").replace("{", "").replace("}", "")
 
 
+def _entrada_bibtex(item) -> tuple[str, dict[str, str]]:
+    """Tipo BibTeX e campos do item, com autores e veículo conforme o tipo (ADR 0021)."""
+    onde = item.onde.nome if item.onde else ""
+    editora = item.editora.nome if item.editora else ""
+    evento = item.onde is not None and item.onde.categoria == CategoriaVeiculo.EVENTO
+    tipo = _TIPO_BIBTEX.get(item.tipo, "misc")
+    campos = {
+        "title": "{" + _campo(item.titulo) + "}",
+        "author": " and ".join(_campo(a.nome_citacao) for a in item.lista_autores),
+    }
+    if item.tipo == TipoItem.ARTIGO and evento:
+        tipo = "inproceedings"
+        campos["booktitle"] = _campo(item.titulo_obra or onde)
+    elif item.tipo == TipoItem.ARTIGO:
+        campos["journal"] = _campo(onde)
+    elif item.tipo == TipoItem.CAPITULO:
+        campos["booktitle"] = _campo(item.titulo_obra)
+        campos["publisher"] = _campo(editora or onde)
+    elif item.tipo == TipoItem.LIVRO:
+        campos["publisher"] = _campo(editora or onde)
+        campos["edition"] = _campo(item.edicao)
+    elif item.tipo in (TipoItem.TESE, TipoItem.DISSERTACAO):
+        campos["school"] = _campo(onde)
+    else:
+        campos["howpublished"] = _campo(onde)
+    if item.tipo == TipoItem.ARTIGO and editora and not evento:
+        campos["publisher"] = _campo(editora)
+    campos.update({
+        "year": str(item.ano or ""),
+        "volume": _campo(item.volume),
+        "number": _campo(item.numero),
+        "pages": re.sub(r"(?<=\d)-(?=\d)", "--", _campo(item.paginas)),
+        "doi": item.doi or "",
+        "url": item.url or "",
+    })
+    return tipo, campos
+
+
 def bibtex(colecao: Colecao, leitor) -> str:
     """BibTeX das entradas visíveis ao leitor, sem as descartadas."""
     linhas, usadas = [], set()
@@ -325,14 +365,7 @@ def bibtex(colecao: Colecao, leitor) -> str:
             if e.secao is not None:
                 linhas.append(f"% --- {e.secao.nome} ---")
         item = e.registro.item
-        campos = {
-            "title": "{" + _campo(item.titulo) + "}",
-            "author": " and ".join(_campo(a.strip()) for a in item.autores.split(",") if a.strip()),
-            "year": str(item.ano or ""),
-            "doi": item.doi or "",
-            "url": item.url or "",
-        }
+        tipo, campos = _entrada_bibtex(item)
         corpo = ",\n".join(f"  {k} = {{{v}}}" for k, v in campos.items() if v)
-        tipo = _TIPO_BIBTEX.get(item.tipo, "misc")
         linhas.append(f"@{tipo}{{{_chave(e, usadas)},\n{corpo}\n}}")
     return "\n\n".join(linhas) + "\n"
