@@ -164,7 +164,8 @@ _TIPO_BIBTEX = {
     TipoItem.ARTIGO: "article",
     TipoItem.LIVRO: "book",
     TipoItem.CAPITULO: "incollection",
-    TipoItem.TESE: "thesis",
+    TipoItem.TESE: "phdthesis",
+    TipoItem.DISSERTACAO: "mastersthesis",
 }
 
 

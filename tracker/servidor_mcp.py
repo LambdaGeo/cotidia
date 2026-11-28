@@ -132,7 +132,7 @@ def criar_servidor_mcp() -> MCPServer:
     ) -> dict[str, Any]:
         """Cadastra um item (por DOI ou URL) e o registra para o usuário.
         Com DOI, título, autores e tipo vêm do Crossref; com URL, informe o título e o
-        tipo (artigo, livro, capitulo, tese, curso, video, palestra, podcast,
+        tipo (artigo, livro, capitulo, tese, dissertacao, curso, video, palestra, podcast,
         documentacao, repositorio, outro).
         Se o usuário já tinha o item, devolve o registro existente sem alterá-lo.
         Opcional: `colecao` (id ou nome) para já colocar o item numa coleção."""

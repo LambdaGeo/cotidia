@@ -122,3 +122,14 @@ def test_fluxo_web(client, ana_com_itens):
     assert bib["Content-Disposition"].startswith("attachment")
     client.post(reverse("remover_entrada", args=[e.id]))
     assert c.entradas.count() == 0 and ana.registros.filter(id=r1.id).exists()
+
+
+def test_bibtex_tese_e_dissertacao(criar_usuario):
+    ana = criar_usuario("ana")
+    t, _ = servicos.adicionar(ana, "https://x.org/t", titulo="Tese T", tipo="tese")
+    d, _ = servicos.adicionar(ana, "https://x.org/d", titulo="Dissertação D", tipo="dissertacao")
+    c = colecoes.criar_colecao(ana, "Refs", TipoColecao.PROJETO)
+    for r in (t, d):
+        colecoes.adicionar_a_colecao(ana, c.id, r.id)
+    bib = colecoes.bibtex(c, ana)
+    assert "@phdthesis{" in bib and "@mastersthesis{" in bib

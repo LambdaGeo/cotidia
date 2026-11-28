@@ -19,7 +19,7 @@ Versão 0.4: Django, com páginas web, coleções, tempo de estudo e ofensiva, a
 | Admin | `/admin/` | ver e corrigir qualquer dado (só superusuário) |
 | Servidor MCP | `/mcp/` | as mesmas operações para assistentes de IA |
 
-**Tipos de item:** artigo, livro, capítulo, tese/dissertação, curso, vídeo, palestra, podcast, documentação, repositório/código e outro. Com DOI, o tipo vem do Crossref; com link, escolha no cadastro. Quem cadastrou pode corrigir tipo, título, autores, ano e URL depois (o item é compartilhado, então a correção vale para todos).
+**Tipos de item:** artigo, livro, capítulo, tese (doutorado), dissertação (mestrado), curso, vídeo, palestra, podcast, documentação, repositório/código e outro. Com DOI, o tipo vem do Crossref; com link, escolha no cadastro. Quem cadastrou pode corrigir tipo, título, autores, ano e URL depois (o item é compartilhado, então a correção vale para todos).
 
 **Tempo de estudo:** na página de um item, "Começar agora" liga um cronômetro (fica visível no topo de todas as páginas até você parar), ou lance os minutos à mão. A **ofensiva** conta semanas seguidas cumprindo a meta (padrão: 4 dias por semana; dá para trocar por minutos semanais). A semana atual só entra na conta quando a meta é batida, mas também não quebra a sequência antes de domingo. Sessões e metas são sempre privadas.
 

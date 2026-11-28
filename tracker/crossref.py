@@ -17,6 +17,7 @@ _TIPOS = {
     "book-section": TipoItem.CAPITULO,
     "edited-book": TipoItem.LIVRO,
     "reference-book": TipoItem.LIVRO,
+    # O Crossref não distingue mestrado de doutorado: assumimos tese, corrigível depois.
     "dissertation": TipoItem.TESE,
 }
 
