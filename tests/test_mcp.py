@@ -150,3 +150,14 @@ def test_tipo_e_correcao_pelo_mcp(chamar, token):
     assert (r["item"]["tipo"], r["item"]["ano"]) == ("palestra", 2024)
     chamar(bia, "adicionar_item", doi_ou_url="https://youtu.be/x")
     assert "erro" in chamar(bia, "corrigir_item", item="aula rdf", titulo="Hackeado")
+
+
+def test_mcp_usa_visibilidade_padrao(chamar, token):
+    from django.contrib.auth import get_user_model
+
+    t = token("ana")
+    ana = get_user_model().objects.get(username="ana")
+    servicos.atualizar_conta(ana, nome="Ana", bio="", visibilidade_padrao="publico")
+    assert chamar(t, "adicionar_item", doi_ou_url=DOI_TOMLIN)["visibilidade"] == "publico"
+    r = chamar(t, "adicionar_item", doi_ou_url="https://x.org", titulo="X", publico=False)
+    assert r["visibilidade"] == "privado"

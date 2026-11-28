@@ -95,10 +95,13 @@
         <a href="{% url 'colecoes' %}">Coleções</a>
         <a href="{% url 'progresso' %}">Progresso</a>
         <a href="{% url 'feed' %}">Feed</a>
+        <a href="{% url 'pessoas' %}">Pessoas</a>
         <a href="{% url 'perfil' user.username %}">Meu perfil</a>
+        <a href="{% url 'conta' %}">Conta</a>
         <a href="{% url 'tokens' %}">Conectar IA</a>
         <form method="post" action="{% url 'sair' %}">{% csrf_token %}<button class="link">Sair</button></form>
       {% else %}
+        <a href="{% url 'pessoas' %}">Pessoas</a>
         <a href="{% url 'entrar' %}">Entrar</a>
         <a href="{% url 'cadastro' %}">Criar conta</a>
       {% endif %}

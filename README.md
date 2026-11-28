@@ -13,6 +13,8 @@ Versão 0.4: Django, com páginas web, coleções, tempo de estudo e ofensiva, a
 | Coleções | `/colecoes/` | trilhas de estudo (em ordem, com progresso) e projetos de escrita (referências com nota de uso, situação e exportação BibTeX) |
 | Progresso | `/progresso/` | ofensiva, meta semanal, minutos por semana, tempo por coleção, tópico e item |
 | Feed | `/feed/` | registros públicos de quem você segue |
+| Pessoas | `/pessoas/` | buscar por nome ou @username e seguir; lista quem tem itens públicos |
+| Conta | `/conta/` | nome, bio e visibilidade padrão dos novos itens |
 | Perfil público | `/u/<username>/` | o que alguém estuda e já concluiu; seguir |
 | Item | `/item/<id>/` | média das avaliações públicas e quem registrou; "corrigir dados" para quem cadastrou |
 | Conectar IA | `/tokens/` | gerar e revogar tokens pessoais para o MCP |
@@ -25,7 +27,7 @@ Versão 0.4: Django, com páginas web, coleções, tempo de estudo e ofensiva, a
 
 Um item pode estar em várias coleções, e cada coleção guarda a própria nota sobre ele ("usar na seção 2").
 
-Registros e coleções são **privados por padrão**. Só os marcados como públicos aparecem no perfil, no feed, na página do item e na média de avaliações.
+Registros e coleções são **privados por padrão**. Em **Conta**, dá para fazer os novos itens nascerem públicos (vale também para o que for adicionado pelo Claude). Quem ainda não tem nada público não aparece na lista de Pessoas, só numa busca pelo username exato. Só os marcados como públicos aparecem no perfil, no feed, na página do item e na média de avaliações.
 
 ## Rodar com Docker (recomendado para testar em outra máquina)
 

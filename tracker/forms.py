@@ -116,3 +116,17 @@ class ItemForm(forms.ModelForm):
         model = Item
         fields = ["titulo", "tipo", "autores", "ano", "url"]
         help_texts = {"autores": "Separados por vírgula."}
+
+
+class ContaForm(forms.Form):
+    nome = forms.CharField(max_length=300)
+    bio = forms.CharField(
+        max_length=300, required=False, widget=forms.Textarea(attrs={"rows": 2}),
+        help_text="Aparece no seu perfil público. Ex.: área de pesquisa, instituição.",
+    )
+    visibilidade_padrao = forms.ChoiceField(
+        label="Visibilidade dos novos itens",
+        choices=Visibilidade.choices,
+        help_text="Vale para o que você adicionar daqui em diante. Itens já cadastrados "
+        "não mudam; dá para ajustar item a item.",
+    )

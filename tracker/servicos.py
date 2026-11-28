@@ -18,7 +18,17 @@ from django.db.models import Avg, Count, Q, QuerySet
 from django.utils import timezone
 
 from . import crossref
-from .models import Item, Registro, Seguir, Status, TipoItem, TokenPessoal, Topico, Visibilidade
+from .models import (
+    Item,
+    Perfil,
+    Registro,
+    Seguir,
+    Status,
+    TipoItem,
+    TokenPessoal,
+    Topico,
+    Visibilidade,
+)
 
 User = get_user_model()
 
@@ -155,11 +165,14 @@ def adicionar(
     titulo: str = "",
     tipo: str | None = None,
     status: str = Status.QUERO_ESTUDAR,
-    visibilidade: str = Visibilidade.PRIVADO,
+    visibilidade: str | None = None,
     topicos: list[str] | None = None,
 ) -> tuple[Registro, bool]:
     """Cadastra (ou reaproveita) o item e cria o registro do usuário.
+    Sem visibilidade informada, usa a preferência do usuário (privado, se não definiu).
     Se o usuário já tinha registrado o item, devolve o registro existente."""
+    if visibilidade is None:
+        visibilidade = perfil_de(usuario).visibilidade_padrao
     item, _ = obter_ou_criar_item(usuario, doi_ou_url, titulo, tipo)
     registro, criado = Registro.objects.get_or_create(
         usuario=usuario,
@@ -226,25 +239,74 @@ def remover_registro(usuario, registro_id: int) -> None:
 # --- Social -----------------------------------------------------------------
 
 
+def perfil_de(usuario) -> Perfil:
+    return Perfil.objects.get_or_create(usuario=usuario)[0]
+
+
+def atualizar_conta(usuario, *, nome: str, bio: str, visibilidade_padrao: str) -> None:
+    if visibilidade_padrao not in Visibilidade.values:
+        raise Invalido("visibilidade inválida")
+    partes = nome.strip().split(" ", 1)
+    usuario.first_name = partes[0][:150]
+    usuario.last_name = partes[1][:150] if len(partes) > 1 else ""
+    usuario.save(update_fields=["first_name", "last_name"])
+    p = perfil_de(usuario)
+    p.bio, p.visibilidade_padrao = bio.strip()[:300], visibilidade_padrao
+    p.save()
+
+
+@dataclass
+class Pessoa:
+    usuario: object
+    publicos: int
+    seguidores: int
+    sigo: bool
+
+
+def buscar_pessoas(leitor, texto: str = "", limite: int = 30) -> list[Pessoa]:
+    """Lista quem tem algo público para mostrar. Quem ainda não publicou nada só
+    aparece se buscarem exatamente pelo username."""
+    t = texto.strip().lstrip("@")
+    qs = User.objects.filter(is_active=True).annotate(
+        publicos=Count("registros", filter=Q(registros__visibilidade=Visibilidade.PUBLICO),
+                       distinct=True),
+        n_seguidores=Count("seguidores", distinct=True),
+    )
+    if t:
+        qs = qs.filter(
+            Q(username__icontains=t) | Q(first_name__icontains=t) | Q(last_name__icontains=t)
+        ).filter(Q(publicos__gt=0) | Q(username__iexact=t))
+    else:
+        qs = qs.filter(publicos__gt=0)
+    if leitor is not None:
+        qs = qs.exclude(id=leitor.id)
+    qs = qs.order_by("-n_seguidores", "-publicos", "username")[:limite]
+    sigo = (
+        set(Seguir.objects.filter(seguidor=leitor).values_list("seguido_id", flat=True))
+        if leitor is not None else set()
+    )
+    return [Pessoa(u, u.publicos, u.n_seguidores, u.id in sigo) for u in qs]
+
+
 def _publicos(qs: QuerySet[Registro]) -> QuerySet[Registro]:
     return qs.filter(visibilidade=Visibilidade.PUBLICO)
 
 
 @dataclass
-class Perfil:
+class PerfilPublico:
     usuario: object
     registros: QuerySet[Registro]
     seguidores: int
     seguindo: int
 
 
-def perfil_publico(username: str) -> Perfil:
+def perfil_publico(username: str) -> PerfilPublico:
     try:
         u = User.objects.get(username=username)
     except User.DoesNotExist:
         raise NaoEncontrado("usuário não encontrado") from None
     regs = _publicos(Registro.objects.filter(usuario=u)).select_related("item")
-    return Perfil(
+    return PerfilPublico(
         u,
         regs.prefetch_related("topicos"),
         Seguir.objects.filter(seguido=u).count(),

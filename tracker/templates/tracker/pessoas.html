@@ -1,0 +1,28 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}Pessoas · Academic Tracker{% endblock %}
+{% block conteudo %}
+<h1>Pessoas</h1>
+<form class="filtros" method="get" style="margin-bottom:1rem">
+  <input type="search" name="q" value="{{ texto }}" placeholder="Buscar por nome ou @username" aria-label="Buscar pessoas" autofocus>
+  <button class="secundario" type="submit">Buscar</button>
+</form>
+{% if not texto %}<p class="meta">Quem tem itens públicos, dos mais seguidos para os menos.</p>{% endif %}
+{% for p in pessoas %}
+  <div class="cartao linha" style="margin-top:0">
+    <div>
+      <a href="{% url 'perfil' p.usuario.username %}"><strong>{{ p.usuario.get_full_name|default:p.usuario.username }}</strong></a>
+      <div class="meta">@{{ p.usuario.username }} · {{ p.publicos }} ite{{ p.publicos|pluralize:"m,ns" }} púb{{ p.publicos|pluralize:"lico,licos" }} · {{ p.seguidores }} seguidor{{ p.seguidores|pluralize:"es" }}</div>
+    </div>
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'seguir' p.usuario.username %}" style="margin-left:auto">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        {% if p.sigo %}<input type="hidden" name="acao" value="deixar"><button class="secundario">Seguindo</button>
+        {% else %}<button>Seguir</button>{% endif %}
+      </form>
+    {% endif %}
+  </div>
+{% empty %}
+  <p class="vazio">{% if texto %}Ninguém encontrado com “{{ texto }}”.{% else %}Ninguém com itens públicos ainda.{% endif %}</p>
+{% endfor %}
+{% endblock %}

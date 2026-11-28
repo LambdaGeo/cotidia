@@ -245,3 +245,22 @@ class MetaEstudo(models.Model):
     class Meta:
         verbose_name = "meta de estudo"
         verbose_name_plural = "metas de estudo"
+
+
+class Perfil(models.Model):
+    """Preferências e apresentação do usuário (o User do Django guarda login e nome)."""
+
+    usuario = models.OneToOneField(Usuario, on_delete=models.CASCADE, related_name="perfil")
+    bio = models.CharField(
+        max_length=300, blank=True, help_text="Aparece no seu perfil público."
+    )
+    visibilidade_padrao = models.CharField(
+        "visibilidade dos novos itens",
+        max_length=10,
+        choices=Visibilidade.choices,
+        default=Visibilidade.PRIVADO,
+        help_text="Vale para o que você adicionar daqui em diante. Dá para mudar item a item.",
+    )
+
+    class Meta:
+        verbose_name = "perfil"

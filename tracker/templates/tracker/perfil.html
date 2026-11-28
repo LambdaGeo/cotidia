@@ -12,7 +12,8 @@
     </form>
   {% endif %}
 </div>
-{% if eh_eu %}<p class="meta">É assim que os outros veem seu perfil: só registros públicos aparecem.</p>{% endif %}
+{% if bio %}<p>{{ bio }}</p>{% endif %}
+{% if eh_eu %}<p class="meta">É assim que os outros veem seu perfil: só registros públicos aparecem. <a href="{% url 'conta' %}">Editar nome e bio</a></p>{% endif %}
 
 {% if colecoes %}
   <h2>Coleções</h2>

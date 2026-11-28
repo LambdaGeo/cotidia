@@ -126,7 +126,7 @@ def criar_servidor_mcp() -> MCPServer:
         tipo: TipoItem | None = None,
         status: Status = Status.QUERO_ESTUDAR,
         topicos: list[str] | None = None,
-        publico: bool = False,
+        publico: bool | None = None,
         colecao: str | None = None,
         nota_na_colecao: str = "",
     ) -> dict[str, Any]:
@@ -135,6 +135,7 @@ def criar_servidor_mcp() -> MCPServer:
         tipo (artigo, livro, capitulo, tese, dissertacao, curso, video, palestra, podcast,
         documentacao, repositorio, outro).
         Se o usuário já tinha o item, devolve o registro existente sem alterá-lo.
+        Sem `publico`, vale a visibilidade padrão escolhida pelo usuário.
         Opcional: `colecao` (id ou nome) para já colocar o item numa coleção."""
 
         def op(u):

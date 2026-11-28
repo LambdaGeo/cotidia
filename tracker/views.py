@@ -16,6 +16,7 @@ from .forms import (
     AdicionarForm,
     CadastroForm,
     ColecaoForm,
+    ContaForm,
     EntradaForm,
     ItemForm,
     MetaForm,
@@ -55,7 +56,9 @@ def meus_itens(request):
         "tracker/meus_itens.html",
         {
             "registros": servicos.meus_registros(request.user, status, topico, texto),
-            "form": AdicionarForm(),
+            "form": AdicionarForm(
+                initial={"visibilidade": servicos.perfil_de(request.user).visibilidade_padrao}
+            ),
             "abas": [(v, rotulo, contagem.get(v, 0)) for v, rotulo in Status.choices],
             "total": sum(contagem.values()),
             "status_atual": status,
@@ -162,6 +165,10 @@ def detalhe_item(request, item_id):
             "avaliacoes": servicos.avaliacoes_publicas(item),
             "publicos": publicos,
             "meu": meu,
+            "visibilidade_padrao": (
+                servicos.perfil_de(request.user).visibilidade_padrao
+                if request.user.is_authenticated else None
+            ),
         },
     )
 
@@ -187,6 +194,30 @@ def editar_item(request, item_id):
                   {"form": form, "item": item, "outros": usuarios})
 
 
+def pessoas(request):
+    leitor = request.user if request.user.is_authenticated else None
+    texto = request.GET.get("q", "")
+    return render(request, "tracker/pessoas.html", {
+        "pessoas": servicos.buscar_pessoas(leitor, texto),
+        "texto": texto,
+    })
+
+
+@login_required
+def conta(request):
+    perfil = servicos.perfil_de(request.user)
+    form = ContaForm(request.POST or None, initial={
+        "nome": request.user.get_full_name() or request.user.username,
+        "bio": perfil.bio,
+        "visibilidade_padrao": perfil.visibilidade_padrao,
+    })
+    if request.method == "POST" and form.is_valid():
+        servicos.atualizar_conta(request.user, **form.cleaned_data)
+        messages.success(request, "Conta atualizada.")
+        return redirect("conta")
+    return render(request, "tracker/conta.html", {"form": form})
+
+
 @login_required
 def feed(request):
     return render(request, "tracker/feed.html", {"registros": servicos.feed(request.user)})
@@ -208,6 +239,7 @@ def perfil(request, username):
             "eh_eu": autenticado and request.user == p.usuario,
             "sigo": autenticado and servicos.segue(request.user, p.usuario),
             "colecoes": colecoes.colecoes_publicas_de(p.usuario),
+            "bio": servicos.perfil_de(p.usuario).bio,
         },
     )
 
@@ -224,7 +256,7 @@ def seguir(request, username):
         raise Http404 from None
     except servicos.Invalido as e:
         messages.error(request, str(e))
-    return redirect("perfil", username)
+    return _voltar(request, reverse("perfil", args=[username]))
 
 
 @login_required

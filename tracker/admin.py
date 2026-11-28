@@ -5,6 +5,7 @@ from .models import (
     Entrada,
     Item,
     MetaEstudo,
+    Perfil,
     Registro,
     Seguir,
     Sessao,
@@ -70,3 +71,8 @@ class SessaoAdmin(admin.ModelAdmin):
 @admin.register(MetaEstudo)
 class MetaEstudoAdmin(admin.ModelAdmin):
     list_display = ["usuario", "tipo", "valor"]
+
+
+@admin.register(Perfil)
+class PerfilAdmin(admin.ModelAdmin):
+    list_display = ["usuario", "visibilidade_padrao", "bio"]

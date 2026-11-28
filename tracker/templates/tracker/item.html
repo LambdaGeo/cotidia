@@ -21,7 +21,7 @@
     <input type="hidden" name="doi_ou_url" value="{% if item.doi %}{{ item.doi }}{% else %}{{ item.url }}{% endif %}">
     <input type="hidden" name="titulo" value="{{ item.titulo }}">
     <input type="hidden" name="status" value="quero_estudar">
-    <input type="hidden" name="visibilidade" value="privado">
+    <input type="hidden" name="visibilidade" value="{{ visibilidade_padrao }}">
     <button type="submit">Quero estudar</button>
   </form>
 {% endif %}
