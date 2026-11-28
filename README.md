@@ -29,6 +29,8 @@ Versão 0.4: Django, com páginas web, coleções, tempo de estudo e ofensiva, a
 
 **Tipos de item:** artigo, livro, capítulo, tese (doutorado), dissertação (mestrado), curso, vídeo, palestra, podcast, documentação, repositório/código e outro. Com DOI, o tipo vem do Crossref; com link, escolha no cadastro. Quem cadastrou pode corrigir tipo, título, autores, ano e URL depois (o item é compartilhado, então a correção vale para todos).
 
+**Backup:** em Conta, "Exportar meus dados" baixa um JSON com seus itens, notas, coleções, sessões, meta e quem você segue (sem senha nem tokens). A importação mostra uma prévia e só acrescenta: nada do que você já tem é alterado, e importar o mesmo arquivo de novo não duplica. Por padrão tudo entra como privado; marque "manter a visibilidade do arquivo" para restaurar o que era público. Serve para backup e para levar seus dados do Docker local para um servidor.
+
 **Autores e veículos:** autores, periódicos, eventos, editoras, plataformas e instituições ficam em tabelas compartilhadas. Ao digitar, o sistema sugere os já cadastrados, e grafias diferentes do mesmo nome ("Câmara, Gilberto" e "Gilberto Camara", "YouTube" e "Youtube") viram um só. Com DOI, o Crossref traz periódico, editora, volume, número e páginas; links do YouTube trazem título e canal; Coursera, Udemy, GitHub, arXiv e outras plataformas são reconhecidas pelo endereço. Cada autor e veículo tem uma página com os itens públicos dele. Duplicatas que escaparem são mescladas no admin. O BibTeX das coleções sai com journal, booktitle, publisher, school, volume e páginas.
 
 **Tempo de estudo:** na página de um item, "Começar agora" liga um cronômetro (fica visível no topo de todas as páginas até você parar), ou lance os minutos à mão. A **ofensiva** conta semanas seguidas cumprindo a meta (padrão: 4 dias por semana; dá para trocar por minutos semanais). A semana atual só entra na conta quando a meta é batida, mas também não quebra a sequência antes de domingo. Sessões e metas são sempre privadas.
@@ -118,6 +120,7 @@ config/            settings, urls, asgi (Django em /, MCP em /mcp/)
 tracker/
   models.py        Item = catálogo compartilhado; Registro = sua relação com o item
   servicos.py      regras de negócio e autorização (páginas e MCP passam por aqui)
+  portabilidade.py exportação e importação em JSON
   catalogo.py      autores e veículos compartilhados (sugestões, mesclagem, plataformas)
   colecoes.py      coleções: trilhas, projetos, ordem, progresso, BibTeX
   estudo.py        sessões, cronômetro, meta semanal, ofensiva, dashboard

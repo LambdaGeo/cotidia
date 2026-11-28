@@ -95,6 +95,7 @@ Um único processo serve as páginas e o MCP. O roteador Starlette entrega `/mcp
 | `normalizacao.py` | Chaves sem acento e sem caixa que identificam a mesma pessoa ou veículo |
 | `crossref.py` | Busca de metadados por DOI, inclusive periódico, editora, volume e páginas (substituível nos testes) |
 | `oembed.py` | Título e canal de vídeos do YouTube (substituível nos testes) |
+| `portabilidade.py` | Exportação e importação em JSON versionado, com validação e prévia |
 | `markdown.py` | Notas em Markdown: renderização sanitizada e resumo em texto puro |
 | `views.py`, `urls.py`, `forms.py`, `templates/` | Interface web; só traduzem HTTP ↔ serviços |
 | `servidor_mcp.py` | Ferramentas MCP; só traduzem MCP ↔ serviços |
@@ -196,7 +197,7 @@ flowchart LR
 
 - Configuração por `.env` (`AT_CHAVE_SECRETA`, `AT_HOSTS`, `AT_HTTPS`, `AT_ORIGENS_CONFIAVEIS`). Com `AT_DEBUG=0`, a aplicação recusa chave fraca.
 - Atrás de HTTPS (proxy reverso), usar `AT_HTTPS=1` para cookies seguros.
-- Backup: copiar `/data/academic_tracker.db` (`docker compose cp`); a exportação JSON está proposta em [0018](adr/0018-exportacao-importacao-json.md).
+- Backup: copiar `/data/academic_tracker.db` (`docker compose cp`), ou exportar em JSON pela página Conta ([0018](adr/0018-exportacao-importacao-json.md)).
 
 ## 8. Conceitos transversais
 
@@ -235,7 +236,6 @@ Ver o [índice de ADRs](adr/README.md).
 | Item | Impacto | Mitigação ou plano |
 |---|---|---|
 | SQLite com muitas escritas simultâneas | Bloqueios sob uso intenso | Trocar para PostgreSQL ao abrir para turmas grandes |
-| Sem exportação e importação | Perda de dados depende de backup manual do arquivo | [0018](adr/0018-exportacao-importacao-json.md) |
 | MCP sem OAuth | Não conecta a clientes que exigem OAuth | Implementar OAuth quando houver uso por terceiros |
 | Catálogo editável só pelo autor do item | Erros em itens de quem saiu ficam sem correção | Moderação pelo admin |
 | Menu do topo com 9 links | Quebra em duas linhas | Agrupar perfil, conta e IA num menu |

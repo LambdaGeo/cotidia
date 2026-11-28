@@ -8,10 +8,11 @@ from django.db.models import Count, Q
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from . import catalogo, colecoes, estudo, servicos
+from . import catalogo, colecoes, estudo, portabilidade, servicos
 from .forms import (
     SUGESTOES_INTERESSES,
     AdicionarForm,
@@ -699,3 +700,61 @@ def pagina_veiculo(request, veiculo_id):
     itens = catalogo.itens_visiveis(qs, leitor)
     return render(request, "tracker/veiculo.html",
                   {"veiculo": veiculo, "itens": itens.order_by("-ano", "titulo")})
+
+
+# --- Exportação e importação (ADR 0018) --------------------------------------
+
+
+@login_required
+def exportar(request):
+    nome = f"academic-tracker-{request.user.username}-{timezone.localdate():%Y-%m-%d}.json"
+    resposta = HttpResponse(portabilidade.exportar_texto(request.user),
+                            content_type="application/json; charset=utf-8")
+    resposta["Content-Disposition"] = f'attachment; filename="{nome}"'
+    return resposta
+
+
+_CHAVE_IMPORTACAO = "importacao_pendente"
+
+
+@login_required
+@require_POST
+def importar(request):
+    """Primeiro passo: valida, mostra a prévia e guarda o arquivo na sessão."""
+    arquivo = request.FILES.get("arquivo")
+    manter = request.POST.get("manter_visibilidade") == "on"
+    try:
+        if arquivo is None:
+            raise portabilidade.ArquivoInvalido("escolha um arquivo")
+        if arquivo.size > portabilidade.TAMANHO_MAXIMO:
+            raise portabilidade.ArquivoInvalido("o arquivo passa de 5 MB")
+        conteudo = arquivo.read().decode("utf-8")
+        dados = portabilidade.ler(conteudo)
+        resumo = portabilidade.importar(request.user, dados, manter_visibilidade=manter,
+                                        confirmar=False)
+    except (portabilidade.ArquivoInvalido, UnicodeDecodeError) as e:
+        messages.error(request, f"Não foi possível importar: {e}")
+        return redirect("conta")
+    request.session[_CHAVE_IMPORTACAO] = {"conteudo": conteudo, "manter": manter}
+    return render(request, "tracker/importar.html",
+                  {"resumo": resumo, "manter": manter, "origem": dados.get("usuario", "")})
+
+
+@login_required
+@require_POST
+def confirmar_importacao(request):
+    pendente = request.session.pop(_CHAVE_IMPORTACAO, None)
+    if not pendente:
+        messages.error(request, "Nada para importar. Envie o arquivo de novo.")
+        return redirect("conta")
+    try:
+        resumo = portabilidade.importar(
+            request.user, portabilidade.ler(pendente["conteudo"]),
+            manter_visibilidade=pendente["manter"])
+    except portabilidade.ArquivoInvalido as e:
+        messages.error(request, f"Não foi possível importar: {e}")
+        return redirect("conta")
+    messages.success(request, f"Importação concluída: {resumo.registros_novos} itens, "
+                              f"{resumo.colecoes_novas} coleções e {resumo.sessoes_novas} "
+                              "sessões novas.")
+    return redirect("meus_itens")

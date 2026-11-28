@@ -1,0 +1,27 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}Importar · Academic Tracker{% endblock %}
+{% block conteudo %}
+<h1>Prévia da importação</h1>
+<div class="cartao">
+  {% if origem %}<p class="meta">Arquivo exportado por @{{ origem }}.</p>{% endif %}
+  <ul>
+    <li><strong>{{ resumo.registros_novos }}</strong> itens novos na sua lista{% if resumo.itens_novos %} ({{ resumo.itens_novos }} ainda não estavam no catálogo){% endif %}</li>
+    <li><strong>{{ resumo.registros_existentes }}</strong> itens que você já tem (ficam como estão)</li>
+    <li><strong>{{ resumo.colecoes_novas }}</strong> coleções novas{% if resumo.colecoes_mescladas %}; {{ resumo.colecoes_mescladas }} com o mesmo nome de uma sua recebem só o que falta{% endif %}</li>
+    <li><strong>{{ resumo.entradas_novas }}</strong> itens colocados em coleções</li>
+    <li><strong>{{ resumo.sessoes_novas }}</strong> sessões de estudo</li>
+    {% if resumo.pessoas_seguidas %}<li><strong>{{ resumo.pessoas_seguidas }}</strong> pessoas que você passará a seguir</li>{% endif %}
+  </ul>
+  {% for aviso in resumo.avisos %}<p class="meta">{{ aviso }}</p>{% endfor %}
+  <p class="meta">{% if manter %}Visibilidade: a do arquivo (o que era público continua público).{% else %}Visibilidade: tudo entra como privado.{% endif %}</p>
+</div>
+{% if resumo.vazio %}
+  <p>Nada de novo: tudo o que está no arquivo você já tem.</p>
+  <p><a href="{% url 'conta' %}">Voltar</a></p>
+{% else %}
+<form method="post" action="{% url 'confirmar_importacao' %}">
+  {% csrf_token %}
+  <button type="submit">Importar</button> <a href="{% url 'conta' %}">Cancelar</a>
+</form>
+{% endif %}
+{% endblock %}

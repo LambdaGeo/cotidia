@@ -1,5 +1,20 @@
 {% extends "tracker/base.html" %}
-{% block titulo %}Conta · Academic Tracker{% endblock %}
+{% block titulo %}Conta · Academic Tracker
+<h2>Backup</h2>
+<div class="cartao">
+  <p>Baixe tudo o que é seu (itens, notas, coleções, sessões, meta e quem você segue) num arquivo JSON. Senha e tokens de IA não vão no arquivo.</p>
+  <p><a href="{% url 'exportar' %}">Exportar meus dados (JSON)</a></p>
+</div>
+<form class="cartao campos" method="post" action="{% url 'importar' %}" enctype="multipart/form-data">
+  {% csrf_token %}
+  <p><label for="arquivo">Importar um arquivo exportado:</label>
+    <input type="file" name="arquivo" id="arquivo" accept=".json,application/json" required>
+    <span class="ajuda">Só acrescenta: o que você já tem fica como está. Antes de gravar, você vê uma prévia.</span></p>
+  <p><label><input type="checkbox" name="manter_visibilidade"> Manter a visibilidade do arquivo</label>
+    <span class="ajuda">Desmarcado, tudo entra como privado. Itens importados não aparecem como novos no feed.</span></p>
+  <button type="submit" class="secundario">Ver prévia</button>
+</form>
+{% endblock %}
 {% block conteudo %}
 <h1>Minha conta</h1>
 <form class="cartao campos" method="post">
@@ -11,4 +26,19 @@
   <button type="submit">Salvar</button>
 </form>
 <p class="meta">Seu perfil público: <a href="{% url 'perfil' user.username %}">/u/{{ user.username }}/</a> · <a href="{% url 'tokens' %}">Conectar IA</a></p>
+
+<h2>Backup</h2>
+<div class="cartao">
+  <p>Baixe tudo o que é seu (itens, notas, coleções, sessões, meta e quem você segue) num arquivo JSON. Senha e tokens de IA não vão no arquivo.</p>
+  <p><a href="{% url 'exportar' %}">Exportar meus dados (JSON)</a></p>
+</div>
+<form class="cartao campos" method="post" action="{% url 'importar' %}" enctype="multipart/form-data">
+  {% csrf_token %}
+  <p><label for="arquivo">Importar um arquivo exportado:</label>
+    <input type="file" name="arquivo" id="arquivo" accept=".json,application/json" required>
+    <span class="ajuda">Só acrescenta: o que você já tem fica como está. Antes de gravar, você vê uma prévia.</span></p>
+  <p><label><input type="checkbox" name="manter_visibilidade"> Manter a visibilidade do arquivo</label>
+    <span class="ajuda">Desmarcado, tudo entra como privado. Itens importados não aparecem como novos no feed.</span></p>
+  <button type="submit" class="secundario">Ver prévia</button>
+</form>
 {% endblock %}

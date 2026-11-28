@@ -1,0 +1,400 @@
+"""Exportação e importação em JSON versionado (ADR 0018).
+
+A importação só acrescenta: o que a pessoa já tem fica como está. O arquivo é tratado
+como não confiável — tudo é validado e nada dele é executado."""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+from dataclasses import dataclass, field
+
+from django.contrib.auth import get_user_model
+from django.db import transaction
+from django.utils import timezone
+
+from . import catalogo, crossref
+from .models import (
+    CategoriaVeiculo,
+    Colecao,
+    Entrada,
+    Item,
+    MetaEstudo,
+    Registro,
+    Secao,
+    Seguir,
+    Sessao,
+    Situacao,
+    Status,
+    TipoColecao,
+    TipoItem,
+    TipoMeta,
+    Visibilidade,
+)
+from .servicos import ErroDominio, definir_topicos, perfil_de
+
+FORMATO = "academic-tracker"
+VERSAO = 1
+TAMANHO_MAXIMO = 5 * 1024 * 1024  # 5 MB
+LIMITE_ITENS = 20_000
+
+
+class ArquivoInvalido(ErroDominio):
+    pass
+
+
+# --- Exportação -------------------------------------------------------------
+
+
+def _veiculo(v):
+    return {"nome": v.nome, "categoria": v.categoria} if v else None
+
+
+def _iso(valor):
+    return valor.isoformat() if valor else None
+
+
+def exportar(usuario) -> dict:
+    """Tudo o que é da pessoa; nada de senha, tokens ou dados de outras pessoas."""
+    registros = list(
+        Registro.objects.filter(usuario=usuario)
+        .select_related("item", "item__onde", "item__editora")
+        .prefetch_related("topicos", "item__autorias__autor")
+        .order_by("criado_em", "id")
+    )
+    ref = {r.item_id: f"i{n}" for n, r in enumerate(registros, 1)}
+    itens = []
+    for r in registros:
+        i = r.item
+        itens.append({
+            "ref": ref[i.id], "tipo": i.tipo, "titulo": i.titulo, "ano": i.ano,
+            "doi": i.doi, "url": i.url,
+            "autores": [{"nome": a.nome, "sobrenome": a.sobrenome, "orcid": a.orcid}
+                        for a in i.lista_autores],
+            "onde": _veiculo(i.onde), "editora": _veiculo(i.editora),
+            "titulo_obra": i.titulo_obra, "volume": i.volume, "numero": i.numero,
+            "paginas": i.paginas, "edicao": i.edicao,
+        })
+    perfil = perfil_de(usuario)
+    meta = MetaEstudo.objects.filter(usuario=usuario).first()
+    colecoes = []
+    for c in Colecao.objects.filter(usuario=usuario).order_by("criado_em", "id"):
+        entradas = c.entradas.select_related("secao", "registro").order_by("ordem", "id")
+        colecoes.append({
+            "nome": c.nome, "descricao": c.descricao, "tipo": c.tipo,
+            "visibilidade": c.visibilidade,
+            "secoes": [{"nome": s.nome, "ordem": s.ordem} for s in c.secoes.order_by("ordem")],
+            "entradas": [{"item": ref[e.registro.item_id],
+                          "secao": e.secao.nome if e.secao else None, "ordem": e.ordem,
+                          "nota": e.nota, "situacao": e.situacao}
+                         for e in entradas if e.registro.item_id in ref],
+        })
+    return {
+        "formato": FORMATO, "versao": VERSAO, "exportado_em": timezone.now().isoformat(),
+        "usuario": usuario.username,
+        "perfil": {"nome": usuario.get_full_name(), "bio": perfil.bio,
+                   "interesses": perfil.interesses,
+                   "visibilidade_padrao": perfil.visibilidade_padrao},
+        "meta": {"tipo": meta.tipo, "valor": meta.valor} if meta else None,
+        "seguindo": sorted(Seguir.objects.filter(seguidor=usuario)
+                           .values_list("seguido__username", flat=True)),
+        "itens": itens,
+        "registros": [{
+            "item": ref[r.item_id], "status": r.status, "avaliacao": r.avaliacao,
+            "notas": r.notas, "visibilidade": r.visibilidade,
+            "topicos": sorted(t.nome for t in r.topicos.all()),
+            "criado_em": _iso(r.criado_em), "atualizado_em": _iso(r.atualizado_em),
+        } for r in registros],
+        "sessoes": [{"item": ref[s.registro.item_id], "data": s.data.isoformat(),
+                     "minutos": s.minutos, "nota": s.nota}
+                    for s in Sessao.objects.filter(usuario=usuario)
+                    .select_related("registro").order_by("data", "id")],
+        "colecoes": colecoes,
+    }
+
+
+def exportar_texto(usuario) -> str:
+    return json.dumps(exportar(usuario), ensure_ascii=False, indent=2)
+
+
+# --- Validação --------------------------------------------------------------
+
+
+def _texto(d: dict, campo: str, maximo: int, onde: str, obrigatorio=False) -> str:
+    valor = d.get(campo) or ""
+    if not isinstance(valor, str):
+        raise ArquivoInvalido(f"{onde}: '{campo}' deve ser texto")
+    valor = valor.strip() if maximo <= 1000 else valor
+    if len(valor) > maximo:
+        raise ArquivoInvalido(f"{onde}: '{campo}' passa de {maximo} caracteres")
+    if obrigatorio and not valor.strip():
+        raise ArquivoInvalido(f"{onde}: '{campo}' é obrigatório")
+    return valor
+
+
+def _escolha(d: dict, campo: str, opcoes, padrao: str, onde: str) -> str:
+    valor = d.get(campo) or padrao
+    if valor not in opcoes.values:
+        raise ArquivoInvalido(f"{onde}: '{campo}' com valor desconhecido ({valor!r})")
+    return valor
+
+
+def _inteiro(d: dict, campo: str, minimo: int, maximo: int, onde: str) -> int | None:
+    valor = d.get(campo)
+    if valor is None:
+        return None
+    if not isinstance(valor, int) or isinstance(valor, bool) or not minimo <= valor <= maximo:
+        raise ArquivoInvalido(f"{onde}: '{campo}' deve ser um inteiro entre {minimo} e {maximo}")
+    return valor
+
+
+def _lista(d: dict, campo: str, onde: str) -> list:
+    valor = d.get(campo) or []
+    if not isinstance(valor, list):
+        raise ArquivoInvalido(f"{onde}: '{campo}' deve ser uma lista")
+    if len(valor) > LIMITE_ITENS:
+        raise ArquivoInvalido(f"{onde}: '{campo}' tem elementos demais")
+    for x in valor:
+        if not isinstance(x, (dict, str)):
+            raise ArquivoInvalido(f"{onde}: '{campo}' tem elementos inválidos")
+    return valor
+
+
+def _momento(valor, onde: str) -> dt.datetime | None:
+    if not valor:
+        return None
+    try:
+        m = dt.datetime.fromisoformat(str(valor))
+    except ValueError:
+        raise ArquivoInvalido(f"{onde}: data inválida ({valor!r})") from None
+    if timezone.is_naive(m):
+        m = timezone.make_aware(m, dt.UTC)
+    return min(m, timezone.now())
+
+
+def ler(conteudo: bytes | str) -> dict:
+    if len(conteudo) > TAMANHO_MAXIMO:
+        raise ArquivoInvalido("o arquivo passa de 5 MB")
+    try:
+        dados = json.loads(conteudo)
+    except (ValueError, UnicodeDecodeError):
+        raise ArquivoInvalido("não é um arquivo JSON válido") from None
+    if not isinstance(dados, dict) or dados.get("formato") != FORMATO:
+        raise ArquivoInvalido("não é uma exportação do Academic Tracker")
+    if dados.get("versao") != VERSAO:
+        raise ArquivoInvalido(f"versão {dados.get('versao')!r} não suportada")
+    return dados
+
+
+# --- Importação -------------------------------------------------------------
+
+
+@dataclass
+class Resumo:
+    itens_novos: int = 0
+    registros_novos: int = 0
+    registros_existentes: int = 0
+    sessoes_novas: int = 0
+    colecoes_novas: int = 0
+    colecoes_mescladas: int = 0
+    entradas_novas: int = 0
+    pessoas_seguidas: int = 0
+    avisos: list[str] = field(default_factory=list)
+
+    @property
+    def vazio(self) -> bool:
+        return not any((self.registros_novos, self.sessoes_novas, self.colecoes_novas,
+                        self.entradas_novas, self.pessoas_seguidas))
+
+
+def _achar_item(usuario, doi: str | None, url: str, titulo: str) -> Item | None:
+    if doi:
+        return Item.objects.filter(doi=doi).first()
+    if url:
+        achado = Item.objects.filter(doi__isnull=True, url=url).first()
+        if achado:
+            return achado
+    return Item.objects.filter(criado_por=usuario, doi__isnull=True, url=url,
+                               titulo__iexact=titulo).first()
+
+
+def _importar_item(usuario, d: dict, n: int, resumo: Resumo) -> Item:
+    onde = f"item {n}"
+    titulo = _texto(d, "titulo", 500, onde, obrigatorio=True)
+    url = _texto(d, "url", 1000, onde)
+    if url and not url.lower().startswith(("http://", "https://")):
+        raise ArquivoInvalido(f"{onde}: URL deve começar com http:// ou https://")
+    doi = crossref.normalizar_doi(_texto(d, "doi", 200, onde)) or None
+    existente = _achar_item(usuario, doi, url, titulo)
+    if existente:
+        return existente
+    item = Item(
+        titulo=titulo, tipo=_escolha(d, "tipo", TipoItem, TipoItem.OUTRO, onde),
+        ano=_inteiro(d, "ano", 1, 3000, onde), doi=doi, url=url, criado_por=usuario,
+        titulo_obra=_texto(d, "titulo_obra", 500, onde),
+        volume=_texto(d, "volume", 30, onde), numero=_texto(d, "numero", 30, onde),
+        paginas=_texto(d, "paginas", 30, onde), edicao=_texto(d, "edicao", 30, onde),
+    )
+    for campo in ("onde", "editora"):
+        v = d.get(campo)
+        if isinstance(v, dict):
+            setattr(item, campo, catalogo.obter_ou_criar_veiculo(
+                usuario, _texto(v, "nome", 300, onde),
+                _escolha(v, "categoria", CategoriaVeiculo, CategoriaVeiculo.PLATAFORMA, onde)))
+    item.save()
+    autores = []
+    for a in _lista(d, "autores", onde)[:200]:
+        if isinstance(a, dict):
+            autores.append((_texto(a, "nome", 200, onde), _texto(a, "sobrenome", 200, onde)))
+        else:
+            autores.append(a[:400])
+    catalogo.definir_autores(usuario, item, autores)
+    resumo.itens_novos += 1
+    return item
+
+
+def _visibilidade(d: dict, manter: bool, onde: str) -> str:
+    valor = _escolha(d, "visibilidade", Visibilidade, Visibilidade.PRIVADO, onde)
+    return valor if manter else Visibilidade.PRIVADO
+
+
+def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
+    resumo = Resumo()
+    itens = _lista(dados, "itens", "arquivo")
+    por_ref: dict[str, Item] = {}
+    for n, d in enumerate(itens, 1):
+        if not isinstance(d, dict):
+            raise ArquivoInvalido(f"item {n}: formato inválido")
+        ref = _texto(d, "ref", 50, f"item {n}", obrigatorio=True)
+        por_ref[ref] = _importar_item(usuario, d, n, resumo)
+
+    def item_de(d: dict, onde: str) -> Item:
+        ref = d.get("item")
+        if ref not in por_ref:
+            raise ArquivoInvalido(f"{onde}: referência a item inexistente ({ref!r})")
+        return por_ref[ref]
+
+    registros: dict[int, Registro] = {}
+    for n, d in enumerate(_lista(dados, "registros", "arquivo"), 1):
+        onde = f"registro {n}"
+        if not isinstance(d, dict):
+            raise ArquivoInvalido(f"{onde}: formato inválido")
+        item = item_de(d, onde)
+        r = Registro.objects.filter(usuario=usuario, item=item).first()
+        if r:
+            resumo.registros_existentes += 1
+        else:
+            r = Registro.objects.create(
+                usuario=usuario, item=item,
+                status=_escolha(d, "status", Status, Status.QUERO_ESTUDAR, onde),
+                avaliacao=_inteiro(d, "avaliacao", 0, 5, onde),
+                notas=_texto(d, "notas", 100_000, onde),
+                visibilidade=_visibilidade(d, manter_visibilidade, onde),
+            )
+            definir_topicos(r, [t[:80] for t in _lista(d, "topicos", onde)[:50]
+                                if isinstance(t, str)])
+            # Mantém as datas originais: o item não "sobe" no feed como se fosse novo.
+            criado = _momento(d.get("criado_em"), onde)
+            atualizado = _momento(d.get("atualizado_em"), onde) or criado
+            if criado or atualizado:
+                Registro.objects.filter(pk=r.pk).update(
+                    criado_em=criado or r.criado_em, atualizado_em=atualizado or r.atualizado_em)
+            resumo.registros_novos += 1
+        registros[item.id] = r
+
+    def registro_de(d: dict, onde: str) -> Registro:
+        item = item_de(d, onde)
+        if item.id not in registros:
+            registros[item.id] = Registro.objects.get_or_create(usuario=usuario, item=item)[0]
+        return registros[item.id]
+
+    for n, d in enumerate(_lista(dados, "sessoes", "arquivo"), 1):
+        onde = f"sessão {n}"
+        if not isinstance(d, dict):
+            raise ArquivoInvalido(f"{onde}: formato inválido")
+        r = registro_de(d, onde)
+        try:
+            data = dt.date.fromisoformat(str(d.get("data")))
+        except ValueError:
+            raise ArquivoInvalido(f"{onde}: data inválida") from None
+        minutos = _inteiro(d, "minutos", 1, 1440, onde)
+        if minutos is None:
+            raise ArquivoInvalido(f"{onde}: 'minutos' é obrigatório")
+        nota = _texto(d, "nota", 500, onde)
+        _, criada = Sessao.objects.get_or_create(
+            usuario=usuario, registro=r, data=data, minutos=minutos, nota=nota)
+        resumo.sessoes_novas += criada
+
+    for n, d in enumerate(_lista(dados, "colecoes", "arquivo"), 1):
+        onde = f"coleção {n}"
+        if not isinstance(d, dict):
+            raise ArquivoInvalido(f"{onde}: formato inválido")
+        nome = _texto(d, "nome", 200, onde, obrigatorio=True)
+        c = Colecao.objects.filter(usuario=usuario, nome__iexact=nome).first()
+        if c:
+            resumo.colecoes_mescladas += 1
+        else:
+            c = Colecao.objects.create(
+                usuario=usuario, nome=nome, descricao=_texto(d, "descricao", 20_000, onde),
+                tipo=_escolha(d, "tipo", TipoColecao, TipoColecao.TRILHA, onde),
+                visibilidade=_visibilidade(d, manter_visibilidade, onde))
+            resumo.colecoes_novas += 1
+        secoes = {s.nome.lower(): s for s in c.secoes.all()}
+        for s in _lista(d, "secoes", onde)[:500]:
+            if not isinstance(s, dict):
+                continue
+            nome_secao = _texto(s, "nome", 200, onde, obrigatorio=True)
+            if nome_secao.lower() not in secoes:
+                secoes[nome_secao.lower()] = Secao.objects.create(
+                    colecao=c, nome=nome_secao, ordem=len(secoes))
+        ja = set(c.entradas.values_list("registro_id", flat=True))
+        for e in _lista(d, "entradas", onde):
+            if not isinstance(e, dict):
+                continue
+            r = registro_de(e, onde)
+            if r.id in ja:
+                continue
+            nome_secao = e.get("secao")
+            secao = secoes.get(nome_secao.lower()) if isinstance(nome_secao, str) else None
+            Entrada.objects.create(
+                colecao=c, registro=r, secao=secao,
+                ordem=_inteiro(e, "ordem", 0, 1_000_000, onde) or 0,
+                nota=_texto(e, "nota", 20_000, onde),
+                situacao=_escolha(e, "situacao", Situacao, Situacao.AVALIANDO, onde))
+            ja.add(r.id)
+            resumo.entradas_novas += 1
+
+    perfil = perfil_de(usuario)
+    p = dados.get("perfil")
+    if isinstance(p, dict):
+        # Só preenche o que está em branco.
+        perfil.bio = perfil.bio or _texto(p, "bio", 300, "perfil")
+        perfil.interesses = perfil.interesses or _texto(p, "interesses", 300, "perfil")
+        perfil.save(update_fields=["bio", "interesses"])
+    m = dados.get("meta")
+    if isinstance(m, dict) and not MetaEstudo.objects.filter(usuario=usuario).exists():
+        MetaEstudo.objects.create(
+            usuario=usuario, tipo=_escolha(m, "tipo", TipoMeta, TipoMeta.DIAS, "meta"),
+            valor=_inteiro(m, "valor", 1, 10080, "meta") or 4)
+
+    Usuario = get_user_model()
+    for nome in _lista(dados, "seguindo", "arquivo")[:5000]:
+        if not isinstance(nome, str) or nome == usuario.username:
+            continue
+        alvo = Usuario.objects.filter(username=nome).first()
+        if alvo is None:
+            resumo.avisos.append(f"@{nome} não existe nesta instalação")
+            continue
+        _, criado = Seguir.objects.get_or_create(seguidor=usuario, seguido=alvo)
+        resumo.pessoas_seguidas += criado
+    return resumo
+
+
+def importar(usuario, dados: dict, *, manter_visibilidade: bool = False,
+             confirmar: bool = True) -> Resumo:
+    """Tudo ou nada. Com confirmar=False, faz a importação e desfaz (é a prévia)."""
+    with transaction.atomic():
+        resumo = _aplicar(usuario, dados, manter_visibilidade)
+        if not confirmar:
+            transaction.set_rollback(True)
+    return resumo
