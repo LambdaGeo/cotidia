@@ -6,6 +6,7 @@
 <p class="meta">
   {{ registro.item.get_tipo_display }}{% if registro.item.autores %} · {{ registro.item.autores }}{% endif %}{% if registro.item.ano %} · {{ registro.item.ano }}{% endif %}
   {% if registro.item.url %} · <a href="{{ registro.item.url }}" rel="noopener nofollow" target="_blank">abrir</a>{% endif %}
+  {% if registro.item.criado_por_id == user.id %} · <a href="{% url 'editar_item' registro.item.id %}?next={{ request.path|urlencode }}">corrigir dados</a>{% endif %}
 </p>
 
 <div class="cartao">

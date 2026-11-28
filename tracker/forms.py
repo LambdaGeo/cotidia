@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import Colecao, Entrada, MetaEstudo, Registro, Status, TipoItem, Visibilidade
+from .models import Colecao, Entrada, Item, MetaEstudo, Registro, Status, TipoItem, Visibilidade
 
 
 class CadastroForm(UserCreationForm):
@@ -109,3 +109,10 @@ class MetaForm(forms.ModelForm):
         model = MetaEstudo
         fields = ["valor", "tipo"]
         labels = {"valor": "Meta", "tipo": ""}
+
+
+class ItemForm(forms.ModelForm):
+    class Meta:
+        model = Item
+        fields = ["titulo", "tipo", "autores", "ano", "url"]
+        help_texts = {"autores": "Separados por vírgula."}

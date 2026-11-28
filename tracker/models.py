@@ -15,8 +15,14 @@ Usuario = settings.AUTH_USER_MODEL
 class TipoItem(models.TextChoices):
     ARTIGO = "artigo", "Artigo"
     LIVRO = "livro", "Livro"
+    CAPITULO = "capitulo", "Capítulo"
+    TESE = "tese", "Tese/Dissertação"
     CURSO = "curso", "Curso"
     VIDEO = "video", "Vídeo"
+    PALESTRA = "palestra", "Palestra"
+    PODCAST = "podcast", "Podcast"
+    DOCUMENTACAO = "documentacao", "Documentação"
+    REPOSITORIO = "repositorio", "Repositório/código"
     OUTRO = "outro", "Outro"
 
 
@@ -32,7 +38,7 @@ class Visibilidade(models.TextChoices):
 
 
 class Item(models.Model):
-    tipo = models.CharField(max_length=10, choices=TipoItem.choices, default=TipoItem.OUTRO)
+    tipo = models.CharField(max_length=15, choices=TipoItem.choices, default=TipoItem.OUTRO)
     titulo = models.CharField("título", max_length=500)
     autores = models.CharField(max_length=1000, blank=True)
     ano = models.PositiveSmallIntegerField(null=True, blank=True)

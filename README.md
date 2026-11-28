@@ -14,10 +14,12 @@ Versão 0.4: Django, com páginas web, coleções, tempo de estudo e ofensiva, a
 | Progresso | `/progresso/` | ofensiva, meta semanal, minutos por semana, tempo por coleção, tópico e item |
 | Feed | `/feed/` | registros públicos de quem você segue |
 | Perfil público | `/u/<username>/` | o que alguém estuda e já concluiu; seguir |
-| Item | `/item/<id>/` | média das avaliações públicas e quem registrou |
+| Item | `/item/<id>/` | média das avaliações públicas e quem registrou; "corrigir dados" para quem cadastrou |
 | Conectar IA | `/tokens/` | gerar e revogar tokens pessoais para o MCP |
 | Admin | `/admin/` | ver e corrigir qualquer dado (só superusuário) |
 | Servidor MCP | `/mcp/` | as mesmas operações para assistentes de IA |
+
+**Tipos de item:** artigo, livro, capítulo, tese/dissertação, curso, vídeo, palestra, podcast, documentação, repositório/código e outro. Com DOI, o tipo vem do Crossref; com link, escolha no cadastro. Quem cadastrou pode corrigir tipo, título, autores, ano e URL depois (o item é compartilhado, então a correção vale para todos).
 
 **Tempo de estudo:** na página de um item, "Começar agora" liga um cronômetro (fica visível no topo de todas as páginas até você parar), ou lance os minutos à mão. A **ofensiva** conta semanas seguidas cumprindo a meta (padrão: 4 dias por semana; dá para trocar por minutos semanais). A semana atual só entra na conta quando a meta é batida, mas também não quebra a sequência antes de domingo. Sessões e metas são sempre privadas.
 
@@ -58,7 +60,7 @@ claude mcp add --transport http academic-tracker http://localhost:8000/mcp/ \
 
 Funciona com qualquer cliente MCP que permita definir cabeçalhos. Conectores que exigem OAuth ficam para uma versão futura.
 
-Ferramentas: `adicionar_item`, `atualizar_registro`, `listar_meus_itens`, `buscar_catalogo`, `ver_perfil`, `atividade_de_quem_sigo`, `listar_colecoes`, `ver_colecao`, `criar_colecao`, `adicionar_a_colecao`, `registrar_estudo`, `iniciar_estudo`, `parar_estudo`, `meu_progresso`.
+Ferramentas: `adicionar_item`, `atualizar_registro`, `listar_meus_itens`, `buscar_catalogo`, `ver_perfil`, `atividade_de_quem_sigo`, `listar_colecoes`, `ver_colecao`, `criar_colecao`, `adicionar_a_colecao`, `registrar_estudo`, `iniciar_estudo`, `parar_estudo`, `meu_progresso`, `corrigir_item`.
 
 Exemplos: "estudei 40 minutos o artigo do Tomlin", "vou começar a ler o OWL Primer" e depois "terminei", "como está minha ofensiva?", "cria um projeto 'Artigo DisSModel' e põe o livro do Tomlin nele, com a nota 'base da álgebra de mapas, seção 2'".
 

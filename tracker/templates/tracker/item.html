@@ -6,6 +6,7 @@
   {{ item.get_tipo_display }}{% if item.autores %} · {{ item.autores }}{% endif %}{% if item.ano %} · {{ item.ano }}{% endif %}
   {% if item.doi %} · DOI {{ item.doi }}{% endif %}
   {% if item.url %} · <a href="{{ item.url }}" rel="noopener nofollow" target="_blank">abrir</a>{% endif %}
+  {% if item.criado_por_id == user.id %} · <a href="{% url 'editar_item' item.id %}">corrigir dados</a>{% endif %}
 </p>
 <p>
   {% if avaliacoes.media is not None %}

@@ -16,7 +16,7 @@ from django.db import close_old_connections
 from mcp.server.mcpserver import Context, MCPServer
 
 from . import colecoes, crossref, estudo, servicos
-from .models import Colecao, Registro, Situacao, Status, TipoColecao, Visibilidade
+from .models import Colecao, Registro, Situacao, Status, TipoColecao, TipoItem, Visibilidade
 
 INSTRUCOES = (
     "Academic Tracker guarda o que o usuário estuda (artigos, livros, cursos, vídeos) "
@@ -123,6 +123,7 @@ def criar_servidor_mcp() -> MCPServer:
         doi_ou_url: str,
         ctx: Context,
         titulo: str = "",
+        tipo: TipoItem | None = None,
         status: Status = Status.QUERO_ESTUDAR,
         topicos: list[str] | None = None,
         publico: bool = False,
@@ -130,7 +131,9 @@ def criar_servidor_mcp() -> MCPServer:
         nota_na_colecao: str = "",
     ) -> dict[str, Any]:
         """Cadastra um item (por DOI ou URL) e o registra para o usuário.
-        Com DOI, título e autores vêm do Crossref; com URL, informe o título.
+        Com DOI, título, autores e tipo vêm do Crossref; com URL, informe o título e o
+        tipo (artigo, livro, capitulo, tese, curso, video, palestra, podcast,
+        documentacao, repositorio, outro).
         Se o usuário já tinha o item, devolve o registro existente sem alterá-lo.
         Opcional: `colecao` (id ou nome) para já colocar o item numa coleção."""
 
@@ -139,6 +142,7 @@ def criar_servidor_mcp() -> MCPServer:
                 u,
                 doi_ou_url,
                 titulo=titulo,
+                tipo=tipo,
                 status=status,
                 visibilidade=_visibilidade(publico),
                 topicos=topicos,
@@ -233,6 +237,40 @@ def criar_servidor_mcp() -> MCPServer:
         return _com_usuario(
             ctx, lambda u: [descrever(r) for r in servicos.feed(u, min(limite, 100))]
         )
+
+    @mcp.tool()
+    def corrigir_item(
+        item: str,
+        ctx: Context,
+        titulo: str | None = None,
+        tipo: TipoItem | None = None,
+        autores: str | None = None,
+        ano: int | None = None,
+        url: str | None = None,
+    ) -> dict[str, Any]:
+        """Corrige os dados de um item do catálogo (título, tipo, autores, ano, URL).
+        Só funciona para itens que o próprio usuário cadastrou."""
+
+        def op(u):
+            r = _um_registro(u, item)
+            if isinstance(r, dict):
+                return r
+            i = r.item
+            try:
+                servicos.editar_item(
+                    u, i.id,
+                    titulo=titulo if titulo is not None else i.titulo,
+                    tipo=tipo or i.tipo,
+                    autores=autores if autores is not None else i.autores,
+                    ano=ano if ano is not None else i.ano,
+                    url=url if url is not None else i.url,
+                )
+            except servicos.Proibido as e:
+                return {"erro": str(e)}
+            r.item.refresh_from_db()
+            return descrever(r)
+
+        return _com_usuario(ctx, op)
 
     @mcp.tool()
     def listar_colecoes(ctx: Context) -> list[dict[str, Any]]:

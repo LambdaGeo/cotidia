@@ -160,7 +160,12 @@ def registros_fora_da_colecao(usuario, colecao: Colecao) -> QuerySet[Registro]:
 
 # --- BibTeX -----------------------------------------------------------------
 
-_TIPO_BIBTEX = {TipoItem.ARTIGO: "article", TipoItem.LIVRO: "book"}
+_TIPO_BIBTEX = {
+    TipoItem.ARTIGO: "article",
+    TipoItem.LIVRO: "book",
+    TipoItem.CAPITULO: "incollection",
+    TipoItem.TESE: "thesis",
+}
 
 
 def _ascii(texto: str) -> str:

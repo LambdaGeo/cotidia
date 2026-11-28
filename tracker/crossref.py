@@ -13,7 +13,11 @@ _TIPOS = {
     "posted-content": TipoItem.ARTIGO,
     "book": TipoItem.LIVRO,
     "monograph": TipoItem.LIVRO,
-    "book-chapter": TipoItem.LIVRO,
+    "book-chapter": TipoItem.CAPITULO,
+    "book-section": TipoItem.CAPITULO,
+    "edited-book": TipoItem.LIVRO,
+    "reference-book": TipoItem.LIVRO,
+    "dissertation": TipoItem.TESE,
 }
 
 

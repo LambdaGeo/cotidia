@@ -61,6 +61,7 @@ def test_lista_as_ferramentas(asgi):
         "buscar_catalogo", "ver_perfil", "atividade_de_quem_sigo",
         "listar_colecoes", "ver_colecao", "criar_colecao", "adicionar_a_colecao",
         "registrar_estudo", "iniciar_estudo", "parar_estudo", "meu_progresso",
+        "corrigir_item",
     }
 
 
@@ -138,3 +139,14 @@ def test_mcp_nao_registra_estudo_em_item_alheio(chamar, token):
     ana, bia = token("ana"), token("bia")
     chamar(ana, "adicionar_item", doi_ou_url=DOI_TOMLIN)
     assert "erro" in chamar(bia, "registrar_estudo", item=DOI_TOMLIN, minutos=10)
+
+
+def test_tipo_e_correcao_pelo_mcp(chamar, token):
+    ana, bia = token("ana"), token("bia")
+    r = chamar(ana, "adicionar_item", doi_ou_url="https://youtu.be/x", titulo="Aula RDF",
+               tipo="video")
+    assert r["item"]["tipo"] == "video"
+    r = chamar(ana, "corrigir_item", item="aula rdf", tipo="palestra", ano=2024)
+    assert (r["item"]["tipo"], r["item"]["ano"]) == ("palestra", 2024)
+    chamar(bia, "adicionar_item", doi_ou_url="https://youtu.be/x")
+    assert "erro" in chamar(bia, "corrigir_item", item="aula rdf", titulo="Hackeado")

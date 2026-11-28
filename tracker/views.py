@@ -3,6 +3,7 @@
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.db.models import Count
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -16,6 +17,7 @@ from .forms import (
     CadastroForm,
     ColecaoForm,
     EntradaForm,
+    ItemForm,
     MetaForm,
     RegistroForm,
     SessaoForm,
@@ -162,6 +164,27 @@ def detalhe_item(request, item_id):
             "meu": meu,
         },
     )
+
+
+@login_required
+def editar_item(request, item_id):
+    item = get_object_or_404(Item, id=item_id)
+    if not servicos.pode_editar_item(request.user, item):
+        raise PermissionDenied
+    form = ItemForm(request.POST or None, instance=item)
+    if request.method == "POST" and form.is_valid():
+        d = form.cleaned_data
+        try:
+            servicos.editar_item(request.user, item.id, titulo=d["titulo"], tipo=d["tipo"],
+                                 autores=d["autores"], ano=d["ano"], url=d["url"])
+        except servicos.Invalido as e:
+            form.add_error(None, str(e))
+        else:
+            messages.success(request, "Dados do item salvos.")
+            return _voltar(request, reverse("item", args=[item.id]))
+    usuarios = item.registros.exclude(usuario=request.user).count()
+    return render(request, "tracker/editar_item.html",
+                  {"form": form, "item": item, "outros": usuarios})
 
 
 @login_required

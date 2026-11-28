@@ -15,6 +15,7 @@ urlpatterns = [
          name="registro_para_colecao"),
     path("meus/<int:registro_id>/remover/", views.remover_registro, name="remover_registro"),
     path("item/<int:item_id>/", views.detalhe_item, name="item"),
+    path("item/<int:item_id>/editar/", views.editar_item, name="editar_item"),
     path("feed/", views.feed, name="feed"),
     path("u/<str:username>/", views.perfil, name="perfil"),
     path("u/<str:username>/seguir/", views.seguir, name="seguir"),

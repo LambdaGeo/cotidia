@@ -84,6 +84,31 @@ def obter_ou_criar_item(
     return item, True
 
 
+def pode_editar_item(usuario, item: Item) -> bool:
+    return item.criado_por_id == usuario.id
+
+
+def editar_item(usuario, item_id: int, *, titulo: str, tipo: str, autores: str = "",
+                ano: int | None = None, url: str = "") -> Item:
+    """Corrige os dados de um item do catálogo. Só quem o cadastrou pode editar,
+    porque o item é compartilhado por todos que o registraram."""
+    try:
+        item = Item.objects.get(id=item_id)
+    except Item.DoesNotExist:
+        raise NaoEncontrado("item não encontrado") from None
+    if not pode_editar_item(usuario, item):
+        raise Proibido("só quem cadastrou o item pode editá-lo")
+    if not titulo.strip():
+        raise Invalido("o título não pode ficar vazio")
+    if tipo not in TipoItem.values:
+        raise Invalido("tipo inválido")
+    _validar_url(url.strip())
+    item.titulo, item.tipo, item.autores = titulo.strip(), tipo, autores.strip()
+    item.ano, item.url = ano, url.strip()
+    item.save()
+    return item
+
+
 def buscar_itens(texto: str, limite: int = 20) -> QuerySet[Item]:
     t = texto.strip()
     return Item.objects.filter(
