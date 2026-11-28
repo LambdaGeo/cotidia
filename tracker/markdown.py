@@ -43,7 +43,7 @@ _ESQUEMAS = {"http", "https", "mailto"}
 def renderizar(texto: str) -> SafeString:
     """Markdown -> HTML seguro para exibir."""
     if not texto:
-        return mark_safe("")  # noqa: S308  # nosec B308 - string vazia
+        return mark_safe("")  # noqa: S308  # nosec B308 B703
     html = _md.render(texto)
     limpo = nh3.clean(
         html,
@@ -55,7 +55,7 @@ def renderizar(texto: str) -> SafeString:
     # Caixas de checklist só para leitura, mesmo que alguém tente outro tipo de input.
     limpo = re.sub(r"<input(?![^>]*type=\"checkbox\")[^>]*>", "", limpo)
     # Seguro: é a saída do nh3, com lista fechada de tags e atributos (ver acima).
-    return mark_safe(limpo)  # noqa: S308  # nosec B308
+    return mark_safe(limpo)  # noqa: S308  # nosec B308 B703
 
 
 def resumo(texto: str, limite: int = 160) -> str:
