@@ -15,8 +15,9 @@ WORKDIR /app
 COPY pyproject.toml README.md ./
 RUN --mount=type=secret,id=ca \
     if [ -f /run/secrets/ca ]; then export PIP_CERT=/run/secrets/ca; fi \
-    && mkdir config tracker && touch config/__init__.py tracker/__init__.py \
-    && pip install . && rm -rf config tracker build *.egg-info
+    && mkdir config tracker desktop \
+    && touch config/__init__.py tracker/__init__.py desktop/__init__.py \
+    && pip install . && rm -rf config tracker desktop build *.egg-info
 
 COPY manage.py ./
 COPY config config
