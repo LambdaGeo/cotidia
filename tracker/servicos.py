@@ -373,7 +373,7 @@ def proximos_passos(usuario) -> list[Passo] | None:
         Passo("item", "Adicionar o primeiro item", usuario.registros.exists()),
         Passo("tempo", "Registrar um tempo de estudo (cronômetro ou à mão)",
               usuario.sessoes.exists()),
-        Passo("colecao", "Criar uma coleção: uma trilha ou as referências de um trabalho",
+        Passo("colecao", "Criar uma coleção: uma trilha ou um projeto",
               usuario.colecoes.exists()),
         Passo("seguir", "Seguir alguém", usuario.seguindo.exists()),
         Passo("ia", "Conectar o Claude (ou outro assistente)", usuario.tokens.exists()),

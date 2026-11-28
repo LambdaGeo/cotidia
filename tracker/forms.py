@@ -118,8 +118,9 @@ class ColecaoForm(forms.ModelForm):
         fields = ["nome", "tipo", "visibilidade", "descricao"]
         widgets = {"descricao": forms.Textarea(attrs={"rows": 3})}
         help_texts = {
-            "tipo": "Trilha: itens em ordem, com progresso. Projeto: referências de um "
-            "trabalho, com nota de uso e exportação BibTeX.",
+            "tipo": "Trilha: itens em ordem, com progresso. Projeto: recursos de um trabalho "
+            "(artigo, TCC, software, disciplina), com situação (em avaliação, em uso, "
+            "descartada), nota de uso e exportação BibTeX.",
             "visibilidade": "Numa coleção pública, os outros só veem os itens que você "
             "registrou como públicos.",
         }

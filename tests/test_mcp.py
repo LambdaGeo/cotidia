@@ -110,8 +110,8 @@ def test_colecao_pelo_mcp(chamar, token):
                nota_na_colecao="trabalhos relacionados")
     assert r["colecao"] == "Artigo DisSModel"
     c = chamar(t, "adicionar_a_colecao", colecao="dissmodel", item="cartographic",
-               situacao="citada")
-    assert c["itens"][0]["situacao"] == "citada"
+               situacao="em_uso")
+    assert c["itens"][0]["situacao"] == "em_uso"
     assert c["itens"][0]["nota_na_colecao"] == "trabalhos relacionados"
     assert [x["nome"] for x in chamar(t, "listar_colecoes")] == ["Artigo DisSModel"]
 

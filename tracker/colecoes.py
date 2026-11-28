@@ -1,4 +1,4 @@
-"""Coleções: trilhas de estudo e projetos de escrita.
+"""Coleções: trilhas de estudo e projetos (artigo, TCC, software, disciplina...).
 
 Regras de autorização:
 - Só o dono vê uma coleção privada; para os outros ela "não existe" (404).
@@ -316,7 +316,7 @@ def _campo(valor: str) -> str:
 
 
 def bibtex(colecao: Colecao, leitor) -> str:
-    """BibTeX das entradas visíveis ao leitor, sem as referências descartadas."""
+    """BibTeX das entradas visíveis ao leitor, sem as descartadas."""
     linhas, usadas = [], set()
     secao_atual = 0  # nenhuma ainda (None é "sem seção")
     for e in entradas_visiveis(colecao, leitor).exclude(situacao=Situacao.DESCARTADA):

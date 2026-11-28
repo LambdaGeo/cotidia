@@ -137,14 +137,15 @@ class TokenPessoal(models.Model):
 
 class TipoColecao(models.TextChoices):
     TRILHA = "trilha", "Trilha de estudo"
-    PROJETO = "projeto", "Projeto de escrita"
+    PROJETO = "projeto", "Projeto"
 
 
 class Situacao(models.TextChoices):
-    """Papel de uma referência num projeto de escrita (independe do status de estudo)."""
+    """Papel de um recurso num projeto (artigo, TCC, software, disciplina...).
+    Independe do status de estudo: dá para usar algo que ainda não terminou de ler."""
 
-    CANDIDATA = "candidata", "Candidata"
-    CITADA = "citada", "Citada"
+    AVALIANDO = "avaliando", "Em avaliação"
+    EM_USO = "em_uso", "Em uso"
     DESCARTADA = "descartada", "Descartada"
 
 
@@ -212,7 +213,7 @@ class Entrada(models.Model):
         "nota no contexto", blank=True, help_text="Ex.: usar na seção de trabalhos relacionados."
     )
     situacao = models.CharField(
-        "situação", max_length=12, choices=Situacao.choices, default=Situacao.CANDIDATA
+        "situação", max_length=12, choices=Situacao.choices, default=Situacao.AVALIANDO
     )
     adicionada_em = models.DateTimeField(auto_now_add=True)
 

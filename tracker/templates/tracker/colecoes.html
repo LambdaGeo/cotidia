@@ -2,7 +2,7 @@
 {% block titulo %}Coleções · Academic Tracker{% endblock %}
 {% block conteudo %}
 <h1>Coleções</h1>
-<p class="meta">Trilhas de estudo e referências de trabalhos. Um item pode estar em várias coleções.</p>
+<p class="meta">Trilhas de estudo e projetos (artigo, TCC, software, disciplina…). Um item pode estar em várias coleções.</p>
 
 {% for c, p in lista %}
   <a class="cartao" href="{% url 'colecao' c.id %}" style="display:block;color:inherit;text-decoration:none">
@@ -14,7 +14,7 @@
     {% endif %}
   </a>
 {% empty %}
-  <p class="vazio">Nenhuma coleção ainda. Crie uma <strong>trilha</strong> para organizar um assunto em etapas (com progresso), ou um <strong>projeto</strong> para juntar as referências de um artigo, TCC ou dissertação e exportar o BibTeX.</p>
+  <p class="vazio">Nenhuma coleção ainda. Crie uma <strong>trilha</strong> para organizar um assunto em etapas (com progresso), ou um <strong>projeto</strong> para juntar os recursos de um trabalho (artigo, TCC, software, disciplina), marcar o que está em uso e exportar o BibTeX.</p>
 {% endfor %}
 
 <details class="cartao adicionar" {% if not lista or form.errors %}open{% endif %}>

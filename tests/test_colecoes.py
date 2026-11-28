@@ -115,9 +115,9 @@ def test_fluxo_web(client, ana_com_itens):
     client.post(reverse("registro_para_colecao", args=[r1.id]), {"colecao_id": c.id})
     e = c.entradas.get()
     client.post(reverse("editar_entrada", args=[e.id]),
-                {f"e{e.id}-situacao": "citada", f"e{e.id}-nota": "seção 2"})
+                {f"e{e.id}-situacao": "em_uso", f"e{e.id}-nota": "seção 2"})
     e.refresh_from_db()
-    assert (e.situacao, e.nota) == ("citada", "seção 2")
+    assert (e.situacao, e.nota) == ("em_uso", "seção 2")
     bib = client.get(reverse("bibtex", args=[c.id]))
     assert bib["Content-Disposition"].startswith("attachment")
     client.post(reverse("remover_entrada", args=[e.id]))

@@ -22,7 +22,7 @@
 {% include "tracker/_alternar_visao.html" %}
 {% if visao == "kanban" %}
 {% include "tracker/_kanban.html" with colunas=colunas modo="entrada" editavel=eh_dono %}
-{% if eh_dono %}<p class="meta">{% if colecao.eh_projeto %}Colunas pela situação da referência neste trabalho.{% else %}Colunas pelo estado de estudo de cada item.{% endif %} Para editar seção, nota ou ordem, use a visão <a href="{% com visao='cards' %}">Cards</a>.</p>{% endif %}
+{% if eh_dono %}<p class="meta">{% if colecao.eh_projeto %}Colunas pela situação de cada recurso neste projeto.{% else %}Colunas pelo estado de estudo de cada item.{% endif %} Para editar seção, nota ou ordem, use a visão <a href="{% com visao='cards' %}">Cards</a>.</p>{% endif %}
 {% elif visao == "tabela" %}
 <div class="tabela-rolagem">
 <table class="dados">

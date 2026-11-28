@@ -10,7 +10,7 @@ Versão 0.4: Django, com páginas web, coleções, tempo de estudo e ofensiva, a
 |---|---|---|
 | Meus itens | `/meus/` | adicionar por DOI ou link, filtrar por status, tópico ou texto |
 | Editar registro | `/meus/<id>/` | status, avaliação (0–5), notas, tópicos, visibilidade |
-| Coleções | `/colecoes/` | trilhas de estudo (em ordem, com progresso) e projetos de escrita (referências com nota de uso, situação e exportação BibTeX) |
+| Coleções | `/colecoes/` | trilhas de estudo (em ordem, com progresso) e projetos: recursos de um artigo, TCC, software ou disciplina, com situação (em avaliação, em uso, descartada), nota de uso e exportação BibTeX |
 | Progresso | `/progresso/` | ofensiva, meta semanal, minutos por semana, tempo por coleção, tópico e item |
 | Feed | `/feed/` | registros públicos de quem você segue |
 | Pessoas | `/pessoas/` | buscar por nome ou @username e seguir; lista quem tem itens públicos |
@@ -31,7 +31,7 @@ Versão 0.4: Django, com páginas web, coleções, tempo de estudo e ofensiva, a
 
 Um item pode estar em várias coleções, e cada coleção guarda a própria nota sobre ele ("usar na seção 2"). Dentro de uma coleção, **seções** agrupam os itens: módulos de uma trilha (RDF, SPARQL, OWL), com progresso por seção, ou partes de um artigo (Introdução, Trabalhos relacionados), que viram comentários no BibTeX exportado.
 
-**Visões:** Meus itens e as coleções podem ser vistos como **Cards**, **Tabela** (colunas ordenáveis) ou **Kanban** (colunas por estado; nos projetos, por situação da referência). No kanban, arraste os cartões no computador ou use "mover para…" em qualquer tela. A visão escolhida fica salva por página.
+**Visões:** Meus itens e as coleções podem ser vistos como **Cards**, **Tabela** (colunas ordenáveis) ou **Kanban** (colunas por estado; nos projetos, por situação: em avaliação, em uso, descartada). No kanban, arraste os cartões no computador ou use "mover para…" em qualquer tela. A visão escolhida fica salva por página.
 
 Registros e coleções são **privados por padrão**. Em **Conta**, dá para fazer os novos itens nascerem públicos (vale também para o que for adicionado pelo Claude). Quem ainda não tem nada público não aparece na lista de Pessoas, só numa busca pelo username exato. Só os marcados como públicos aparecem no perfil, no feed, na página do item e na média de avaliações.
 

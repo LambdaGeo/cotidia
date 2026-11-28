@@ -111,7 +111,7 @@ def test_nao_move_cartao_alheio(client, itens, criar_usuario):
                        {"situacao": "descartada"}).status_code == 404
     b.refresh_from_db()
     e.refresh_from_db()
-    assert b.status == "estudando" and e.situacao == "candidata"
+    assert b.status == "estudando" and e.situacao == "avaliando"
 
 
 def test_kanban_do_projeto_por_situacao(client, itens):
@@ -119,12 +119,12 @@ def test_kanban_do_projeto_por_situacao(client, itens):
     col = colecoes.criar_colecao(ana, "Artigo", "projeto")
     ea = colecoes.adicionar_a_colecao(ana, col.id, a.id)
     colecoes.adicionar_a_colecao(ana, col.id, b.id)
-    client.post(reverse("mudar_situacao", args=[ea.id]), {"situacao": "citada"},
+    client.post(reverse("mudar_situacao", args=[ea.id]), {"situacao": "em_uso"},
                 HTTP_X_REQUESTED_WITH="fetch")
     html = client.get(reverse("colecao", args=[col.id]) + "?visao=kanban").content.decode()
-    assert 'data-valor="candidata"' in html and 'data-valor="citada"' in html
-    citada = html.index('data-valor="citada"')
-    assert html.index("Banco de dados") < citada < html.index("Geographic")
+    assert 'data-valor="avaliando"' in html and 'data-valor="em_uso"' in html
+    em_uso = html.index('data-valor="em_uso"')
+    assert html.index("Banco de dados") < em_uso < html.index("Geographic")
 
 
 def test_kanban_publico_nao_tem_controles(client, itens):

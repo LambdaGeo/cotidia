@@ -277,7 +277,7 @@ def criar_servidor_mcp() -> MCPServer:
 
     @mcp.tool()
     def listar_colecoes(ctx: Context) -> list[dict[str, Any]]:
-        """Lista as coleções do usuário (trilhas de estudo e projetos de escrita)."""
+        """Lista as coleções do usuário (trilhas de estudo e projetos)."""
 
         def op(u):
             return [
@@ -291,7 +291,7 @@ def criar_servidor_mcp() -> MCPServer:
     @mcp.tool()
     def ver_colecao(colecao: str, ctx: Context) -> dict[str, Any]:
         """Mostra uma coleção do usuário (id ou trecho do nome) com seus itens em ordem,
-        notas de contexto, situação das referências e progresso."""
+        notas de contexto, situação de cada recurso no projeto e progresso."""
 
         def op(u):
             c = _minha_colecao(u, colecao)
@@ -308,7 +308,8 @@ def criar_servidor_mcp() -> MCPServer:
         publica: bool = False,
     ) -> dict[str, Any]:
         """Cria uma coleção. tipo 'trilha' = plano de estudo em ordem;
-        'projeto' = referências de um artigo, TCC ou dissertação."""
+        'projeto' = recursos de um trabalho (artigo, TCC, dissertação, software,
+        disciplina), com situação avaliando, em_uso ou descartada."""
 
         def op(u):
             c = colecoes.criar_colecao(u, nome, tipo, descricao, _visibilidade(publica))
