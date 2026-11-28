@@ -25,3 +25,23 @@ jobs:
         run: bandit -q -r config tracker -x tracker/migrations
       - name: Dependências vulneráveis (pip-audit)
         run: pip-audit
+
+  imagem:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir e subir com docker compose
+        run: |
+          sed "s/^AT_CHAVE_SECRETA=.*/AT_CHAVE_SECRETA=$(openssl rand -hex 32)/" .env.exemplo > .env
+          docker compose up -d --build
+      - name: Esperar ficar saudável
+        run: |
+          for i in $(seq 1 30); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' academic-tracker-web-1)" = healthy ] && exit 0
+            sleep 2
+          done
+          docker compose logs web; exit 1
+      - name: Testar páginas e estáticos
+        run: |
+          curl -fsS -o /dev/null http://localhost:8000/entrar/
+          curl -fsS -o /dev/null http://localhost:8000/static/admin/css/base.css

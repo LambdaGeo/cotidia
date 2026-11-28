@@ -107,6 +107,8 @@ class Seguir(models.Model):
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        verbose_name = "quem segue quem"
+        verbose_name_plural = "quem segue quem"
         constraints = [
             models.UniqueConstraint(fields=["seguidor", "seguido"], name="seguir_uma_vez"),
             models.CheckConstraint(
@@ -242,3 +244,4 @@ class MetaEstudo(models.Model):
 
     class Meta:
         verbose_name = "meta de estudo"
+        verbose_name_plural = "metas de estudo"

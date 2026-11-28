@@ -27,7 +27,30 @@ Um item pode estar em várias coleções, e cada coleção guarda a própria not
 
 Registros e coleções são **privados por padrão**. Só os marcados como públicos aparecem no perfil, no feed, na página do item e na média de avaliações.
 
-## Rodar
+## Rodar com Docker (recomendado para testar em outra máquina)
+
+Só precisa do Docker. O banco SQLite fica num volume (`dados`), então sobrevive a `docker compose down` e a atualizações da imagem.
+
+```bash
+git clone https://github.com/lambdageo-edu/academic-tracker && cd academic-tracker
+cp .env.exemplo .env           # troque AT_CHAVE_SECRETA (o arquivo diz como gerar)
+docker compose up -d --build
+docker compose exec web python manage.py createsuperuser
+```
+
+Abra http://localhost:8000. Para acessar de outro computador da rede, inclua o IP da máquina em `AT_HOSTS` no `.env` (ex.: `localhost,127.0.0.1,192.168.0.10`) e rode `docker compose up -d` de novo.
+
+| Tarefa | Comando |
+|---|---|
+| Ver os logs | `docker compose logs -f web` |
+| Atualizar depois de um `git pull` | `docker compose up -d --build` (as migrações rodam sozinhas) |
+| Backup do banco | `docker compose cp web:/data/academic_tracker.db ./backup.db` |
+| Parar | `docker compose down` (os dados ficam no volume) |
+| Apagar tudo, inclusive os dados | `docker compose down -v` |
+
+Atrás de HTTPS (num servidor com domínio), use `AT_HTTPS=1` e `AT_ORIGENS_CONFIAVEIS=https://seu.dominio`.
+
+## Rodar sem Docker (desenvolvimento)
 
 ```bash
 python -m venv .venv && source .venv/bin/activate

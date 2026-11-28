@@ -8,8 +8,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 _CHAVE_DEV = "chave-de-desenvolvimento-troque-em-producao-" + "x" * 20
 SECRET_KEY = os.environ.get("AT_CHAVE_SECRETA", _CHAVE_DEV)
 DEBUG = os.environ.get("AT_DEBUG", "1") == "1"
-if SECRET_KEY == _CHAVE_DEV and not DEBUG:
-    raise RuntimeError("defina AT_CHAVE_SECRETA em produção (AT_DEBUG=0)")
+if not DEBUG and (SECRET_KEY in (_CHAVE_DEV, "troque-esta-chave") or len(SECRET_KEY) < 32):
+    raise RuntimeError("defina uma AT_CHAVE_SECRETA própria, com 32+ caracteres (veja .env.exemplo)")
 
 ALLOWED_HOSTS = os.environ.get("AT_HOSTS", "127.0.0.1,localhost").split(",")
 CSRF_TRUSTED_ORIGINS = [
@@ -88,8 +88,10 @@ WHITENOISE_USE_FINDERS = DEBUG
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-if not DEBUG:
+# Cookies só via HTTPS. Ligado por padrão em produção; desligue (AT_HTTPS=0) para
+# testar sem DEBUG num endereço http, como o docker compose local.
+if os.environ.get("AT_HTTPS", "0" if DEBUG else "1") == "1":
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-    SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_CONTENT_TYPE_NOSNIFF = True

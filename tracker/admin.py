@@ -1,6 +1,16 @@
 from django.contrib import admin
 
-from .models import Colecao, Entrada, Item, Registro, Seguir, TokenPessoal, Topico
+from .models import (
+    Colecao,
+    Entrada,
+    Item,
+    MetaEstudo,
+    Registro,
+    Seguir,
+    Sessao,
+    TokenPessoal,
+    Topico,
+)
 
 
 @admin.register(Item)
@@ -47,3 +57,16 @@ class ColecaoAdmin(admin.ModelAdmin):
     list_filter = ["tipo", "visibilidade"]
     search_fields = ["nome", "descricao"]
     inlines = [EntradaInline]
+
+
+@admin.register(Sessao)
+class SessaoAdmin(admin.ModelAdmin):
+    list_display = ["data", "usuario", "registro", "minutos", "nota"]
+    list_filter = ["data"]
+    date_hierarchy = "data"
+    search_fields = ["registro__item__titulo", "nota"]
+
+
+@admin.register(MetaEstudo)
+class MetaEstudoAdmin(admin.ModelAdmin):
+    list_display = ["usuario", "tipo", "valor"]

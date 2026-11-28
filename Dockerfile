@@ -1,0 +1,41 @@
+# Academic Tracker: Django + MCP numa única imagem. O banco SQLite fica em /data (volume).
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    AT_BANCO=/data/academic_tracker.db
+
+WORKDIR /app
+
+# Dependências primeiro: mudar só o código não reinstala tudo.
+# O secret "ca" é opcional: serve para redes com proxy que intercepta HTTPS
+# (docker build --secret id=ca,src=certificado.crt). Sem ele, nada muda.
+COPY pyproject.toml README.md ./
+RUN --mount=type=secret,id=ca \
+    if [ -f /run/secrets/ca ]; then export PIP_CERT=/run/secrets/ca; fi \
+    && mkdir config tracker && touch config/__init__.py tracker/__init__.py \
+    && pip install . && rm -rf config tracker build *.egg-info
+
+COPY manage.py ./
+COPY config config
+COPY tracker tracker
+COPY docker/entrada.sh /entrada.sh
+
+# Arquivos estáticos (admin etc.) gerados na imagem; o WhiteNoise os serve.
+RUN AT_DEBUG=1 python manage.py collectstatic --noinput -v0
+
+# Sem root dentro do container.
+RUN useradd --create-home --uid 1000 app && mkdir /data && chown app:app /data \
+    && chmod +x /entrada.sh
+USER app
+
+VOLUME /data
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/entrar/', timeout=4)"
+
+ENTRYPOINT ["/entrada.sh"]
+CMD ["uvicorn", "config.asgi:application", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
