@@ -8,8 +8,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 _CHAVE_DEV = "chave-de-desenvolvimento-troque-em-producao-" + "x" * 20
 SECRET_KEY = os.environ.get("AT_CHAVE_SECRETA", _CHAVE_DEV)
 DEBUG = os.environ.get("AT_DEBUG", "1") == "1"
-if not DEBUG and (SECRET_KEY in (_CHAVE_DEV, "troque-esta-chave") or len(SECRET_KEY) < 32):
-    raise RuntimeError("defina uma AT_CHAVE_SECRETA própria, com 32+ caracteres (veja .env.exemplo)")
+_CHAVES_FRACAS = (_CHAVE_DEV, "troque-esta-chave")
+if not DEBUG and (SECRET_KEY in _CHAVES_FRACAS or len(SECRET_KEY) < 32):
+    raise RuntimeError(
+        "defina uma AT_CHAVE_SECRETA própria, com 32+ caracteres (veja .env.exemplo)"
+    )
 
 ALLOWED_HOSTS = os.environ.get("AT_HOSTS", "127.0.0.1,localhost").split(",")
 CSRF_TRUSTED_ORIGINS = [
