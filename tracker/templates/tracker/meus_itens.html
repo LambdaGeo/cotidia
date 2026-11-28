@@ -24,7 +24,7 @@
 
 <details class="cartao adicionar" {% if total == 0 %}open{% endif %}>
   <summary>+ Adicionar item</summary>
-  <form class="campos" method="post" action="{% url 'adicionar' %}">
+  <form class="campos" method="post" action="{% url 'adicionar' %}" data-buscando>
     {% csrf_token %}
     <p>{{ form.doi_ou_url.label_tag }}{{ form.doi_ou_url }}</p>
     <p>{{ form.titulo.label_tag }}{{ form.titulo }}<span class="ajuda">{{ form.titulo.help_text }}</span></p>

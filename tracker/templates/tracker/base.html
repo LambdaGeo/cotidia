@@ -49,6 +49,11 @@
     ul.escolhas { list-style: none; padding-left: 1.6rem; margin: .2rem 0 .6rem; }
     ul.escolhas li { margin: .25rem 0; }
     .cartao.aviso { border-color: #e0b84d; background: #fff8e6; }
+    .buscando { display: flex; align-items: center; gap: .6rem; color: var(--meta, #555); margin-top: .6rem; }
+    .buscando::before { content: ""; width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid var(--acento-claro); border-top-color: var(--acento); animation: girar .8s linear infinite; flex: none; }
+    @keyframes girar { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .buscando::before { animation: none; } }
+    button[aria-busy=true] { opacity: .7; cursor: progress; }
     button.secundario { background: #fff; color: var(--acento); }
     button.perigo { background: #fff; color: var(--erro); border-color: #e3b6b2; }
     button.link { background: none; border: 0; padding: 0; color: var(--acento); }
@@ -234,6 +239,37 @@
       });
     });
   });
+</script>
+<script>
+// Ao adicionar por DOI ou link, a busca no Crossref/YouTube leva alguns segundos:
+// mostra o que está acontecendo e evita enviar duas vezes.
+document.querySelectorAll("form[data-buscando]").forEach(form => {
+  form.addEventListener("submit", () => {
+    const valor = (form.querySelector("[name=doi_ou_url]")?.value || "").trim().toLowerCase();
+    let texto = "Salvando…";
+    if (/^(https?:\/\/(dx\.)?doi\.org\/|doi:|10\.\d{4,9}\/)/.test(valor))
+      texto = "Buscando título, autores e periódico no Crossref… pode levar alguns segundos.";
+    else if (/youtu\.?be/.test(valor)) texto = "Buscando título e canal no YouTube…";
+    else if (valor) texto = "Salvando e reconhecendo a plataforma…";
+    form.querySelectorAll("button[type=submit], button:not([type])").forEach(b => {
+      b.disabled = true; b.setAttribute("aria-busy", "true");
+    });
+    let aviso = form.querySelector(".buscando");
+    if (!aviso) {
+      aviso = document.createElement("p");
+      aviso.className = "buscando"; aviso.setAttribute("role", "status");
+      form.appendChild(aviso);
+    }
+    aviso.textContent = texto;
+  });
+});
+// Voltar pelo navegador (cache da página) não pode deixar o botão travado.
+window.addEventListener("pageshow", () => {
+  document.querySelectorAll("form[data-buscando] button[aria-busy]").forEach(b => {
+    b.disabled = false; b.removeAttribute("aria-busy");
+  });
+  document.querySelectorAll("form[data-buscando] .buscando").forEach(a => a.remove());
+});
 </script>
 </body>
 </html>

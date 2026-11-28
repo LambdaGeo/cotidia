@@ -41,3 +41,19 @@ def test_correcao_rejeita_url_javascript(client, logado):
                 {"titulo": "Aula", "tipo": "outro", "url": "javascript:alert(1)"})
     r.item.refresh_from_db()
     assert r.item.url == "https://x.org/aula"
+
+
+def test_doi_nao_encontrado_explica(criar_usuario, monkeypatch):
+    import pytest
+
+    from tracker import crossref, servicos
+
+    monkeypatch.setattr(crossref, "buscar_metadados", lambda doi: None)
+    with pytest.raises(servicos.Invalido, match="Não encontrei o DOI 10.9999/x no Crossref"):
+        servicos.adicionar(criar_usuario("ana"), "10.9999/x")
+
+
+def test_formulario_de_adicionar_avisa_que_esta_buscando(client, logado):
+    logado("ana")
+    html = client.get("/meus/").content.decode()
+    assert "data-buscando" in html and "Buscando título, autores e periódico" in html

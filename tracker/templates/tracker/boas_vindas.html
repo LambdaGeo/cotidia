@@ -5,7 +5,7 @@
 <h1>Bem-vindo{% if user.first_name %}, {{ user.first_name }}{% endif %}!</h1>
 <p>O Academic Tracker organiza o que você estuda (artigos, livros, cursos, vídeos), acompanha seu ritmo e, se você quiser, mostra seus estudos para quem estuda com você. Quatro perguntas rápidas e você começa.</p>
 
-<form class="campos" method="post">
+<form class="campos" method="post" data-buscando>
   {% csrf_token %}
   {{ form.non_field_errors }}
   <section class="cartao">
