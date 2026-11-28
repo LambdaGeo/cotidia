@@ -24,7 +24,7 @@ from .forms import (
     SessaoForm,
     TokenForm,
 )
-from .models import Item, Registro, Status, Topico, Visibilidade
+from .models import Item, Registro, Situacao, Status, Topico, Visibilidade
 
 
 def inicio(request):
@@ -46,9 +46,18 @@ def meus_itens(request):
     topico = request.GET.get("topico") or None
     texto = request.GET.get("q") or None
     visao = servicos.visao(request.user, "meus", request.GET.get("visao"))
+    if visao == "kanban":
+        status = None  # no kanban, os estados são as colunas
     registros = servicos.meus_registros(request.user, status, topico, texto)
     if visao == "tabela":
         registros = servicos.ordenar(registros, request.GET.get("ordem"))
+    colunas = None
+    if visao == "kanban":
+        lista = list(registros)
+        colunas = [
+            (v, rotulo, [r for r in lista if r.status == v])
+            for v, rotulo in Status.choices
+        ]
     contagem = dict(
         Registro.objects.filter(usuario=request.user)
         .values_list("status")
@@ -61,6 +70,7 @@ def meus_itens(request):
         {
             "registros": registros,
             "visao": visao,
+            "colunas": colunas,
             "form": AdicionarForm(
                 initial={"visibilidade": servicos.perfil_de(request.user).visibilidade_padrao}
             ),
@@ -343,8 +353,18 @@ def detalhe_colecao(request, colecao_id):
         visao = servicos.visao(leitor, f"colecao:{c.id}", pedida)
     else:
         visao = pedida if pedida in servicos.VISOES else "cards"
+    colunas = None
+    if visao == "kanban":
+        todas = [e for g in grupos for e in g.entradas]
+        if c.eh_projeto:
+            colunas = [(v, r, [e for e in todas if e.situacao == v])
+                       for v, r in Situacao.choices]
+        else:
+            colunas = [(v, r, [e for e in todas if e.registro.status == v])
+                       for v, r in Status.choices]
     contexto = {
         "visao": visao,
+        "colunas": colunas,
         "colecao": c,
         "eh_dono": eh_dono,
         "progresso": colecoes.progresso(entradas),
@@ -540,3 +560,34 @@ def progresso(request):
         "maior_topico": max([t for _, t in p.por_topico] + [1]),
         "recentes": request.user.sessoes.select_related("registro__item")[:15],
     })
+
+
+
+# --- Kanban: mover cartões ----------------------------------------------------
+
+
+def _resposta_movimento(request, padrao):
+    """Arrastar (fetch) recebe 204; o formulário "mover para…" volta para a página."""
+    if request.headers.get("X-Requested-With") == "fetch":
+        return HttpResponse(status=204)
+    return _voltar(request, padrao)
+
+
+@login_required
+@require_POST
+def mudar_status(request, registro_id):
+    novo = request.POST.get("status")
+    if novo not in Status.values:
+        return HttpResponse("estado inválido", status=400)
+    _404(servicos.atualizar_registro, request.user, registro_id, status=novo)
+    return _resposta_movimento(request, reverse("meus_itens"))
+
+
+@login_required
+@require_POST
+def mudar_situacao(request, entrada_id):
+    nova = request.POST.get("situacao")
+    if nova not in Situacao.values:
+        return HttpResponse("situação inválida", status=400)
+    e = _404(colecoes.atualizar_entrada, request.user, entrada_id, situacao=nova)
+    return _resposta_movimento(request, reverse("colecao", args=[e.colecao_id]))

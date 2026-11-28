@@ -73,3 +73,66 @@ def test_tabela_da_colecao(client, itens, criar_usuario):
     client.logout()
     html = client.get(reverse("colecao", args=[c.id]) + "?visao=tabela").content.decode()
     assert '<table class="dados">' in html and "Banco de dados" not in html
+
+
+def test_kanban_meus_itens(client, itens):
+    ana, a, b, c = itens
+    html = client.get(reverse("meus_itens") + "?visao=kanban&status=concluido").content.decode()
+    assert "data-kanban" in html
+    # status da URL é ignorado no kanban: todos os itens aparecem nas colunas
+    assert "Banco de dados" in html and "Compiladores" in html
+    assert html.index('data-valor="estudando"') < html.index("Banco de dados")
+
+
+def test_mover_status_por_formulario_e_por_fetch(client, itens):
+    ana, a, b, c = itens
+    r = client.post(reverse("mudar_status", args=[b.id]),
+                    {"status": "pausado", "next": "/meus/?visao=kanban"})
+    assert r.status_code == 302 and r.url == "/meus/?visao=kanban"
+    b.refresh_from_db()
+    assert b.status == "pausado"
+    r = client.post(reverse("mudar_status", args=[b.id]), {"status": "concluido"},
+                    HTTP_X_REQUESTED_WITH="fetch")
+    assert r.status_code == 204
+    b.refresh_from_db()
+    assert b.status == "concluido"
+    assert client.post(reverse("mudar_status", args=[b.id]),
+                       {"status": "inventado"}).status_code == 400
+
+
+def test_nao_move_cartao_alheio(client, itens, criar_usuario):
+    ana, a, b, c = itens
+    col = colecoes.criar_colecao(ana, "P", "projeto")
+    e = colecoes.adicionar_a_colecao(ana, col.id, a.id)
+    client.force_login(criar_usuario("bia"))
+    assert client.post(reverse("mudar_status", args=[b.id]),
+                       {"status": "abandonado"}).status_code == 404
+    assert client.post(reverse("mudar_situacao", args=[e.id]),
+                       {"situacao": "descartada"}).status_code == 404
+    b.refresh_from_db()
+    e.refresh_from_db()
+    assert b.status == "estudando" and e.situacao == "candidata"
+
+
+def test_kanban_do_projeto_por_situacao(client, itens):
+    ana, a, b, _ = itens
+    col = colecoes.criar_colecao(ana, "Artigo", "projeto")
+    ea = colecoes.adicionar_a_colecao(ana, col.id, a.id)
+    colecoes.adicionar_a_colecao(ana, col.id, b.id)
+    client.post(reverse("mudar_situacao", args=[ea.id]), {"situacao": "citada"},
+                HTTP_X_REQUESTED_WITH="fetch")
+    html = client.get(reverse("colecao", args=[col.id]) + "?visao=kanban").content.decode()
+    assert 'data-valor="candidata"' in html and 'data-valor="citada"' in html
+    citada = html.index('data-valor="citada"')
+    assert html.index("Banco de dados") < citada < html.index("Geographic")
+
+
+def test_kanban_publico_nao_tem_controles(client, itens):
+    ana, a, *_ = itens
+    servicos.atualizar_registro(ana, a.id, visibilidade="publico")
+    col = colecoes.criar_colecao(ana, "T", "trilha", visibilidade="publico")
+    colecoes.adicionar_a_colecao(ana, col.id, a.id)
+    client.logout()
+    html = client.get(reverse("colecao", args=[col.id]) + "?visao=kanban").content.decode()
+    assert "data-kanban" in html and "Geographic" in html
+    assert "mover para" not in html and 'draggable="true"' not in html

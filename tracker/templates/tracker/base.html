@@ -96,6 +96,22 @@
     table.dados td.titulo { min-width: 14rem; }
     table.dados tbody tr:hover { background: #fafbfc; }
     a.ordenar { color: inherit; }
+    .kanban { display: flex; gap: .75rem; overflow-x: auto; padding: .5rem 0 1rem; scroll-snap-type: x proximity; align-items: flex-start; }
+    .kanban .coluna { flex: 0 0 16.5rem; background: #eef1f4; border-radius: 10px; padding: .6rem; scroll-snap-align: start; transition: background .15s; }
+    .kanban .coluna.alvo { background: var(--acento-claro); outline: 2px dashed #9dbde3; }
+    .kanban .coluna header { display: flex; gap: .4rem; align-items: center; margin-bottom: .5rem; }
+    .kanban .coluna.recolhida { flex-basis: 9.5rem; }
+    .kanban .coluna.recolhida header { cursor: pointer; }
+    .kanban .coluna.recolhida .cartoes { display: none; }
+    .kanban .cartoes { min-height: 2.5rem; }
+    .kcard { padding: .65rem .75rem; margin-bottom: .5rem; font-size: .92rem; }
+    .kcard[draggable=true] { cursor: grab; }
+    .kcard.arrastando { opacity: .45; }
+    .kcard .contexto { font-size: .85rem; }
+    .kcard form.mover { margin: .5rem 0 0; }
+    .kcard form.mover label { display: flex; gap: .4rem; align-items: center; font-weight: 400; margin: 0; }
+    .kcard form.mover select { padding: .2rem .35rem; font-size: .82rem; width: auto; flex: 1; }
+    .vazio-coluna { text-align: center; padding: .5rem 0; }
     .secao { margin-top: 1.5rem; }
     .cabecalho-secao { margin: 0 0 .4rem; }
     .cabecalho-secao h2 { font-size: 1.1rem; }
@@ -109,7 +125,7 @@
   </style>
 </head>
 <body>
-  <header class="topo"><div class="dentro{% if visao == 'tabela' %} largo{% endif %}">
+  <header class="topo"><div class="dentro{% if visao == 'tabela' or visao == 'kanban' %} largo{% endif %}">
     <a class="marca" href="{% url 'inicio' %}">Academic Tracker</a>
     <nav>
       {% if user.is_authenticated %}
@@ -149,7 +165,7 @@
     })();
   </script>
   {% endif %}
-  <main class="{% if visao == 'tabela' %}largo{% endif %}">
+  <main class="{% if visao == 'tabela' or visao == 'kanban' %}largo{% endif %}">
     {% if messages %}
       <ul class="mensagens">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>
     {% endif %}

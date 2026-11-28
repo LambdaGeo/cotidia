@@ -286,7 +286,7 @@ def perfil_de(usuario) -> Perfil:
     return Perfil.objects.get_or_create(usuario=usuario)[0]
 
 
-VISOES = ("cards", "tabela")
+VISOES = ("cards", "tabela", "kanban")
 
 
 def visao(usuario, pagina: str, pedida: str | None) -> str:

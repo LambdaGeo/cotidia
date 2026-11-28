@@ -19,12 +19,14 @@
   </form>
 </details>
 
+{% if visao != "kanban" %}
 <nav class="abas" aria-label="Filtrar por status">
   <a href="{% com status='' %}" class="{% if not status_atual %}ativa{% endif %}">Todos ({{ total }})</a>
   {% for valor, rotulo, n in abas %}
     <a href="{% com status=valor %}" class="{% if status_atual == valor %}ativa{% endif %}">{{ rotulo }} ({{ n }})</a>
   {% endfor %}
 </nav>
+{% endif %}
 
 <form class="filtros" method="get">
   {% if status_atual %}<input type="hidden" name="status" value="{{ status_atual }}">{% endif %}
@@ -38,7 +40,9 @@
 </form>
 {% include "tracker/_alternar_visao.html" %}
 
-{% if visao == "tabela" %}
+{% if visao == "kanban" %}
+{% include "tracker/_kanban.html" with colunas=colunas modo="registro" editavel=True %}
+{% elif visao == "tabela" %}
 <div class="tabela-rolagem">
 <table class="dados">
   <thead><tr>

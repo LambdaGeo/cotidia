@@ -1,0 +1,90 @@
+{% load tracker_extras %}
+{# Quadro kanban. Variáveis: colunas [(valor, rótulo, cartões)], modo "registro" ou "entrada", editavel #}
+<div class="kanban" data-kanban>
+{% for valor, rotulo, cartoes in colunas %}
+  <section class="coluna{% if valor == 'abandonado' or valor == 'descartada' %} recolhida{% endif %}" data-valor="{{ valor }}" aria-label="{{ rotulo }}">
+    <header><span class="pilula {% if modo == 'registro' or not colecao.eh_projeto %}status-{{ valor }}{% else %}sit-{{ valor }}{% endif %}">{{ rotulo }}</span> <span class="meta" data-contagem>{{ cartoes|length }}</span></header>
+    <div class="cartoes" data-cartoes>
+    {% for c in cartoes %}
+      {% if modo == "registro" %}{% with r=c %}
+      <article class="cartao kcard" {% if editavel %}draggable="true"{% endif %} data-acao="{% url 'mudar_status' r.id %}" data-campo="status">
+        <a href="{% url 'editar_registro' r.id %}"><strong>{{ r.item.titulo|truncatechars:70 }}</strong></a>{% if not r.publico %} <span title="Privado">🔒</span>{% endif %}
+        <div class="meta">{{ r.item.get_tipo_display }}{% if r.avaliacao is not None %} · <span class="estrelas">{{ r.avaliacao }}★</span>{% endif %}{% if tempos|de:r.id %} · ⏱ {{ tempos|de:r.id|horas }}{% endif %}</div>
+        {% if r.topicos.all %}<div class="linha">{% for t in r.topicos.all %}<span class="pilula">{{ t.nome }}</span>{% endfor %}</div>{% endif %}
+        {% if editavel %}{% include "tracker/_mover.html" with campo="status" atual=r.status opcoes=opcoes_status url_nome="mudar_status" alvo=r.id %}{% endif %}
+      </article>
+      {% endwith %}{% else %}{% with e=c r=c.registro %}
+      <article class="cartao kcard" {% if editavel %}draggable="true"{% endif %}
+        {% if colecao.eh_projeto %}data-acao="{% url 'mudar_situacao' e.id %}" data-campo="situacao"{% else %}data-acao="{% url 'mudar_status' r.id %}" data-campo="status"{% endif %}>
+        <a href="{% if editavel %}{% url 'editar_registro' r.id %}{% else %}{% url 'item' r.item.id %}{% endif %}"><strong>{{ r.item.titulo|truncatechars:70 }}</strong></a>{% if editavel and not r.publico %} <span title="Privado">🔒</span>{% endif %}
+        <div class="meta">{{ r.item.get_tipo_display }}{% if e.secao %} · {{ e.secao.nome }}{% endif %}</div>
+        {% if colecao.eh_projeto %}<div class="linha"><span class="pilula status-{{ r.status }}">{{ r.get_status_display }}</span></div>{% endif %}
+        {% if e.nota %}<p class="contexto">{{ e.nota|truncatechars:140 }}</p>{% endif %}
+        {% if editavel %}
+          {% if colecao.eh_projeto %}{% include "tracker/_mover.html" with campo="situacao" atual=e.situacao opcoes=opcoes_situacao url_nome="mudar_situacao" alvo=e.id %}
+          {% else %}{% include "tracker/_mover.html" with campo="status" atual=r.status opcoes=opcoes_status url_nome="mudar_status" alvo=r.id %}{% endif %}
+        {% endif %}
+      </article>
+      {% endwith %}{% endif %}
+    {% empty %}
+      <p class="meta vazio-coluna">vazio</p>
+    {% endfor %}
+    </div>
+  </section>
+{% endfor %}
+</div>
+{% if editavel %}
+<script>
+(function () {
+  // Arrastar e soltar no computador; o menu "mover para…" funciona em qualquer tela.
+  var quadro = document.querySelector("[data-kanban]");
+  if (!quadro) return;
+  var csrf = (document.querySelector("input[name=csrfmiddlewaretoken]") || {}).value;
+  var arrastado = null;
+  quadro.addEventListener("dragstart", function (ev) {
+    arrastado = ev.target.closest(".kcard");
+    if (arrastado) { arrastado.classList.add("arrastando"); ev.dataTransfer.effectAllowed = "move"; }
+  });
+  quadro.addEventListener("dragend", function () {
+    if (arrastado) arrastado.classList.remove("arrastando");
+    quadro.querySelectorAll(".alvo").forEach(function (c) { c.classList.remove("alvo"); });
+  });
+  quadro.addEventListener("dragover", function (ev) {
+    var col = ev.target.closest(".coluna");
+    if (col && arrastado) { ev.preventDefault(); col.classList.add("alvo"); }
+  });
+  quadro.addEventListener("dragleave", function (ev) {
+    var col = ev.target.closest(".coluna");
+    if (col && !col.contains(ev.relatedTarget)) col.classList.remove("alvo");
+  });
+  quadro.addEventListener("drop", function (ev) {
+    var col = ev.target.closest(".coluna");
+    if (!col || !arrastado) return;
+    ev.preventDefault();
+    col.classList.remove("alvo");
+    var origem = arrastado.closest(".coluna");
+    if (origem === col) return;
+    var dados = new FormData();
+    dados.append(arrastado.dataset.campo, col.dataset.valor);
+    var cartao = arrastado;
+    fetch(cartao.dataset.acao, {method: "POST", body: dados,
+      headers: {"X-CSRFToken": csrf, "X-Requested-With": "fetch"}, credentials: "same-origin"})
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        col.querySelector("[data-cartoes]").prepend(cartao);
+        var sel = cartao.querySelector("select"); if (sel) sel.value = col.dataset.valor;
+        [origem, col].forEach(function (c) {
+          var n = c.querySelectorAll(".kcard").length;
+          c.querySelector("[data-contagem]").textContent = n;
+          var v = c.querySelector(".vazio-coluna"); if (v) v.hidden = n > 0;
+        });
+        col.classList.remove("recolhida");
+      })
+      .catch(function () { window.location.reload(); });
+  });
+  quadro.querySelectorAll(".coluna.recolhida header").forEach(function (h) {
+    h.addEventListener("click", function () { h.parentElement.classList.toggle("recolhida"); });
+  });
+})();
+</script>
+{% endif %}
