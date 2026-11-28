@@ -68,3 +68,19 @@ def test_token_aparece_uma_vez(client, logado):
     assert "at_" in html
     assert TokenPessoal.objects.count() == 1
     assert "at_" not in client.get(reverse("tokens")).content.decode()
+
+
+def test_estados_pausado_e_abandonado(client, logado):
+    ana = logado("ana")
+    client.post(reverse("adicionar"), {"doi_ou_url": DOI_TOMLIN, "status": "estudando",
+                                       "visibilidade": "privado"})
+    reg = Registro.objects.get(usuario=ana)
+    for estado in ["pausado", "abandonado"]:
+        client.post(reverse("editar_registro", args=[reg.id]),
+                    {"status": estado, "avaliacao": "", "visibilidade": "privado",
+                     "notas": "", "topicos_texto": ""})
+        reg.refresh_from_db()
+        assert reg.status == estado
+        html = client.get(reverse("meus_itens") + f"?status={estado}").content.decode()
+        assert "Geographic Information Systems" in html
+    assert "Abandonado (1)" in client.get(reverse("meus_itens")).content.decode()

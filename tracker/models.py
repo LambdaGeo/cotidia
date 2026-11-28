@@ -30,7 +30,9 @@ class TipoItem(models.TextChoices):
 class Status(models.TextChoices):
     QUERO_ESTUDAR = "quero_estudar", "Quero estudar"
     ESTUDANDO = "estudando", "Estudando"
+    PAUSADO = "pausado", "Pausado"
     CONCLUIDO = "concluido", "Concluído"
+    ABANDONADO = "abandonado", "Abandonado"
 
 
 class Visibilidade(models.TextChoices):
