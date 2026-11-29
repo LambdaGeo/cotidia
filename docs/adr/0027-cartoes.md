@@ -15,7 +15,8 @@ O Academic Tracker registra *com o que* se estuda (itens, sessões, progresso), 
 - **Sem duplicar:** a mesma frente (ignorando maiúsculas e espaços) para a mesma pessoa não cria outro cartão; o app avisa e mostra o existente.
 - **Onde aparecem:** uma página *Cartões* no menu principal (busca, filtro por item e tópico, cadastro rápido) e uma seção na página de cada item.
 - **IA pelo MCP:** `guardar_cartao` (no meio de uma conversa: "guarda essa expressão") e `buscar_cartoes`.
-- **Revisão fica com o Anki**, que já faz repetição espaçada muito bem: exportação em texto separado por tabulação, com cabeçalho que o Anki entende (frente, verso com exemplo e origem, etiquetas). Revisão própria só se fizer falta.
+- **Modo de revisão simples, no app:** um cartão por vez, em ordem aleatória; toca para virar (frente e verso), responde "sabia" ou "não sabia" e, no fim, revê só os que errou. Pode mostrar o significado primeiro (para treinar a produção: português → inglês). Funciona com os filtros (por tópico ou item) e não grava nada: é para estudar no ônibus, não um sistema de agendamento.
+- **Repetição espaçada fica com o Anki**, que já faz repetição espaçada muito bem: exportação em texto separado por tabulação, com cabeçalho que o Anki entende (frente, verso com exemplo e origem, etiquetas). Revisão própria só se fizer falta.
 - Exportação/importação JSON (0018) leva os cartões.
 
 ## Consequências

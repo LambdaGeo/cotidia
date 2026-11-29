@@ -108,3 +108,30 @@ def test_json_leva_os_cartoes(criar_usuario):
     c = Cartao.objects.get(usuario=bia, frente="break the ice")
     assert c.registro.item.titulo == "Conversação com IA" and c.verso == "quebrar o gelo"
     assert portabilidade.importar(bia, dados).cartoes_novos == 0  # não duplica
+
+
+def test_modo_de_revisao(client, logado):
+    import json
+    import re
+
+    u = logado("ana")
+    r = _conversa(u)
+    cartoes.guardar(u, "break the ice", "quebrar o gelo", "He told a joke.", registro_id=r.id,
+                    topicos=["inglês"])
+    cartoes.guardar(u, "map algebra", "álgebra de mapas", topicos=["gis"])
+    html = client.get(reverse("revisar_cartoes") + "?topico=inglês").content.decode()
+    dados = json.loads(re.search(r'id="dados-cartoes" type="application/json">(.*?)</script>',
+                                 html, re.S).group(1))
+    assert dados == [{"frente": "break the ice", "verso": "quebrar o gelo",
+                      "exemplo": "He told a joke.", "origem": "Conversação com IA"}]
+    assert "mostrar o significado primeiro" in html
+    vazio = client.get(reverse("revisar_cartoes") + "?q=nada-disso").content.decode()
+    assert "Nenhum cartão para revisar" in vazio
+    assert reverse("revisar_cartoes") in client.get(reverse("cartoes")).content.decode()
+
+
+def test_revisao_escapa_html_dos_cartoes(client, logado):
+    u = logado("ana")
+    cartoes.guardar(u, "</script><script>alert(1)</script>", "x")
+    html = client.get(reverse("revisar_cartoes")).content.decode()
+    assert "<script>alert(1)" not in html  # json_script escapa < > &

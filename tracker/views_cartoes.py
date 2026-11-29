@@ -105,3 +105,20 @@ def anki(request):
     resposta = HttpResponse(conteudo, content_type="text/plain; charset=utf-8")
     resposta["Content-Disposition"] = content_disposition_header(True, "cartoes-anki.txt")
     return resposta
+
+
+@login_required
+def revisar(request):
+    """Modo de estudo: um cartão por vez, frente e verso (ADR 0027). Tudo no navegador;
+    nada é gravado. A repetição espaçada de verdade continua no Anki."""
+    texto, registro_id, topico = _filtros(request)
+    lista = [
+        {"frente": c.frente, "verso": c.verso, "exemplo": c.exemplo,
+         "origem": " · ".join(x for x in (c.registro.item.titulo if c.registro else "",
+                                           c.referencia) if x)}
+        for c in cartoes.listar(request.user, texto, registro_id, topico)[:500]
+    ]
+    return render(request, "tracker/revisar_cartoes.html", {
+        "cartoes_json": lista, "total": len(lista),
+        "filtro": request.GET.urlencode(),
+    })

@@ -67,7 +67,7 @@
 <div class="cartao" id="cartoes">
   <div class="linha" style="margin-top:0"><strong>Cartões</strong>
     <span class="meta">o que você aprendeu aqui</span>
-    {% if cartoes_do_item %}<a href="{% url 'cartoes' %}?item={{ registro.id }}" style="margin-left:auto">ver todos ({{ cartoes_do_item|length }})</a>{% endif %}</div>
+    {% if cartoes_do_item %}<span style="margin-left:auto"><a href="{% url 'revisar_cartoes' %}?item={{ registro.id }}">revisar</a> · <a href="{% url 'cartoes' %}?item={{ registro.id }}">ver todos ({{ cartoes_do_item|length }})</a></span>{% endif %}</div>
   {% for c in cartoes_do_item|slice:":5" %}{% include "tracker/_cartao.html" with mostrar_origem=False %}{% endfor %}
   <details style="margin-top:.5rem"{% if not cartoes_do_item %} open{% endif %}>
     <summary class="meta" style="cursor:pointer">+ novo cartão deste item</summary>

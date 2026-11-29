@@ -238,6 +238,25 @@
     .cartao-aprendido .exemplo { margin-top: .35rem; color: var(--suave); font-style: italic; }
     .cartao-aprendido .linha { margin-top: .5rem; font-size: .85rem; }
     .cartao .cartao-aprendido { border: 0; border-top: 1px solid var(--linha); border-radius: 0; padding: .7rem 0; margin: 0; background: none; }
+    /* Revisão de cartões: frente e verso */
+    .revisao { max-width: 34rem; margin: 0 auto; }
+    .revisao [hidden] { display: none !important; }
+    .revisao-topo { margin-bottom: .2rem; }
+    button.flashcard { display: flex; flex-direction: column; justify-content: center; gap: 1rem; width: 100%; min-height: 18rem; margin-top: .8rem; padding: 1.5rem; border: 1px solid var(--linha); border-radius: 16px; background: var(--cartao); color: var(--tinta); text-align: center; box-shadow: 0 2px 10px rgb(0 0 0 / .06); font-weight: 400; transition: border-color .2s, box-shadow .2s; }
+    button.flashcard:hover { border-color: var(--acento); }
+    button.flashcard.virado { border-color: var(--marca-verde); box-shadow: 0 0 0 3px color-mix(in srgb, var(--marca-verde) 20%, transparent); }
+    .flashcard .lado { display: flex; flex-direction: column; gap: .5rem; }
+    .flashcard .lado.verso { border-top: 1px dashed var(--linha); padding-top: 1rem; }
+    .flashcard .rotulo { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); }
+    .flashcard .frente .texto-principal { font-size: 1.6rem; font-weight: 700; line-height: 1.25; }
+    .flashcard .verso .texto-principal { font-size: 1.2rem; }
+    .flashcard .exemplo { font-style: italic; color: var(--suave); }
+    .flashcard .exemplo:empty, .flashcard .origem:empty { display: none; }
+    .flashcard .origem { font-size: .8rem; color: var(--suave); }
+    .respostas { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: 1rem; }
+    .respostas button { padding: .8rem; font-size: 1rem; }
+    @media (prefers-reduced-motion: no-preference) { .flashcard .lado.verso:not([hidden]) { animation: aparecer .2s ease-out; } }
+    @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
     .pilula.publico { background: var(--acento-claro); border-color: transparent; color: var(--acento); }
     /* --- Modo escuro: segue o sistema --- */
     :root { color-scheme: light dark; }

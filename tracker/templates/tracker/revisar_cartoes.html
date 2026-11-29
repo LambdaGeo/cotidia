@@ -1,0 +1,120 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}Revisar cartões · Academic Tracker{% endblock %}
+{% block conteudo %}
+<p class="meta"><a href="{% url 'cartoes' %}{% if filtro %}?{{ filtro }}{% endif %}">← Cartões</a></p>
+<h1>Revisar</h1>
+{% if not total %}
+<p class="vazio">Nenhum cartão para revisar com esses filtros.</p>
+{% else %}
+<div id="revisao" class="revisao">
+  <div class="linha-ferramentas revisao-topo">
+    <span class="meta" id="contador" aria-live="polite"></span>
+    <label class="meta" style="margin:0 0 0 auto;font-weight:400"><input type="checkbox" id="inverter"> mostrar o significado primeiro</label>
+  </div>
+  <div class="barra fina"><span id="andamento" style="width:0%"></span></div>
+
+  <button type="button" class="flashcard" id="cartao" aria-describedby="dica">
+    <span class="lado frente" id="lado-frente">
+      <span class="rotulo" id="rotulo-frente"></span>
+      <span class="texto-principal" id="texto-frente"></span>
+    </span>
+    <span class="lado verso" id="lado-verso" aria-live="polite">
+      <span class="rotulo" id="rotulo-verso"></span>
+      <span class="texto-principal" id="texto-verso"></span>
+      <span class="exemplo" id="texto-exemplo"></span>
+      <span class="origem" id="texto-origem"></span>
+    </span>
+  </button>
+  <p class="meta" id="dica" style="text-align:center;margin:.4rem 0 0">Toque no cartão (ou espaço) para virar.</p>
+
+  <div class="respostas" id="respostas" hidden>
+    <button type="button" class="secundario" id="nao-sabia">Não sabia</button>
+    <button type="button" id="sabia">Sabia</button>
+  </div>
+
+  <div class="cartao fim" id="fim" hidden>
+    <h2 style="margin-top:0">Fim da rodada</h2>
+    <p id="resultado"></p>
+    <div class="linha-ferramentas">
+      <button type="button" id="repetir-erros">Revisar os que errei</button>
+      <button type="button" class="secundario" id="recomecar">Recomeçar tudo</button>
+    </div>
+  </div>
+</div>
+{{ cartoes_json|json_script:"dados-cartoes" }}
+<script>
+(() => {
+  const todos = JSON.parse(document.getElementById("dados-cartoes").textContent);
+  const $ = id => document.getElementById(id);
+  let fila = [], pos = 0, virado = false, errados = [], acertos = 0;
+
+  function embaralhar(lista) {
+    const a = lista.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function comecar(lista) {
+    fila = embaralhar(lista); pos = 0; errados = []; acertos = 0;
+    $("fim").hidden = true; $("cartao").hidden = false; $("dica").hidden = false;
+    mostrar();
+  }
+  function mostrar() {
+    if (pos >= fila.length) return terminar();
+    const c = fila[pos], inv = $("inverter").checked && c.verso;
+    virado = false;
+    $("cartao").classList.remove("virado");
+    $("cartao").setAttribute("aria-label", "Cartão " + (pos + 1) + ": toque para virar");
+    $("rotulo-frente").textContent = inv ? "significado" : "frente";
+    $("texto-frente").textContent = inv ? c.verso : c.frente;
+    $("rotulo-verso").textContent = inv ? "expressão" : "significado";
+    $("texto-verso").textContent = inv ? c.frente : (c.verso || "(sem significado)");
+    $("texto-exemplo").textContent = c.exemplo;
+    $("texto-origem").textContent = c.origem;
+    $("lado-verso").hidden = true;
+    $("respostas").hidden = true;
+    $("contador").textContent = (pos + 1) + " de " + fila.length;
+    $("andamento").style.width = Math.round(100 * pos / fila.length) + "%";
+  }
+  function virar() {
+    if (pos >= fila.length) return;
+    virado = !virado;
+    $("cartao").classList.toggle("virado", virado);
+    $("lado-verso").hidden = !virado;
+    if (virado) $("respostas").hidden = false;
+  }
+  function responder(sabia) {
+    if (!virado) return;
+    if (sabia) acertos++; else errados.push(fila[pos]);
+    pos++; mostrar();
+  }
+  function terminar() {
+    $("cartao").hidden = true; $("respostas").hidden = true; $("dica").hidden = true;
+    $("andamento").style.width = "100%";
+    $("contador").textContent = fila.length + " de " + fila.length;
+    $("resultado").textContent = "Você sabia " + acertos + " de " + fila.length + "." +
+      (errados.length === 1 ? " Vale revisar de novo o que você errou."
+        : errados.length ? " Vale revisar de novo os " + errados.length + " que você errou." : " Todos certos!");
+    $("repetir-erros").hidden = !errados.length;
+    $("fim").hidden = false;
+    $("fim").querySelector("h2").focus?.();
+  }
+  $("cartao").addEventListener("click", virar);
+  $("sabia").addEventListener("click", () => responder(true));
+  $("nao-sabia").addEventListener("click", () => responder(false));
+  $("repetir-erros").addEventListener("click", () => comecar(errados));
+  $("recomecar").addEventListener("click", () => comecar(todos));
+  $("inverter").addEventListener("change", mostrar);
+  document.addEventListener("keydown", ev => {
+    if (ev.target.matches("input, textarea, select")) return;
+    if (ev.key === " ") { ev.preventDefault(); virar(); }
+    else if (virado && (ev.key === "ArrowRight" || ev.key === "s")) responder(true);
+    else if (virado && (ev.key === "ArrowLeft" || ev.key === "n")) responder(false);
+  });
+  comecar(todos);
+})();
+</script>
+{% endif %}
+{% endblock %}

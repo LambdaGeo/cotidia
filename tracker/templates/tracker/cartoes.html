@@ -23,6 +23,7 @@
   <button class="secundario" type="submit">Filtrar</button>
 </form>
 </details>
+<p><a class="botao" href="{% url 'revisar_cartoes' %}?{{ request.GET.urlencode }}">Revisar {% if filtrado %}estes {% endif %}cartões</a></p>
 <p class="meta">{{ cartoes|length }} de {{ total }} cartõ{{ total|pluralize:"ão,es" }}{% if filtrado %} · <a href="{% url 'cartoes' %}">limpar filtros</a>{% endif %}
   · <a href="{% url 'cartoes_anki' %}?{{ request.GET.urlencode }}">exportar {% if filtrado %}estes {% endif %}para o Anki</a></p>
 {% for c in cartoes %}{% include "tracker/_cartao.html" with mostrar_origem=True %}{% empty %}<p class="vazio">Nenhum cartão com esses filtros.</p>{% endfor %}

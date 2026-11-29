@@ -60,6 +60,7 @@ urlpatterns = [
     path("sessoes/<int:sessao_id>/remover/", views.remover_sessao, name="remover_sessao"),
     path("cartoes/", views_cartoes.lista, name="cartoes"),
     path("cartoes/anki.txt", views_cartoes.anki, name="cartoes_anki"),
+    path("cartoes/revisar/", views_cartoes.revisar, name="revisar_cartoes"),
     path("cartoes/<int:cartao_id>/", views_cartoes.editar, name="editar_cartao"),
     path("cartoes/<int:cartao_id>/remover/", views_cartoes.remover, name="remover_cartao"),
     path("progresso/", views.progresso, name="progresso"),
