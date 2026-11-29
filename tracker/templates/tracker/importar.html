@@ -10,6 +10,7 @@
     <li><strong>{{ resumo.colecoes_novas }}</strong> coleções novas{% if resumo.colecoes_mescladas %}; {{ resumo.colecoes_mescladas }} com o mesmo nome de uma sua recebem só o que falta{% endif %}</li>
     <li><strong>{{ resumo.entradas_novas }}</strong> itens colocados em coleções</li>
     <li><strong>{{ resumo.sessoes_novas }}</strong> sessões de estudo</li>
+    {% if resumo.cartoes_novos %}<li><strong>{{ resumo.cartoes_novos }}</strong> cartões</li>{% endif %}
     {% if resumo.pessoas_seguidas %}<li><strong>{{ resumo.pessoas_seguidas }}</strong> pessoas que você passará a seguir</li>{% endif %}
   </ul>
   {% for aviso in resumo.avisos %}<p class="meta">{{ aviso }}</p>{% endfor %}

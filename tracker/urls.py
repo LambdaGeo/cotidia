@@ -1,7 +1,7 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from . import views, views_desktop, views_pwa
+from . import views, views_cartoes, views_desktop, views_pwa
 from .login import EntrarComLimite
 from .recursos import requer_recurso
 
@@ -58,6 +58,10 @@ urlpatterns = [
          name="iniciar_cronometro"),
     path("cronometro/parar/", views.parar_cronometro, name="parar_cronometro"),
     path("sessoes/<int:sessao_id>/remover/", views.remover_sessao, name="remover_sessao"),
+    path("cartoes/", views_cartoes.lista, name="cartoes"),
+    path("cartoes/anki.txt", views_cartoes.anki, name="cartoes_anki"),
+    path("cartoes/<int:cartao_id>/", views_cartoes.editar, name="editar_cartao"),
+    path("cartoes/<int:cartao_id>/remover/", views_cartoes.remover, name="remover_cartao"),
     path("progresso/", views.progresso, name="progresso"),
     path("progresso/meta-anual/", views.meta_anual, name="meta_anual"),
     path("progresso/meta-anual/<int:meta_id>/remover/", views.remover_meta_anual,

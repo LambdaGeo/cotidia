@@ -12,12 +12,13 @@ from django.utils import timezone
 from django.utils.http import content_disposition_header, url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from . import catalogo, colecoes, estudo, exportar_md, portabilidade, servicos
+from . import cartoes, catalogo, colecoes, estudo, exportar_md, portabilidade, servicos
 from .forms import (
     SUGESTOES_INTERESSES,
     AdicionarForm,
     BoasVindasForm,
     CadastroForm,
+    CartaoForm,
     ColecaoForm,
     ContaForm,
     EntradaForm,
@@ -232,6 +233,8 @@ def editar_registro(request, registro_id):
             "sessoes": estudo.sessoes_do_registro(request.user, registro.id),
             "tempo_total": tempo_total,
             "previsao": estudo.previsao(registro, tempo_total),
+            "cartoes_do_item": list(cartoes.listar(request.user, registro_id=registro.id)),
+            "cartao_form": CartaoForm(usuario=None),
         },
     )
 

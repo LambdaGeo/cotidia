@@ -239,3 +239,30 @@ class ContaForm(forms.Form):
         help_text="Vale para o que você adicionar daqui em diante. Itens já cadastrados "
         "não mudam; dá para ajustar item a item.",
     )
+
+
+class CartaoForm(forms.Form):
+    frente = forms.CharField(
+        max_length=500, widget=forms.TextInput(attrs={"placeholder": "ex.: break the ice"}),
+        help_text="A expressão, o termo ou o trecho.")
+    verso = forms.CharField(
+        label="Significado", required=False,
+        widget=forms.Textarea(attrs={"rows": 2, "placeholder": "ex.: quebrar o gelo"}))
+    exemplo = forms.CharField(
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 2,
+                                     "placeholder": "ex.: He told a joke to break the ice."}))
+    registro = forms.TypedChoiceField(label="De onde veio", required=False, coerce=int,
+                                      empty_value=None)
+    referencia = forms.CharField(label="Referência", max_length=100, required=False,
+                                 widget=forms.TextInput(attrs={"placeholder": "página, lição…"}))
+    topicos_texto = forms.CharField(label="Tópicos", required=False,
+                                    widget=forms.TextInput(attrs={"placeholder": "ex.: inglês"}))
+
+    def __init__(self, *args, usuario=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        opcoes = [("", "—")]
+        if usuario is not None:
+            opcoes += [(r.id, r.item.titulo[:80]) for r in
+                       usuario.registros.select_related("item").order_by("item__titulo")]
+        self.fields["registro"].choices = opcoes

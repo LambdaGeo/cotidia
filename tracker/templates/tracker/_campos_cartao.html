@@ -1,0 +1,9 @@
+{{ form.non_field_errors }}
+<p>{{ form.frente.label_tag }}{{ form.frente }}{{ form.frente.errors }}</p>
+<p>{{ form.verso.label_tag }}{{ form.verso }}</p>
+<p>{{ form.exemplo.label_tag }}{{ form.exemplo }}</p>
+<div class="grade">
+  {% if not esconder_origem %}<p>{{ form.registro.label_tag }}{{ form.registro }}</p>{% endif %}
+  <p>{{ form.referencia.label_tag }}{{ form.referencia }}</p>
+  <p>{{ form.topicos_texto.label_tag }}{{ form.topicos_texto }}</p>
+</div>

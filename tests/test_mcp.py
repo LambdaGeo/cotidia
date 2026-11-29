@@ -61,7 +61,7 @@ def test_lista_as_ferramentas(asgi):
         "buscar_catalogo", "ver_perfil", "atividade_de_quem_sigo",
         "listar_colecoes", "ver_colecao", "criar_colecao", "adicionar_a_colecao",
         "registrar_estudo", "iniciar_estudo", "parar_estudo", "meu_progresso",
-        "corrigir_item",
+        "corrigir_item", "guardar_cartao", "buscar_cartoes",
     }
 
 
@@ -191,3 +191,15 @@ def test_mcp_registra_onde_parei(chamar, token):
     r = chamar(t, "registrar_estudo", item="map algebra", minutos=40, parei_em=60)
     assert r["item_progresso"]["onde_parei"] == 60 and r["item_progresso"]["faltam"] == 240
     assert r["item_progresso"]["unidade"] == "páginas"
+
+
+def test_mcp_guarda_e_busca_cartoes(chamar, token):
+    t = token("sergio")
+    chamar(t, "adicionar_item", doi_ou_url="", titulo="Conversação com IA", tipo="outro")
+    r = chamar(t, "guardar_cartao", frente="break the ice", significado="quebrar o gelo",
+               exemplo="He told a joke to break the ice.", item="conversação",
+               topicos=["inglês"])
+    assert r["ja_existia"] is False and r["item"] == "Conversação com IA"
+    assert chamar(t, "guardar_cartao", frente="Break  the ice")["ja_existia"] is True
+    achados = chamar(t, "buscar_cartoes", texto="gelo")
+    assert [c["frente"] for c in achados] == ["break the ice"]

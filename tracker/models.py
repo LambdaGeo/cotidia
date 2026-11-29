@@ -474,6 +474,38 @@ class MetaEstudo(models.Model):
         verbose_name_plural = "metas de estudo"
 
 
+class Cartao(models.Model):
+    """O que se aprendeu: uma expressão, um trecho, um conceito (ADR 0027)."""
+
+    usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="cartoes")
+    registro = models.ForeignKey(Registro, on_delete=models.SET_NULL, null=True, blank=True,
+                                 related_name="cartoes", verbose_name="de onde veio")
+    frente = models.CharField(max_length=500, help_text="A expressão, o termo ou o trecho.")
+    verso = models.TextField("significado", blank=True,
+                             help_text="Tradução, definição ou comentário.")
+    exemplo = models.TextField(blank=True)
+    referencia = models.CharField("referência", max_length=100, blank=True,
+                                  help_text="Página, minuto, lição…")
+    chave = models.CharField(max_length=500, editable=False)
+    topicos = models.ManyToManyField(Topico, blank=True, related_name="cartoes")
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "cartão"
+        verbose_name_plural = "cartões"
+        ordering = ["-criado_em"]
+        constraints = [models.UniqueConstraint(fields=["usuario", "chave"],
+                                               name="um_cartao_por_frente")]
+
+    def __str__(self) -> str:
+        return self.frente
+
+    def save(self, *args, **kwargs):
+        self.chave = " ".join(self.frente.lower().split())[:500]
+        super().save(*args, **kwargs)
+
+
 class MetaAnual(models.Model):
     """"12 livros em 2027", "20 itens de qualquer tipo": conta conclusões no ano (ADR 0024)."""
 

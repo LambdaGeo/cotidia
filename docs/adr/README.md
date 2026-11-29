@@ -32,3 +32,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0024 | [Progresso dentro do item, datas de início e fim, meta anual e calendário de constância](0024-progresso-datas-e-constancia.md) | Aceita |
 | 0025 | [Livros pelo ISBN e unidade de medida escolhida (e-books)](0025-isbn-e-medida-do-progresso.md) | Aceita |
 | 0026 | [App instalável no celular (PWA), sem guardar dados no aparelho](0026-app-instalavel-pwa.md) | Aceita |
+| 0027 | [Cartões: o que se aprendeu, curto e revisável](0027-cartoes.md) | Aceita |

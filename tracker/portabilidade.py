@@ -16,6 +16,7 @@ from django.utils import timezone
 from . import catalogo, crossref
 from .isbn import normalizar_isbn
 from .models import (
+    Cartao,
     CategoriaVeiculo,
     Colecao,
     Entrada,
@@ -124,6 +125,14 @@ def exportar(usuario, colecao_ids: list[int] | None = None) -> dict:
                     for s in Sessao.objects.filter(usuario=usuario, registro__in=registros)
                     .select_related("registro").order_by("data", "id")],
         "colecoes": colecoes,
+        "cartoes": [{
+            "frente": c.frente, "verso": c.verso, "exemplo": c.exemplo,
+            "referencia": c.referencia,
+            "item": ref.get(c.registro.item_id) if c.registro else None,
+            "topicos": sorted(t.nome for t in c.topicos.all()),
+        } for c in Cartao.objects.filter(usuario=usuario).select_related("registro")
+            .prefetch_related("topicos").order_by("criado_em", "id")
+            if completo or (c.registro and c.registro.item_id in ref)],
     }
 
 
@@ -221,13 +230,14 @@ class Resumo:
     colecoes_novas: int = 0
     colecoes_mescladas: int = 0
     entradas_novas: int = 0
+    cartoes_novos: int = 0
     pessoas_seguidas: int = 0
     avisos: list[str] = field(default_factory=list)
 
     @property
     def vazio(self) -> bool:
         return not any((self.registros_novos, self.sessoes_novas, self.colecoes_novas,
-                        self.entradas_novas, self.pessoas_seguidas))
+                        self.entradas_novas, self.cartoes_novos, self.pessoas_seguidas))
 
 
 def _achar_item(usuario, doi: str | None, url: str, titulo: str) -> Item | None:
@@ -395,6 +405,22 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
                 situacao=_escolha(e, "situacao", Situacao, Situacao.AVALIANDO, onde))
             ja.add(r.id)
             resumo.entradas_novas += 1
+
+    from .cartoes import guardar as guardar_cartao
+
+    for n, d in enumerate(_lista(dados, "cartoes", "arquivo"), 1):
+        onde = f"cartão {n}"
+        if not isinstance(d, dict):
+            raise ArquivoInvalido(f"{onde}: formato inválido")
+        frente = _texto(d, "frente", 500, onde, obrigatorio=True)
+        r = registro_de(d, onde) if d.get("item") else None
+        res = guardar_cartao(usuario, frente, _texto(d, "verso", 5000, onde),
+                             _texto(d, "exemplo", 5000, onde),
+                             registro_id=r.id if r else None,
+                             referencia=_texto(d, "referencia", 100, onde),
+                             topicos=[t[:80] for t in _lista(d, "topicos", onde)[:50]
+                                      if isinstance(t, str)])
+        resumo.cartoes_novos += res.criado
 
     perfil = perfil_de(usuario)
     p = dados.get("perfil")

@@ -1,0 +1,32 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}Cartões · Academic Tracker{% endblock %}
+{% block conteudo %}
+<h1>Cartões</h1>
+<p class="meta">O que você aprendeu: expressões, termos, trechos. Para revisar com repetição espaçada, exporte para o Anki.</p>
+
+<details class="cartao"{% if not total or form.errors %} open{% endif %}>
+  <summary><strong>+ Novo cartão</strong></summary>
+  <form class="campos" method="post" style="margin-top:.75rem">
+    {% csrf_token %}
+    {% include "tracker/_campos_cartao.html" %}
+    <button type="submit">Guardar</button>
+  </form>
+</details>
+
+{% if total %}
+<details class="painel-filtros" data-ativos="{% if filtrado %}1{% else %}0{% endif %}" style="margin-top:.5rem">
+<summary>Buscar e filtrar{% if filtrado %} <span class="ativo">· ativos</span>{% endif %}</summary>
+<form class="linha-ferramentas" method="get" style="margin:.5rem 0 1rem">
+  <input type="search" name="q" value="{{ texto }}" placeholder="Buscar nos cartões" aria-label="Buscar nos cartões" style="flex:1 1 12rem">
+  {% if itens %}<select name="item" aria-label="De onde veio"><option value="">todos os itens</option>{% for r in itens %}<option value="{{ r.id }}"{% if r.id == item_atual %} selected{% endif %}>{{ r.item.titulo|truncatechars:50 }}</option>{% endfor %}</select>{% endif %}
+  {% if topicos %}<select name="topico" aria-label="Tópico"><option value="">todos os tópicos</option>{% for t in topicos %}<option{% if t == topico_atual %} selected{% endif %}>{{ t }}</option>{% endfor %}</select>{% endif %}
+  <button class="secundario" type="submit">Filtrar</button>
+</form>
+</details>
+<p class="meta">{{ cartoes|length }} de {{ total }} cartõ{{ total|pluralize:"ão,es" }}{% if filtrado %} · <a href="{% url 'cartoes' %}">limpar filtros</a>{% endif %}
+  · <a href="{% url 'cartoes_anki' %}?{{ request.GET.urlencode }}">exportar {% if filtrado %}estes {% endif %}para o Anki</a></p>
+{% for c in cartoes %}{% include "tracker/_cartao.html" with mostrar_origem=True %}{% empty %}<p class="vazio">Nenhum cartão com esses filtros.</p>{% endfor %}
+{% else %}
+<p class="vazio">Ainda não há cartões. Guarde o primeiro acima, pela página de um item ou pedindo à IA: “guarda a expressão <em>break the ice</em>”.</p>
+{% endif %}
+{% endblock %}

@@ -15,7 +15,7 @@ from typing import Any
 from django.db import close_old_connections
 from mcp.server.mcpserver import Context, MCPServer
 
-from . import colecoes, crossref, estudo, servicos
+from . import cartoes, colecoes, crossref, estudo, servicos
 from .models import (
     Colecao,
     Medida,
@@ -481,6 +481,51 @@ def criar_servidor_mcp() -> MCPServer:
                     **_progresso_do_item(s.registro), **_resumo_progresso(u)}
 
         return _com_usuario(ctx, op)
+
+    def _descrever_cartao(c) -> dict[str, Any]:
+        return {"id": c.id, "frente": c.frente, "significado": c.verso, "exemplo": c.exemplo,
+                "referencia": c.referencia,
+                "item": c.registro.item.titulo if c.registro else None,
+                "topicos": [t.nome for t in c.topicos.all()],
+                "criado_em": c.criado_em.isoformat()}
+
+    @mcp.tool()
+    def guardar_cartao(
+        frente: str,
+        ctx: Context,
+        significado: str = "",
+        exemplo: str = "",
+        item: str | None = None,
+        referencia: str = "",
+        topicos: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Guarda algo que o usuário aprendeu: uma expressão ("break the ice"), um termo,
+        um trecho de livro. `significado`: tradução ou definição; `exemplo`: uma frase de
+        uso (de preferência a da conversa); `item`: de onde veio (id, DOI ou trecho do
+        título de um item do usuário); `referencia`: página, minuto, lição. Se a mesma
+        frente já existe, devolve o cartão existente sem alterá-lo."""
+
+        def op(u):
+            registro_id = None
+            if item:
+                r = _um_registro(u, item)
+                if isinstance(r, dict):
+                    return r
+                registro_id = r.id
+            res = cartoes.guardar(u, frente, significado, exemplo, registro_id=registro_id,
+                                  referencia=referencia, topicos=topicos)
+            return {"ja_existia": not res.criado, **_descrever_cartao(res.cartao)}
+
+        return _com_usuario(ctx, op)
+
+    @mcp.tool()
+    def buscar_cartoes(ctx: Context, texto: str = "", topico: str = "",
+                       limite: int = 50) -> list[dict[str, Any]]:
+        """Busca nos cartões do usuário (frente, significado e exemplo), por exemplo para
+        revisar as expressões de inglês ou montar um exercício com elas."""
+        return _com_usuario(ctx, lambda u: [
+            _descrever_cartao(c)
+            for c in cartoes.listar(u, texto, topico=topico)[:max(1, min(limite, 200))]])
 
     @mcp.tool()
     def meu_progresso(ctx: Context) -> dict[str, Any]:
