@@ -57,6 +57,8 @@ def _linha(entrada, eh_projeto: bool, dono: bool) -> str:
     else:
         marca = "x" if r.status == Status.CONCLUIDO else " "
         inicio = f"- [{marca}] {_referencia(r.item)}"
+        if r.total and r.status != Status.CONCLUIDO:
+            inicio += f" · {r.posicao or 0}/{r.total} {r.unidade}"
     blocos = [inicio]
     if entrada.nota.strip():
         blocos.append(_recuar(entrada.nota))

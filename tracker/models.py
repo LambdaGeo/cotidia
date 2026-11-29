@@ -207,6 +207,15 @@ class Topico(models.Model):
         return self.nome
 
 
+UNIDADE_POR_TIPO = {
+    TipoItem.LIVRO: "páginas", TipoItem.CAPITULO: "páginas", TipoItem.ARTIGO: "páginas",
+    TipoItem.TESE: "páginas", TipoItem.DISSERTACAO: "páginas",
+    TipoItem.CURSO: "aulas",
+    TipoItem.VIDEO: "minutos", TipoItem.PALESTRA: "minutos", TipoItem.PODCAST: "minutos",
+    TipoItem.DOCUMENTACAO: "seções",
+}
+
+
 class Registro(models.Model):
     usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="registros")
     item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="registros")
@@ -219,6 +228,11 @@ class Registro(models.Model):
         max_length=10, choices=Visibilidade.choices, default=Visibilidade.PRIVADO
     )
     topicos = models.ManyToManyField(Topico, blank=True, related_name="registros")
+    # Progresso dentro do item (ADR 0024): unidade conforme o tipo (páginas, aulas…).
+    posicao = models.PositiveIntegerField("onde parei", null=True, blank=True)
+    total = models.PositiveIntegerField(null=True, blank=True)
+    iniciado_em = models.DateField("início", null=True, blank=True)
+    concluido_em = models.DateField("conclusão", null=True, blank=True)
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
 
@@ -238,6 +252,16 @@ class Registro(models.Model):
     @property
     def publico(self) -> bool:
         return self.visibilidade == Visibilidade.PUBLICO
+
+    @property
+    def unidade(self) -> str:
+        return UNIDADE_POR_TIPO.get(self.item.tipo, "partes")
+
+    @property
+    def percentual(self) -> int | None:
+        if not self.total or self.posicao is None:
+            return None
+        return min(100, round(100 * self.posicao / self.total))
 
 
 class Seguir(models.Model):
@@ -373,6 +397,7 @@ class Sessao(models.Model):
         validators=[MinValueValidator(1), MaxValueValidator(720)]
     )
     nota = models.CharField(max_length=500, blank=True)
+    posicao = models.PositiveIntegerField("onde parei", null=True, blank=True)
     criada_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -405,6 +430,25 @@ class MetaEstudo(models.Model):
     class Meta:
         verbose_name = "meta de estudo"
         verbose_name_plural = "metas de estudo"
+
+
+class MetaAnual(models.Model):
+    """"12 livros em 2027", "20 itens de qualquer tipo": conta conclusões no ano (ADR 0024)."""
+
+    usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="metas_anuais")
+    ano = models.PositiveSmallIntegerField(validators=[MinValueValidator(2000),
+                                                       MaxValueValidator(2100)])
+    tipo = models.CharField(max_length=15, choices=TipoItem.choices, blank=True,
+                            help_text="Vazio: qualquer tipo.")
+    quantidade = models.PositiveIntegerField(validators=[MinValueValidator(1),
+                                                         MaxValueValidator(1000)])
+
+    class Meta:
+        verbose_name = "meta anual"
+        verbose_name_plural = "metas anuais"
+        ordering = ["-ano", "tipo"]
+        constraints = [models.UniqueConstraint(fields=["usuario", "ano", "tipo"],
+                                               name="uma_meta_por_ano_e_tipo")]
 
 
 class Perfil(models.Model):

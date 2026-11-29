@@ -55,6 +55,9 @@ urlpatterns = [
     path("cronometro/parar/", views.parar_cronometro, name="parar_cronometro"),
     path("sessoes/<int:sessao_id>/remover/", views.remover_sessao, name="remover_sessao"),
     path("progresso/", views.progresso, name="progresso"),
+    path("progresso/meta-anual/", views.meta_anual, name="meta_anual"),
+    path("progresso/meta-anual/<int:meta_id>/remover/", views.remover_meta_anual,
+         name="remover_meta_anual"),
     path("tokens/", views.tokens, name="tokens"),
     path("tokens/<int:token_id>/revogar/", views.revogar_token, name="revogar_token"),
 ]

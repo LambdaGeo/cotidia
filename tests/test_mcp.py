@@ -182,3 +182,12 @@ def test_mcp_autores_e_onde(chamar, token):
                autores=["Lima, Ana", "Costa, Sérgio"])
     assert r["item"]["onde"] == "Coursera"
     assert r["item"]["autores"] == ["Lima, Ana", "Costa, Sérgio"]
+
+
+def test_mcp_registra_onde_parei(chamar, token):
+    t = token("sergio")
+    chamar(t, "adicionar_item", doi_ou_url="", titulo="Map Algebra", tipo="livro")
+    chamar(t, "atualizar_registro", item="map algebra", total=300)
+    r = chamar(t, "registrar_estudo", item="map algebra", minutos=40, parei_em=60)
+    assert r["item_progresso"]["onde_parei"] == 60 and r["item_progresso"]["faltam"] == 240
+    assert r["item_progresso"]["unidade"] == "páginas"

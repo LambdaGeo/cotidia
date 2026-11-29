@@ -16,8 +16,17 @@ from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
 
-from .models import Cronometro, MetaEstudo, Sessao, TipoMeta
-from .servicos import Invalido, NaoEncontrado, meu_registro
+from .models import (
+    Cronometro,
+    MetaAnual,
+    MetaEstudo,
+    Registro,
+    Sessao,
+    Status,
+    TipoItem,
+    TipoMeta,
+)
+from .servicos import Invalido, NaoEncontrado, aplicar_datas, meu_registro
 
 MAX_MINUTOS = 720  # 12 h: acima disso, quase certamente esqueceram o cronômetro ligado
 
@@ -25,8 +34,25 @@ MAX_MINUTOS = 720  # 12 h: acima disso, quase certamente esqueceram o cronômetr
 # --- Sessões ----------------------------------------------------------------
 
 
+def _avancar(r: Registro, data: date, posicao: int | None) -> None:
+    """Uma sessão põe o item em andamento e, se informada, atualiza onde parei."""
+    anterior = r.status
+    if posicao is not None:
+        if posicao < 0 or (r.total and posicao > r.total):
+            raise Invalido(f"onde parei deve ficar entre 0 e {r.total}" if r.total
+                           else "onde parei não pode ser negativo")
+        r.posicao = posicao
+    if r.status == Status.QUERO_ESTUDAR:
+        r.status = Status.ESTUDANDO
+    if r.iniciado_em is None or data < r.iniciado_em:
+        r.iniciado_em = data
+    aplicar_datas(r, anterior)
+    r.save()
+
+
+@transaction.atomic
 def registrar_sessao(usuario, registro_id: int, minutos: int, data: date | None = None,
-                     nota: str = "") -> Sessao:
+                     nota: str = "", posicao: int | None = None) -> Sessao:
     r = meu_registro(usuario, registro_id)
     if not 1 <= minutos <= MAX_MINUTOS:
         raise Invalido(f"a sessão deve ter entre 1 e {MAX_MINUTOS} minutos")
@@ -34,8 +60,9 @@ def registrar_sessao(usuario, registro_id: int, minutos: int, data: date | None 
     data = data or hoje
     if data > hoje:
         raise Invalido("a sessão não pode ser no futuro")
+    _avancar(r, data, posicao)
     return Sessao.objects.create(usuario=usuario, registro=r, data=data, minutos=minutos,
-                                 nota=nota[:500])
+                                 nota=nota[:500], posicao=posicao)
 
 
 def remover_sessao(usuario, sessao_id: int) -> None:
@@ -70,7 +97,8 @@ def iniciar_cronometro(usuario, registro_id: int, agora: datetime | None = None)
 
 
 @transaction.atomic
-def parar_cronometro(usuario, nota: str = "", agora: datetime | None = None) -> Sessao | None:
+def parar_cronometro(usuario, nota: str = "", agora: datetime | None = None,
+                     posicao: int | None = None) -> Sessao | None:
     """Encerra o cronômetro e grava a sessão. Menos de 1 minuto é descartado."""
     c = Cronometro.objects.filter(usuario=usuario).first()
     if not c:
@@ -80,9 +108,11 @@ def parar_cronometro(usuario, nota: str = "", agora: datetime | None = None) -> 
     c.delete()
     if minutos < 1:
         return None
+    data = timezone.localdate(c.inicio)
+    _avancar(c.registro, data, posicao)
     return Sessao.objects.create(
-        usuario=usuario, registro=c.registro, data=timezone.localdate(c.inicio),
-        minutos=minutos, nota=nota[:500],
+        usuario=usuario, registro=c.registro, data=data,
+        minutos=minutos, nota=nota[:500], posicao=posicao,
     )
 
 
@@ -209,3 +239,196 @@ def horas(minutos: int) -> str:
     if minutos < 60:
         return f"{minutos} min"
     return f"{minutos // 60}h{minutos % 60:02d}"
+
+
+# --- Progresso dentro do item (ADR 0024) --------------------------------------
+
+
+@dataclass
+class Previsao:
+    restante: int
+    minutos: int | None  # tempo de estudo que falta, no ritmo de minutos por unidade
+    dias: int | None  # dias de calendário, no ritmo desde o início
+
+    @property
+    def termino(self) -> date | None:
+        return timezone.localdate() + timedelta(days=self.dias) if self.dias else None
+
+
+def previsao(r: Registro, minutos_estudados: int, hoje: date | None = None) -> Previsao | None:
+    """Estimativa ingênua: o ritmo médio desde o início vale para o que falta."""
+    if not r.total or r.posicao is None or r.posicao >= r.total or \
+            r.status in (Status.CONCLUIDO, Status.ABANDONADO):
+        return None
+    hoje = hoje or timezone.localdate()
+    restante = r.total - r.posicao
+    minutos = dias = None
+    if r.posicao > 0 and minutos_estudados:
+        minutos = round(minutos_estudados / r.posicao * restante)
+    if r.posicao > 0 and r.iniciado_em and (hoje - r.iniciado_em).days >= 2:
+        por_dia = r.posicao / (hoje - r.iniciado_em).days
+        dias = -(-restante // por_dia)  # teto
+        dias = int(dias)
+    return Previsao(restante, minutos, dias)
+
+
+# --- Calendário de constância ----------------------------------------------------
+
+
+@dataclass
+class Dia:
+    data: date
+    minutos: int
+
+    @property
+    def nivel(self) -> int:
+        """0 sem estudo; 1 até 30 min; 2 até 1 h; 3 até 2 h; 4 mais."""
+        for nivel, limite in ((0, 0), (1, 30), (2, 60), (3, 120)):
+            if self.minutos <= limite:
+                return nivel
+        return 4
+
+
+@dataclass
+class Calendario:
+    semanas: list[list[Dia | None]]  # colunas de segunda a domingo; None fora do período
+    meses: list[tuple[int, str]]  # (índice da coluna, rótulo do mês)
+    dias_com_estudo: int
+    total_minutos: int
+
+    # Geometria do SVG: quadrados de 11 px a cada 14 px, rótulos à esquerda e em cima.
+    PASSO, ESQ, TOPO = 14, 30, 16
+
+    @property
+    def celulas(self):
+        for c, coluna in enumerate(self.semanas):
+            for r, dia in enumerate(coluna):
+                if dia:
+                    yield self.ESQ + c * self.PASSO, self.TOPO + r * self.PASSO, dia
+
+    @property
+    def rotulos_meses(self):
+        return [(self.ESQ + c * self.PASSO, nome) for c, nome in self.meses]
+
+    @property
+    def largura(self) -> int:
+        return self.ESQ + len(self.semanas) * self.PASSO
+
+    @property
+    def altura(self) -> int:
+        return self.TOPO + 7 * self.PASSO
+
+
+_MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
+
+
+def calendario(usuario, hoje: date | None = None, dias: int = 365) -> Calendario:
+    hoje = hoje or timezone.localdate()
+    inicio = hoje - timedelta(days=dias - 1)
+    por_dia = defaultdict(int)
+    for d, m in Sessao.objects.filter(usuario=usuario, data__gte=inicio,
+                                      data__lte=hoje).values_list("data", "minutos"):
+        por_dia[d] += m
+    semanas, meses = [], []
+    cursor = inicio_da_semana(inicio)
+    while cursor <= hoje:
+        coluna = []
+        for k in range(7):
+            d = cursor + timedelta(days=k)
+            coluna.append(Dia(d, por_dia[d]) if inicio <= d <= hoje else None)
+        primeiro = next((x for x in coluna if x and x.data.day <= 7), None)
+        if primeiro and (not meses or meses[-1][1] != _MESES[primeiro.data.month - 1]):
+            meses.append((len(semanas), _MESES[primeiro.data.month - 1]))
+        semanas.append(coluna)
+        cursor += timedelta(weeks=1)
+    return Calendario(semanas, meses, sum(1 for m in por_dia.values() if m),
+                      sum(por_dia.values()))
+
+
+# --- Meta anual e ano em números --------------------------------------------------
+
+
+@dataclass
+class ProgressoMetaAnual:
+    meta: MetaAnual
+    feitos: int
+
+    @property
+    def percentual(self) -> int:
+        return min(100, round(100 * self.feitos / self.meta.quantidade))
+
+    @property
+    def rotulo(self) -> str:
+        if not self.meta.tipo:
+            return "itens"
+        return dict(TipoItem.choices)[self.meta.tipo].split(" (")[0].lower() + "s"
+
+
+def concluidos_no_ano(usuario, ano: int):
+    return (Registro.objects.filter(usuario=usuario, status=Status.CONCLUIDO,
+                                    concluido_em__year=ano)
+            .select_related("item").order_by("concluido_em"))
+
+
+def metas_do_ano(usuario, ano: int) -> list[ProgressoMetaAnual]:
+    concluidos = list(concluidos_no_ano(usuario, ano).values_list("item__tipo", flat=True))
+    return [ProgressoMetaAnual(m, sum(1 for t in concluidos if not m.tipo or t == m.tipo))
+            for m in MetaAnual.objects.filter(usuario=usuario, ano=ano)]
+
+
+def definir_meta_anual(usuario, ano: int, quantidade: int, tipo: str = "") -> MetaAnual:
+    if tipo and tipo not in TipoItem.values:
+        raise Invalido("tipo inválido")
+    if not 2000 <= ano <= 2100 or not 1 <= quantidade <= 1000:
+        raise Invalido("informe um ano válido e uma quantidade entre 1 e 1000")
+    m, _ = MetaAnual.objects.update_or_create(usuario=usuario, ano=ano, tipo=tipo,
+                                              defaults={"quantidade": quantidade})
+    return m
+
+
+def remover_meta_anual(usuario, meta_id: int) -> None:
+    if not MetaAnual.objects.filter(id=meta_id, usuario=usuario).delete()[0]:
+        raise NaoEncontrado("meta não encontrada")
+
+
+@dataclass
+class AnoEmNumeros:
+    ano: int
+    minutos: int
+    dias_com_estudo: int
+    maior_sequencia: int  # dias seguidos com estudo
+    concluidos: list  # registros
+    por_tipo: list[tuple[str, int]]
+    topicos: list[tuple[str, int]]  # (nome, minutos)
+    anos: list[int]  # anos com dados, para escolher
+
+
+def ano_em_numeros(usuario, ano: int) -> AnoEmNumeros:
+    sessoes = Sessao.objects.filter(usuario=usuario, data__year=ano)
+    datas = sorted(set(sessoes.values_list("data", flat=True)))
+    maior = atual = 0
+    anterior = None
+    for d in datas:
+        atual = atual + 1 if anterior and (d - anterior).days == 1 else 1
+        maior, anterior = max(maior, atual), d
+    concluidos = list(concluidos_no_ano(usuario, ano))
+    nomes = dict(TipoItem.choices)
+    contagem = defaultdict(int)
+    for r in concluidos:
+        contagem[nomes[r.item.tipo]] += 1
+    topicos = (sessoes.filter(registro__topicos__isnull=False)
+               .values("registro__topicos__nome").annotate(t=Sum("minutos")).order_by("-t")[:5])
+    anos = {d.year for d in Sessao.objects.filter(usuario=usuario).dates("data", "year")}
+    anos |= {d.year for d in Registro.objects.filter(usuario=usuario, concluido_em__isnull=False)
+             .dates("concluido_em", "year")}
+    anos.add(ano)
+    return AnoEmNumeros(
+        ano=ano,
+        minutos=sessoes.aggregate(t=Sum("minutos"))["t"] or 0,
+        dias_com_estudo=len(datas),
+        maior_sequencia=maior,
+        concluidos=concluidos,
+        por_tipo=sorted(contagem.items(), key=lambda x: -x[1]),
+        topicos=[(x["registro__topicos__nome"], x["t"]) for x in topicos],
+        anos=sorted(anos, reverse=True),
+    )

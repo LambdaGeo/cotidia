@@ -49,6 +49,10 @@ def descrever(r: Registro) -> dict[str, Any]:
         "notas": r.notas,
         "visibilidade": r.visibilidade,
         "topicos": [t.nome for t in r.topicos.all()],
+        "progresso": ({"onde_parei": r.posicao, "total": r.total, "unidade": r.unidade,
+                       "percentual": r.percentual} if r.total or r.posicao is not None else None),
+        "iniciado_em": r.iniciado_em.isoformat() if r.iniciado_em else None,
+        "concluido_em": r.concluido_em.isoformat() if r.concluido_em else None,
         "atualizado_em": r.atualizado_em.isoformat(),
     }
 
@@ -175,10 +179,14 @@ def criar_servidor_mcp() -> MCPServer:
         notas: str | None = None,
         topicos: list[str] | None = None,
         publico: bool | None = None,
+        onde_parei: int | None = None,
+        total: int | None = None,
     ) -> dict[str, Any]:
         """Atualiza um registro do usuário. `item` pode ser o id do item, o DOI ou um
         trecho do título. Se o trecho casar com mais de um item, devolve as opções.
-        `notas` substitui o texto inteiro das notas."""
+        `notas` substitui o texto inteiro das notas. `onde_parei` e `total` medem o
+        progresso na unidade do tipo (páginas de livro, aulas de curso, minutos de
+        vídeo…). As datas de início e conclusão são preenchidas pela mudança de status."""
 
         def op(u):
             candidatos = _registros_por_referencia(u, item)
@@ -197,6 +205,8 @@ def criar_servidor_mcp() -> MCPServer:
                 notas=notas,
                 topicos=topicos,
                 visibilidade=_visibilidade(publico),
+                **({"posicao": onde_parei} if onde_parei is not None else {}),
+                **({"total": total} if total is not None else {}),
             )
             return descrever(r)
 
@@ -380,6 +390,19 @@ def criar_servidor_mcp() -> MCPServer:
         return {"ambiguo": True,
                 "opcoes": [{"item_id": r.item.id, "titulo": r.item.titulo} for r in regs]}
 
+    def _progresso_do_item(r) -> dict[str, Any]:
+        if not r.total:
+            return {}
+        minutos = estudo.minutos_por_registro(r.usuario).get(r.id, 0)
+        p = estudo.previsao(r, minutos)
+        return {"item_progresso": {
+            "onde_parei": r.posicao, "total": r.total, "unidade": r.unidade,
+            "percentual": r.percentual,
+            "faltam": p.restante if p else 0,
+            "minutos_restantes_estimados": p.minutos if p else None,
+            "termino_estimado": p.termino.isoformat() if p and p.termino else None,
+        }}
+
     def _resumo_progresso(u) -> dict[str, Any]:
         o = estudo.ofensiva(u)
         s = o.semana_atual
@@ -397,17 +420,21 @@ def criar_servidor_mcp() -> MCPServer:
         ctx: Context,
         nota: str = "",
         data: date | None = None,
+        parei_em: int | None = None,
     ) -> dict[str, Any]:
-        """Registra uma sessão de estudo já feita (ex.: "estudei 40 min o artigo do Tomlin").
-        `item`: id, DOI ou trecho do título. `data` padrão: hoje."""
+        """Registra uma sessão de estudo já feita (ex.: "estudei 40 min o artigo do Tomlin,
+        parei na página 30"). `item`: id, DOI ou trecho do título. `data` padrão: hoje.
+        `parei_em`: onde parou, na unidade do item (página, aula…)."""
 
         def op(u):
             r = _um_registro(u, item)
             if isinstance(r, dict):
                 return r
-            s = estudo.registrar_sessao(u, r.id, minutos, data, nota)
+            s = estudo.registrar_sessao(u, r.id, minutos, data, nota, posicao=parei_em)
+            r.refresh_from_db()
             return {"registrado": {"item": r.item.titulo, "minutos": s.minutos,
-                                   "data": s.data.isoformat()}, **_resumo_progresso(u)}
+                                   "data": s.data.isoformat()},
+                    **_progresso_do_item(r), **_resumo_progresso(u)}
 
         return _com_usuario(ctx, op)
 
@@ -425,15 +452,17 @@ def criar_servidor_mcp() -> MCPServer:
         return _com_usuario(ctx, op)
 
     @mcp.tool()
-    def parar_estudo(ctx: Context, nota: str = "") -> dict[str, Any]:
-        """Desliga o cronômetro e grava a sessão ("terminei")."""
+    def parar_estudo(ctx: Context, nota: str = "", parei_em: int | None = None
+                     ) -> dict[str, Any]:
+        """Desliga o cronômetro e grava a sessão ("terminei, parei na página 80")."""
 
         def op(u):
-            s = estudo.parar_cronometro(u, nota)
+            s = estudo.parar_cronometro(u, nota, posicao=parei_em)
             if not s:
                 return {"aviso": "nenhum cronômetro ligado, ou menos de 1 minuto"}
+            s.registro.refresh_from_db()
             return {"registrado": {"item": s.registro.item.titulo, "minutos": s.minutos},
-                    **_resumo_progresso(u)}
+                    **_progresso_do_item(s.registro), **_resumo_progresso(u)}
 
         return _com_usuario(ctx, op)
 

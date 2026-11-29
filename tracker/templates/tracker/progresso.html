@@ -27,6 +27,58 @@
 </div>
 {% endwith %}
 
+<h2>Constância</h2>
+{% with c=calendario %}
+<div class="calendario">
+  <p class="meta">Últimos 12 meses · {{ c.dias_com_estudo }} dia{{ c.dias_com_estudo|pluralize }} com estudo · {{ c.total_minutos|horas }}</p>
+  <div class="rolagem" data-rolar-fim>
+    <svg width="{{ c.largura }}" height="{{ c.altura }}" role="img" aria-label="Calendário de estudo dos últimos 12 meses: {{ c.dias_com_estudo }} dias com estudo, {{ c.total_minutos|horas }} no total">
+      {% for x, nome in c.rotulos_meses %}<text x="{{ x }}" y="10">{{ nome }}</text>{% endfor %}
+      <text x="0" y="{{ c.TOPO|add:9 }}">seg</text>
+      <text x="0" y="{{ c.TOPO|add:37 }}">qua</text>
+      <text x="0" y="{{ c.TOPO|add:65 }}">sex</text>
+      {% for x, y, d in c.celulas %}<rect x="{{ x }}" y="{{ y }}" width="11" height="11" class="n{{ d.nivel }}"><title>{{ d.data|date:"D, d/m/Y" }}: {% if d.minutos %}{{ d.minutos|horas }}{% else %}sem estudo{% endif %}</title></rect>{% endfor %}
+    </svg>
+  </div>
+  <div class="legenda" aria-hidden="true">menos <i class="n0" style="background:var(--c0)"></i><i style="background:var(--c1)"></i><i style="background:var(--c2)"></i><i style="background:var(--c3)"></i><i style="background:var(--c4)"></i> mais <span style="margin-left:.4rem">(0 · até 30 min · até 1 h · até 2 h · mais)</span></div>
+</div>
+{% endwith %}
+
+<h2 id="ano">{{ ano.ano }} em números</h2>
+{% if ano.anos|length > 1 %}<nav class="abas" aria-label="Escolher o ano">{% for a in ano.anos %}<a href="?ano={{ a }}#ano"{% if a == ano.ano %} class="ativa" aria-current="page"{% endif %}>{{ a }}</a>{% endfor %}</nav>{% endif %}
+{% for m in metas_ano %}
+<div class="cartao" style="padding:.8rem 1rem">
+  <div class="linha" style="margin-top:0"><strong>Meta: {{ m.meta.quantidade }} {{ m.rotulo }}</strong>
+    <span class="meta">{{ m.feitos }} concluído{{ m.feitos|pluralize }}{% if m.feitos >= m.meta.quantidade %} · <span class="pilula status-concluido">✓ cumprida</span>{% endif %}</span>
+    <form method="post" action="{% url 'remover_meta_anual' m.meta.id %}" style="margin-left:auto">{% csrf_token %}<button class="link" title="Remover a meta" style="color:var(--suave)">remover</button></form></div>
+  <div class="barra" style="margin-top:.5rem"><span style="width:{{ m.percentual }}%"></span></div>
+</div>
+{% endfor %}
+<details{% if not metas_ano and eh_ano_atual %} open{% endif %} style="margin:.4rem 0 .8rem">
+  <summary class="meta" style="cursor:pointer">{% if metas_ano %}outra meta para {{ ano.ano }}{% else %}definir uma meta para {{ ano.ano }}{% endif %}</summary>
+  <form class="inline" method="post" action="{% url 'meta_anual' %}" style="margin-top:.5rem">
+    {% csrf_token %}<input type="hidden" name="ano" value="{{ ano.ano }}">
+    <label class="meta" for="id_quantidade" style="margin:0">Concluir</label>
+    <input type="number" name="quantidade" id="id_quantidade" min="1" max="1000" value="12" style="flex:0 1 5.5rem" required>
+    <select name="tipo" aria-label="Tipo">{% for v, n in meta_anual_form.fields.tipo.choices %}<option value="{{ v }}"{% if v == "livro" %} selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+    <button class="secundario" type="submit">Salvar meta</button>
+  </form>
+</details>
+<div class="numeros">
+  <div><strong>{{ ano.minutos|horas }}</strong><span>de estudo</span></div>
+  <div><strong>{{ ano.dias_com_estudo }}</strong><span>dia{{ ano.dias_com_estudo|pluralize }} com estudo</span></div>
+  <div><strong>{{ ano.maior_sequencia }}</strong><span>dia{{ ano.maior_sequencia|pluralize }} seguido{{ ano.maior_sequencia|pluralize }} (recorde)</span></div>
+  <div><strong>{{ ano.concluidos|length }}</strong><span>concluído{{ ano.concluidos|length|pluralize }}</span></div>
+</div>
+{% if ano.concluidos %}
+<details><summary class="meta" style="cursor:pointer">{% for tipo, n in ano.por_tipo %}{{ n }} {{ tipo|lower }}{% if not forloop.last %} · {% endif %}{% endfor %} — ver a lista</summary>
+  <table class="ranking"><tbody>
+  {% for r in ano.concluidos %}<tr><td><a href="{% url 'editar_registro' r.id %}">{{ r.item.titulo }}</a> <span class="meta">· {{ r.item.get_tipo_display }}</span></td><td class="tempo meta">{{ r.concluido_em|date:"d/m" }}</td></tr>{% endfor %}
+  </tbody></table>
+</details>
+{% endif %}
+{% if ano.topicos %}<p class="meta">Tópicos com mais tempo: {% for nome, t in ano.topicos %}<strong>{{ nome }}</strong> ({{ t|horas }}){% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+
 <h2>Minutos por semana</h2>
 <p class="meta">Últimas 12 semanas · {{ p.total_minutos|horas }} no total desde o início · ✓ = meta cumprida</p>
 <div class="meta" style="font-size:.75rem">máx. {{ maior_minutos|horas }}</div>
@@ -72,4 +124,12 @@
 {% for s in recentes %}<tr><td>{{ s.data|date:"d/m" }}</td><td class="tempo">{{ s.minutos|horas }}</td><td><a href="{% url 'editar_registro' s.registro_id %}">{{ s.registro.item.titulo|truncatechars:40 }}</a>{% if s.nota %}<div class="meta">{{ s.nota }}</div>{% endif %}</td></tr>{% endfor %}
 </tbody></table>
 {% endif %}
+<script>
+// Calendário no celular: começa mostrando os meses mais recentes.
+document.querySelectorAll("[data-rolar-fim]").forEach(el => { el.scrollLeft = el.scrollWidth; });
+</script>
+<script>
+// Calendário no celular: começa mostrando os meses mais recentes.
+document.querySelectorAll("[data-rolar-fim]").forEach(el => { el.scrollLeft = el.scrollWidth; });
+</script>
 {% endblock %}

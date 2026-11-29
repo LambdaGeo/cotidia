@@ -11,6 +11,7 @@ que ele existe.
 import hashlib
 import secrets
 from dataclasses import dataclass
+from datetime import date
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
@@ -232,11 +233,21 @@ def adicionar(
     registro, criado = Registro.objects.get_or_create(
         usuario=usuario,
         item=item,
-        defaults={"status": status, "visibilidade": visibilidade},
+        defaults={"status": status, "visibilidade": visibilidade, **_datas_iniciais(status)},
     )
     if criado and topicos:
         definir_topicos(registro, topicos)
     return registro, criado
+
+
+def _datas_iniciais(status: str) -> dict:
+    hoje = timezone.localdate()
+    datas = {}
+    if status != Status.QUERO_ESTUDAR:
+        datas["iniciado_em"] = hoje
+    if status == Status.CONCLUIDO:
+        datas["concluido_em"] = hoje
+    return datas
 
 
 def registrar_item(usuario, item_id: int, *, status: str = Status.QUERO_ESTUDAR,
@@ -249,7 +260,8 @@ def registrar_item(usuario, item_id: int, *, status: str = Status.QUERO_ESTUDAR,
     if visibilidade is None:
         visibilidade = perfil_de(usuario).visibilidade_padrao
     return Registro.objects.get_or_create(
-        usuario=usuario, item=item, defaults={"status": status, "visibilidade": visibilidade}
+        usuario=usuario, item=item,
+        defaults={"status": status, "visibilidade": visibilidade, **_datas_iniciais(status)},
     )
 
 
@@ -310,6 +322,36 @@ def meus_registros(
     return qs.prefetch_related("topicos", "item__autorias__autor")
 
 
+_MANTER = object()  # "não mexer neste campo" (None significa apagar)
+
+
+def aplicar_datas(r: Registro, status_anterior: str, hoje: date | None = None) -> None:
+    """Datas automáticas (ADR 0024): início ao sair de "Quero estudar", conclusão ao
+    concluir (e a posição vai ao total); reabrir um concluído apaga a conclusão."""
+    hoje = hoje or timezone.localdate()
+    if r.status != Status.QUERO_ESTUDAR and r.iniciado_em is None:
+        r.iniciado_em = hoje
+    if r.status == Status.CONCLUIDO and status_anterior != Status.CONCLUIDO:
+        r.concluido_em = r.concluido_em or hoje
+        if r.total:
+            r.posicao = r.total
+    elif r.status != Status.CONCLUIDO:
+        r.concluido_em = None
+
+
+def _validar_progresso(r: Registro) -> None:
+    hoje = timezone.localdate()
+    if r.total is not None and r.total < 1:
+        raise Invalido("o total deve ser pelo menos 1")
+    if r.posicao is not None and r.total is not None and r.posicao > r.total:
+        raise Invalido(f"onde parei ({r.posicao}) passa do total ({r.total})")
+    for campo in ("iniciado_em", "concluido_em"):
+        if getattr(r, campo) and getattr(r, campo) > hoje:
+            raise Invalido("as datas não podem ser no futuro")
+    if r.iniciado_em and r.concluido_em and r.concluido_em < r.iniciado_em:
+        raise Invalido("a conclusão não pode ser antes do início")
+
+
 @transaction.atomic
 def atualizar_registro(
     usuario,
@@ -321,9 +363,14 @@ def atualizar_registro(
     visibilidade: str | None = None,
     topicos: list[str] | None = None,
     limpar_avaliacao: bool = False,
+    posicao=_MANTER,
+    total=_MANTER,
+    iniciado_em=_MANTER,
+    concluido_em=_MANTER,
 ) -> Registro:
     r = meu_registro(usuario, registro_id)
     _validar_avaliacao(avaliacao)
+    anterior = r.status
     if status is not None:
         r.status = status
     if avaliacao is not None or limpar_avaliacao:
@@ -332,6 +379,12 @@ def atualizar_registro(
         r.notas = notas
     if visibilidade is not None:
         r.visibilidade = visibilidade
+    for campo, valor in (("posicao", posicao), ("total", total),
+                         ("iniciado_em", iniciado_em), ("concluido_em", concluido_em)):
+        if valor is not _MANTER:
+            setattr(r, campo, valor)
+    aplicar_datas(r, anterior)
+    _validar_progresso(r)
     r.save()
     if topicos is not None:
         definir_topicos(r, topicos)

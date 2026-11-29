@@ -1,0 +1,174 @@
+"""Progresso dentro do item, datas, meta anual e calendário (ADR 0024)."""
+
+from datetime import date, timedelta
+
+import pytest
+from django.urls import reverse
+from django.utils import timezone
+
+from tracker import estudo, portabilidade, servicos
+from tracker.models import Registro, Sessao
+
+HOJE = timezone.localdate()
+
+
+def _livro(u, titulo="Map Algebra", **kw):
+    r, _ = servicos.adicionar(u, "", titulo=titulo, tipo="livro", **kw)
+    return r
+
+
+def test_unidade_conforme_o_tipo(criar_usuario):
+    u = criar_usuario("ana")
+    assert _livro(u).unidade == "páginas"
+    r, _ = servicos.adicionar(u, "", titulo="Curso", tipo="curso")
+    assert r.unidade == "aulas"
+    r, _ = servicos.adicionar(u, "", titulo="Repo", tipo="repositorio")
+    assert r.unidade == "partes"
+
+
+def test_datas_automaticas_pelo_status(criar_usuario):
+    u = criar_usuario("ana")
+    r = _livro(u)
+    assert r.iniciado_em is None and r.concluido_em is None
+    r = servicos.atualizar_registro(u, r.id, status="estudando", total=300, posicao=120)
+    assert r.iniciado_em == HOJE and r.percentual == 40
+    r = servicos.atualizar_registro(u, r.id, status="concluido")
+    assert r.concluido_em == HOJE and r.posicao == 300  # concluir leva ao fim
+    r = servicos.atualizar_registro(u, r.id, status="estudando")
+    assert r.concluido_em is None  # reabrir apaga a conclusão
+    criado_concluido, _ = servicos.adicionar(u, "", titulo="Lido", status="concluido")
+    assert criado_concluido.iniciado_em == criado_concluido.concluido_em == HOJE
+
+
+@pytest.mark.parametrize("campos,erro", [
+    ({"total": 100, "posicao": 150}, "passa do total"),
+    ({"total": 0}, "pelo menos 1"),
+    ({"iniciado_em": HOJE + timedelta(days=1)}, "futuro"),
+    ({"status": "concluido", "iniciado_em": HOJE, "concluido_em": HOJE - timedelta(days=3)},
+     "antes do início"),
+])
+def test_validacoes(criar_usuario, campos, erro):
+    u = criar_usuario("ana")
+    r = _livro(u)
+    with pytest.raises(servicos.Invalido, match=erro):
+        servicos.atualizar_registro(u, r.id, **campos)
+
+
+def test_sessao_com_onde_parei_avanca_o_item(criar_usuario):
+    u = criar_usuario("ana")
+    r = _livro(u)
+    servicos.atualizar_registro(u, r.id, total=300)
+    ontem = HOJE - timedelta(days=1)
+    estudo.registrar_sessao(u, r.id, 45, ontem, "cap. 1", posicao=30)
+    r.refresh_from_db()
+    assert (r.status, r.posicao, r.iniciado_em) == ("estudando", 30, ontem)
+    assert Sessao.objects.get().posicao == 30
+    with pytest.raises(servicos.Invalido, match="entre 0 e 300"):
+        estudo.registrar_sessao(u, r.id, 10, posicao=400)
+
+
+def test_cronometro_grava_onde_parei(criar_usuario):
+    u = criar_usuario("ana")
+    r = _livro(u)
+    inicio = timezone.now() - timedelta(minutes=50)
+    estudo.iniciar_cronometro(u, r.id, agora=inicio)
+    s = estudo.parar_cronometro(u, "li", posicao=80)
+    r.refresh_from_db()
+    assert s.minutos == 50 and r.posicao == 80 and r.status == "estudando"
+
+
+def test_previsao_de_termino(criar_usuario):
+    u = criar_usuario("ana")
+    r = _livro(u)
+    servicos.atualizar_registro(u, r.id, status="estudando", total=300, posicao=100,
+                                iniciado_em=HOJE - timedelta(days=10))
+    r.refresh_from_db()
+    p = estudo.previsao(r, minutos_estudados=200, hoje=HOJE)
+    assert (p.restante, p.minutos, p.dias) == (200, 400, 20)  # 2 min/página; 10 páginas/dia
+    assert p.termino == HOJE + timedelta(days=20)
+    r.iniciado_em = HOJE  # começou hoje: ritmo diário ainda não diz nada
+    assert estudo.previsao(r, 200, HOJE).dias is None
+    r.total = None
+    assert estudo.previsao(r, 200, HOJE) is None
+
+
+def test_pagina_do_registro_mostra_progresso_e_previsao(client, logado):
+    u = logado("ana")
+    r = _livro(u)
+    url = reverse("editar_registro", args=[r.id])
+    resposta = client.post(url, {"status": "estudando", "visibilidade": "privado", "notas": "",
+                                 "posicao": "120", "total": "300",
+                                 "iniciado_em": (HOJE - timedelta(days=6)).isoformat()})
+    assert resposta.status_code == 302
+    estudo.registrar_sessao(u, r.id, 240, HOJE - timedelta(days=1))
+    html = client.get(url).content.decode()
+    assert "<strong>120</strong> de 300 páginas · 40%" in html
+    assert "Faltam 180 páginas · ~6h00 de estudo · no seu ritmo, termina em ~9 dias" in html
+    erro = client.post(url, {"status": "estudando", "visibilidade": "privado", "notas": "",
+                             "posicao": "500", "total": "300"})
+    assert "passa do total" in erro.content.decode()
+    assert "120 de 300 páginas" in client.get(reverse("meus_itens")).content.decode()
+
+
+def test_calendario(criar_usuario):
+    u = criar_usuario("ana")
+    r = _livro(u)
+    hoje = date(2026, 11, 29)
+    for dias_atras, minutos in ((0, 20), (1, 50), (2, 90), (3, 200), (40, 15)):
+        Sessao.objects.create(usuario=u, registro=r, data=hoje - timedelta(days=dias_atras),
+                              minutos=minutos)
+    c = estudo.calendario(u, hoje)
+    niveis = {d.data: d.nivel for _, _, d in c.celulas if d.minutos}
+    assert niveis == {hoje: 1, hoje - timedelta(days=1): 2, hoje - timedelta(days=2): 3,
+                      hoje - timedelta(days=3): 4, hoje - timedelta(days=40): 1}
+    assert c.dias_com_estudo == 5 and c.total_minutos == 375
+    assert len(c.semanas) in (53, 54) and [n for _, n in c.meses][-1] == "nov"
+    assert sum(1 for _ in c.celulas) == 365
+
+
+def test_ano_em_numeros_e_meta_anual(criar_usuario):
+    u = criar_usuario("ana")
+    ano = HOJE.year
+    for titulo, tipo in (("A", "livro"), ("B", "livro"), ("C", "curso")):
+        r, _ = servicos.adicionar(u, "", titulo=titulo, tipo=tipo, topicos=["gis"])
+        servicos.atualizar_registro(u, r.id, status="concluido")
+    estudo.registrar_sessao(u, r.id, 60, HOJE)
+    if HOJE.day > 1 or HOJE.month > 1:
+        estudo.registrar_sessao(u, r.id, 30, HOJE - timedelta(days=1))
+    estudo.definir_meta_anual(u, ano, 12, "livro")
+    estudo.definir_meta_anual(u, ano, 20)
+    estudo.definir_meta_anual(u, ano, 10, "livro")  # atualiza, não duplica
+    metas = {m.meta.tipo: (m.feitos, m.meta.quantidade, m.rotulo)
+             for m in estudo.metas_do_ano(u, ano)}
+    assert metas == {"livro": (2, 10, "livros"), "": (3, 20, "itens")}
+    n = estudo.ano_em_numeros(u, ano)
+    assert len(n.concluidos) == 3 and dict(n.por_tipo) == {"Livro": 2, "Curso": 1}
+    assert n.topicos[0][0] == "gis" and n.maior_sequencia >= 1 and ano in n.anos
+
+
+def test_paginas_de_meta_anual(client, logado, criar_usuario):
+    u = logado("ana")
+    client.post(reverse("meta_anual"), {"ano": HOJE.year, "quantidade": 12, "tipo": "livro"})
+    html = client.get(reverse("progresso")).content.decode()
+    assert "Meta: 12 livros" in html and "em números" in html and "<svg" in html
+    meta = u.metas_anuais.get()
+    outra = criar_usuario("bia")
+    client.force_login(outra)
+    assert client.post(reverse("remover_meta_anual", args=[meta.id])).status_code == 404
+    client.force_login(u)
+    client.post(reverse("remover_meta_anual", args=[meta.id]))
+    assert not u.metas_anuais.exists()
+
+
+def test_json_leva_progresso_e_datas(criar_usuario):
+    u = criar_usuario("ana")
+    r = _livro(u)
+    servicos.atualizar_registro(u, r.id, status="estudando", total=300, posicao=120)
+    estudo.registrar_sessao(u, r.id, 30, posicao=120)
+    dados = portabilidade.exportar(u)
+    bia = criar_usuario("bia")
+    portabilidade.importar(bia, dados)
+    copia = Registro.objects.get(usuario=bia)
+    assert (copia.posicao, copia.total, copia.iniciado_em) == (120, 300, HOJE)
+    assert Sessao.objects.get(usuario=bia).posicao == 120
+

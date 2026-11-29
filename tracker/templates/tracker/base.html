@@ -198,6 +198,24 @@
       details.painel-filtros > summary .ativo { color: var(--acento); font-weight: 600; }
     }
     .linha-ferramentas { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+    .barra.fina { height: .35rem; margin: .45rem 0 .1rem; }
+    .progresso-item { display: flex; align-items: center; gap: .6rem; margin-top: .55rem; }
+    .progresso-item .barra { flex: 1; margin: 0; }
+    .progresso-item .meta { white-space: nowrap; font-size: .85rem; }
+    /* Calendário de constância: um tom de azul, do claro ao escuro (ADR 0024) */
+    .calendario { --c0: #ebedf0; --c1: #c6dbf3; --c2: #8fb8e6; --c3: #4a8ad0; --c4: #1f5fa8; }
+    .calendario .rolagem { overflow-x: auto; padding-bottom: .3rem; }
+    .calendario svg { display: block; }
+    .calendario rect { rx: 2px; }
+    .calendario .n0 { fill: var(--c0); } .calendario .n1 { fill: var(--c1); } .calendario .n2 { fill: var(--c2); }
+    .calendario .n3 { fill: var(--c3); } .calendario .n4 { fill: var(--c4); }
+    .calendario text { fill: var(--suave); font-size: 10px; }
+    .calendario .legenda { display: flex; align-items: center; gap: 3px; justify-content: flex-end; font-size: .78rem; color: var(--suave); margin-top: .3rem; }
+    .calendario .legenda i { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+    .numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .6rem; margin: .5rem 0 1rem; }
+    .numeros div { background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: .7rem .8rem; }
+    .numeros strong { display: block; font-size: 1.45rem; line-height: 1.2; }
+    .numeros span { color: var(--suave); font-size: .85rem; }
     .pilula.publico { background: var(--acento-claro); border-color: transparent; color: var(--acento); }
     /* --- Modo escuro: segue o sistema --- */
     :root { color-scheme: light dark; }
@@ -226,6 +244,7 @@
       .grafico .col span.atual { background: #3d6ea6; }
       .estrelas { color: #e0b44c; }
       details.menu-conta .painel { box-shadow: 0 8px 24px rgb(0 0 0 / .5); }
+      .calendario { --c0: #222a33; --c1: #1d3a5c; --c2: #2c5c92; --c3: #4a8ad0; --c4: #8fc0f5; }
     }
   </style>
 </head>
@@ -280,6 +299,7 @@
     <form method="post" action="{% url 'parar_cronometro' %}" class="inline">
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ request.path }}">
+      <input type="number" name="posicao" min="0" placeholder="parei em" aria-label="Onde parei ({{ cronometro.registro.unidade }})" title="Onde parei ({{ cronometro.registro.unidade }})" style="flex:0 1 6.5rem">
       <input type="text" name="nota" placeholder="o que estudou (opcional)" aria-label="Nota da sessão">
       <button type="submit">Parar</button>
     </form>

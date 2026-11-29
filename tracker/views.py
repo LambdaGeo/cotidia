@@ -22,6 +22,7 @@ from .forms import (
     ContaForm,
     EntradaForm,
     ItemForm,
+    MetaAnualForm,
     MetaForm,
     RegistroForm,
     SessaoForm,
@@ -188,24 +189,35 @@ def _meu_registro_ou_404(request, registro_id):
         raise Http404 from None
 
 
+def _salvar_registro(request, registro, d) -> None:
+    servicos.atualizar_registro(
+        request.user,
+        registro.id,
+        status=d["status"],
+        avaliacao=d["avaliacao"],
+        limpar_avaliacao=d["avaliacao"] is None,
+        notas=d["notas"],
+        visibilidade=d["visibilidade"],
+        topicos=servicos.topicos_de_texto(d["topicos_texto"]),
+        posicao=d["posicao"], total=d["total"],
+        iniciado_em=d["iniciado_em"], concluido_em=d["concluido_em"],
+    )
+
+
 @login_required
 def editar_registro(request, registro_id):
     registro = _meu_registro_ou_404(request, registro_id)
     form = RegistroForm(request.POST or None, instance=registro)
+    tempo_total = estudo.minutos_por_registro(request.user).get(registro.id, 0)
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
-        servicos.atualizar_registro(
-            request.user,
-            registro.id,
-            status=d["status"],
-            avaliacao=d["avaliacao"],
-            limpar_avaliacao=d["avaliacao"] is None,
-            notas=d["notas"],
-            visibilidade=d["visibilidade"],
-            topicos=servicos.topicos_de_texto(d["topicos_texto"]),
-        )
-        messages.success(request, "Registro salvo.")
-        return redirect("meus_itens")
+        try:
+            _salvar_registro(request, registro, d)
+        except servicos.Invalido as e:
+            form.add_error(None, str(e))
+        else:
+            messages.success(request, "Registro salvo.")
+            return redirect("meus_itens")
     return render(
         request,
         "tracker/editar_registro.html",
@@ -218,7 +230,8 @@ def editar_registro(request, registro_id):
             ),
             "sessao_form": SessaoForm(),
             "sessoes": estudo.sessoes_do_registro(request.user, registro.id),
-            "tempo_total": estudo.minutos_por_registro(request.user).get(registro.id, 0),
+            "tempo_total": tempo_total,
+            "previsao": estudo.previsao(registro, tempo_total),
         },
     )
 
@@ -580,7 +593,8 @@ def lancar_sessao(request, registro_id):
     if form.is_valid():
         d = form.cleaned_data
         try:
-            estudo.registrar_sessao(request.user, registro_id, d["minutos"], d["data"], d["nota"])
+            estudo.registrar_sessao(request.user, registro_id, d["minutos"], d["data"], d["nota"],
+                                    posicao=d["posicao"])
             messages.success(request, f"{estudo.horas(d['minutos'])} registrados.")
         except servicos.NaoEncontrado:
             raise Http404 from None
@@ -608,7 +622,12 @@ def iniciar_cronometro(request, registro_id):
 @login_required
 @require_POST
 def parar_cronometro(request):
-    s = estudo.parar_cronometro(request.user, request.POST.get("nota", ""))
+    try:
+        posicao = int(request.POST["posicao"]) if request.POST.get("posicao") else None
+        s = estudo.parar_cronometro(request.user, request.POST.get("nota", ""), posicao=posicao)
+    except (ValueError, servicos.Invalido) as e:
+        messages.error(request, f"Não foi possível parar: {e}")
+        return _voltar(request, reverse("progresso"))
     if s:
         messages.success(
             request, f"Sessão de {estudo.horas(s.minutos)} em “{s.registro.item.titulo}”."
@@ -632,9 +651,20 @@ def progresso(request):
             form.add_error("valor", str(e))
     p = estudo.painel(request.user)
     maior = max([s.minutos for s in p.semanas] + [1])
+    hoje = timezone.localdate()
+    try:
+        ano = int(request.GET.get("ano", hoje.year))
+    except ValueError:
+        ano = hoje.year
+    ano = min(max(ano, 2000), hoje.year)
     return render(request, "tracker/progresso.html", {
         "p": p,
         "form": form,
+        "calendario": estudo.calendario(request.user, hoje),
+        "ano": estudo.ano_em_numeros(request.user, ano),
+        "metas_ano": estudo.metas_do_ano(request.user, ano),
+        "meta_anual_form": MetaAnualForm(initial={"ano": ano, "quantidade": 12}),
+        "eh_ano_atual": ano == hoje.year,
         "barras": [(s, round(100 * s.minutos / maior)) for s in p.semanas],
         "maior_minutos": maior,
         "maior_item": max([t for _, _, t in p.por_item] + [1]),
@@ -642,6 +672,29 @@ def progresso(request):
         "recentes": request.user.sessoes.select_related("registro__item")[:15],
     })
 
+
+
+@login_required
+@require_POST
+def meta_anual(request):
+    form = MetaAnualForm(request.POST)
+    if form.is_valid():
+        d = form.cleaned_data
+        try:
+            estudo.definir_meta_anual(request.user, d["ano"], d["quantidade"], d["tipo"])
+            messages.success(request, "Meta do ano salva.")
+        except servicos.Invalido as e:
+            messages.error(request, str(e))
+        return redirect(f"{reverse('progresso')}?ano={d['ano']}#ano")
+    messages.error(request, "Informe o ano e uma quantidade entre 1 e 1000.")
+    return redirect("progresso")
+
+
+@login_required
+@require_POST
+def remover_meta_anual(request, meta_id):
+    _404(estudo.remover_meta_anual, request.user, meta_id)
+    return redirect(f"{reverse('progresso')}#ano")
 
 
 # --- Kanban: mover cartões ----------------------------------------------------

@@ -113,10 +113,12 @@ def exportar(usuario, colecao_ids: list[int] | None = None) -> dict:
             "item": ref[r.item_id], "status": r.status, "avaliacao": r.avaliacao,
             "notas": r.notas, "visibilidade": r.visibilidade,
             "topicos": sorted(t.nome for t in r.topicos.all()),
+            "posicao": r.posicao, "total": r.total,
+            "iniciado_em": _iso(r.iniciado_em), "concluido_em": _iso(r.concluido_em),
             "criado_em": _iso(r.criado_em), "atualizado_em": _iso(r.atualizado_em),
         } for r in registros],
         "sessoes": [{"item": ref[s.registro.item_id], "data": s.data.isoformat(),
-                     "minutos": s.minutos, "nota": s.nota}
+                     "minutos": s.minutos, "nota": s.nota, "posicao": s.posicao}
                     for s in Sessao.objects.filter(usuario=usuario, registro__in=registros)
                     .select_related("registro").order_by("data", "id")],
         "colecoes": colecoes,
@@ -180,6 +182,15 @@ def _momento(valor, onde: str) -> dt.datetime | None:
     if timezone.is_naive(m):
         m = timezone.make_aware(m, dt.UTC)
     return min(m, timezone.now())
+
+
+def _data(valor, onde: str) -> dt.date | None:
+    if not valor:
+        return None
+    try:
+        return min(dt.date.fromisoformat(str(valor)[:10]), timezone.localdate())
+    except ValueError:
+        raise ArquivoInvalido(f"{onde}: data inválida ({valor!r})") from None
 
 
 def ler(conteudo: bytes | str) -> dict:
@@ -300,6 +311,10 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
                 avaliacao=_inteiro(d, "avaliacao", 0, 5, onde),
                 notas=_texto(d, "notas", 100_000, onde),
                 visibilidade=_visibilidade(d, manter_visibilidade, onde),
+                posicao=_inteiro(d, "posicao", 0, 1_000_000, onde),
+                total=_inteiro(d, "total", 1, 1_000_000, onde),
+                iniciado_em=_data(d.get("iniciado_em"), onde),
+                concluido_em=_data(d.get("concluido_em"), onde),
             )
             definir_topicos(r, [t[:80] for t in _lista(d, "topicos", onde)[:50]
                                 if isinstance(t, str)])
@@ -332,7 +347,8 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
             raise ArquivoInvalido(f"{onde}: 'minutos' é obrigatório")
         nota = _texto(d, "nota", 500, onde)
         _, criada = Sessao.objects.get_or_create(
-            usuario=usuario, registro=r, data=data, minutos=minutos, nota=nota)
+            usuario=usuario, registro=r, data=data, minutos=minutos, nota=nota,
+            defaults={"posicao": _inteiro(d, "posicao", 0, 1_000_000, onde)})
         resumo.sessoes_novas += criada
 
     for n, d in enumerate(_lista(dados, "colecoes", "arquivo"), 1):

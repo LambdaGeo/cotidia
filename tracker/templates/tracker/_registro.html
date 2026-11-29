@@ -15,5 +15,11 @@
       <a href="{% url 'editar_registro' r.id %}" style="margin-left:auto">editar</a>
     {% endif %}
   </div>
+  {% if editavel and r.total %}
+  <div class="progresso-item" title="{{ r.percentual }}%">
+    <div class="barra fina"><span style="width:{{ r.percentual }}%"></span></div>
+    <span class="meta">{{ r.posicao|default:0 }} de {{ r.total }} {{ r.unidade }}</span>
+  </div>
+  {% endif %}
   {% if r.notas %}{% if completas %}<div class="notas md">{{ r.notas|markdown }}</div>{% else %}<p class="notas">{{ r.notas|resumo:280 }}</p>{% endif %}{% endif %}
 </article>

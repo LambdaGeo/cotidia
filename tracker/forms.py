@@ -106,12 +106,22 @@ class RegistroForm(forms.ModelForm):
 
     class Meta:
         model = Registro
-        fields = ["status", "avaliacao", "visibilidade", "notas"]
-        widgets = {"notas": forms.Textarea(attrs={"rows": 8})}
+        fields = ["status", "avaliacao", "visibilidade", "notas", "posicao", "total",
+                  "iniciado_em", "concluido_em"]
+        widgets = {
+            "notas": forms.Textarea(attrs={"rows": 8}),
+            "posicao": forms.NumberInput(attrs={"min": 0, "placeholder": "ex.: 120"}),
+            "total": forms.NumberInput(attrs={"min": 1, "placeholder": "ex.: 300"}),
+            "iniciado_em": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "concluido_em": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if self.instance.pk:
+            unidade = self.instance.unidade
+            self.fields["posicao"].label = f"Onde parei ({unidade})"
+            self.fields["total"].label = f"Total de {unidade}"
             self.fields["topicos_texto"].initial = ", ".join(
                 t.nome for t in self.instance.topicos.all()
             )
@@ -162,6 +172,14 @@ class SessaoForm(forms.Form):
         max_length=500,
         widget=forms.TextInput(attrs={"placeholder": "o que estudou (opcional)"}),
     )
+    posicao = forms.IntegerField(required=False, min_value=0)
+
+
+class MetaAnualForm(forms.Form):
+    ano = forms.IntegerField(min_value=2000, max_value=2100)
+    quantidade = forms.IntegerField(min_value=1, max_value=1000)
+    tipo = forms.ChoiceField(choices=[("", "itens de qualquer tipo")] + list(TipoItem.choices),
+                             required=False)
 
 
 class MetaForm(forms.ModelForm):

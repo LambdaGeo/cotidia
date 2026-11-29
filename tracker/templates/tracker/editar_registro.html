@@ -19,17 +19,25 @@
       </form>
     {% else %}<span class="meta" style="margin-left:auto">cronômetro rodando ↑</span>{% endif %}
   </div>
+  {% if registro.total %}
+  <div class="progresso-item" style="margin-top:.75rem">
+    <div class="barra"><span style="width:{{ registro.percentual }}%"></span></div>
+    <span><strong>{{ registro.posicao|default:0 }}</strong> de {{ registro.total }} {{ registro.unidade }} · {{ registro.percentual }}%</span>
+  </div>
+  {% if previsao %}<p class="meta" style="margin:.35rem 0 0">Faltam {{ previsao.restante }} {{ registro.unidade }}{% if previsao.minutos %} · ~{{ previsao.minutos|horas }} de estudo{% endif %}{% if previsao.dias %} · no seu ritmo, termina em ~{{ previsao.dias }} dia{{ previsao.dias|pluralize }} ({{ previsao.termino|date:"d/m" }}){% endif %}</p>{% endif %}
+  {% else %}<p class="meta" style="margin:.5rem 0 0">Informe o total de {{ registro.unidade }} abaixo para acompanhar quanto falta.</p>{% endif %}
   <form class="inline" method="post" action="{% url 'lancar_sessao' registro.id %}" style="margin-top:.75rem">
     {% csrf_token %}
     <input type="number" name="minutos" min="1" max="720" placeholder="minutos" aria-label="Minutos" style="flex:0 1 7rem" required>
     <input type="date" name="data" aria-label="Data" style="flex:0 1 10rem">
+    <input type="number" name="posicao" min="0"{% if registro.total %} max="{{ registro.total }}"{% endif %} placeholder="parei em ({{ registro.unidade }})" aria-label="Onde parei ({{ registro.unidade }})" style="flex:0 1 11rem">
     <input type="text" name="nota" placeholder="o que estudou (opcional)" aria-label="Nota">
     <button class="secundario" type="submit">Lançar</button>
   </form>
   {% if sessoes %}
   <table style="margin-top:.75rem">
     {% for s in sessoes %}
-    <tr><td>{{ s.data|date:"d/m" }}</td><td class="tempo">{{ s.minutos|horas }}</td><td class="meta">{{ s.nota }}</td>
+    <tr><td>{{ s.data|date:"d/m" }}</td><td class="tempo">{{ s.minutos|horas }}</td><td class="meta">{% if s.posicao is not None %}até {{ s.posicao }}{% if s.nota %} · {% endif %}{% endif %}{{ s.nota }}</td>
       <td><form method="post" action="{% url 'remover_sessao' s.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="link" title="Apagar sessão" style="color:var(--erro)">×</button></form></td></tr>
     {% endfor %}
   </table>
@@ -43,6 +51,12 @@
     <p>{{ form.status.label_tag }}{{ form.status }}</p>
     <p>{{ form.avaliacao.label_tag }}{{ form.avaliacao }}</p>
     <p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}<span class="ajuda">Público aparece no seu perfil e no feed de quem te segue.</span></p>
+  </div>
+  <div class="grade">
+    <p>{{ form.posicao.label_tag }}{{ form.posicao }}{{ form.posicao.errors }}</p>
+    <p>{{ form.total.label_tag }}{{ form.total }}{{ form.total.errors }}</p>
+    <p>{{ form.iniciado_em.label_tag }}{{ form.iniciado_em }}<span class="ajuda">Preenchida ao começar.</span></p>
+    <p>{{ form.concluido_em.label_tag }}{{ form.concluido_em }}<span class="ajuda">Preenchida ao concluir.</span></p>
   </div>
   <p>{{ form.topicos_texto.label_tag }}{{ form.topicos_texto }}</p>
   <div class="campo-nota">{{ form.notas.label_tag }}{% include "tracker/_editor_markdown.html" with campo=form.notas %}{{ form.notas.errors }}</div>

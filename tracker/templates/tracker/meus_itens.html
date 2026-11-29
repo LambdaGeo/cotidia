@@ -72,7 +72,7 @@
 <table class="dados">
   <thead><tr>
     {% coluna "titulo" "Título" %}{% coluna "tipo" "Tipo" %}{% coluna "status" "Status" %}
-    {% coluna "avaliacao" "Nota" %}{% coluna "tempo" "Tempo" %}<th scope="col">Tópicos</th>{% coluna "atualizado" "Atualizado" %}
+    {% coluna "avaliacao" "Nota" %}{% coluna "tempo" "Tempo" %}<th scope="col">Progresso</th><th scope="col">Tópicos</th>{% coluna "atualizado" "Atualizado" %}
   </tr></thead>
   <tbody>
   {% for r in registros %}
@@ -82,11 +82,12 @@
       <td><span class="pilula status-{{ r.status }}">{{ r.get_status_display }}</span></td>
       <td class="tempo">{% if r.avaliacao is not None %}<span class="estrelas" title="{{ r.avaliacao }} de 5">{{ r.avaliacao }}★</span>{% else %}<span class="meta">–</span>{% endif %}</td>
       <td class="tempo">{% if r.tempo %}{{ r.tempo|horas }}{% else %}<span class="meta">–</span>{% endif %}</td>
+      <td class="tempo">{% if r.total %}<span title="{{ r.posicao|default:0 }} de {{ r.total }} {{ r.unidade }}">{{ r.percentual }}%</span>{% else %}<span class="meta">–</span>{% endif %}</td>
       <td class="topicos">{% for t in r.topicos.all %}<a class="pilula" href="{% com topico=t.nome %}">{{ t.nome }}</a> {% endfor %}</td>
       <td class="tempo meta">{{ r.atualizado_em|date:"d/m/y" }}</td>
     </tr>
   {% empty %}
-    <tr><td colspan="7" class="vazio">{% if total %}Nada com esses filtros.{% else %}Sua lista está vazia.{% endif %}</td></tr>
+    <tr><td colspan="8" class="vazio">{% if total %}Nada com esses filtros.{% else %}Sua lista está vazia.{% endif %}</td></tr>
   {% endfor %}
   </tbody>
 </table>
