@@ -149,6 +149,10 @@ class Item(models.Model):
     titulo = models.CharField("título", max_length=500)
     ano = models.PositiveSmallIntegerField(null=True, blank=True)
     doi = models.CharField("DOI", max_length=200, unique=True, null=True, blank=True)
+    isbn = models.CharField("ISBN", max_length=13, unique=True, null=True, blank=True,
+                            help_text="ISBN-13, sem hífens.")
+    # Sugestão para o total de quem registra o item (ADR 0025); cada registro tem o seu.
+    paginas_total = models.PositiveIntegerField("número de páginas", null=True, blank=True)
     url = models.URLField("URL", max_length=1000, blank=True)
     onde = models.ForeignKey(Veiculo, on_delete=models.SET_NULL, null=True, blank=True,
                              related_name="itens", verbose_name="onde")
@@ -216,6 +220,26 @@ UNIDADE_POR_TIPO = {
 }
 
 
+class Medida(models.TextChoices):
+    """Unidade escolhida pela pessoa; vazio usa a do tipo (ADR 0024/0025)."""
+
+    PADRAO = "", "conforme o tipo"
+    PERCENTUAL = "percentual", "porcentagem (e-book)"
+    POSICOES = "posicoes", "posições do Kindle"
+    PAGINAS = "paginas", "páginas"
+    CAPITULOS = "capitulos", "capítulos"
+    AULAS = "aulas", "aulas"
+    MINUTOS = "minutos", "minutos"
+    SECOES = "secoes", "seções"
+
+
+ROTULO_MEDIDA = {
+    Medida.PERCENTUAL: "%", Medida.POSICOES: "posições", Medida.PAGINAS: "páginas",
+    Medida.CAPITULOS: "capítulos", Medida.AULAS: "aulas", Medida.MINUTOS: "minutos",
+    Medida.SECOES: "seções",
+}
+
+
 class Registro(models.Model):
     usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="registros")
     item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="registros")
@@ -231,6 +255,8 @@ class Registro(models.Model):
     # Progresso dentro do item (ADR 0024): unidade conforme o tipo (páginas, aulas…).
     posicao = models.PositiveIntegerField("onde parei", null=True, blank=True)
     total = models.PositiveIntegerField(null=True, blank=True)
+    medida = models.CharField("medir em", max_length=12, choices=Medida.choices, blank=True,
+                              help_text="Para e-books, use porcentagem ou posições do Kindle.")
     iniciado_em = models.DateField("início", null=True, blank=True)
     concluido_em = models.DateField("conclusão", null=True, blank=True)
     criado_em = models.DateTimeField(auto_now_add=True)
@@ -255,7 +281,19 @@ class Registro(models.Model):
 
     @property
     def unidade(self) -> str:
+        if self.medida:
+            return ROTULO_MEDIDA[self.medida]
         return UNIDADE_POR_TIPO.get(self.item.tipo, "partes")
+
+    def quantidade(self, n) -> str:
+        """'212 páginas', '40%'."""
+        return f"{n}%" if self.medida == Medida.PERCENTUAL else f"{n} {self.unidade}"
+
+    @property
+    def progresso_texto(self) -> str:
+        if self.medida == Medida.PERCENTUAL:
+            return f"{self.posicao or 0}%"
+        return f"{self.posicao or 0} de {self.total} {self.unidade}"
 
     @property
     def percentual(self) -> int | None:

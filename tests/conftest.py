@@ -1,7 +1,7 @@
 import pytest
 from django.contrib.auth import get_user_model
 
-from tracker import crossref, oembed
+from tracker import crossref, isbn, oembed
 from tracker.models import TipoItem
 
 DOI_TOMLIN = "10.5555/tomlin.1990"
@@ -21,6 +21,13 @@ def crossref_falso(doi: str) -> crossref.Metadados | None:
     return None
 
 
+def isbn_falso(codigo: str):
+    if codigo == "9788575228050":
+        return isbn.Livro("Pense em Python", [("Allen B.", "Downey")], "Novatec", 2016, 312,
+                          "https://openlibrary.org/books/OL1M")
+    return None
+
+
 def youtube_falso(url: str):
     if "youtu" in url:
         return oembed.Video("Aula de RDF", "Canal LambdaGeo")
@@ -31,6 +38,7 @@ def youtube_falso(url: str):
 def sem_rede(monkeypatch):
     monkeypatch.setattr(crossref, "buscar_metadados", crossref_falso)
     monkeypatch.setattr(oembed, "buscar_video", youtube_falso)
+    monkeypatch.setattr(isbn, "buscar_isbn", isbn_falso)
 
 
 @pytest.fixture

@@ -10,7 +10,7 @@
       <article class="cartao kcard" {% if editavel %}draggable="true"{% endif %} data-acao="{% url 'mudar_status' r.id %}" data-campo="status">
         <a href="{% url 'editar_registro' r.id %}"><strong>{{ r.item.titulo|truncatechars:70 }}</strong></a>{% if recursos.social and r.publico %} <span class="pilula publico" title="Aparece no seu perfil">público</span>{% endif %}
         <div class="meta">{{ r.item.get_tipo_display }}{% if r.avaliacao is not None %} · <span class="estrelas">{{ r.avaliacao }}★</span>{% endif %}{% if tempos|de:r.id %} · ⏱ {{ tempos|de:r.id|horas }}{% endif %}</div>
-        {% if r.total %}<div class="barra fina" title="{{ r.posicao|default:0 }} de {{ r.total }} {{ r.unidade }}"><span style="width:{{ r.percentual }}%"></span></div>{% endif %}
+        {% if r.total %}<div class="barra fina" title="{{ r.progresso_texto }}"><span style="width:{{ r.percentual }}%"></span></div>{% endif %}
         {% if r.topicos.all %}<div class="linha">{% for t in r.topicos.all %}<span class="pilula">{{ t.nome }}</span>{% endfor %}</div>{% endif %}
         {% if editavel %}{% include "tracker/_mover.html" with campo="status" atual=r.status opcoes=opcoes_status url_nome="mudar_status" alvo=r.id %}{% endif %}
       </article>

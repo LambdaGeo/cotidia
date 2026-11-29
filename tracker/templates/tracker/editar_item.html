@@ -44,6 +44,8 @@
     <p data-mostrar="artigo">{{ form.numero.label_tag }}{{ form.numero }}</p>
     <p data-mostrar="artigo capitulo">{{ form.paginas.label_tag }}{{ form.paginas }}</p>
     <p data-mostrar="livro">{{ form.edicao.label_tag }}{{ form.edicao }}</p>
+    <p data-mostrar="livro capitulo">{{ form.isbn.label_tag }}{{ form.isbn }}{{ form.isbn.errors }}</p>
+    <p data-mostrar="livro capitulo">{{ form.paginas_total.label_tag }}{{ form.paginas_total }}<span class="ajuda">{{ form.paginas_total.help_text }}</span></p>
   </div>
   <p>{{ form.url.label_tag }}{{ form.url }}{{ form.url.errors }}</p>
   {% if item.doi %}<p class="meta">DOI {{ item.doi }} (não editável)</p>{% endif %}

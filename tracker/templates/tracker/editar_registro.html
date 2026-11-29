@@ -22,9 +22,9 @@
   {% if registro.total %}
   <div class="progresso-item" style="margin-top:.75rem">
     <div class="barra"><span style="width:{{ registro.percentual }}%"></span></div>
-    <span><strong>{{ registro.posicao|default:0 }}</strong> de {{ registro.total }} {{ registro.unidade }} · {{ registro.percentual }}%</span>
+    <span><strong>{{ registro.progresso_texto }}</strong>{% if registro.medida != "percentual" %} · {{ registro.percentual }}%{% endif %}</span>
   </div>
-  {% if previsao %}<p class="meta" style="margin:.35rem 0 0">Faltam {{ previsao.restante }} {{ registro.unidade }}{% if previsao.minutos %} · ~{{ previsao.minutos|horas }} de estudo{% endif %}{% if previsao.dias %} · no seu ritmo, termina em ~{{ previsao.dias }} dia{{ previsao.dias|pluralize }} ({{ previsao.termino|date:"d/m" }}){% endif %}</p>{% endif %}
+  {% if previsao %}<p class="meta" style="margin:.35rem 0 0">Faltam {{ previsao.restante|quantidade:registro }}{% if previsao.minutos %} · ~{{ previsao.minutos|horas }} de estudo{% endif %}{% if previsao.dias %} · no seu ritmo, termina em ~{{ previsao.dias }} dia{{ previsao.dias|pluralize }} ({{ previsao.termino|date:"d/m" }}){% endif %}</p>{% endif %}
   {% else %}<p class="meta" style="margin:.5rem 0 0">Informe o total de {{ registro.unidade }} abaixo para acompanhar quanto falta.</p>{% endif %}
   <form class="inline" method="post" action="{% url 'lancar_sessao' registro.id %}" style="margin-top:.75rem">
     {% csrf_token %}
@@ -53,8 +53,9 @@
     <p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}<span class="ajuda">Público aparece no seu perfil e no feed de quem te segue.</span></p>
   </div>
   <div class="grade">
+    <p>{{ form.medida.label_tag }}{{ form.medida }}<span class="ajuda">{{ form.medida.help_text }}</span></p>
     <p>{{ form.posicao.label_tag }}{{ form.posicao }}{{ form.posicao.errors }}</p>
-    <p>{{ form.total.label_tag }}{{ form.total }}{{ form.total.errors }}</p>
+    <p>{{ form.total.label_tag }}{{ form.total }}{{ form.total.errors }}{% if form.total.help_text %}<span class="ajuda">{{ form.total.help_text }}</span>{% endif %}</p>
     <p>{{ form.iniciado_em.label_tag }}{{ form.iniciado_em }}<span class="ajuda">Preenchida ao começar.</span></p>
     <p>{{ form.concluido_em.label_tag }}{{ form.concluido_em }}<span class="ajuda">Preenchida ao concluir.</span></p>
   </div>

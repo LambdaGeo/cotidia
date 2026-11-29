@@ -53,3 +53,9 @@ def resumo(texto, limite=160):
     from ..markdown import resumo as _resumo
 
     return _resumo(texto, int(limite))
+
+
+@register.filter
+def quantidade(n, registro) -> str:
+    """{{ 60|quantidade:registro }} → '60 páginas' ou '60%' (e-book)."""
+    return registro.quantidade(n)

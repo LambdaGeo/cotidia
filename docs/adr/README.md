@@ -30,3 +30,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0022 | [Modo desktop: o mesmo código, avisado pelo lançador](0022-modo-desktop.md) | Aceita |
 | 0023 | [Sincronização pessoal por pasta (Google Drive) e espelho no Obsidian](0023-sincronizacao-pessoal.md) | Aceita |
 | 0024 | [Progresso dentro do item, datas de início e fim, meta anual e calendário de constância](0024-progresso-datas-e-constancia.md) | Aceita |
+| 0025 | [Livros pelo ISBN e unidade de medida escolhida (e-books)](0025-isbn-e-medida-do-progresso.md) | Aceita |

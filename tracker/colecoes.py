@@ -338,6 +338,7 @@ def _entrada_bibtex(item) -> tuple[str, dict[str, str]]:
     elif item.tipo == TipoItem.LIVRO:
         campos["publisher"] = _campo(editora or onde)
         campos["edition"] = _campo(item.edicao)
+        campos["isbn"] = _campo(item.isbn or "")
     elif item.tipo in (TipoItem.TESE, TipoItem.DISSERTACAO):
         campos["school"] = _campo(onde)
     else:

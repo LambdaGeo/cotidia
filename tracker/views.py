@@ -199,7 +199,7 @@ def _salvar_registro(request, registro, d) -> None:
         notas=d["notas"],
         visibilidade=d["visibilidade"],
         topicos=servicos.topicos_de_texto(d["topicos_texto"]),
-        posicao=d["posicao"], total=d["total"],
+        posicao=d["posicao"], total=d["total"], medida=d["medida"],
         iniciado_em=d["iniciado_em"], concluido_em=d["concluido_em"],
     )
 
@@ -279,6 +279,7 @@ def editar_item(request, item_id):
         "editora": item.editora.nome if item.editora else "",
         "titulo_obra": item.titulo_obra, "volume": item.volume, "numero": item.numero,
         "paginas": item.paginas, "edicao": item.edicao,
+        "isbn": item.isbn or "", "paginas_total": item.paginas_total,
     }
     form = ItemForm(request.POST or None, initial=inicial)
     if request.method == "POST" and form.is_valid():

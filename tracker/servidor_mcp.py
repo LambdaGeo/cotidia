@@ -16,7 +16,16 @@ from django.db import close_old_connections
 from mcp.server.mcpserver import Context, MCPServer
 
 from . import colecoes, crossref, estudo, servicos
-from .models import Colecao, Registro, Situacao, Status, TipoColecao, TipoItem, Visibilidade
+from .models import (
+    Colecao,
+    Medida,
+    Registro,
+    Situacao,
+    Status,
+    TipoColecao,
+    TipoItem,
+    Visibilidade,
+)
 
 INSTRUCOES = (
     "Academic Tracker guarda o que o usuário estuda (artigos, livros, cursos, vídeos) "
@@ -42,6 +51,7 @@ def descrever(r: Registro) -> dict[str, Any]:
             "onde": r.item.onde.nome if r.item.onde else None,
             "ano": r.item.ano,
             "doi": r.item.doi,
+            "isbn": r.item.isbn,
             "url": r.item.url,
         },
         "status": r.status,
@@ -138,7 +148,9 @@ def criar_servidor_mcp() -> MCPServer:
         nota_na_colecao: str = "",
         autores: list[str] | None = None,
     ) -> dict[str, Any]:
-        """Cadastra um item (por DOI ou URL) e o registra para o usuário.
+        """Cadastra um item (por DOI, ISBN ou URL) e o registra para o usuário.
+        Com ISBN, título, autores, editora, ano e número de páginas vêm da Open Library
+        ou do Google Books.
         Com DOI, título, autores, periódico e editora vêm do Crossref. Com link do YouTube,
         título e canal vêm sozinhos, e a plataforma é detectada pelo endereço. Nos demais
         links, informe o título, o tipo (artigo, livro, capitulo, tese, dissertacao, curso,
@@ -181,12 +193,15 @@ def criar_servidor_mcp() -> MCPServer:
         publico: bool | None = None,
         onde_parei: int | None = None,
         total: int | None = None,
+        medida: Medida | None = None,
     ) -> dict[str, Any]:
         """Atualiza um registro do usuário. `item` pode ser o id do item, o DOI ou um
         trecho do título. Se o trecho casar com mais de um item, devolve as opções.
         `notas` substitui o texto inteiro das notas. `onde_parei` e `total` medem o
         progresso na unidade do tipo (páginas de livro, aulas de curso, minutos de
-        vídeo…). As datas de início e conclusão são preenchidas pela mudança de status."""
+        vídeo…). `medida` troca a unidade: "percentual" para e-books (total 100),
+        "posicoes" (Kindle), "capitulos" etc. As datas de início e conclusão são preenchidas
+        pela mudança de status."""
 
         def op(u):
             candidatos = _registros_por_referencia(u, item)
@@ -207,6 +222,7 @@ def criar_servidor_mcp() -> MCPServer:
                 visibilidade=_visibilidade(publico),
                 **({"posicao": onde_parei} if onde_parei is not None else {}),
                 **({"total": total} if total is not None else {}),
+                **({"medida": medida} if medida is not None else {}),
             )
             return descrever(r)
 

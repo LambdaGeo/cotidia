@@ -22,18 +22,18 @@ class CadastroForm(UserCreationForm):
 
 class AdicionarForm(forms.Form):
     doi_ou_url = forms.CharField(
-        label="DOI ou URL",
+        label="DOI, ISBN ou link",
         max_length=1000,
         required=False,
         widget=forms.TextInput(
-            attrs={"placeholder": "10.1234/abcd ou https://...", "autofocus": True}
+            attrs={"placeholder": "10.1234/abcd, 978-85-… ou https://...", "autofocus": True}
         ),
     )
     titulo = forms.CharField(
         label="Título",
         max_length=500,
         required=False,
-        help_text="Com DOI, vem do Crossref. Com URL, ou sem link nenhum, é obrigatório.",
+        help_text="Com DOI ou ISBN, vem sozinho. Com outros links, ou sem link, é obrigatório.",
     )
     tipo = forms.ChoiceField(
         label="Tipo", choices=[("", "detectar")] + TipoItem.choices, required=False
@@ -41,7 +41,7 @@ class AdicionarForm(forms.Form):
     autores = forms.CharField(
         label="Autores", required=False,
         widget=forms.Textarea(attrs={"rows": 2, "placeholder": "um por linha: Sobrenome, Nome"}),
-        help_text="Com DOI, vêm do Crossref. Um por linha; prefira “Sobrenome, Nome”.",
+        help_text="Com DOI ou ISBN, vêm sozinhos. Um por linha; prefira “Sobrenome, Nome”.",
     )
     status = forms.ChoiceField(choices=Status.choices, initial=Status.QUERO_ESTUDAR)
     visibilidade = forms.ChoiceField(choices=Visibilidade.choices, initial=Visibilidade.PRIVADO)
@@ -67,12 +67,12 @@ SUGESTOES_INTERESSES = [
 
 class BoasVindasForm(forms.Form):
     doi_ou_url = forms.CharField(
-        label="DOI ou link", max_length=1000, required=False,
-        widget=forms.TextInput(attrs={"placeholder": "10.1234/abcd ou https://..."}),
+        label="DOI, ISBN ou link", max_length=1000, required=False,
+        widget=forms.TextInput(attrs={"placeholder": "10.1234/abcd, 978-85-… ou https://..."}),
     )
     titulo = forms.CharField(
         label="Título", max_length=500, required=False,
-        help_text="Com DOI, vem sozinho. Sem link (um livro impresso, uma disciplina), "
+        help_text="Com DOI ou ISBN, vem sozinho. Sem link (um livro impresso, uma disciplina), "
         "basta o título.",
     )
     interesses = forms.CharField(
@@ -106,7 +106,7 @@ class RegistroForm(forms.ModelForm):
 
     class Meta:
         model = Registro
-        fields = ["status", "avaliacao", "visibilidade", "notas", "posicao", "total",
+        fields = ["status", "avaliacao", "visibilidade", "notas", "posicao", "total", "medida",
                   "iniciado_em", "concluido_em"]
         widgets = {
             "notas": forms.Textarea(attrs={"rows": 8}),
@@ -122,6 +122,10 @@ class RegistroForm(forms.ModelForm):
             unidade = self.instance.unidade
             self.fields["posicao"].label = f"Onde parei ({unidade})"
             self.fields["total"].label = f"Total de {unidade}"
+            if self.instance.medida == "percentual":
+                self.fields["total"].label = "Total"
+                self.fields["total"].disabled = True
+                self.fields["total"].help_text = "Em porcentagem, o total é sempre 100."
             self.fields["topicos_texto"].initial = ", ".join(
                 t.nome for t in self.instance.topicos.all()
             )
@@ -211,6 +215,10 @@ class ItemForm(forms.Form):
     paginas = forms.CharField(label="Páginas", max_length=30, required=False,
                               widget=forms.TextInput(attrs={"placeholder": "ex.: 101-120"}))
     edicao = forms.CharField(label="Edição", max_length=30, required=False)
+    isbn = forms.CharField(label="ISBN", max_length=20, required=False)
+    paginas_total = forms.IntegerField(label="Número de páginas", required=False, min_value=1,
+                                       max_value=100_000,
+                                       help_text="Sugere o total para quem registrar o livro.")
     url = forms.URLField(label="URL", max_length=1000, required=False, assume_scheme="https")
 
 

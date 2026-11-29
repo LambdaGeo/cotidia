@@ -82,7 +82,7 @@
       <td><span class="pilula status-{{ r.status }}">{{ r.get_status_display }}</span></td>
       <td class="tempo">{% if r.avaliacao is not None %}<span class="estrelas" title="{{ r.avaliacao }} de 5">{{ r.avaliacao }}★</span>{% else %}<span class="meta">–</span>{% endif %}</td>
       <td class="tempo">{% if r.tempo %}{{ r.tempo|horas }}{% else %}<span class="meta">–</span>{% endif %}</td>
-      <td class="tempo">{% if r.total %}<span title="{{ r.posicao|default:0 }} de {{ r.total }} {{ r.unidade }}">{{ r.percentual }}%</span>{% else %}<span class="meta">–</span>{% endif %}</td>
+      <td class="tempo">{% if r.total %}<span title="{{ r.progresso_texto }}">{{ r.percentual }}%</span>{% else %}<span class="meta">–</span>{% endif %}</td>
       <td class="topicos">{% for t in r.topicos.all %}<a class="pilula" href="{% com topico=t.nome %}">{{ t.nome }}</a> {% endfor %}</td>
       <td class="tempo meta">{{ r.atualizado_em|date:"d/m/y" }}</td>
     </tr>

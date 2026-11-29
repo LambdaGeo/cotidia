@@ -14,11 +14,13 @@ from django.db import transaction
 from django.utils import timezone
 
 from . import catalogo, crossref
+from .isbn import normalizar_isbn
 from .models import (
     CategoriaVeiculo,
     Colecao,
     Entrada,
     Item,
+    Medida,
     MetaEstudo,
     Registro,
     Secao,
@@ -76,7 +78,7 @@ def exportar(usuario, colecao_ids: list[int] | None = None) -> dict:
         i = r.item
         itens.append({
             "ref": ref[i.id], "tipo": i.tipo, "titulo": i.titulo, "ano": i.ano,
-            "doi": i.doi, "url": i.url,
+            "doi": i.doi, "isbn": i.isbn, "paginas_total": i.paginas_total, "url": i.url,
             "autores": [{"nome": a.nome, "sobrenome": a.sobrenome, "orcid": a.orcid}
                         for a in i.lista_autores],
             "onde": _veiculo(i.onde), "editora": _veiculo(i.editora),
@@ -113,7 +115,7 @@ def exportar(usuario, colecao_ids: list[int] | None = None) -> dict:
             "item": ref[r.item_id], "status": r.status, "avaliacao": r.avaliacao,
             "notas": r.notas, "visibilidade": r.visibilidade,
             "topicos": sorted(t.nome for t in r.topicos.all()),
-            "posicao": r.posicao, "total": r.total,
+            "posicao": r.posicao, "total": r.total, "medida": r.medida,
             "iniciado_em": _iso(r.iniciado_em), "concluido_em": _iso(r.concluido_em),
             "criado_em": _iso(r.criado_em), "atualizado_em": _iso(r.atualizado_em),
         } for r in registros],
@@ -246,12 +248,15 @@ def _importar_item(usuario, d: dict, n: int, resumo: Resumo) -> Item:
     if url and not url.lower().startswith(("http://", "https://")):
         raise ArquivoInvalido(f"{onde}: URL deve começar com http:// ou https://")
     doi = crossref.normalizar_doi(_texto(d, "doi", 200, onde)) or None
-    existente = _achar_item(usuario, doi, url, titulo)
+    codigo_isbn = normalizar_isbn(_texto(d, "isbn", 20, onde)) if d.get("isbn") else None
+    existente = (Item.objects.filter(isbn=codigo_isbn).first() if codigo_isbn else None) \
+        or _achar_item(usuario, doi, url, titulo)
     if existente:
         return existente
     item = Item(
         titulo=titulo, tipo=_escolha(d, "tipo", TipoItem, TipoItem.OUTRO, onde),
         ano=_inteiro(d, "ano", 1, 3000, onde), doi=doi, url=url, criado_por=usuario,
+        isbn=codigo_isbn, paginas_total=_inteiro(d, "paginas_total", 1, 100_000, onde),
         titulo_obra=_texto(d, "titulo_obra", 500, onde),
         volume=_texto(d, "volume", 30, onde), numero=_texto(d, "numero", 30, onde),
         paginas=_texto(d, "paginas", 30, onde), edicao=_texto(d, "edicao", 30, onde),
@@ -312,6 +317,7 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
                 notas=_texto(d, "notas", 100_000, onde),
                 visibilidade=_visibilidade(d, manter_visibilidade, onde),
                 posicao=_inteiro(d, "posicao", 0, 1_000_000, onde),
+                medida=_escolha(d, "medida", Medida, Medida.PADRAO, onde),
                 total=_inteiro(d, "total", 1, 1_000_000, onde),
                 iniciado_em=_data(d.get("iniciado_em"), onde),
                 concluido_em=_data(d.get("concluido_em"), onde),

@@ -96,6 +96,7 @@ Um único processo serve as páginas e o MCP. O roteador Starlette entrega `/mcp
 | `recursos.py` | O que está ligado em cada modo (web, desktop) e o decorador `requer_recurso` |
 | `desktop.py`, `acesso_local.py`, `views_desktop.py` | Modo desktop: trava, sincronização por pasta, backup diário, espelho no Obsidian, acesso com segredo, configurações |
 | `crossref.py` | Busca de metadados por DOI, inclusive periódico, editora, volume e páginas (substituível nos testes) |
+| `isbn.py` | Livros pelo ISBN: validação, Open Library e Google Books (substituível nos testes) |
 | `oembed.py` | Título e canal de vídeos do YouTube (substituível nos testes) |
 | `portabilidade.py` | Exportação (tudo ou coleções escolhidas) e importação em JSON versionado, com validação e prévia |
 | `exportar_md.py` | Coleções em Markdown portátil (GitHub, MkDocs, Obsidian) |

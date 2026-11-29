@@ -102,7 +102,7 @@ def test_pagina_do_registro_mostra_progresso_e_previsao(client, logado):
     assert resposta.status_code == 302
     estudo.registrar_sessao(u, r.id, 240, HOJE - timedelta(days=1))
     html = client.get(url).content.decode()
-    assert "<strong>120</strong> de 300 páginas · 40%" in html
+    assert "<strong>120 de 300 páginas</strong> · 40%" in html
     assert "Faltam 180 páginas · ~6h00 de estudo · no seu ritmo, termina em ~9 dias" in html
     erro = client.post(url, {"status": "estudando", "visibilidade": "privado", "notas": "",
                              "posicao": "500", "total": "300"})

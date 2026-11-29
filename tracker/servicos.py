@@ -31,8 +31,10 @@ from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from . import catalogo, crossref, oembed, recursos
+from . import isbn as isbn_mod
 from .models import (
     Item,
+    Medida,
     Perfil,
     Registro,
     Seguir,
@@ -88,6 +90,9 @@ def obter_ou_criar_item(
                                    criado_por=usuario)
         catalogo.definir_autores(usuario, item, autores or [])
         return item, True
+    codigo_isbn = isbn_mod.normalizar_isbn(doi_ou_url)
+    if codigo_isbn:
+        return _item_por_isbn(usuario, codigo_isbn, titulo, tipo, autores)
     doi = crossref.normalizar_doi(doi_ou_url)
     if doi:
         existente = Item.objects.filter(doi=doi).first()
@@ -137,6 +142,31 @@ def obter_ou_criar_item(
     return item, True
 
 
+def _item_por_isbn(usuario, codigo: str, titulo: str, tipo: str | None,
+                   autores: list[str] | None) -> tuple[Item, bool]:
+    """Livro pelo ISBN (ADR 0025): Open Library/Google Books trazem título, autores,
+    editora, ano e número de páginas, que vira a sugestão de total do progresso."""
+    existente = Item.objects.filter(isbn=codigo).first()
+    if existente:
+        return existente, False
+    livro = isbn_mod.buscar_isbn(codigo)
+    titulo_final = titulo.strip() or (livro.titulo if livro else "")
+    if not titulo_final:
+        raise Invalido(f"Não encontrei o ISBN {codigo} na Open Library nem no Google Books "
+                       "(livro pouco catalogado ou sem conexão). Informe o título à mão.")
+    url = (livro.url if livro else "") or f"https://openlibrary.org/isbn/{codigo}"
+    _validar_url(url)
+    item = Item(titulo=titulo_final[:500], tipo=tipo or TipoItem.LIVRO, isbn=codigo, url=url,
+                ano=livro.ano if livro else None, criado_por=usuario,
+                paginas_total=livro.paginas_total if livro else None)
+    if livro and livro.editora:
+        # Livro sem periódico: a editora é o "onde" (como no Crossref).
+        item.onde = catalogo.obter_ou_criar_veiculo(usuario, livro.editora[:300], "editora")
+    item.save()
+    catalogo.definir_autores(usuario, item, autores or (livro.autores if livro else []))
+    return item, True
+
+
 def pode_editar_item(usuario, item: Item) -> bool:
     return item.criado_por_id == usuario.id
 
@@ -146,7 +176,8 @@ def editar_item(usuario, item_id: int, *, titulo: str, tipo: str,
                 autores: list[str] | None = None, ano: int | None = None, url: str = "",
                 onde: str = "", onde_categoria: str = "", editora: str = "",
                 titulo_obra: str = "", volume: str = "", numero: str = "",
-                paginas: str = "", edicao: str = "") -> Item:
+                paginas: str = "", edicao: str = "", isbn: str = "",
+                paginas_total: int | None = None) -> Item:
     """Corrige os dados de um item do catálogo. Só quem o cadastrou pode editar,
     porque o item é compartilhado por todos que o registraram.
     `autores=None` mantém os autores; uma lista (mesmo vazia) os substitui."""
@@ -167,6 +198,16 @@ def editar_item(usuario, item_id: int, *, titulo: str, tipo: str,
     item.editora = catalogo.obter_ou_criar_veiculo(usuario, editora, "editora")
     item.titulo_obra, item.volume, item.numero = titulo_obra.strip(), volume.strip(), numero.strip()
     item.paginas, item.edicao = paginas.strip(), edicao.strip()
+    item.paginas_total = paginas_total
+    if isbn.strip():
+        codigo = isbn_mod.normalizar_isbn(isbn)
+        if not codigo:
+            raise Invalido("ISBN inválido (confira os dígitos)")
+        if Item.objects.filter(isbn=codigo).exclude(id=item.id).exists():
+            raise Invalido("já existe outro item com esse ISBN no catálogo")
+        item.isbn = codigo
+    else:
+        item.isbn = None
     item.save()
     if autores is not None:
         catalogo.definir_autores(usuario, item, autores)
@@ -176,7 +217,7 @@ def editar_item(usuario, item_id: int, *, titulo: str, tipo: str,
 def buscar_itens(texto: str, limite: int = 20) -> QuerySet[Item]:
     t = texto.strip()
     return Item.objects.filter(
-        Q(titulo__icontains=t) | Q(doi__icontains=t)
+        Q(titulo__icontains=t) | Q(doi__icontains=t) | Q(isbn=t.replace("-", ""))
         | Q(autorias__autor__sobrenome__icontains=t) | Q(autorias__autor__nome__icontains=t)
     ).distinct().prefetch_related("autorias__autor")[:limite]
 
@@ -233,7 +274,8 @@ def adicionar(
     registro, criado = Registro.objects.get_or_create(
         usuario=usuario,
         item=item,
-        defaults={"status": status, "visibilidade": visibilidade, **_datas_iniciais(status)},
+        defaults={"status": status, "visibilidade": visibilidade, **_datas_iniciais(status),
+                  "total": item.paginas_total},
     )
     if criado and topicos:
         definir_topicos(registro, topicos)
@@ -261,7 +303,8 @@ def registrar_item(usuario, item_id: int, *, status: str = Status.QUERO_ESTUDAR,
         visibilidade = perfil_de(usuario).visibilidade_padrao
     return Registro.objects.get_or_create(
         usuario=usuario, item=item,
-        defaults={"status": status, "visibilidade": visibilidade, **_datas_iniciais(status)},
+        defaults={"status": status, "visibilidade": visibilidade, **_datas_iniciais(status),
+                  "total": item.paginas_total},
     )
 
 
@@ -365,6 +408,7 @@ def atualizar_registro(
     limpar_avaliacao: bool = False,
     posicao=_MANTER,
     total=_MANTER,
+    medida=_MANTER,
     iniciado_em=_MANTER,
     concluido_em=_MANTER,
 ) -> Registro:
@@ -379,10 +423,16 @@ def atualizar_registro(
         r.notas = notas
     if visibilidade is not None:
         r.visibilidade = visibilidade
+    if medida is not _MANTER:
+        if medida not in Medida.values:
+            raise Invalido("unidade de medida inválida")
+        r.medida = medida
     for campo, valor in (("posicao", posicao), ("total", total),
                          ("iniciado_em", iniciado_em), ("concluido_em", concluido_em)):
         if valor is not _MANTER:
             setattr(r, campo, valor)
+    if r.medida == Medida.PERCENTUAL:
+        r.total = 100  # e-book: o total é sempre 100%
     aplicar_datas(r, anterior)
     _validar_progresso(r)
     r.save()

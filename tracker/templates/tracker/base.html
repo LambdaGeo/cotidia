@@ -366,6 +366,8 @@ document.querySelectorAll("form[data-buscando]").forEach(form => {
     let texto = "Salvando…";
     if (/^(https?:\/\/(dx\.)?doi\.org\/|doi:|10\.\d{4,9}\/)/.test(valor))
       texto = "Buscando título, autores e periódico no Crossref… pode levar alguns segundos.";
+    else if (/^(isbn[\s:-]*)?[\d\s-]{9,16}[\dx]$/.test(valor))
+      texto = "Buscando o livro pelo ISBN (Open Library, Google Books)…";
     else if (/youtu\.?be/.test(valor)) texto = "Buscando título e canal no YouTube…";
     else if (valor) texto = "Salvando e reconhecendo a plataforma…";
     form.querySelectorAll("button[type=submit], button:not([type])").forEach(b => {
