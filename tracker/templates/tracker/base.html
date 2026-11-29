@@ -18,7 +18,7 @@
   <style>
     :root {
       --tinta: #1d232b; --suave: #5d6875; --linha: #dde2e8; --fundo: #f7f8fa; --cartao: #fff;
-      --acento: #1f5fa8; --acento-claro: #e7f0fa; --ok: #1d7a46; --erro: #b3261e;
+      --acento: #1565C0; --acento-claro: #e3eefb; --ok: #2E7D32; --erro: #b3261e;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--tinta); background: var(--fundo); }
@@ -37,10 +37,10 @@
     .meta { color: var(--suave); font-size: .88rem; }
     .linha { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-top: .45rem; }
     .pilula { display: inline-block; white-space: nowrap; font-size: .78rem; padding: .05rem .55rem; border-radius: 999px; border: 1px solid var(--linha); color: var(--suave); background: var(--fundo); }
-    .pilula.status-estudando { background: var(--acento-claro); border-color: #bcd3ee; color: var(--acento); }
+    .pilula.status-estudando { background: var(--acento-claro); border-color: #b8d2f0; color: var(--acento); }
     .pilula.status-pausado { background: #fff4e0; border-color: #f0d29a; color: #8a5a00; }
     .pilula.status-abandonado { color: var(--suave); text-decoration: line-through; }
-    .pilula.status-concluido { background: #e6f4ec; border-color: #b9dcc7; color: var(--ok); }
+    .pilula.status-concluido { background: #e8f3e9; border-color: #b7d9ba; color: var(--ok); }
     .estrelas { color: #b8860b; letter-spacing: .05em; font-size: .9rem; }
     .notas { margin: .5rem 0 0; padding-left: .75rem; border-left: 3px solid var(--linha); color: #36404b; font-size: .95rem; }
     .abas { display: flex; gap: .35rem; flex-wrap: wrap; margin: .5rem 0 1rem; }
@@ -82,7 +82,7 @@
     .filtros { display: flex; gap: .5rem; flex-wrap: wrap; }
     .filtros input, .filtros select { width: auto; flex: 1 1 10rem; }
     .barra { height: 8px; background: var(--linha); border-radius: 999px; overflow: hidden; margin: .35rem 0; }
-    .barra span { display: block; height: 100%; background: var(--ok); }
+    .barra span { display: block; height: 100%; background: linear-gradient(90deg, var(--marca-azul), var(--marca-ciano), var(--marca-verde)); }
     .entrada { display: grid; grid-template-columns: 2rem 1fr; gap: .25rem .75rem; }
     .entrada .num { color: var(--suave); font-weight: 600; text-align: right; padding-top: .1rem; }
     .entrada .acoes { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-top: .5rem; }
@@ -219,7 +219,7 @@
     .progresso-item .barra { flex: 1; margin: 0; }
     .progresso-item .meta { white-space: nowrap; font-size: .85rem; }
     /* Calendário de constância: um tom de azul, do claro ao escuro (ADR 0024) */
-    .calendario { --c0: #ebedf0; --c1: #c6dbf3; --c2: #8fb8e6; --c3: #4a8ad0; --c4: #1f5fa8; }
+    .calendario { --c0: #ebedf0; --c1: #c8dcf4; --c2: #90bbea; --c3: #4a8fdb; --c4: #1565C0; }
     .calendario .rolagem { overflow-x: auto; padding-bottom: .3rem; }
     .calendario svg { display: block; }
     .calendario rect { rx: 2px; }
@@ -243,7 +243,7 @@
     :root { color-scheme: light dark; }
     @media (prefers-color-scheme: dark) {
       :root { --tinta: #e6e9ed; --suave: #9aa5b1; --linha: #2c333c; --fundo: #12161b; --cartao: #1a1f26;
-              --acento: #6ea8ec; --acento-claro: #1c2c40; --ok: #5cc28a; --erro: #f2867c; }
+              --acento: #64a8f0; --acento-claro: #1c2c40; --ok: #5cc28a; --erro: #f2867c; }
       input[type=text], input[type=url], input[type=email], input[type=password], input[type=search], input[type=number], input[type=date], select, textarea, .previa { background: #11151a; border-color: #3a434e; color: var(--tinta); }
       button, .botao { color: #0d1117; }
       button.secundario, button.perigo { background: transparent; }
