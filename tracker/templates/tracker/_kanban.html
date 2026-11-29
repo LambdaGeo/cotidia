@@ -8,7 +8,7 @@
     {% for c in cartoes %}
       {% if modo == "registro" %}{% with r=c %}
       <article class="cartao kcard" {% if editavel %}draggable="true"{% endif %} data-acao="{% url 'mudar_status' r.id %}" data-campo="status">
-        <a href="{% url 'editar_registro' r.id %}"><strong>{{ r.item.titulo|truncatechars:70 }}</strong></a>{% if not r.publico %} <span title="Privado">🔒</span>{% endif %}
+        <a href="{% url 'editar_registro' r.id %}"><strong>{{ r.item.titulo|truncatechars:70 }}</strong></a>{% if recursos.social and r.publico %} <span class="pilula publico" title="Aparece no seu perfil">público</span>{% endif %}
         <div class="meta">{{ r.item.get_tipo_display }}{% if r.avaliacao is not None %} · <span class="estrelas">{{ r.avaliacao }}★</span>{% endif %}{% if tempos|de:r.id %} · ⏱ {{ tempos|de:r.id|horas }}{% endif %}</div>
         {% if r.topicos.all %}<div class="linha">{% for t in r.topicos.all %}<span class="pilula">{{ t.nome }}</span>{% endfor %}</div>{% endif %}
         {% if editavel %}{% include "tracker/_mover.html" with campo="status" atual=r.status opcoes=opcoes_status url_nome="mudar_status" alvo=r.id %}{% endif %}
@@ -16,7 +16,7 @@
       {% endwith %}{% else %}{% with e=c r=c.registro %}
       <article class="cartao kcard" {% if editavel %}draggable="true"{% endif %}
         {% if colecao.eh_projeto %}data-acao="{% url 'mudar_situacao' e.id %}" data-campo="situacao"{% else %}data-acao="{% url 'mudar_status' r.id %}" data-campo="status"{% endif %}>
-        <a href="{% if editavel %}{% url 'editar_registro' r.id %}{% else %}{% url 'item' r.item.id %}{% endif %}"><strong>{{ r.item.titulo|truncatechars:70 }}</strong></a>{% if editavel and not r.publico %} <span title="Privado">🔒</span>{% endif %}
+        <a href="{% if editavel %}{% url 'editar_registro' r.id %}{% else %}{% url 'item' r.item.id %}{% endif %}"><strong>{{ r.item.titulo|truncatechars:70 }}</strong></a>{% if editavel and recursos.social and r.publico %} <span class="pilula publico" title="Aparece no seu perfil">público</span>{% endif %}
         <div class="meta">{{ r.item.get_tipo_display }}{% if e.secao %} · {{ e.secao.nome }}{% endif %}</div>
         {% if colecao.eh_projeto %}<div class="linha"><span class="pilula status-{{ r.status }}">{{ r.get_status_display }}</span></div>{% endif %}
         {% if e.nota %}<p class="contexto">{{ e.nota|resumo:140 }}</p>{% endif %}

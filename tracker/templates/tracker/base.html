@@ -54,8 +54,8 @@
     @keyframes girar { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .buscando::before { animation: none; } }
     button[aria-busy=true] { opacity: .7; cursor: progress; }
-    button.secundario { background: #fff; color: var(--acento); }
-    button.perigo { background: #fff; color: var(--erro); border-color: #e3b6b2; }
+    button.secundario { background: var(--cartao); color: var(--acento); }
+    button.perigo { background: var(--cartao); color: var(--erro); border-color: #e3b6b2; }
     button.link { background: none; border: 0; padding: 0; color: var(--acento); }
     .mensagens { list-style: none; padding: 0; margin: 0 0 1rem; }
     .mensagens li { padding: .6rem .9rem; border-radius: 8px; margin-bottom: .4rem; background: var(--acento-claro); }
@@ -126,10 +126,10 @@
     table.dados tbody tr:hover { background: #fafbfc; }
     a.ordenar { color: inherit; }
     .kanban { display: flex; gap: .75rem; overflow-x: auto; padding: .5rem 0 1rem; scroll-snap-type: x proximity; align-items: flex-start; }
-    .kanban .coluna { flex: 0 0 16.5rem; background: #eef1f4; border-radius: 10px; padding: .6rem; scroll-snap-align: start; transition: background .15s; }
+    .kanban .coluna { flex: 1 0 13rem; max-width: 20rem; background: #eef1f4; border-radius: 10px; padding: .6rem; scroll-snap-align: start; transition: background .15s; }
     .kanban .coluna.alvo { background: var(--acento-claro); outline: 2px dashed #9dbde3; }
     .kanban .coluna header { display: flex; gap: .4rem; align-items: center; margin-bottom: .5rem; }
-    .kanban .coluna.recolhida { flex-basis: 9.5rem; }
+    .kanban .coluna.recolhida { flex: 0 0 9.5rem; }
     .kanban .coluna.recolhida header { cursor: pointer; }
     .kanban .coluna.recolhida .cartoes { display: none; }
     .kanban .cartoes { min-height: 2.5rem; }
@@ -138,8 +138,8 @@
     .kcard.arrastando { opacity: .45; }
     .kcard .contexto { font-size: .85rem; }
     .kcard form.mover { margin: .5rem 0 0; }
-    .kcard form.mover label { display: flex; gap: .4rem; align-items: center; font-weight: 400; margin: 0; }
-    .kcard form.mover select { padding: .2rem .35rem; font-size: .82rem; width: auto; flex: 1; }
+    .kcard form.mover label { display: flex; gap: .4rem; align-items: center; font-weight: 400; margin: 0; white-space: nowrap; }
+    .kcard form.mover select { padding: .2rem .35rem; font-size: .82rem; width: auto; flex: 1; min-width: 0; }
     .vazio-coluna { text-align: center; padding: .5rem 0; }
     button.pilula.sugestao { cursor: pointer; font: inherit; font-size: .82rem; padding: .2rem .65rem; }
     button.pilula.sugestao.escolhida { background: var(--acento-claro); border-color: #bcd3ee; color: var(--acento); }
@@ -158,22 +158,102 @@
     .barra.fina { height: 5px; margin-top: 0; margin-bottom: .6rem; }
     .inline select, .inline input { width: auto; flex: 1 1 12rem; min-width: 0; max-width: 100%; }
     .entrada.sem-num { grid-template-columns: 1fr; }
+    /* --- Cabeçalho, menu da conta e abas inferiores no celular --- */
+    header.topo { position: sticky; top: 0; z-index: 20; }
+    header.topo .dentro { max-width: 76rem; padding: .55rem 1rem; gap: 1.25rem; flex-wrap: nowrap; }
+    .marca { display: inline-flex; align-items: center; gap: .5rem; margin-right: 0; white-space: nowrap; }
+    .marca:hover { text-decoration: none; }
+    .logo { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 7px; background: var(--acento); color: #fff; font-size: .72rem; font-weight: 800; letter-spacing: .02em; }
+    nav.principal { display: flex; gap: .25rem; margin-right: auto; }
+    nav.principal a { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .7rem; border-radius: 8px; color: var(--suave); font-weight: 500; }
+    nav.principal a:hover { background: var(--fundo); color: var(--tinta); text-decoration: none; }
+    nav.principal a[aria-current=page] { color: var(--acento); background: var(--acento-claro); }
+    nav.principal svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    nav.visitante { margin-left: auto; }
+    details.menu-conta { position: relative; }
+    details.menu-conta summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .45rem; padding: .25rem .4rem; border-radius: 999px; color: var(--tinta); }
+    details.menu-conta summary::-webkit-details-marker { display: none; }
+    details.menu-conta summary::after { content: "▾"; color: var(--suave); font-size: .8rem; }
+    details.menu-conta summary:hover { background: var(--fundo); }
+    .avatar { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--acento-claro); color: var(--acento); font-weight: 700; font-size: .9rem; }
+    details.menu-conta .nome { font-size: .92rem; max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    details.menu-conta .painel { position: absolute; right: 0; top: calc(100% + .4rem); min-width: 13rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / .12); padding: .35rem; display: flex; flex-direction: column; z-index: 30; }
+    details.menu-conta .painel a, details.menu-conta .painel button.link { display: block; width: 100%; text-align: left; padding: .5rem .7rem; border-radius: 7px; color: var(--tinta); font-size: .95rem; }
+    details.menu-conta .painel a:hover, details.menu-conta .painel button.link:hover { background: var(--fundo); text-decoration: none; }
+    details.menu-conta .painel form { margin: 0; border-top: 1px solid var(--linha); margin-top: .3rem; padding-top: .3rem; }
+    @media (max-width: 40rem) {
+      header.topo .dentro { justify-content: space-between; }
+      details.menu-conta .nome { display: none; }
+      nav.principal { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; margin: 0; gap: 0; background: var(--cartao); border-top: 1px solid var(--linha); padding: .25rem .25rem calc(.25rem + env(safe-area-inset-bottom)); }
+      nav.principal a { flex: 1; flex-direction: column; gap: .1rem; font-size: .72rem; padding: .35rem 0; border-radius: 8px; }
+      nav.principal a[aria-current=page] { background: none; }
+      nav.principal svg { width: 1.4rem; height: 1.4rem; }
+      body.com-abas main { padding-bottom: 5.5rem; }
+    }
+    /* --- Filtros recolhíveis (celular) --- */
+    details.painel-filtros > summary { display: none; }
+    @media (max-width: 40rem) {
+      details.painel-filtros > summary { display: flex; align-items: center; gap: .4rem; cursor: pointer; list-style: none; padding: .45rem .8rem; border: 1px solid var(--linha); border-radius: 999px; background: var(--cartao); width: fit-content; font-size: .92rem; margin-bottom: .5rem; }
+      details.painel-filtros > summary::-webkit-details-marker { display: none; }
+      details.painel-filtros > summary .ativo { color: var(--acento); font-weight: 600; }
+    }
+    .linha-ferramentas { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+    .pilula.publico { background: var(--acento-claro); border-color: transparent; color: var(--acento); }
+    /* --- Modo escuro: segue o sistema --- */
+    :root { color-scheme: light dark; }
+    @media (prefers-color-scheme: dark) {
+      :root { --tinta: #e6e9ed; --suave: #9aa5b1; --linha: #2c333c; --fundo: #12161b; --cartao: #1a1f26;
+              --acento: #6ea8ec; --acento-claro: #1c2c40; --ok: #5cc28a; --erro: #f2867c; }
+      input[type=text], input[type=url], input[type=email], input[type=password], input[type=search], input[type=number], input[type=date], select, textarea, .previa { background: #11151a; border-color: #3a434e; color: var(--tinta); }
+      button, .botao { color: #0d1117; }
+      button.secundario, button.perigo { background: transparent; }
+      button.link { color: var(--acento); }
+      .logo { color: #0d1117; }
+      .abas a.ativa, .alternar a.ativa, .abas-editor button.ativa { color: var(--fundo); }
+      .pilula.status-estudando { border-color: #2d4a6d; }
+      .pilula.status-pausado { background: #33270f; border-color: #5c4718; color: #f0c069; }
+      .pilula.status-concluido, .pilula.sit-em_uso { background: #15301f; border-color: #24503a; }
+      .notas { color: #c3cad2; }
+      .contexto, code.token { background: #2a2614; border-color: #4d4520; }
+      .cronometro { background: #2a2614; border-bottom-color: #4d4520; }
+      .cartao.aviso { background: #2a2310; border-color: #6b5520; }
+      .mensagens li.success { background: #15301f; }
+      .mensagens li.error { background: #3a1916; }
+      .md code, .md pre { background: #222a33; }
+      .kanban .coluna { background: #171c22; }
+      .kanban .coluna.alvo { outline-color: #2d4a6d; }
+      table.dados tbody tr:hover { background: #1e242c; }
+      .grafico .col span.atual { background: #3d6ea6; }
+      .estrelas { color: #e0b44c; }
+      details.menu-conta .painel { box-shadow: 0 8px 24px rgb(0 0 0 / .5); }
+    }
   </style>
 </head>
-<body>
-  <header class="topo"><div class="dentro{% if visao == 'tabela' or visao == 'kanban' %} largo{% endif %}">
-    <a class="marca" href="{% url 'inicio' %}">Academic Tracker</a>
-    <nav>
-      {% if user.is_authenticated %}
-        <a href="{% url 'meus_itens' %}">Meus itens</a>
-        <a href="{% url 'colecoes' %}">Coleções</a>
-        <a href="{% url 'progresso' %}">Progresso</a>
+<body{% if user.is_authenticated %} class="com-abas"{% endif %}>
+  {% with n=request.resolver_match.url_name %}
+  <header class="topo"><div class="dentro">
+    <a class="marca" href="{% url 'inicio' %}"><span class="logo" aria-hidden="true">AT</span>Academic Tracker</a>
+    {% if user.is_authenticated %}
+    <nav class="principal" aria-label="Principal">
+      <a href="{% url 'meus_itens' %}"{% if n == 'meus_itens' or n == 'editar_registro' or n == 'item' or n == 'boas_vindas' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Itens</span></a>
+      <a href="{% url 'colecoes' %}"{% if n == 'colecoes' or n == 'colecao' or n == 'editar_colecao' or n == 'nova_colecao' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4zM7 4h10M6 7V5.5"/></svg><span>Coleções</span></a>
+      <a href="{% url 'progresso' %}"{% if n == 'progresso' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-6"/></svg><span>Progresso</span></a>
+      {% if recursos.social %}
+      <a href="{% url 'feed' %}"{% if n == 'feed' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19c.8-3.2 3-5 6-5s5.2 1.8 6 5M16 5.5a3 3 0 0 1 0 5.5M18 14c1.6.7 2.6 2.4 3 5"/></svg><span>Feed</span></a>
+      {% endif %}
+    </nav>
+    <details class="menu-conta">
+      <summary aria-label="Menu da conta"><span class="avatar" aria-hidden="true">{{ user.username|slice:":1"|upper }}</span><span class="nome">{{ user.username }}</span></summary>
+      <div class="painel">
         {% if recursos.social %}
-        <a href="{% url 'feed' %}">Feed</a>
-        <a href="{% url 'pessoas' %}">Pessoas</a>
         <a href="{% url 'perfil' user.username %}">Meu perfil</a>
+        <a href="{% url 'pessoas' %}">Pessoas</a>
         {% endif %}
-        <a href="{% url 'conta' %}">Conta</a>
+        <a href="{% url 'conta' %}">Conta e backup</a>
         <a href="{% url 'tokens' %}">Conectar IA</a>
         {% if recursos.desktop %}
         <a href="{% url 'desktop_configuracoes' %}">Configurações</a>
@@ -182,13 +262,17 @@
         {% if recursos.login %}
         <form method="post" action="{% url 'sair' %}">{% csrf_token %}<button class="link">Sair</button></form>
         {% endif %}
-      {% else %}
-        <a href="{% url 'pessoas' %}">Pessoas</a>
-        <a href="{% url 'entrar' %}">Entrar</a>
-        <a href="{% url 'cadastro' %}">Criar conta</a>
-      {% endif %}
+      </div>
+    </details>
+    {% else %}
+    <nav class="visitante">
+      <a href="{% url 'pessoas' %}">Pessoas</a>
+      <a href="{% url 'entrar' %}">Entrar</a>
+      <a href="{% url 'cadastro' %}">Criar conta</a>
     </nav>
+    {% endif %}
   </div></header>
+  {% endwith %}
   {% if cronometro %}
   <div class="cronometro"><div class="dentro">
     <span>⏱ <strong data-inicio="{{ cronometro.inicio|date:'U' }}" id="decorrido">…</strong> em
@@ -239,6 +323,19 @@
       });
     });
   });
+</script>
+<script>
+// Menu da conta: fecha ao clicar fora ou com Esc.
+document.addEventListener("click", ev => {
+  document.querySelectorAll("details.menu-conta[open]").forEach(d => { if (!d.contains(ev.target)) d.open = false; });
+});
+document.addEventListener("keydown", ev => {
+  if (ev.key === "Escape") document.querySelectorAll("details.menu-conta[open]").forEach(d => { d.open = false; d.querySelector("summary").focus(); });
+});
+// Filtros: abertos em telas largas ou quando há filtro ativo; recolhidos no celular.
+document.querySelectorAll("details.painel-filtros").forEach(d => {
+  if (window.matchMedia("(min-width: 40.01rem)").matches || d.dataset.ativos !== "0") d.open = true;
+});
 </script>
 <script>
 // Ao adicionar por DOI ou link, a busca no Crossref/YouTube leva alguns segundos:

@@ -39,6 +39,9 @@
   </form>
 </details>
 
+
+<details class="painel-filtros" data-ativos="{% if status_atual or texto or topico_atual %}1{% else %}0{% endif %}">
+  <summary>Filtros{% if status_atual or texto or topico_atual %} <span class="ativo">· ativos</span>{% endif %}</summary>
 {% if visao != "kanban" %}
 <nav class="abas" aria-label="Filtrar por status">
   <a href="{% com status='' %}" class="{% if not status_atual %}ativa{% endif %}">Todos ({{ total }})</a>
@@ -58,6 +61,8 @@
   </select>
   <button class="secundario" type="submit">Filtrar</button>
 </form>
+</details>
+
 {% include "tracker/_alternar_visao.html" %}
 
 {% if visao == "kanban" %}
@@ -72,7 +77,7 @@
   <tbody>
   {% for r in registros %}
     <tr>
-      <td class="titulo"><a href="{% url 'editar_registro' r.id %}">{{ r.item.titulo|truncatechars:80 }}</a>{% if not r.publico %} <span title="Privado" aria-label="privado">🔒</span>{% endif %}</td>
+      <td class="titulo"><a href="{% url 'editar_registro' r.id %}">{{ r.item.titulo|truncatechars:80 }}</a>{% if recursos.social and r.publico %} <span class="pilula publico" title="Aparece no seu perfil">público</span>{% endif %}</td>
       <td>{{ r.item.get_tipo_display }}</td>
       <td><span class="pilula status-{{ r.status }}">{{ r.get_status_display }}</span></td>
       <td class="tempo">{% if r.avaliacao is not None %}<span class="estrelas" title="{{ r.avaliacao }} de 5">{{ r.avaliacao }}★</span>{% else %}<span class="meta">–</span>{% endif %}</td>

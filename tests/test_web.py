@@ -84,3 +84,30 @@ def test_estados_pausado_e_abandonado(client, logado):
         html = client.get(reverse("meus_itens") + f"?status={estado}").content.decode()
         assert "Geographic Information Systems" in html
     assert "Abandonado (1)" in client.get(reverse("meus_itens")).content.decode()
+
+
+def test_titulos_das_paginas_sao_curtos(client, logado):
+    import re
+
+    logado("ana")
+    for url in ("/meus/", "/colecoes/", "/progresso/", "/conta/", "/conta/exportar/"):
+        titulo = re.search(r"<title>(.*?)</title>", client.get(url).content.decode(), re.S)
+        assert titulo and len(titulo.group(1)) < 80 and "<" not in titulo.group(1), url
+
+
+def test_menu_principal_marca_a_pagina_atual_e_conta_fica_no_menu(client, logado):
+    logado("ana")
+    html = client.get("/colecoes/").content.decode()
+    assert 'href="/colecoes/" aria-current="page"' in html
+    assert 'class="menu-conta"' in html and "Conectar IA" in html
+
+
+def test_so_itens_publicos_recebem_marca(client, logado):
+    from tracker import servicos
+
+    u = logado("ana")
+    servicos.adicionar(u, "", titulo="Privado", visibilidade="privado")
+    html = client.get("/meus/").content.decode()
+    assert "🔒" not in html and "pilula publico" not in html
+    servicos.adicionar(u, "", titulo="Aberto", visibilidade="publico")
+    assert "pilula publico" in client.get("/meus/").content.decode()

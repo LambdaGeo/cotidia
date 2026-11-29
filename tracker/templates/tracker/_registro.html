@@ -11,7 +11,7 @@
     {% for t in r.topicos.all %}{% if editavel %}<a class="pilula" href="{% url 'meus_itens' %}?topico={{ t.nome|urlencode }}">{{ t.nome }}</a>{% else %}<span class="pilula">{{ t.nome }}</span>{% endif %}{% endfor %}
     {% if editavel %}
       {% with t=tempos|de:r.id %}{% if t %}<span class="meta" title="Tempo de estudo">⏱ {{ t|horas }}</span>{% endif %}{% endwith %}
-      {% if not r.publico %}<span class="meta" title="Só você vê">🔒 privado</span>{% endif %}
+      {% if recursos.social and r.publico %}<span class="pilula publico" title="Aparece no seu perfil">público</span>{% endif %}
       <a href="{% url 'editar_registro' r.id %}" style="margin-left:auto">editar</a>
     {% endif %}
   </div>

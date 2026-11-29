@@ -5,7 +5,7 @@
 <h1>{{ colecao.nome }}</h1>
 <div class="linha" style="margin-bottom:.75rem">
   <span class="pilula">{{ colecao.get_tipo_display }}</span>
-  {% if not colecao.publica %}<span class="meta">🔒 privada</span>{% endif %}
+  {% if recursos.social %}{% if colecao.publica %}<span class="pilula publico">pública</span>{% else %}<span class="meta">só você vê</span>{% endif %}{% endif %}
   {% if not eh_dono %}<span class="meta">por <a href="{% url 'perfil' colecao.usuario.username %}">@{{ colecao.usuario.username }}</a></span>{% endif %}
   <span style="margin-left:auto" class="linha">
     <a href="{% url 'markdown_colecao' colecao.id %}">Exportar Markdown</a>
@@ -39,7 +39,7 @@
   {% for g in grupos %}{% for e in g.entradas %}
     <tr>
       {% if colecao.tipo == "trilha" %}<td class="meta">{{ e.numero }}</td>{% endif %}
-      <td class="titulo"><a href="{% if eh_dono %}{% url 'editar_registro' e.registro.id %}{% else %}{% url 'item' e.registro.item.id %}{% endif %}">{{ e.registro.item.titulo|truncatechars:70 }}</a>{% if eh_dono and not e.registro.publico %} <span title="Privado">🔒</span>{% endif %}<div class="meta">{{ e.registro.item.get_tipo_display }}{% if e.registro.item.ano %} · {{ e.registro.item.ano }}{% endif %}</div></td>
+      <td class="titulo"><a href="{% if eh_dono %}{% url 'editar_registro' e.registro.id %}{% else %}{% url 'item' e.registro.item.id %}{% endif %}">{{ e.registro.item.titulo|truncatechars:70 }}</a>{% if eh_dono and recursos.social and e.registro.publico %} <span class="pilula publico">público</span>{% endif %}<div class="meta">{{ e.registro.item.get_tipo_display }}{% if e.registro.item.ano %} · {{ e.registro.item.ano }}{% endif %}</div></td>
       {% if tem_secoes %}<td>{% if g.secao %}{{ g.secao.nome }}{% else %}<span class="meta">–</span>{% endif %}</td>{% endif %}
       <td><span class="pilula status-{{ e.registro.status }}">{{ e.registro.get_status_display }}</span></td>
       {% if colecao.eh_projeto %}<td><span class="pilula sit-{{ e.situacao }}">{{ e.get_situacao_display }}</span></td>{% endif %}
@@ -90,7 +90,7 @@
       <div class="linha">
         <span class="pilula status-{{ e.registro.status }}">{{ e.registro.get_status_display }}</span>
         {% if colecao.eh_projeto %}<span class="pilula sit-{{ e.situacao }}">{{ e.get_situacao_display }}</span>{% endif %}
-        {% if eh_dono and not e.registro.publico %}<span class="meta">🔒</span>{% endif %}
+        {% if eh_dono and recursos.social and e.registro.publico %}<span class="pilula publico">público</span>{% endif %}
       </div>
       {% if e.nota %}<div class="contexto md">{{ e.nota|markdown }}</div>{% endif %}
       {% if eh_dono %}

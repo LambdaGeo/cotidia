@@ -7,7 +7,7 @@
 {% for c, p in lista %}
   <a class="cartao" href="{% url 'colecao' c.id %}" style="display:block;color:inherit;text-decoration:none">
     <strong style="color:var(--acento)">{{ c.nome }}</strong>
-    <div class="meta">{{ c.get_tipo_display }} · {{ p.total }} ite{{ p.total|pluralize:"m,ns" }}{% if not c.publica %} · 🔒 privada{% endif %}</div>
+    <div class="meta">{{ c.get_tipo_display }} · {{ p.total }} ite{{ p.total|pluralize:"m,ns" }}{% if recursos.social and c.publica %} · <span class="pilula publico">pública</span>{% endif %}</div>
     {% if c.tipo == "trilha" and p.total %}
       <div class="barra" title="{{ p.percentual }}%"><span style="width:{{ p.percentual }}%"></span></div>
       <div class="meta">{{ p.concluidos }} de {{ p.total }} concluídos</div>
