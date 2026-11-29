@@ -102,6 +102,13 @@ Abra http://localhost:8000. Para acessar de outro computador da rede, inclua o I
 Atrás de HTTPS (num servidor com domínio), use `AT_HTTPS=1` e `AT_ORIGENS_CONFIAVEIS=https://seu.dominio`.
 
 
+## No celular (app instalável)
+
+O Academic Tracker é um PWA: aberto por HTTPS no celular, o menu do navegador oferece **Instalar app** (Android) ou **Adicionar à Tela de Início** (iPhone), e ele passa a abrir em tela cheia, com ícone próprio. Nenhuma página com dados fica guardada no aparelho; sem conexão, aparece um aviso.
+
+- **Testar pelo Wi-Fi de casa, com o Docker no computador:** ponha o IP do computador em `AT_HOSTS` (veja `hostname -I`), `AT_HTTPS=0`, `docker compose up -d` e abra `http://IP:8000` no celular. Para poder instalar sem HTTPS, no Chrome do Android abra `chrome://flags`, ative **Insecure origins treated as secure** com `http://IP:8000` e reinicie o Chrome.
+- **De qualquer lugar:** use o Tailscale (abaixo), que dá HTTPS válido.
+
 ## No ar só para você (máquina virtual + Tailscale)
 
 Para usar no celular e em qualquer lugar sem expor o app na internet: o servidor só responde dentro da sua rede privada do [Tailscale](https://tailscale.com) (gratuita para uso pessoal), com HTTPS válido.

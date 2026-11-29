@@ -4,6 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Academic Tracker{% endblock %}</title>
+  {% load static %}
+  <link rel="icon" type="image/png" href="{% static 'tracker/icones/favicon-32.png' %}">
+  {% if not recursos.desktop %}
+  <link rel="manifest" href="{% url 'manifesto' %}">
+  <link rel="apple-touch-icon" href="{% static 'tracker/icones/apple-touch-icon.png' %}">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Tracker">
+  {% endif %}
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1a1f26" media="(prefers-color-scheme: dark)">
   <style>
     :root {
       --tinta: #1d232b; --suave: #5d6875; --linha: #dde2e8; --fundo: #f7f8fa; --cartao: #fff;
@@ -344,6 +355,12 @@
     });
   });
 </script>
+{% if not recursos.desktop %}<script>
+// App instalável (PWA): o service worker só mostra "sem conexão" quando a rede cai.
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register("{% url 'service_worker' %}", { scope: "/" }).catch(() => {});
+}
+</script>{% endif %}
 <script>
 // Menu da conta: fecha ao clicar fora ou com Esc.
 document.addEventListener("click", ev => {

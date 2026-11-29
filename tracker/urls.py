@@ -1,12 +1,15 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from . import views, views_desktop
+from . import views, views_desktop, views_pwa
 from .login import EntrarComLimite
 from .recursos import requer_recurso
 
 urlpatterns = [
     path("", views.inicio, name="inicio"),
+    path("manifest.webmanifest", views_pwa.manifesto, name="manifesto"),
+    path("sw.js", views_pwa.service_worker, name="service_worker"),
+    path("offline/", views_pwa.offline, name="offline"),
     path("entrar/", requer_recurso("login")(EntrarComLimite.as_view()), name="entrar"),
     path("sair/", requer_recurso("login")(auth_views.LogoutView.as_view()), name="sair"),
     path("desktop/configuracoes/", views_desktop.configuracoes, name="desktop_configuracoes"),
