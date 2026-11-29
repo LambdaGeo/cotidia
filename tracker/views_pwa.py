@@ -32,7 +32,7 @@ def manifesto(request):
         "scope": "/",
         "display": "standalone",
         "background_color": "#f7f8fa",
-        "theme_color": "#1f5fa8",
+        "theme_color": "#1565C0",
         "icons": icones,
         "shortcuts": [
             {"name": "Meus itens", "url": reverse("meus_itens")},

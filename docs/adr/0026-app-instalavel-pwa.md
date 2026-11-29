@@ -12,7 +12,7 @@ O uso mais natural do Academic Tracker é no celular: registrar uma sessão com 
 
 - **PWA:** manifesto (`/manifest.webmanifest`) com nome, cores, ícones (192, 512 e "maskable") e atalhos para Meus itens e Progresso; `display: standalone`, então o app instalado abre em tela cheia.
 - **Service worker mínimo (`/sw.js`, escopo `/`):** páginas sempre vêm da rede; o cache guarda só a página "sem conexão" e um ícone. Nenhuma página com dados pessoais fica no aparelho, e não há risco de ver dados velhos.
-- **Ícone próprio** ("AT" com uma barra de progresso), também usado como favicon e ícone do iPhone.
+- **Ícone próprio:** a grade de constância (nove quadrados do azul ao verde), na família visual do LambdaGeo (paleta azul #1565C0, ciano #00ACC1 e verde #2E7D32; nome em duas cores, "Academic" em azul e "Tracker" em verde). Também usado como favicon, ícone do iPhone e marca no cabeçalho.
 - **Só no modo web:** o app desktop (pywebview) não inclui manifesto nem service worker.
 - Instalar exige contexto seguro (HTTPS ou `localhost`): na VM com Tailscale, ou, para testes no Wi-Fi, a opção do Chrome "Insecure origins treated as secure".
 

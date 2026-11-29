@@ -174,7 +174,12 @@
     header.topo .dentro { max-width: 76rem; padding: .55rem 1rem; gap: 1.25rem; flex-wrap: nowrap; }
     .marca { display: inline-flex; align-items: center; gap: .5rem; margin-right: 0; white-space: nowrap; }
     .marca:hover { text-decoration: none; }
-    .logo { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 7px; background: var(--acento); color: #fff; font-size: .72rem; font-weight: 800; letter-spacing: .02em; }
+    /* Marca na família LambdaGeo (azul, ciano e verde): grade de constância */
+    :root { --marca-azul: #1565C0; --marca-ciano: #00ACC1; --marca-verde: #2E7D32; }
+    .logo { width: 1.9rem; height: 1.9rem; flex: none; }
+    .nome-marca { font-weight: 750; letter-spacing: -.01em; }
+    .nome-marca .a { color: var(--marca-azul); }
+    .nome-marca .t { color: var(--marca-verde); }
     nav.principal { display: flex; gap: .25rem; margin-right: auto; }
     nav.principal a { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .7rem; border-radius: 8px; color: var(--suave); font-weight: 500; }
     nav.principal a:hover { background: var(--fundo); color: var(--tinta); text-decoration: none; }
@@ -243,7 +248,7 @@
       button, .botao { color: #0d1117; }
       button.secundario, button.perigo { background: transparent; }
       button.link { color: var(--acento); }
-      .logo { color: #0d1117; }
+      :root { --marca-azul: #64a8f0; --marca-ciano: #26c6da; --marca-verde: #66bb6a; }
       .abas a.ativa, .alternar a.ativa, .abas-editor button.ativa { color: var(--fundo); }
       .pilula.status-estudando { border-color: #2d4a6d; }
       .pilula.status-pausado { background: #33270f; border-color: #5c4718; color: #f0c069; }
@@ -268,7 +273,7 @@
 <body{% if user.is_authenticated %} class="com-abas"{% endif %}>
   {% with n=request.resolver_match.url_name %}
   <header class="topo"><div class="dentro">
-    <a class="marca" href="{% url 'inicio' %}"><span class="logo" aria-hidden="true">AT</span>Academic Tracker</a>
+    <a class="marca" href="{% url 'inicio' %}" aria-label="Academic Tracker, início"><svg class="logo" viewBox="12 12 76 76" aria-hidden="true"><rect x="18" y="18" width="18" height="18" rx="4" style="fill:var(--marca-azul)" fill-opacity="1"/><rect x="41" y="18" width="18" height="18" rx="4" style="fill:var(--marca-azul)" fill-opacity="0.45"/><rect x="64" y="18" width="18" height="18" rx="4" style="fill:var(--marca-ciano)" fill-opacity="1"/><rect x="18" y="41" width="18" height="18" rx="4" style="fill:var(--marca-azul)" fill-opacity="0.45"/><rect x="41" y="41" width="18" height="18" rx="4" style="fill:var(--marca-ciano)" fill-opacity="1"/><rect x="64" y="41" width="18" height="18" rx="4" style="fill:var(--marca-verde)" fill-opacity="0.45"/><rect x="18" y="64" width="18" height="18" rx="4" style="fill:var(--marca-ciano)" fill-opacity="1"/><rect x="41" y="64" width="18" height="18" rx="4" style="fill:var(--marca-verde)" fill-opacity="0.45"/><rect x="64" y="64" width="18" height="18" rx="4" style="fill:var(--marca-verde)" fill-opacity="1"/></svg><span class="nome-marca"><span class="a">Academic</span><span class="t">Tracker</span></span></a>
     {% if user.is_authenticated %}
     <nav class="principal" aria-label="Principal">
       <a href="{% url 'meus_itens' %}"{% if n == 'meus_itens' or n == 'editar_registro' or n == 'item' or n == 'boas_vindas' %} aria-current="page"{% endif %}>
