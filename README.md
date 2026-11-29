@@ -2,7 +2,7 @@
 
 Organize o que você estuda (artigos, livros, cursos, vídeos) e compartilhe com quem estuda com você. É um Goodreads para estudos acadêmicos: estrutura pronta, em vez de uma página em branco, e uma camada social.
 
-Versão 0.5: Django, com páginas web, coleções, tempo de estudo e ofensiva, admin, servidor MCP e app desktop com sincronização por pasta.
+Versão 0.6: Django, com páginas web, coleções, tempo de estudo, ofensiva e calendário de constância, progresso dentro do item, metas anuais, livros pelo ISBN, admin, servidor MCP e app desktop com sincronização por pasta.
 
 ## O que tem
 

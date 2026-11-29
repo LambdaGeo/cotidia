@@ -1,6 +1,6 @@
 [project]
 name = "academic-tracker"
-version = "0.5.0"
+version = "0.6.0"
 description = "Tracker de estudos acadêmicos com compartilhamento: web, admin e servidor MCP"
 readme = "README.md"
 requires-python = ">=3.12"
