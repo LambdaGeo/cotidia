@@ -14,6 +14,7 @@ O TCC que deu origem ao projeto (2022) previa extrair do acervo das bibliotecas 
 - **Fontes abertas e sem chave:** Open Library primeiro; Google Books completa o que faltar (costuma ter mais livros brasileiros e o número de páginas). Nenhuma falha de rede impede o cadastro: sem resposta, pede-se o título.
 - **Número de páginas no item (`Item.paginas_total`) como sugestão:** quem registra o livro já começa com esse total no progresso; cada registro continua com o seu total (0024). Editável por quem cadastrou o item.
 - **A editora vira o "onde" do livro**, como já acontece com livros do Crossref (0021). O BibTeX de livros ganha `isbn`.
+- **Livro na web conta capítulos:** um livro com link e sem ISBN nem número de páginas (livros abertos em HTML, como os feitos com MkDocs ou Quarto) usa capítulos como padrão; documentação já usa seções.
 - **Unidade de medida por registro (`Registro.medida`)**: vazio usa a do tipo; as opções são porcentagem (e-book, total fixo em 100), posições do Kindle, páginas, capítulos, aulas, minutos e seções. A tela mostra "40%" ou "2100 de 5400 posições"; a previsão de término funciona igual.
 - **Integração com o catálogo da biblioteca da UFMA** fica de fora: depende do sistema da biblioteca e de acesso; o ISBN é o elo para isso no futuro.
 - JSON (0018) e MCP levam ISBN, número de páginas e medida.

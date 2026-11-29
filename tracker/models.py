@@ -283,7 +283,11 @@ class Registro(models.Model):
     def unidade(self) -> str:
         if self.medida:
             return ROTULO_MEDIDA[self.medida]
-        return UNIDADE_POR_TIPO.get(self.item.tipo, "partes")
+        i = self.item
+        if i.tipo == TipoItem.LIVRO and i.url and not i.isbn and not i.paginas_total \
+                and "openlibrary.org" not in i.url and "books.google" not in i.url:
+            return "capítulos"  # livro na web (sem ISBN): não há páginas fixas (ADR 0025)
+        return UNIDADE_POR_TIPO.get(i.tipo, "partes")
 
     def quantidade(self, n) -> str:
         """'212 páginas', '40%'."""

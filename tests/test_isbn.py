@@ -98,3 +98,17 @@ def test_formulario_de_registro_com_medida(client, logado):
     assert (r.medida, r.total, r.posicao) == ("percentual", 100, 35)
     html = client.get(url).content.decode()
     assert "<strong>35%</strong>" in html and "Em porcentagem, o total é sempre 100." in html
+
+
+def test_unidade_padrao_para_livro_na_web(criar_usuario):
+    u = criar_usuario("ana")
+    web, _ = servicos.adicionar(u, "https://allendowney.github.io/ThinkPython/",
+                                titulo="Think Python", tipo="livro")
+    assert web.unidade == "capítulos"
+    impresso, _ = servicos.adicionar(u, PYTHON)  # ISBN e páginas: continua em páginas
+    assert impresso.unidade == "páginas"
+    doc, _ = servicos.adicionar(u, "https://docs.djangoproject.com/", titulo="Django",
+                                tipo="documentacao")
+    assert doc.unidade == "seções"
+    r = servicos.atualizar_registro(u, web.id, medida="secoes")
+    assert r.unidade == "seções"  # a escolha da pessoa sempre vence
