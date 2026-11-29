@@ -101,6 +101,27 @@ Abra http://localhost:8000. Para acessar de outro computador da rede, inclua o I
 
 Atrás de HTTPS (num servidor com domínio), use `AT_HTTPS=1` e `AT_ORIGENS_CONFIAVEIS=https://seu.dominio`.
 
+
+## No ar só para você (máquina virtual + Tailscale)
+
+Para usar no celular e em qualquer lugar sem expor o app na internet: o servidor só responde dentro da sua rede privada do [Tailscale](https://tailscale.com) (gratuita para uso pessoal), com HTTPS válido.
+
+1. **Na VM**, instale Docker e Tailscale (`curl -fsSL https://tailscale.com/install.sh | sh`), rode `sudo tailscale up` e entre com sua conta.
+2. Instale o Tailscale no celular e no notebook, na mesma conta.
+3. Clone o repositório e crie o `.env` (troque a chave como acima), com o nome da VM no Tailscale (aparece em `tailscale status`, algo como `vm-ufma.tail1234.ts.net`):
+   ```
+   AT_HOSTS=vm-ufma.tail1234.ts.net,localhost,127.0.0.1
+   AT_ORIGENS_CONFIAVEIS=https://vm-ufma.tail1234.ts.net
+   AT_HTTPS=1
+   AT_PUBLICAR=127.0.0.1:8000
+   ```
+   `AT_PUBLICAR` faz a porta 8000 existir só dentro da VM: ninguém na rede da UFMA a alcança.
+4. `docker compose up -d --build` e `docker compose exec web python manage.py createsuperuser`.
+5. `sudo tailscale serve --bg 8000`. Na primeira vez, ele pede para ligar HTTPS no painel do Tailscale.
+6. Abra `https://vm-ufma.tail1234.ts.net` no celular (com o Tailscale ligado). No navegador, *Adicionar à tela inicial* cria o ícone.
+
+Backup: exporte em JSON em **Conta → Exportar**, ou copie o banco com `docker compose cp web:/data/academic_tracker.db .`. O MCP fica em `https://vm-ufma.tail1234.ts.net/mcp/` para clientes que estejam na sua rede Tailscale (Claude Code, LM Studio); o conector do Claude no celular e no claude.ai precisaria de endereço público e OAuth.
+
 ## Rodar sem Docker (desenvolvimento)
 
 ```bash
