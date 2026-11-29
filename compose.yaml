@@ -13,6 +13,7 @@ services:
     env_file: .env
     environment:
       AT_DEBUG: "0"
+      AT_BACKUPS: /data/backups
     volumes:
       - dados:/data
     restart: unless-stopped

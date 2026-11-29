@@ -5,12 +5,13 @@
   <h1>Entrar</h1>
   <form class="campos" method="post">
     {% csrf_token %}
-    {% if form.errors %}<ul class="errorlist"><li>Usuário ou senha incorretos.</li></ul>{% endif %}
+    {% if bloqueio %}<ul class="errorlist"><li>{{ bloqueio }}</li></ul>
+    {% elif form.errors %}<ul class="errorlist"><li>Usuário ou senha incorretos.</li></ul>{% endif %}
     <p>{{ form.username.label_tag }}{{ form.username }}</p>
     <p>{{ form.password.label_tag }}{{ form.password }}</p>
     <input type="hidden" name="next" value="{{ next }}">
     <button type="submit">Entrar</button>
   </form>
-  <p class="meta">Não tem conta? <a href="{% url 'cadastro' %}">Criar conta</a></p>
+  {% if recursos.cadastro %}<p class="meta">Não tem conta? <a href="{% url 'cadastro' %}">Criar conta</a></p>{% endif %}
 </div>
 {% endblock %}

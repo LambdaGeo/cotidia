@@ -2,11 +2,12 @@ from django.contrib.auth import views as auth_views
 from django.urls import path
 
 from . import views, views_desktop
+from .login import EntrarComLimite
 from .recursos import requer_recurso
 
 urlpatterns = [
     path("", views.inicio, name="inicio"),
-    path("entrar/", requer_recurso("login")(auth_views.LoginView.as_view()), name="entrar"),
+    path("entrar/", requer_recurso("login")(EntrarComLimite.as_view()), name="entrar"),
     path("sair/", requer_recurso("login")(auth_views.LogoutView.as_view()), name="sair"),
     path("desktop/configuracoes/", views_desktop.configuracoes, name="desktop_configuracoes"),
     path("desktop/encerrar/", views_desktop.encerrar, name="desktop_encerrar"),

@@ -11,9 +11,11 @@ MODO = os.environ.get("AT_MODO", "web")
 if MODO not in ("web", "desktop"):
     raise RuntimeError(f"AT_MODO desconhecido: {MODO!r} (use web ou desktop)")
 _DESKTOP = MODO == "desktop"
+# AT_CADASTRO=0 fecha o cadastro de contas novas (servidor só para você ou um grupo).
+_CADASTRO = os.environ.get("AT_CADASTRO", "1") == "1"
 RECURSOS = {
     "social": not _DESKTOP,    # feed, pessoas, perfil público, seguir
-    "cadastro": not _DESKTOP,  # criar conta
+    "cadastro": not _DESKTOP and _CADASTRO,  # criar conta
     "login": not _DESKTOP,     # telas de entrar e sair
     "desktop": _DESKTOP,       # acesso local, configurações, sincronização, espelho
 }
@@ -97,6 +99,12 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LOGIN_URL = "entrar"
+# Limite de tentativas de login erradas (por usuário e por endereço), em memória.
+LOGIN_TENTATIVAS = int(os.environ.get("AT_LOGIN_TENTATIVAS", "5"))
+LOGIN_BLOQUEIO_MINUTOS = int(os.environ.get("AT_LOGIN_BLOQUEIO_MINUTOS", "15"))
+# Backup diário do banco (servidor). Vazio desliga; no Docker é /data/backups.
+BACKUPS_DIR = os.environ.get("AT_BACKUPS", "")
+BACKUPS_GUARDADOS = int(os.environ.get("AT_BACKUPS_GUARDADOS", "30"))
 LOGIN_REDIRECT_URL = "meus_itens"
 LOGOUT_REDIRECT_URL = "entrar"
 

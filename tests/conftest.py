@@ -61,3 +61,13 @@ def logado(client, criar_usuario):
         return u
 
     return entrar
+
+
+@pytest.fixture(autouse=True)
+def cache_limpo():
+    """O limite de tentativas de login usa o cache; cada teste começa zerado."""
+    from django.core.cache import cache
+
+    cache.clear()
+    yield
+    cache.clear()

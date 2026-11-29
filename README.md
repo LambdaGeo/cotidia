@@ -120,7 +120,9 @@ Para usar no celular e em qualquer lugar sem expor o app na internet: o servidor
 5. `sudo tailscale serve --bg 8000`. Na primeira vez, ele pede para ligar HTTPS no painel do Tailscale.
 6. Abra `https://vm-ufma.tail1234.ts.net` no celular (com o Tailscale ligado). No navegador, *Adicionar à tela inicial* cria o ícone.
 
-Backup: exporte em JSON em **Conta → Exportar**, ou copie o banco com `docker compose cp web:/data/academic_tracker.db .`. O MCP fica em `https://vm-ufma.tail1234.ts.net/mcp/` para clientes que estejam na sua rede Tailscale (Claude Code, LM Studio); o conector do Claude no celular e no claude.ai precisaria de endereço público e OAuth.
+**Pela VPN da UFMA, em vez do Tailscale:** publique a porta no IP interno da VM (`AT_PUBLICAR=10.x.x.x:8000`, `AT_HOSTS=10.x.x.x`, `AT_HTTPS=0`) e feche o cadastro com `AT_CADASTRO=0`, porque qualquer pessoa conectada à VPN alcança a página; crie sua conta com `createsuperuser`. O login recusa novas tentativas depois de 5 senhas erradas seguidas para o mesmo usuário, por 15 minutos (`AT_LOGIN_TENTATIVAS`, `AT_LOGIN_BLOQUEIO_MINUTOS`).
+
+**Backup:** no Docker, o app grava sozinho uma cópia do banco por dia em `/data/backups` (guarda 30; `AT_BACKUPS` e `AT_BACKUPS_GUARDADOS`), e `docker compose exec web python manage.py backup` grava uma na hora. Isso protege de erros e exclusões; contra perda da VM, copie de vez em quando para fora: `docker compose cp web:/data/backups ./backups`. A exportação JSON em **Conta → Exportar** também serve. O MCP fica em `https://vm-ufma.tail1234.ts.net/mcp/` para clientes que estejam na sua rede Tailscale (Claude Code, LM Studio); o conector do Claude no celular e no claude.ai precisaria de endereço público e OAuth.
 
 ## Rodar sem Docker (desenvolvimento)
 

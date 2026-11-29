@@ -4,6 +4,7 @@ Rode com: uvicorn config.asgi:application
 (`manage.py runserver` também funciona, mas só serve a parte web, sem o MCP.)
 """
 
+import asyncio
 import contextlib
 import os
 
@@ -33,8 +34,16 @@ def criar_aplicacao() -> Starlette:
 
     @contextlib.asynccontextmanager
     async def ciclo_de_vida(_):
+        # Backup diário do servidor; o app desktop tem o seu próprio (ADR 0023).
+        tarefa = None
+        if settings.BACKUPS_DIR and not settings.RECURSOS.get("desktop"):
+            from tracker.backup import laco_diario
+
+            tarefa = asyncio.create_task(laco_diario())
         async with mcp.session_manager.run():
             yield
+        if tarefa:
+            tarefa.cancel()
 
     return Starlette(
         routes=[Mount("/mcp", app=mcp_app), Mount("/", app=django_app)],
