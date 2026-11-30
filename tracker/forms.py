@@ -109,7 +109,7 @@ class RegistroForm(forms.ModelForm):
         fields = ["status", "avaliacao", "visibilidade", "notas", "posicao", "total", "medida",
                   "iniciado_em", "concluido_em"]
         widgets = {
-            "notas": forms.Textarea(attrs={"rows": 8}),
+            "notas": forms.Textarea(attrs={"rows": 4}),
             "posicao": forms.NumberInput(attrs={"min": 0, "placeholder": "ex.: 120"}),
             "total": forms.NumberInput(attrs={"min": 1, "placeholder": "ex.: 300"}),
             "iniciado_em": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),

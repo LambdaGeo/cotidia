@@ -9,9 +9,10 @@
   {% if registro.item.criado_por_id == user.id %} · <a href="{% url 'editar_item' registro.item.id %}?next={{ request.path|urlencode }}">corrigir dados</a>{% endif %}
 </p>
 
+{% with erros_detalhes=form.posicao.errors|add:form.total.errors %}
 <div class="cartao">
   <div class="linha" style="margin-top:0">
-    <strong>Tempo de estudo</strong>
+    <strong>Estudo</strong>
     <span class="meta">{% if tempo_total %}{{ tempo_total|horas }} no total{% else %}nenhuma sessão ainda{% endif %}</span>
     {% if cronometro.registro_id != registro.id %}
       <form method="post" action="{% url 'iniciar_cronometro' registro.id %}" style="margin-left:auto">
@@ -25,52 +26,62 @@
     <span><strong>{{ registro.progresso_texto }}</strong>{% if registro.medida != "percentual" %} · {{ registro.percentual }}%{% endif %}</span>
   </div>
   {% if previsao %}<p class="meta" style="margin:.35rem 0 0">Faltam {{ previsao.restante|quantidade:registro }}{% if previsao.minutos %} · ~{{ previsao.minutos|horas }} de estudo{% endif %}{% if previsao.dias %} · no seu ritmo, termina em ~{{ previsao.dias }} dia{{ previsao.dias|pluralize }} ({{ previsao.termino|date:"d/m" }}){% endif %}</p>{% endif %}
-  {% else %}<p class="meta" style="margin:.5rem 0 0">Informe o total de {{ registro.unidade }} abaixo para acompanhar quanto falta.</p>{% endif %}
-  <form class="inline" method="post" action="{% url 'lancar_sessao' registro.id %}" style="margin-top:.75rem">
-    {% csrf_token %}
-    <input type="number" name="minutos" min="1" max="720" placeholder="minutos" aria-label="Minutos" style="flex:0 1 7rem" required>
-    <input type="date" name="data" aria-label="Data" style="flex:0 1 10rem">
-    <input type="number" name="posicao" min="0"{% if registro.total %} max="{{ registro.total }}"{% endif %} placeholder="parei em ({{ registro.unidade }})" aria-label="Onde parei ({{ registro.unidade }})" style="flex:0 1 11rem">
-    <input type="text" name="nota" placeholder="o que estudou (opcional)" aria-label="Nota">
-    <button class="secundario" type="submit">Lançar</button>
-  </form>
+  {% endif %}
+  <details class="recolhivel">
+    <summary>Lançar uma sessão feita</summary>
+    <form class="inline" method="post" action="{% url 'lancar_sessao' registro.id %}" style="margin-top:.6rem">
+      {% csrf_token %}
+      <input type="number" name="minutos" min="1" max="720" placeholder="minutos" aria-label="Minutos" style="flex:0 1 7rem" required>
+      <input type="date" name="data" aria-label="Data" style="flex:0 1 10rem">
+      <input type="number" name="posicao" min="0"{% if registro.total %} max="{{ registro.total }}"{% endif %} placeholder="parei em ({{ registro.unidade }})" aria-label="Onde parei ({{ registro.unidade }})" style="flex:0 1 11rem">
+      <input type="text" name="nota" placeholder="o que estudou (opcional)" aria-label="Nota">
+      <button class="secundario" type="submit">Lançar</button>
+    </form>
+  </details>
   {% if sessoes %}
-  <table style="margin-top:.75rem">
-    {% for s in sessoes %}
-    <tr><td>{{ s.data|date:"d/m" }}</td><td class="tempo">{{ s.minutos|horas }}</td><td class="meta">{% if s.posicao is not None %}até {{ s.posicao }}{% if s.nota %} · {% endif %}{% endif %}{{ s.nota }}</td>
-      <td><form method="post" action="{% url 'remover_sessao' s.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="link" title="Apagar sessão" style="color:var(--erro)">×</button></form></td></tr>
-    {% endfor %}
-  </table>
+  <details class="recolhivel">
+    <summary>Histórico ({{ sessoes|length }} sess{{ sessoes|length|pluralize:"ão,ões" }})</summary>
+    <table style="margin-top:.5rem">
+      {% for s in sessoes %}
+      <tr><td>{{ s.data|date:"d/m" }}</td><td class="tempo">{{ s.minutos|horas }}</td><td class="meta">{% if s.posicao is not None %}até {{ s.posicao }}{% if s.nota %} · {% endif %}{% endif %}{{ s.nota }}</td>
+        <td><form method="post" action="{% url 'remover_sessao' s.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="link" title="Apagar sessão" style="color:var(--erro)">×</button></form></td></tr>
+      {% endfor %}
+    </table>
+  </details>
   {% endif %}
 </div>
 
 <form class="cartao campos" method="post">
   {% csrf_token %}
   {{ form.non_field_errors }}
-  <div class="grade">
+  <div class="dupla">
     <p>{{ form.status.label_tag }}{{ form.status }}</p>
     <p>{{ form.avaliacao.label_tag }}{{ form.avaliacao }}</p>
-    <p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}<span class="ajuda">Público aparece no seu perfil e no feed de quem te segue.</span></p>
   </div>
-  <div class="grade">
-    <p>{{ form.medida.label_tag }}{{ form.medida }}<span class="ajuda">{{ form.medida.help_text }}</span></p>
-    <p>{{ form.posicao.label_tag }}{{ form.posicao }}{{ form.posicao.errors }}</p>
-    <p>{{ form.total.label_tag }}{{ form.total }}{{ form.total.errors }}{% if form.total.help_text %}<span class="ajuda">{{ form.total.help_text }}</span>{% endif %}</p>
-    <p>{{ form.iniciado_em.label_tag }}{{ form.iniciado_em }}<span class="ajuda">Preenchida ao começar.</span></p>
-    <p>{{ form.concluido_em.label_tag }}{{ form.concluido_em }}<span class="ajuda">Preenchida ao concluir.</span></p>
-  </div>
-  <p>{{ form.topicos_texto.label_tag }}{{ form.topicos_texto }}</p>
   <div class="campo-nota">{{ form.notas.label_tag }}{% include "tracker/_editor_markdown.html" with campo=form.notas %}{{ form.notas.errors }}</div>
-  <button type="submit">Salvar</button>
+  <p>{{ form.topicos_texto.label_tag }}{{ form.topicos_texto }}</p>
+  <details class="recolhivel"{% if erros_detalhes or form.iniciado_em.errors or form.concluido_em.errors %} open{% endif %}>
+    <summary>Mais detalhes{% if not registro.total %}: acompanhar páginas, aulas ou %{% else %}: progresso, datas{% endif %}{% if recursos.social %}, visibilidade{% endif %}</summary>
+    <div class="grade" style="margin-top:.6rem">
+      <p>{{ form.medida.label_tag }}{{ form.medida }}<span class="ajuda">{{ form.medida.help_text }}</span></p>
+      <p>{{ form.posicao.label_tag }}{{ form.posicao }}{{ form.posicao.errors }}</p>
+      <p>{{ form.total.label_tag }}{{ form.total }}{{ form.total.errors }}{% if form.total.help_text %}<span class="ajuda">{{ form.total.help_text }}</span>{% endif %}</p>
+      <p>{{ form.iniciado_em.label_tag }}{{ form.iniciado_em }}<span class="ajuda">Preenchida ao começar.</span></p>
+      <p>{{ form.concluido_em.label_tag }}{{ form.concluido_em }}<span class="ajuda">Preenchida ao concluir.</span></p>
+      {% if recursos.social %}<p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}<span class="ajuda">Público aparece no seu perfil e no feed de quem te segue.</span></p>{% endif %}
+    </div>
+  </details>
+  {% if not recursos.social %}<input type="hidden" name="visibilidade" value="{{ registro.visibilidade }}">{% endif %}
+  <button type="submit" style="margin-top:1rem">Salvar</button>
 </form>
 
 <div class="cartao" id="cartoes">
   <div class="linha" style="margin-top:0"><strong>Cartões</strong>
-    <span class="meta">o que você aprendeu aqui</span>
-    {% if cartoes_do_item %}<span style="margin-left:auto"><a href="{% url 'revisar_cartoes' %}?item={{ registro.id }}">revisar</a> · <a href="{% url 'cartoes' %}?item={{ registro.id }}">ver todos ({{ cartoes_do_item|length }})</a></span>{% endif %}</div>
-  {% for c in cartoes_do_item|slice:":5" %}{% include "tracker/_cartao.html" with mostrar_origem=False %}{% endfor %}
-  <details style="margin-top:.5rem"{% if not cartoes_do_item %} open{% endif %}>
-    <summary class="meta" style="cursor:pointer">+ novo cartão deste item</summary>
+    {% if cartoes_do_item %}<span style="margin-left:auto"><a href="{% url 'revisar_cartoes' %}?item={{ registro.id }}">revisar</a> · <a href="{% url 'cartoes' %}?item={{ registro.id }}">ver todos ({{ cartoes_do_item|length }})</a></span>
+    {% else %}<span class="meta">o que você aprendeu aqui</span>{% endif %}</div>
+  {% for c in cartoes_do_item|slice:":3" %}{% include "tracker/_cartao.html" with mostrar_origem=False %}{% endfor %}
+  <details class="recolhivel">
+    <summary>Novo cartão deste item</summary>
     <form class="campos" method="post" action="{% url 'cartoes' %}" style="margin-top:.5rem">
       {% csrf_token %}
       <input type="hidden" name="registro" value="{{ registro.id }}">
@@ -82,23 +93,25 @@
 </div>
 
 <div class="cartao">
-  <strong>Coleções</strong>
-  {% if nas_colecoes %}
-    <div class="linha">{% for c in nas_colecoes %}<a class="pilula" href="{% url 'colecao' c.id %}">{{ c.nome }}</a>{% endfor %}</div>
-  {% else %}<p class="meta">Ainda não está em nenhuma coleção.</p>{% endif %}
+  <div class="linha" style="margin-top:0"><strong>Coleções</strong>
+    {% for c in nas_colecoes %}<a class="pilula" href="{% url 'colecao' c.id %}">{{ c.nome }}</a>{% empty %}<span class="meta">em nenhuma</span>{% endfor %}</div>
   {% if outras_colecoes %}
-    <form class="inline" method="post" action="{% url 'registro_para_colecao' registro.id %}" style="margin-top:.75rem">
+  <details class="recolhivel">
+    <summary>Pôr em uma coleção</summary>
+    <form class="inline" method="post" action="{% url 'registro_para_colecao' registro.id %}" style="margin-top:.6rem">
       {% csrf_token %}
       <select name="colecao_id" aria-label="Coleção">
         {% for c in outras_colecoes %}<option value="{{ c.id }}">{{ c.nome }}</option>{% endfor %}
       </select>
-      <button class="secundario" type="submit">Adicionar à coleção</button>
+      <button class="secundario" type="submit">Adicionar</button>
     </form>
-  {% else %}<p class="meta"><a href="{% url 'colecoes' %}">Criar uma coleção</a></p>{% endif %}
+  </details>
+  {% elif not nas_colecoes %}<p class="meta" style="margin:.5rem 0 0"><a href="{% url 'colecoes' %}">Criar uma coleção</a></p>{% endif %}
 </div>
 
-<form method="post" action="{% url 'remover_registro' registro.id %}">
+<form method="post" action="{% url 'remover_registro' registro.id %}" style="margin-top:1.5rem">
   {% csrf_token %}
-  <button class="perigo" type="submit">Remover da minha lista</button>
+  <button class="link" type="submit" style="color:var(--erro)">Remover da minha lista</button>
 </form>
+{% endwith %}
 {% endblock %}

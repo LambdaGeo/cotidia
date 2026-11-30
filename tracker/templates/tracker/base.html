@@ -260,6 +260,14 @@
     .respostas button { padding: .8rem; font-size: 1rem; }
     @media (prefers-reduced-motion: no-preference) { .flashcard .lado.verso:not([hidden]) { animation: aparecer .2s ease-out; } }
     @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .dupla p { margin-top: 0; }
+    /* Seções opcionais recolhidas (página do item e outras) */
+    details.recolhivel { margin-top: .75rem; border-top: 1px solid var(--linha); padding-top: .6rem; }
+    details.recolhivel > summary { cursor: pointer; color: var(--acento); font-size: .95rem; list-style: none; display: flex; align-items: center; gap: .4rem; min-height: 2rem; }
+    details.recolhivel > summary::-webkit-details-marker { display: none; }
+    details.recolhivel > summary::before { content: "▸"; color: var(--suave); transition: transform .15s; }
+    details.recolhivel[open] > summary::before { transform: rotate(90deg); }
     .pilula.publico { background: var(--acento-claro); border-color: transparent; color: var(--acento); }
     /* --- Modo escuro: segue o sistema --- */
     :root { color-scheme: light dark; }
