@@ -26,3 +26,11 @@ Ficam recolhidos:
 - A página caiu para cerca de metade da altura no celular, sem perder nenhuma função.
 - O progresso continua visível quando é configurado; antes disso, aparece só como um convite discreto.
 - O padrão `details.recolhivel` fica disponível para outras páginas.
+
+## Extensão às outras páginas (2026-11-30)
+
+O mesmo padrão foi aplicado em outras três páginas:
+
+- **Progresso:** "Onde foi o seu tempo" mostra os 5 itens com mais tempo e lista o resto em "Todos os itens". "Por tópico", "Por coleção" e "Sessões recentes" ficam recolhidos. A página caiu de cerca de 4.200 para 2.700 px. Também foi corrigido o eixo do gráfico semanal, que transbordava a tela no celular: lá, só metade das datas aparece.
+- **Coleção:** "Adicionar da minha lista" e "Nova seção" ficam num só cartão, recolhidos. O primeiro já vem aberto quando a coleção está vazia.
+- **Meus itens:** a nota de cada item aparece com no máximo 3 linhas.

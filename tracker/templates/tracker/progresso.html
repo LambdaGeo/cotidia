@@ -87,47 +87,50 @@
     <div class="col" title="Semana de {{ s.inicio|date:'d/m' }}: {{ s.minutos|horas }}, {{ s.dias }} dia{{ s.dias|pluralize }}"><span class="{% if forloop.last %}atual{% endif %}" style="height:{{ altura }}%"></span></div>
   {% endfor %}
 </div>
-<div class="eixo">{% for s, _ in barras %}<div>{{ s.inicio|date:"d/m" }}{% if s.cumprida %}<br>✓{% endif %}</div>{% endfor %}</div>
+<div class="eixo">{% for s, _ in barras %}<div><span class="data">{{ s.inicio|date:"d/m" }}</span>{% if s.cumprida %}<br>✓{% endif %}</div>{% endfor %}</div>
 <details style="margin-top:.5rem"><summary class="meta" style="cursor:pointer">ver como tabela</summary>
   <table><thead><tr><th>Semana</th><th>Dias</th><th>Tempo</th><th>Meta</th></tr></thead><tbody>
   {% for s, _ in barras reversed %}<tr><td>{{ s.inicio|date:"d/m" }} a {{ s.fim|date:"d/m" }}</td><td>{{ s.dias }}</td><td>{{ s.minutos|horas }}</td><td>{% if s.cumprida %}✓{% endif %}</td></tr>{% endfor %}
   </tbody></table>
 </details>
 
-{% if p.por_colecao %}
-<h2>Por coleção</h2>
+<h2>Onde foi o seu tempo</h2>
+{% if p.por_item %}
 <table class="ranking"><tbody>
-{% for nome, cid, t in p.por_colecao %}<tr><td><a href="{% url 'colecao' cid %}">{{ nome }}</a></td><td class="tempo">{{ t|horas }}</td></tr>{% endfor %}
+{% for titulo, rid, t in p.por_item|slice:":5" %}<tr><td><a href="{% url 'editar_registro' rid %}">{{ titulo|truncatechars:60 }}</a></td><td class="barra-cel"><div class="mini" style="width:{% widthratio t maior_item 100 %}%"></div></td><td class="tempo">{{ t|horas }}</td></tr>{% endfor %}
 </tbody></table>
+{% if p.por_item|length > 5 %}
+<details class="recolhivel"><summary>Todos os itens ({{ p.por_item|length }})</summary>
+<table class="ranking"><tbody>
+{% for titulo, rid, t in p.por_item|slice:"5:" %}<tr><td><a href="{% url 'editar_registro' rid %}">{{ titulo|truncatechars:60 }}</a></td><td class="barra-cel"><div class="mini" style="width:{% widthratio t maior_item 100 %}%"></div></td><td class="tempo">{{ t|horas }}</td></tr>{% endfor %}
+</tbody></table>
+</details>
 {% endif %}
-
 {% if p.por_topico %}
-<h2>Por tópico</h2>
+<details class="recolhivel"><summary>Por tópico</summary>
 <table class="ranking"><tbody>
 {% for nome, t in p.por_topico %}<tr><td>{{ nome }}</td><td class="barra-cel"><div class="mini" style="width:{% widthratio t maior_topico 100 %}%"></div></td><td class="tempo">{{ t|horas }}</td></tr>{% endfor %}
 </tbody></table>
 <p class="meta">Um item com vários tópicos conta em cada um deles.</p>
+</details>
 {% endif %}
-
-<h2>Onde foi o seu tempo</h2>
-{% if p.por_item %}
+{% if p.por_colecao %}
+<details class="recolhivel"><summary>Por coleção</summary>
 <table class="ranking"><tbody>
-{% for titulo, rid, t in p.por_item %}<tr><td><a href="{% url 'editar_registro' rid %}">{{ titulo|truncatechars:60 }}</a></td><td class="barra-cel"><div class="mini" style="width:{% widthratio t maior_item 100 %}%"></div></td><td class="tempo">{{ t|horas }}</td></tr>{% endfor %}
+{% for nome, cid, t in p.por_colecao %}<tr><td><a href="{% url 'colecao' cid %}">{{ nome }}</a></td><td class="tempo">{{ t|horas }}</td></tr>{% endfor %}
 </tbody></table>
-{% else %}
-<p class="vazio">Nenhuma sessão ainda. Abra um item em <a href="{% url 'meus_itens' %}">Meus itens</a> e clique em “Começar agora”, ou lance o tempo à mão.</p>
+</details>
 {% endif %}
-
 {% if recentes %}
-<h2>Sessões recentes</h2>
+<details class="recolhivel"><summary>Sessões recentes</summary>
 <table><tbody>
 {% for s in recentes %}<tr><td>{{ s.data|date:"d/m" }}</td><td class="tempo">{{ s.minutos|horas }}</td><td><a href="{% url 'editar_registro' s.registro_id %}">{{ s.registro.item.titulo|truncatechars:40 }}</a>{% if s.nota %}<div class="meta">{{ s.nota }}</div>{% endif %}</td></tr>{% endfor %}
 </tbody></table>
+</details>
 {% endif %}
-<script>
-// Calendário no celular: começa mostrando os meses mais recentes.
-document.querySelectorAll("[data-rolar-fim]").forEach(el => { el.scrollLeft = el.scrollWidth; });
-</script>
+{% else %}
+<p class="vazio">Nenhuma sessão ainda. Abra um item em <a href="{% url 'meus_itens' %}">Meus itens</a> e clique em “Começar agora”, ou lance o tempo à mão.</p>
+{% endif %}
 <script>
 // Calendário no celular: começa mostrando os meses mais recentes.
 document.querySelectorAll("[data-rolar-fim]").forEach(el => { el.scrollLeft = el.scrollWidth; });

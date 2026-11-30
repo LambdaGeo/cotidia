@@ -126,8 +126,9 @@
 
 {% if eh_dono %}
   <div class="cartao">
-    <strong>Adicionar da minha lista</strong>
-    {% if disponiveis %}
+    <details class="recolhivel" style="margin-top:0;border-top:0;padding-top:0"{% if not progresso.total %} open{% endif %}>
+      <summary>Adicionar da minha lista</summary>
+      {% if disponiveis %}
       <form class="campos inline" method="post" action="{% url 'adicionar_a_colecao' colecao.id %}" style="margin-top:.5rem">
         {% csrf_token %}
         <select name="registro_id" aria-label="Item">
@@ -141,18 +142,19 @@
         {% endif %}
         <button type="submit">Adicionar</button>
       </form>
-    {% else %}
+      {% else %}
       <p class="meta">Todos os seus itens já estão aqui. <a href="{% url 'meus_itens' %}">Adicione novos em Meus itens.</a></p>
-    {% endif %}
-  </div>
-  <div class="cartao">
-    <strong>Nova seção</strong>
-    <p class="meta" style="margin:.2rem 0 0">{% if colecao.tipo == "trilha" %}Módulos da trilha, ex.: RDF, SPARQL, OWL.{% else %}Partes do trabalho, ex.: Introdução, Trabalhos relacionados, Método.{% endif %}</p>
-    <form class="inline" method="post" action="{% url 'criar_secao' colecao.id %}" style="margin-top:.5rem">
-      {% csrf_token %}
-      <input type="text" name="nome" placeholder="nome da seção" aria-label="Nome da seção" required>
-      <button class="secundario" type="submit">Criar seção</button>
-    </form>
+      {% endif %}
+    </details>
+    <details class="recolhivel">
+      <summary>Nova seção</summary>
+      <p class="meta" style="margin:.4rem 0 0">{% if colecao.tipo == "trilha" %}Módulos da trilha, ex.: RDF, SPARQL, OWL.{% else %}Partes do trabalho, ex.: Introdução, Trabalhos relacionados, Método.{% endif %}</p>
+      <form class="inline" method="post" action="{% url 'criar_secao' colecao.id %}" style="margin-top:.5rem">
+        {% csrf_token %}
+        <input type="text" name="nome" placeholder="nome da seção" aria-label="Nome da seção" required>
+        <button class="secundario" type="submit">Criar seção</button>
+      </form>
+    </details>
   </div>
 {% endif %}
 {% endblock %}
