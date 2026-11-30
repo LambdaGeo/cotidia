@@ -237,6 +237,9 @@
     .cartao-aprendido .verso { margin-top: .25rem; }
     .cartao-aprendido .exemplo { margin-top: .35rem; color: var(--suave); font-style: italic; }
     .cartao-aprendido .linha { margin-top: .5rem; font-size: .85rem; }
+    .so-frente .cartao-aprendido:not(.revelado) .verso, .so-frente .cartao-aprendido:not(.revelado) .exemplo { display: none; }
+    .so-frente .cartao-aprendido .frente { cursor: pointer; }
+    .so-frente .cartao-aprendido:not(.revelado) .frente::after { content: " · tocar para ver"; font-weight: 400; font-size: .8rem; color: var(--suave); }
     .cartao .cartao-aprendido { border: 0; border-top: 1px solid var(--linha); border-radius: 0; padding: .7rem 0; margin: 0; background: none; }
     /* Revisão de cartões: frente e verso */
     .revisao { max-width: 34rem; margin: 0 auto; }

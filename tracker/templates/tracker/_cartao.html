@@ -1,6 +1,6 @@
 {# Um cartão. Variáveis: c (Cartao), mostrar_origem (bool) #}
 <article class="cartao cartao-aprendido">
-  <div class="frente">{{ c.frente }}</div>
+  <div class="frente" title="Toque para ver o significado">{{ c.frente }}</div>
   {% if c.verso %}<div class="verso">{{ c.verso|linebreaksbr }}</div>{% endif %}
   {% if c.exemplo %}<div class="exemplo">{{ c.exemplo|linebreaksbr }}</div>{% endif %}
   <div class="linha meta">
