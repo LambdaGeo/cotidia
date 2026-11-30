@@ -24,7 +24,7 @@ def manifesto(request):
     ]
     dados = {
         "name": "Academic Tracker",
-        "short_name": "Tracker",
+        "short_name": "Academic Tracker",
         "description": "Acompanhe o que você estuda: itens, coleções, sessões e progresso.",
         "lang": "pt-BR",
         "id": "/",
