@@ -479,7 +479,7 @@ def lista_colecoes(request):
         messages.success(request, f"Coleção “{c.nome}” criada.")
         return redirect("colecao", c.id)
     lista = [
-        (c, colecoes.progresso(c.entradas.all()))
+        (c, colecoes.progresso(c.entradas.all()), colecoes.atividade(c), c.entradas.count())
         for c in colecoes.minhas_colecoes(request.user)
     ]
     return render(request, "tracker/colecoes.html", {
@@ -519,6 +519,7 @@ def detalhe_colecao(request, colecao_id):
         "colecao": c,
         "eh_dono": eh_dono,
         "progresso": colecoes.progresso(entradas),
+        "vazia": not entradas.exists(),
         "grupos": grupos,
         "tem_secoes": c.secoes.exists(),
     }

@@ -125,7 +125,7 @@
 
 {% if eh_dono %}
   <div class="cartao" id="novo-item">
-    <details class="recolhivel" id="novo" style="margin-top:0;border-top:0;padding-top:0"{% if not progresso.total and not disponiveis %} open{% endif %}>
+    <details class="recolhivel" id="novo" style="margin-top:0;border-top:0;padding-top:0"{% if vazia and not disponiveis %} open{% endif %}>
       <summary>Novo item nesta coleção</summary>
       {% with form=novo_item_form %}
       <form class="campos" method="post" action="{% url 'adicionar' %}" data-buscando style="margin-top:.5rem">
@@ -153,7 +153,7 @@
       </form>
       {% endwith %}
     </details>
-    <details class="recolhivel"{% if not progresso.total and disponiveis %} open{% endif %}>
+    <details class="recolhivel"{% if vazia and disponiveis %} open{% endif %}>
       <summary>Adicionar da minha lista</summary>
       {% if disponiveis %}
       <form class="campos inline" method="post" action="{% url 'adicionar_a_colecao' colecao.id %}" style="margin-top:.5rem">

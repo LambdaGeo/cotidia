@@ -11,9 +11,11 @@ Regras de autorização:
 import re
 import unicodedata
 from dataclasses import dataclass
+from datetime import date, timedelta
 
 from django.db import transaction
-from django.db.models import Max, QuerySet
+from django.db.models import Max, Q, QuerySet, Sum
+from django.utils import timezone
 
 from .models import (
     CategoriaVeiculo,
@@ -21,6 +23,7 @@ from .models import (
     Entrada,
     Registro,
     Secao,
+    Sessao,
     Situacao,
     Status,
     TipoItem,
@@ -85,7 +88,24 @@ class Progresso:
 
 
 def progresso(entradas: QuerySet[Entrada]) -> Progresso:
-    return Progresso(entradas.filter(registro__status=Status.CONCLUIDO).count(), entradas.count())
+    """Concluídos sobre o total. Práticas não entram: não têm fim (Duolingo, conversa com IA)."""
+    conteudo = entradas.exclude(registro__item__tipo=TipoItem.PRATICA)
+    return Progresso(conteudo.filter(registro__status=Status.CONCLUIDO).count(), conteudo.count())
+
+
+@dataclass
+class Atividade:
+    minutos_semana: int
+    ultima: date | None
+
+
+def atividade(colecao: Colecao, hoje: date | None = None) -> Atividade:
+    """Tempo desta semana e a última sessão nos itens da coleção."""
+    hoje = hoje or timezone.localdate()
+    segunda = hoje - timedelta(days=hoje.weekday())
+    s = Sessao.objects.filter(registro__entradas__colecao=colecao).aggregate(
+        semana=Sum("minutos", filter=Q(data__gte=segunda)), ultima=Max("data"))
+    return Atividade(s["semana"] or 0, s["ultima"])
 
 
 def atualizar_colecao(usuario, colecao_id: int, **campos) -> Colecao:

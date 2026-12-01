@@ -35,7 +35,7 @@
       {% csrf_token %}
       <input type="number" name="minutos" min="1" max="720" placeholder="minutos" aria-label="Minutos" style="flex:0 1 7rem" required>
       <input type="date" name="data" aria-label="Data" style="flex:0 1 10rem">
-      <input type="number" name="posicao" min="0"{% if registro.total %} max="{{ registro.total }}"{% endif %} placeholder="parei em ({{ registro.unidade }})" aria-label="Onde parei ({{ registro.unidade }})" style="flex:0 1 11rem">
+      {% if not registro.eh_pratica %}<input type="number" name="posicao" min="0"{% if registro.total %} max="{{ registro.total }}"{% endif %} placeholder="parei em ({{ registro.unidade }})" aria-label="Onde parei ({{ registro.unidade }})" style="flex:0 1 11rem">{% endif %}
       <input type="text" name="nota" placeholder="o que estudou (opcional)" aria-label="Nota">
       <button class="secundario" type="submit">Lançar</button>
     </form>
@@ -63,11 +63,15 @@
   <div class="campo-nota">{{ form.notas.label_tag }}{% include "tracker/_editor_markdown.html" with campo=form.notas %}{{ form.notas.errors }}</div>
   <p>{{ form.topicos_texto.label_tag }}{{ form.topicos_texto }}</p>
   <details class="recolhivel"{% if erros_detalhes or form.iniciado_em.errors or form.concluido_em.errors %} open{% endif %}>
-    <summary>Mais detalhes{% if not registro.total %}: acompanhar páginas, aulas ou %{% else %}: progresso, datas{% endif %}{% if recursos.social %}, visibilidade{% endif %}</summary>
+    <summary>Mais detalhes{% if registro.eh_pratica %}: datas{% elif not registro.total %}: acompanhar páginas, aulas ou %{% else %}: progresso, datas{% endif %}{% if recursos.social %}, visibilidade{% endif %}</summary>
     <div class="grade" style="margin-top:.6rem">
+      {% if registro.eh_pratica %}{# prática não tem fim nem páginas: só tempo e constância #}
+      {{ form.medida.as_hidden }}{{ form.posicao.as_hidden }}{{ form.total.as_hidden }}
+      {% else %}
       <p>{{ form.medida.label_tag }}{{ form.medida }}<span class="ajuda">{{ form.medida.help_text }}</span></p>
       <p>{{ form.posicao.label_tag }}{{ form.posicao }}{{ form.posicao.errors }}</p>
       <p>{{ form.total.label_tag }}{{ form.total }}{{ form.total.errors }}{% if form.total.help_text %}<span class="ajuda">{{ form.total.help_text }}</span>{% endif %}</p>
+      {% endif %}
       <p>{{ form.iniciado_em.label_tag }}{{ form.iniciado_em }}<span class="ajuda">Preenchida ao começar.</span></p>
       <p>{{ form.concluido_em.label_tag }}{{ form.concluido_em }}<span class="ajuda">Preenchida ao concluir.</span></p>
       {% if recursos.social %}<p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}<span class="ajuda">Público aparece no seu perfil e no feed de quem te segue.</span></p>{% endif %}

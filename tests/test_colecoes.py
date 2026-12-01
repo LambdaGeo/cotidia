@@ -246,3 +246,24 @@ def test_criar_item_em_colecao_alheia_e_404(client, logado, criar_usuario):
     assert r.status_code == 404
     assert not c.entradas.exists()
     assert not Registro.objects.filter(item__titulo="X").exists()
+
+
+def test_pratica_nao_conta_no_progresso_e_colecao_mostra_atividade(client, logado):
+    from tracker import estudo
+
+    ana = logado("ana")
+    c = colecoes.criar_colecao(ana, "Inglês", TipoColecao.TRILHA)
+    pratica, _ = servicos.adicionar(ana, "https://gemini.google.com", titulo="Gemini",
+                                    tipo="pratica", status="estudando")
+    livro, _ = servicos.adicionar(ana, "https://x.org/l", titulo="Grammar in Use",
+                                  status="concluido")
+    for r in (pratica, livro):
+        colecoes.adicionar_a_colecao(ana, c.id, r.id)
+    estudo.registrar_sessao(ana, pratica.id, 25)
+    p = colecoes.progresso(c.entradas.all())
+    assert (p.concluidos, p.total) == (1, 1)
+    pagina = client.get(reverse("colecoes")).content.decode()
+    assert "25 min esta semana" in pagina and "última sessão hoje" in pagina
+    item = client.get(reverse("editar_registro", args=[pratica.id])).content.decode()
+    assert "Mais detalhes: datas" in item and 'name="total"' in item  # oculto, sem campo
+    assert "Total" not in item.split("Mais detalhes")[1].split("</details>")[0]

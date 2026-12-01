@@ -24,6 +24,8 @@ class TipoItem(models.TextChoices):
     PODCAST = "podcast", "Podcast"
     DOCUMENTACAO = "documentacao", "Documentação"
     REPOSITORIO = "repositorio", "Repositório/código"
+    # Atividade contínua, sem fim nem páginas: app de idiomas, conversa com IA, exercícios.
+    PRATICA = "pratica", "Prática"
     OUTRO = "outro", "Outro"
 
 
@@ -294,6 +296,10 @@ class Registro(models.Model):
     def quantidade(self, n) -> str:
         """'212 páginas', '40%'."""
         return f"{n}%" if self.medida == Medida.PERCENTUAL else f"{n} {self.unidade}"
+
+    @property
+    def eh_pratica(self) -> bool:
+        return self.item.tipo == TipoItem.PRATICA
 
     @property
     def progresso_texto(self) -> str:
