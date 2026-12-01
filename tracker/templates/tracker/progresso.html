@@ -31,15 +31,7 @@
 {% with c=calendario %}
 <div class="calendario">
   <p class="meta">Últimos 12 meses · {{ c.dias_com_estudo }} dia{{ c.dias_com_estudo|pluralize }} com estudo · {{ c.total_minutos|horas }}</p>
-  <div class="rolagem" data-rolar-fim>
-    <svg width="{{ c.largura }}" height="{{ c.altura }}" role="img" aria-label="Calendário de estudo dos últimos 12 meses: {{ c.dias_com_estudo }} dias com estudo, {{ c.total_minutos|horas }} no total">
-      {% for x, nome in c.rotulos_meses %}<text x="{{ x }}" y="10">{{ nome }}</text>{% endfor %}
-      <text x="0" y="{{ c.TOPO|add:9 }}">seg</text>
-      <text x="0" y="{{ c.TOPO|add:37 }}">qua</text>
-      <text x="0" y="{{ c.TOPO|add:65 }}">sex</text>
-      {% for x, y, d in c.celulas %}<rect x="{{ x }}" y="{{ y }}" width="11" height="11" class="n{{ d.nivel }}"><title>{{ d.data|date:"D, d/m/Y" }}: {% if d.minutos %}{{ d.minutos|horas }}{% else %}sem estudo{% endif %}</title></rect>{% endfor %}
-    </svg>
-  </div>
+  {% include "tracker/_calendario_svg.html" with c=c rotulo="Calendário de estudo dos últimos 12 meses" %}
   <div class="legenda" aria-hidden="true">menos <i class="n0" style="background:var(--c0)"></i><i style="background:var(--c1)"></i><i style="background:var(--c2)"></i><i style="background:var(--c3)"></i><i style="background:var(--c4)"></i> mais <span style="margin-left:.4rem">(0 · até 30 min · até 1 h · até 2 h · mais)</span></div>
 </div>
 {% endwith %}
@@ -134,8 +126,4 @@
 {% else %}
 <p class="vazio">Nenhuma sessão ainda. Abra um item em <a href="{% url 'meus_itens' %}">Meus itens</a> e clique em “Começar agora”, ou lance o tempo à mão.</p>
 {% endif %}
-<script>
-// Calendário no celular: começa mostrando os meses mais recentes.
-document.querySelectorAll("[data-rolar-fim]").forEach(el => { el.scrollLeft = el.scrollWidth; });
-</script>
 {% endblock %}

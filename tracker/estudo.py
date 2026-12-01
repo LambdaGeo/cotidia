@@ -112,6 +112,49 @@ def semanas(registros, hoje: date | None = None) -> dict[int, SemanaDoHabito]:
 
 
 @dataclass
+class ForcaDoHabito:
+    percentual: int
+    semanas: int  # quantas semanas entraram na conta
+
+    @property
+    def rotulo(self) -> str:
+        if self.percentual >= 70:
+            return "firme"
+        if self.percentual >= 40:
+            return "em formação"
+        return "começando"
+
+
+FORCA_PESO = 0.25  # quanto cada semana pesa; a nota sobe e cai aos poucos
+
+
+def forca_do_habito(registro: Registro, hoje: date | None = None,
+                    max_semanas: int = 26) -> ForcaDoHabito | None:
+    """Nota de 0 a 100% (média móvel exponencial do cumprimento semanal da meta), no estilo
+    do Loop Habit Tracker: falhar uma semana baixa a nota, não zera. Conta desde a semana
+    da primeira sessão; a semana atual só entra quando a meta já foi cumprida, para não
+    punir quem ainda está no meio da semana."""
+    if not registro.meta_semanal:
+        return None
+    hoje = hoje or timezone.localdate()
+    segunda = inicio_da_semana(hoje)
+    dias = set(Sessao.objects.filter(registro=registro, data__lte=hoje)
+               .values_list("data", flat=True).distinct())
+    if not dias:
+        return ForcaDoHabito(0, 0)
+    inicio = max(inicio_da_semana(min(dias)), segunda - timedelta(weeks=max_semanas))
+    forca, n, semana = 0.0, 0, inicio
+    while semana <= segunda:
+        feitos = sum(1 for k in range(7) if semana + timedelta(days=k) in dias)
+        razao = min(feitos / registro.meta_semanal, 1.0)
+        if semana < segunda or razao >= 1:
+            forca = forca * (1 - FORCA_PESO) + razao * FORCA_PESO
+            n += 1
+        semana += timedelta(weeks=1)
+    return ForcaDoHabito(round(forca * 100), n)
+
+
+@dataclass
 class ParaContinuar:
     registro: Registro
     ultima: date | None
@@ -415,12 +458,16 @@ class Calendario:
 _MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
 
 
-def calendario(usuario, hoje: date | None = None, dias: int = 365) -> Calendario:
+def calendario(usuario, hoje: date | None = None, dias: int = 365,
+               registro_id: int | None = None) -> Calendario:
+    """Mapa de calor das sessões; com registro_id, só as de um item."""
     hoje = hoje or timezone.localdate()
     inicio = hoje - timedelta(days=dias - 1)
     por_dia = defaultdict(int)
-    for d, m in Sessao.objects.filter(usuario=usuario, data__gte=inicio,
-                                      data__lte=hoje).values_list("data", "minutos"):
+    sessoes = Sessao.objects.filter(usuario=usuario, data__gte=inicio, data__lte=hoje)
+    if registro_id:
+        sessoes = sessoes.filter(registro_id=registro_id)
+    for d, m in sessoes.values_list("data", "minutos"):
         por_dia[d] += m
     semanas, meses = [], []
     cursor = inicio_da_semana(inicio)

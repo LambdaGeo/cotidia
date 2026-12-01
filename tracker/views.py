@@ -286,6 +286,7 @@ def editar_registro(request, registro_id):
     form = RegistroForm(request.POST or None, instance=registro)
     tempo_total = estudo.minutos_por_registro(request.user).get(registro.id, 0)
     semana = estudo.semanas([registro])[registro.id] if registro.meta_semanal else None
+    tem_sessao = registro.sessoes.exists()
     automatico = request.headers.get("X-Salvamento") == "automatico"
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
@@ -316,6 +317,9 @@ def editar_registro(request, registro_id):
             "tempo_total": tempo_total,
             "previsao": estudo.previsao(registro, tempo_total),
             "semana": semana,
+            "forca": estudo.forca_do_habito(registro),
+            "calendario": estudo.calendario(request.user, dias=182, registro_id=registro.id)
+            if tem_sessao else None,
             "cartoes_do_item": list(cartoes.listar(request.user, registro_id=registro.id)),
             "cartao_form": CartaoForm(usuario=None),
         },

@@ -209,3 +209,37 @@ def test_meta_semanal_de_pratica(client, logado):
     assert 'name="meta_semanal"' in item and "3× por semana" in item
     with pytest.raises(servicos.Invalido):
         servicos.atualizar_registro(ana, g.id, meta_semanal=9)
+
+
+def test_forca_do_habito_sobe_e_cai_aos_poucos(logado):
+    ana = logado("ana")
+    g, _ = servicos.adicionar(ana, "https://g.org", titulo="Gemini", tipo="pratica")
+    servicos.atualizar_registro(ana, g.id, meta_semanal=2)
+    g = servicos.meu_registro(ana, g.id)
+    hoje = timezone.localdate()
+    segunda = hoje - timedelta(days=hoje.weekday())
+    assert estudo.forca_do_habito(g, hoje).percentual == 0
+    # 8 semanas cumprindo a meta (2 dias por semana)
+    for s in range(1, 9):
+        base = segunda - timedelta(weeks=s)
+        estudo.registrar_sessao(ana, g.id, 10, data=base)
+        estudo.registrar_sessao(ana, g.id, 10, data=base + timedelta(days=2))
+    firme = estudo.forca_do_habito(g, hoje)
+    assert firme.percentual >= 85 and firme.rotulo == "firme"
+    # uma semana a mais sem praticar: cai, mas não zera
+    caiu = estudo.forca_do_habito(g, hoje + timedelta(weeks=1))
+    assert 55 <= caiu.percentual < firme.percentual
+    # a semana atual incompleta não pune
+    assert estudo.forca_do_habito(g, hoje).percentual == firme.percentual
+    sem_meta, _ = servicos.adicionar(ana, "https://x.org", titulo="Livro")
+    assert estudo.forca_do_habito(sem_meta) is None
+
+
+def test_calendario_e_forca_na_pagina_da_pratica(client, logado):
+    ana = logado("ana")
+    g, _ = servicos.adicionar(ana, "https://g.org", titulo="Gemini", tipo="pratica")
+    servicos.atualizar_registro(ana, g.id, meta_semanal=3)
+    estudo.registrar_sessao(ana, g.id, 12)
+    html = client.get(reverse("editar_registro", args=[g.id])).content.decode()
+    assert "Força do hábito" in html and "Calendário (6 meses · 1 dia)" in html
+    assert "Calendário deste item" in html

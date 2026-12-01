@@ -23,6 +23,13 @@
     {% csrf_token %}<button type="submit" class="largo">⏱ Começar agora</button>
   </form>
   {% else %}<p class="meta" style="margin:.75rem 0 0">⏱ Sessão em andamento: pause ou pare na barra amarela, no topo.</p>{% endif %}
+  {% if forca %}
+  <div class="forca" title="Sobe quando você cumpre a meta da semana e cai aos poucos quando não cumpre.">
+    <span>Força do hábito</span>
+    <div class="barra fina"><span style="width:{{ forca.percentual }}%"></span></div>
+    <strong>{{ forca.percentual }}%</strong> <span class="meta">{% if forca.semanas %}{{ forca.rotulo }}{% else %}comece hoje{% endif %}</span>
+  </div>
+  {% endif %}
   {% if registro.total %}
   <div class="progresso-item" style="margin-top:.75rem">
     <div class="barra"><span style="width:{{ registro.percentual }}%"></span></div>
@@ -41,6 +48,12 @@
       <button class="secundario" type="submit">Lançar</button>
     </form>
   </details>
+  {% if calendario %}
+  <details class="recolhivel"{% if registro.meta_semanal %} open{% endif %}>
+    <summary>Calendário (6 meses · {{ calendario.dias_com_estudo }} dia{{ calendario.dias_com_estudo|pluralize }})</summary>
+    <div class="calendario" style="margin-top:.5rem">{% include "tracker/_calendario_svg.html" with c=calendario rotulo="Calendário deste item nos últimos 6 meses" %}</div>
+  </details>
+  {% endif %}
   {% if sessoes %}
   <details class="recolhivel">
     <summary>Histórico ({{ sessoes|length }} sess{{ sessoes|length|pluralize:"ão,ões" }})</summary>

@@ -20,3 +20,8 @@ Cogitamos registrar a sessão com um toque ("✓ fiz hoje", com duração padrã
 
 - Não há mudança na forma de registrar o estudo.
 - A força do hábito (nota que cai devagar em vez de zerar a sequência) fica como próximo passo possível.
+
+## Força do hábito e calendário por item (2026-12-01)
+
+- **Força do hábito** (só para itens com meta): uma média móvel exponencial, com peso 0,25 por semana, do cumprimento semanal da meta (dias feitos ÷ meta, limitado a 1). A conta começa na semana da primeira sessão e olha no máximo 26 semanas. A semana atual só entra quando a meta já foi cumprida, para não punir quem está no meio da semana. Faixas: até 39% é "começando", de 40% a 69% é "em formação", e 70% ou mais é "firme". Exemplo: oito semanas cumprindo a meta dão cerca de 90%; uma semana falhada depois disso baixa para cerca de 67%, sem zerar. É o modelo do Loop Habit Tracker, preferido a uma sequência que zera com a primeira falha.
+- **Calendário por item:** o mapa de calor de Progresso, filtrado por item, com os últimos 6 meses. Fica num bloco recolhível na página do item, aberto por padrão para os itens com meta. O SVG virou um include (`_calendario_svg.html`), usado nas duas páginas.

@@ -306,6 +306,9 @@
     .faixa a.ativa span { color: rgb(255 255 255 / .8); }
     .faixa-status a { font-weight: 400; padding: .35rem .8rem; min-height: 2.25rem; }
     details.painel-filtros.busca > summary { min-width: 2.75rem; min-height: 2.5rem; justify-content: center; }
+    .forca { display: flex; align-items: center; gap: .6rem; margin-top: .75rem; flex-wrap: wrap; }
+    .forca > span:first-child { font-size: .9rem; }
+    .forca .barra { flex: 1 1 6rem; margin: 0; }
     .semana-habito { display: inline-flex; align-items: center; gap: .22rem; font-weight: 400; }
     .semana-habito i { width: .62rem; height: .62rem; border-radius: 50%; border: 1.5px solid var(--marca-ciano); display: inline-block; }
     .semana-habito i.feito { background: var(--marca-ciano); }
@@ -612,6 +615,11 @@ window.addEventListener("pageshow", () => {
       if (ev.target.closest("[data-voltar]")) mostrar(null);
     });
   });
+</script>
+<script>
+  // Calendários no celular começam mostrando os meses mais recentes (também ao abrir um <details>).
+  const rolarFim = () => document.querySelectorAll("[data-rolar-fim]").forEach(el => { el.scrollLeft = el.scrollWidth; });
+  rolarFim(); document.addEventListener("toggle", rolarFim, true);
 </script>
 </body>
 </html>
