@@ -16,7 +16,7 @@ Versão 0.6: Django, com páginas web, coleções, tempo de estudo, ofensiva e c
 | Pessoas | `/pessoas/` | buscar por nome ou @username e seguir; lista quem tem itens públicos |
 | Conta | `/conta/` | nome, bio e visibilidade padrão dos novos itens |
 | Perfil público | `/u/<username>/` | o que alguém estuda e já concluiu; seguir |
-| Item | `/item/<id>/` | média das avaliações públicas e quem registrou; "corrigir dados" para quem cadastrou |
+| Item | `/item/<id>/` | média das avaliações públicas e quem registrou; "atualizar dados" para quem cadastrou |
 | Conectar IA | `/tokens/` | gerar e revogar tokens pessoais para o MCP |
 | Admin | `/admin/` | ver e corrigir qualquer dado (só superusuário) |
 | Servidor MCP | `/mcp/` | as mesmas operações para assistentes de IA |

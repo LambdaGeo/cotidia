@@ -6,7 +6,7 @@
   {{ item.get_tipo_display }}{% if item.ano %} · {{ item.ano }}{% endif %}
   {% if item.doi %} · DOI {{ item.doi }}{% endif %}
   {% if item.url %} · <a href="{{ item.url }}" rel="noopener nofollow" target="_blank">abrir</a>{% endif %}
-  {% if item.criado_por_id == user.id %} · <a href="{% url 'editar_item' item.id %}">corrigir dados</a>{% endif %}
+  {% if item.criado_por_id == user.id %} · <a href="{% url 'editar_item' item.id %}">atualizar dados</a>{% endif %}
 </p>
 {% if item.lista_autores %}<p>{% for a in item.lista_autores %}<a href="{% url 'autor' a.id %}">{{ a.nome_completo }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 {% if item.onde or item.editora or item.titulo_obra %}

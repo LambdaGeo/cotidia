@@ -290,8 +290,8 @@ def criar_servidor_mcp() -> MCPServer:
         paginas: str | None = None,
         edicao: str | None = None,
     ) -> dict[str, Any]:
-        """Corrige os dados de um item do catálogo. Só funciona para itens que o próprio
-        usuário cadastrou. `autores` substitui a lista inteira ("Sobrenome, Nome").
+        """Atualiza ou completa os dados de um item do catálogo. Só funciona para itens
+        que o próprio usuário cadastrou. `autores` substitui a lista inteira ("Sobrenome, Nome").
         `onde` é o periódico, evento, plataforma (YouTube, Coursera…) ou instituição;
         nomes já cadastrados são reaproveitados, sem criar variações."""
 
