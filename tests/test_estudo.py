@@ -186,6 +186,6 @@ def test_continuar_lista_os_estudados_por_ultimo(client, logado):
     estudo.registrar_sessao(ana, c.id, 50, data=hoje)
     titulos = [x.registro.item.titulo for x in estudo.para_continuar(ana)]
     assert titulos == ["Busuu", "Gemini", "Novo"]
-    pagina = client.get(reverse("colecoes")).content.decode()
+    pagina = client.get(reverse("meus_itens")).content.decode()
     assert "Continuar" in pagina and "Começar agora: Busuu" in pagina
-    assert "Continuar" not in client.get(reverse("meus_itens")).content.decode()
+    assert "Continuar" not in client.get(reverse("colecoes")).content.decode()

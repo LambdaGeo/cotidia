@@ -140,14 +140,14 @@ def test_arquivar_tira_da_lista_mas_nao_da_colecao(client, logado):
     assert ">Busuu</a>" in client.get(reverse("meus_itens")).content.decode()
 
 
-def test_inicio_vai_para_colecoes_quando_ha_colecoes(client, logado):
+def test_inicio_e_a_biblioteca(client, logado):
     from tracker import colecoes
     from tracker.models import TipoColecao
 
     ana = logado("ana")
     assert client.get(reverse("inicio")).url == reverse("meus_itens")
     colecoes.criar_colecao(ana, "Inglês", TipoColecao.TRILHA)
-    assert client.get(reverse("inicio")).url == reverse("colecoes")
+    assert client.get(reverse("inicio")).url == reverse("meus_itens")  # ADR 0036
 
 
 def test_arquivar_item_alheio_e_404(client, logado, criar_usuario):

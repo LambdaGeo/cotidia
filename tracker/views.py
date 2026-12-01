@@ -48,10 +48,8 @@ from .recursos import requer_recurso
 
 
 def inicio(request):
-    """Logado, começa pelas coleções (a lista de itens cresce); sem coleções, pelos itens."""
-    if not request.user.is_authenticated:
-        return redirect("entrar")
-    return redirect("colecoes" if request.user.colecoes.exists() else "meus_itens")
+    """Logado, começa pela biblioteca (Itens), que reabre no último filtro (ADR 0036)."""
+    return redirect("meus_itens" if request.user.is_authenticated else "entrar")
 
 
 @requer_recurso("cadastro")
@@ -163,6 +161,7 @@ def meus_itens(request):
             "topicos": topicos,
             "tempos": estudo.minutos_por_registro(request.user),
             "passos": None if arquivados else servicos.cartao_de_passos(request.user),
+            "continuar": None if arquivados else estudo.para_continuar(request.user),
             "atalhos": servicos.atalhos_novo(request.user),
             "arquivados": arquivados,
             "n_arquivados": Registro.objects.filter(usuario=request.user, arquivado=True).count(),
@@ -508,8 +507,7 @@ def lista_colecoes(request):
         for c in colecoes.minhas_colecoes(request.user)
     ]
     return render(request, "tracker/colecoes.html", {
-        "lista": lista, "form": form, "passos": servicos.cartao_de_passos(request.user),
-        "continuar": estudo.para_continuar(request.user)})
+        "lista": lista, "form": form, "passos": servicos.cartao_de_passos(request.user)})
 
 
 def detalhe_colecao(request, colecao_id):

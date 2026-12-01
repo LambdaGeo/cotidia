@@ -372,10 +372,10 @@
     <a class="marca" href="{% url 'inicio' %}" aria-label="Academic Tracker, início"><svg class="logo" viewBox="12 12 76 76" aria-hidden="true"><rect x="18" y="18" width="18" height="18" rx="4" style="fill:var(--marca-azul)" fill-opacity="1"/><rect x="41" y="18" width="18" height="18" rx="4" style="fill:var(--marca-azul)" fill-opacity="0.45"/><rect x="64" y="18" width="18" height="18" rx="4" style="fill:var(--marca-ciano)" fill-opacity="1"/><rect x="18" y="41" width="18" height="18" rx="4" style="fill:var(--marca-azul)" fill-opacity="0.45"/><rect x="41" y="41" width="18" height="18" rx="4" style="fill:var(--marca-ciano)" fill-opacity="1"/><rect x="64" y="41" width="18" height="18" rx="4" style="fill:var(--marca-verde)" fill-opacity="0.45"/><rect x="18" y="64" width="18" height="18" rx="4" style="fill:var(--marca-ciano)" fill-opacity="1"/><rect x="41" y="64" width="18" height="18" rx="4" style="fill:var(--marca-verde)" fill-opacity="0.45"/><rect x="64" y="64" width="18" height="18" rx="4" style="fill:var(--marca-verde)" fill-opacity="1"/></svg><span class="nome-marca"><span class="a">Academic</span><span class="t">Tracker</span></span></a>
     {% if user.is_authenticated %}
     <nav class="principal" aria-label="Principal">
-      <a href="{% url 'colecoes' %}"{% if n == 'colecoes' or n == 'colecao' or n == 'editar_colecao' or n == 'nova_colecao' %} aria-current="page"{% endif %}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4zM7 4h10M6 7V5.5"/></svg><span>Coleções</span></a>
       <a href="{% url 'meus_itens' %}"{% if n == 'meus_itens' or n == 'editar_registro' or n == 'item' or n == 'boas_vindas' %} aria-current="page"{% endif %}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Itens</span></a>
+      <a href="{% url 'colecoes' %}"{% if n == 'colecoes' or n == 'colecao' or n == 'editar_colecao' or n == 'nova_colecao' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4zM7 4h10M6 7V5.5"/></svg><span>Coleções</span></a>
       <a href="{% url 'cartoes' %}"{% if n == 'cartoes' or n == 'editar_cartao' %} aria-current="page"{% endif %}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="14" height="12" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10"/></svg><span>Cartões</span></a>
       <a href="{% url 'progresso' %}"{% if n == 'progresso' %} aria-current="page"{% endif %}>

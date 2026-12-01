@@ -47,6 +47,7 @@ def test_tabela_e_lembrada(client, itens):
     ana, *_ = itens
     html = client.get(reverse("meus_itens") + "?visao=tabela&ordem=-tempo").content.decode()
     assert '<table class="dados">' in html and "2h00" in html
+    html = html[html.index('<table class="dados">'):]  # depois do bloco Continuar
     assert html.index("Banco de dados") < html.index("Compiladores")
     # sem parâmetro, a última escolha vale
     assert '<table class="dados">' in client.get(reverse("meus_itens")).content.decode()
@@ -79,6 +80,7 @@ def test_kanban_meus_itens(client, itens):
     ana, a, b, c = itens
     html = client.get(reverse("meus_itens") + "?visao=kanban&status=concluido").content.decode()
     assert "data-kanban" in html
+    html = html[html.index("data-kanban"):]  # depois do bloco Continuar
     # status da URL é ignorado no kanban: todos os itens aparecem nas colunas
     assert "Banco de dados" in html and "Compiladores" in html
     assert html.index('data-valor="estudando"') < html.index("Banco de dados")
