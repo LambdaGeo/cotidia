@@ -125,8 +125,36 @@
 {% endif %}
 
 {% if eh_dono %}
-  <div class="cartao">
-    <details class="recolhivel" style="margin-top:0;border-top:0;padding-top:0"{% if not progresso.total %} open{% endif %}>
+  <div class="cartao" id="novo-item">
+    <details class="recolhivel" style="margin-top:0;border-top:0;padding-top:0"{% if not progresso.total and not disponiveis %} open{% endif %}>
+      <summary>Novo item nesta coleção</summary>
+      {% with form=novo_item_form %}
+      <form class="campos" method="post" action="{% url 'adicionar' %}" data-buscando style="margin-top:.5rem">
+        {% csrf_token %}
+        <input type="hidden" name="colecao_id" value="{{ colecao.id }}">
+        <input type="hidden" name="visibilidade" value="privado">
+        <p>{{ form.doi_ou_url.label_tag }}{{ form.doi_ou_url }}</p>
+        <p>{{ form.titulo.label_tag }}{{ form.titulo }}<span class="ajuda">{{ form.titulo.help_text }}</span></p>
+        <div class="dupla">
+          <p>{{ form.tipo.label_tag }}{{ form.tipo }}</p>
+          <p><label for="{{ form.status.id_for_label }}">Status:</label>{{ form.status }}</p>
+        </div>
+        {% if tem_secoes %}
+        <p><label for="novo-secao">Seção:</label><select name="secao_id" id="novo-secao">
+          <option value="">sem seção</option>
+          {% for s in colecao.secoes.all %}<option value="{{ s.id }}">{{ s.nome }}</option>{% endfor %}
+        </select></p>
+        {% endif %}
+        <details class="recolhivel">
+          <summary>Autores e tópicos</summary>
+          <p>{{ form.autores.label_tag }}{{ form.autores }}<span class="ajuda">{{ form.autores.help_text }}</span></p>
+          <p>{{ form.topicos.label_tag }}{{ form.topicos }}</p>
+        </details>
+        <button type="submit" style="margin-top:1rem">Criar e adicionar</button>
+      </form>
+      {% endwith %}
+    </details>
+    <details class="recolhivel"{% if not progresso.total and disponiveis %} open{% endif %}>
       <summary>Adicionar da minha lista</summary>
       {% if disponiveis %}
       <form class="campos inline" method="post" action="{% url 'adicionar_a_colecao' colecao.id %}" style="margin-top:.5rem">

@@ -3,7 +3,7 @@ from conftest import DOI_TOMLIN
 from django.urls import reverse
 
 from tracker import colecoes, servicos
-from tracker.models import Entrada, Situacao, Status, TipoColecao, Visibilidade
+from tracker.models import Entrada, Registro, Situacao, Status, TipoColecao, Visibilidade
 
 
 @pytest.fixture
@@ -220,3 +220,29 @@ def test_secoes_pela_web(client, ana_com_itens, criar_usuario):
     assert client.post(reverse("editar_secao", args=[s.id]),
                        {"acao": "excluir"}).status_code == 404
     assert client.post(reverse("criar_secao", args=[c.id]), {"nome": "x"}).status_code == 404
+
+
+def test_criar_item_direto_na_colecao(client, logado):
+    ana = logado("ana")
+    c = colecoes.criar_colecao(ana, "Inglês", TipoColecao.TRILHA)
+    s = colecoes.criar_secao(ana, c.id, "Podcasts")
+    r = client.post(reverse("adicionar"), {
+        "doi_ou_url": "", "titulo": "6 Minute English", "tipo": "", "status": "estudando",
+        "visibilidade": "privado", "colecao_id": c.id, "secao_id": s.id})
+    entrada = c.entradas.get()
+    assert entrada.registro.item.titulo == "6 Minute English"
+    assert entrada.secao == s
+    assert r.url == reverse("colecao", args=[c.id]) + f"#entrada-{entrada.id}"
+    pagina = client.get(reverse("colecao", args=[c.id])).content.decode()
+    assert "Novo item nesta coleção" in pagina
+
+
+def test_criar_item_em_colecao_alheia_e_404(client, logado, criar_usuario):
+    bia = criar_usuario("bia")
+    c = colecoes.criar_colecao(bia, "Dela", TipoColecao.TRILHA)
+    logado("ana")
+    r = client.post(reverse("adicionar"), {
+        "titulo": "X", "status": "estudando", "visibilidade": "privado", "colecao_id": c.id})
+    assert r.status_code == 404
+    assert not c.entradas.exists()
+    assert not Registro.objects.filter(item__titulo="X").exists()

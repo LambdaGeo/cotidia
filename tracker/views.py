@@ -157,6 +157,14 @@ def quero_estudar(request, item_id):
 @require_POST
 def adicionar(request):
     form = AdicionarForm(request.POST)
+    # Vindo da página de uma coleção: o item novo já entra nela (e na seção escolhida).
+    colecao = None
+    if request.POST.get("colecao_id"):
+        try:
+            colecao = colecoes.minha_colecao(request.user, int(request.POST["colecao_id"]))
+        except (ValueError, colecoes.NaoEncontrado):
+            raise Http404 from None
+    voltar = reverse("colecao", args=[colecao.id]) if colecao else reverse("meus_itens")
     if form.is_valid():
         d = form.cleaned_data
         try:
@@ -172,7 +180,20 @@ def adicionar(request):
             )
         except servicos.Invalido as e:
             messages.error(request, str(e))
-            return redirect("meus_itens")
+            return redirect(voltar)
+        if colecao:
+            secao_id = request.POST.get("secao_id") or None
+            try:
+                entrada = colecoes.adicionar_a_colecao(
+                    request.user, colecao.id, registro.id,
+                    secao_id=int(secao_id) if secao_id else None)
+            except (ValueError, colecoes.NaoEncontrado):
+                entrada = colecoes.adicionar_a_colecao(request.user, colecao.id, registro.id)
+            quem = f"“{registro.item.titulo}”"
+            texto = (f"{quem} adicionado à coleção." if criado
+                     else f"{quem} já estava na sua lista; agora está na coleção.")
+            messages.success(request, texto)
+            return redirect(f"{voltar}#entrada-{entrada.id}")
         if criado:
             messages.success(request, f"“{registro.item.titulo}” adicionado.")
         else:
@@ -180,7 +201,7 @@ def adicionar(request):
         return redirect("editar_registro", registro.id)
     erros = form.non_field_errors()
     messages.error(request, erros[0] if erros else "Confira os campos do formulário.")
-    return redirect("meus_itens")
+    return redirect(voltar)
 
 
 def _meu_registro_ou_404(request, registro_id):
@@ -471,6 +492,9 @@ def detalhe_colecao(request, colecao_id):
     }
     if eh_dono:
         contexto["disponiveis"] = colecoes.registros_fora_da_colecao(leitor, c)
+        novo = AdicionarForm()
+        novo.fields["doi_ou_url"].widget.attrs.pop("autofocus", None)
+        contexto["novo_item_form"] = novo
     return render(request, "tracker/colecao.html", contexto)
 
 
