@@ -660,6 +660,10 @@ def pausar_cronometro(request):
 @login_required
 @require_POST
 def parar_cronometro(request):
+    if request.POST.get("acao") == "descartar":
+        if estudo.descartar_cronometro(request.user):
+            messages.info(request, "Sessão descartada; nada foi registrado.")
+        return _voltar(request, reverse("progresso"))
     try:
         posicao = int(request.POST["posicao"]) if request.POST.get("posicao") else None
         s = estudo.parar_cronometro(request.user, request.POST.get("nota", ""), posicao=posicao)

@@ -163,3 +163,12 @@ def test_botoes_de_pausa(client, logado):
     assert "▶ Continuar" in pagina and "(pausado)" in pagina
     client.post(reverse("pausar_cronometro"), {"acao": "retomar"})
     assert not estudo.cronometro_ativo(ana).pausado
+
+
+def test_descartar_sessao_nao_grava_nada(client, logado):
+    ana = logado("ana")
+    r, _ = servicos.adicionar(ana, "https://x.org", titulo="Gemini")
+    client.post(reverse("iniciar_cronometro", args=[r.id]))
+    client.post(reverse("parar_cronometro"), {"acao": "descartar", "nota": "x"})
+    assert estudo.cronometro_ativo(ana) is None
+    assert not Sessao.objects.exists()

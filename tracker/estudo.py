@@ -116,6 +116,11 @@ def parar_cronometro(usuario, nota: str = "", agora: datetime | None = None,
     )
 
 
+def descartar_cronometro(usuario) -> bool:
+    """Desliga o cronômetro sem gravar nada (sessão iniciada por engano, ou interrompida)."""
+    return Cronometro.objects.filter(usuario=usuario).delete()[0] > 0
+
+
 def pausar_cronometro(usuario, agora: datetime | None = None) -> Cronometro | None:
     """Pausa o cronômetro: o tempo para de contar até retomar. Sem efeito se já pausado."""
     c = Cronometro.objects.filter(usuario=usuario).first()

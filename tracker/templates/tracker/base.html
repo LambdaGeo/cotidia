@@ -373,6 +373,7 @@
         {% if cronometro.registro.total %}<input type="number" name="posicao" min="0" max="{{ cronometro.registro.total }}" placeholder="parei em" title="Onde parei ({{ cronometro.registro.unidade }})" aria-label="Onde parei ({{ cronometro.registro.unidade }})" style="flex:0 1 9rem">{% endif %}
         <input type="text" name="nota" placeholder="o que estudou (opcional)" aria-label="O que estudou">
         <button type="submit">Salvar sessão</button>
+        <button class="perigo" type="submit" name="acao" value="descartar" formnovalidate>Descartar</button>
       </form>
     </details>
   </div></div>
