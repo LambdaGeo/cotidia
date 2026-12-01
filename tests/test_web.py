@@ -3,6 +3,7 @@
 from conftest import DOI_TOMLIN, SENHA
 from django.urls import reverse
 
+from tracker import servicos
 from tracker.models import Registro, TokenPessoal
 
 
@@ -111,3 +112,10 @@ def test_so_itens_publicos_recebem_marca(client, logado):
     assert "🔒" not in html and "pilula publico" not in html
     servicos.adicionar(u, "", titulo="Aberto", visibilidade="publico")
     assert "pilula publico" in client.get("/meus/").content.decode()
+
+
+def test_titulo_na_minha_lista_abre_o_meu_registro(client, logado):
+    ana = logado("ana")
+    reg, _ = servicos.adicionar(ana, "https://busuu.com", titulo="Busuu")
+    pagina = client.get(reverse("meus_itens")).content.decode()
+    assert f'href="{reverse("editar_registro", args=[reg.id])}">Busuu</a>' in pagina

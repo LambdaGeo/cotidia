@@ -85,7 +85,7 @@
   <article class="cartao entrada{% if colecao.eh_projeto %} sem-num{% endif %}" id="entrada-{{ e.id }}">
     {% if not colecao.eh_projeto %}<div class="num">{{ e.numero }}</div>{% endif %}
     <div>
-      <h3 style="font-size:1.02rem;margin:0 0 .2rem"><a href="{% url 'item' e.registro.item.id %}">{{ e.registro.item.titulo }}</a></h3>
+      <h3 style="font-size:1.02rem;margin:0 0 .2rem"><a href="{% if eh_dono %}{% url 'editar_registro' e.registro.id %}{% else %}{% url 'item' e.registro.item.id %}{% endif %}">{{ e.registro.item.titulo }}</a></h3>
       <div class="meta">{{ e.registro.item.get_tipo_display }}{% if e.registro.item.autores %} · {{ e.registro.item.autores|truncatechars:80 }}{% endif %}{% if e.registro.item.ano %} · {{ e.registro.item.ano }}{% endif %}</div>
       <div class="linha">
         <span class="pilula status-{{ e.registro.status }}">{{ e.registro.get_status_display }}</span>
@@ -109,7 +109,6 @@
             {% if not forloop.first %}<form method="post" action="{% url 'mover_entrada' e.id %}">{% csrf_token %}<input type="hidden" name="direcao" value="subir"><button class="link" title="Subir">↑ subir</button></form>{% endif %}
             {% if not forloop.last %}<form method="post" action="{% url 'mover_entrada' e.id %}">{% csrf_token %}<input type="hidden" name="direcao" value="descer"><button class="link" title="Descer">↓ descer</button></form>{% endif %}
           {% endif %}
-          <a href="{% url 'editar_registro' e.registro.id %}">meu registro</a>
           <form method="post" action="{% url 'remover_entrada' e.id %}" style="margin-left:auto">{% csrf_token %}<button class="link" style="color:var(--erro)">tirar da coleção</button></form>
         </div>
       {% endif %}

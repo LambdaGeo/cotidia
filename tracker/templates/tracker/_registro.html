@@ -1,6 +1,6 @@
 {% load tracker_extras %}{# Um registro. Variáveis: r (Registro), editavel (bool), mostrar_dono (bool) #}
 <article class="cartao registro">
-  <h3><a href="{% url 'item' r.item.id %}">{{ r.item.titulo }}</a></h3>
+  <h3><a href="{% if editavel %}{% url 'editar_registro' r.id %}{% else %}{% url 'item' r.item.id %}{% endif %}">{{ r.item.titulo }}</a></h3>
   <div class="meta">
     {{ r.item.get_tipo_display }}{% if r.item.autores %} · {{ r.item.autores|truncatechars:90 }}{% endif %}{% if r.item.onde %} · {{ r.item.onde.nome }}{% endif %}{% if r.item.ano %} · {{ r.item.ano }}{% endif %}
     {% if mostrar_dono and recursos.social %} · por <a href="{% url 'perfil' r.usuario.username %}">@{{ r.usuario.username }}</a>{% endif %}
@@ -12,7 +12,6 @@
     {% if editavel %}
       {% with t=tempos|de:r.id %}{% if t %}<span class="meta" title="Tempo de estudo">⏱ {{ t|horas }}</span>{% endif %}{% endwith %}
       {% if recursos.social and r.publico %}<span class="pilula publico" title="Aparece no seu perfil">público</span>{% endif %}
-      <a href="{% url 'editar_registro' r.id %}" style="margin-left:auto">editar</a>
     {% endif %}
   </div>
   {% if editavel and r.total %}
