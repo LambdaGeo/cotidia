@@ -59,3 +59,20 @@ def resumo(texto, limite=160):
 def quantidade(n, registro) -> str:
     """{{ 60|quantidade:registro }} → '60 páginas' ou '60%' (e-book)."""
     return registro.quantidade(n)
+
+
+@register.filter
+def quando(dia):
+    """hoje, ontem, há 3 dias, ou 12/11."""
+    from django.utils import timezone
+
+    if not dia:
+        return ""
+    dias = (timezone.localdate() - dia).days
+    if dias <= 0:
+        return "hoje"
+    if dias == 1:
+        return "ontem"
+    if dias < 7:
+        return f"há {dias} dias"
+    return dia.strftime("%d/%m")

@@ -1,0 +1,15 @@
+{% load tracker_extras %}{# Retomar o estudo com um toque. Variável: continuar (estudo.para_continuar) #}
+<section class="cartao continuar" aria-label="Continuar estudando">
+  <strong>Continuar</strong>
+  {% for c in continuar %}
+  <div class="linha-continuar">
+    <a href="{% url 'editar_registro' c.registro.id %}" class="titulo">{{ c.registro.item.titulo|truncatechars:60 }}
+      <span class="meta">{% if c.ultima %}{{ c.ultima|quando }}{% if c.minutos_semana %} · {{ c.minutos_semana|horas }} esta semana{% endif %}{% else %}ainda sem sessão{% endif %}</span></a>
+    {% if cronometro.registro_id == c.registro.id %}<span class="meta">rodando ↑</span>
+    {% else %}<form method="post" action="{% url 'iniciar_cronometro' c.registro.id %}">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" title="Começar agora" aria-label="Começar agora: {{ c.registro.item.titulo }}">⏱</button>
+    </form>{% endif %}
+  </div>
+  {% endfor %}
+</section>

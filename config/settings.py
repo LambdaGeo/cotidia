@@ -13,8 +13,10 @@ if MODO not in ("web", "desktop"):
 _DESKTOP = MODO == "desktop"
 # AT_CADASTRO=0 fecha o cadastro de contas novas (servidor só para você ou um grupo).
 _CADASTRO = os.environ.get("AT_CADASTRO", "1") == "1"
+# AT_SOCIAL=0 desliga feed, perfis e seguir num servidor de uso pessoal.
+_SOCIAL = os.environ.get("AT_SOCIAL", "1") == "1"
 RECURSOS = {
-    "social": not _DESKTOP,    # feed, pessoas, perfil público, seguir
+    "social": not _DESKTOP and _SOCIAL,  # feed, pessoas, perfil público, seguir
     "cadastro": not _DESKTOP and _CADASTRO,  # criar conta
     "login": not _DESKTOP,     # telas de entrar e sair
     "desktop": _DESKTOP,       # acesso local, configurações, sincronização, espelho

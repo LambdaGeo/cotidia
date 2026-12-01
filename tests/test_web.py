@@ -154,3 +154,27 @@ def test_arquivar_item_alheio_e_404(client, logado, criar_usuario):
     reg, _ = servicos.adicionar(bia, "https://x.org", titulo="Dela")
     logado("ana")
     assert client.post(reverse("arquivar_registro", args=[reg.id])).status_code == 404
+
+
+def test_salvamento_automatico_responde_json(client, logado):
+    ana = logado("ana")
+    reg, _ = servicos.adicionar(ana, "https://x.org", titulo="X")
+    url = reverse("editar_registro", args=[reg.id])
+    dados = {"status": "estudando", "visibilidade": "privado", "notas": "anotação",
+             "topicos_texto": "", "avaliacao": "", "medida": ""}
+    r = client.post(url, dados, HTTP_X_SALVAMENTO="automatico")
+    assert r.json() == {"ok": True}
+    reg.refresh_from_db()
+    assert reg.notas == "anotação"
+    r = client.post(url, {**dados, "status": "inexistente"}, HTTP_X_SALVAMENTO="automatico")
+    assert r.status_code == 400 and r.json()["ok"] is False
+    # sem JavaScript, Salvar continua na página do item
+    assert client.post(url, dados).url == url
+
+
+def test_sem_social_some_o_feed(client, logado, settings):
+    settings.RECURSOS = {**settings.RECURSOS, "social": False}
+    logado("ana")
+    pagina = client.get(reverse("meus_itens")).content.decode()
+    assert "<span>Feed</span>" not in pagina
+    assert client.get(reverse("feed")).status_code == 404

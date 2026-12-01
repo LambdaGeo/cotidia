@@ -172,3 +172,19 @@ def test_descartar_sessao_nao_grava_nada(client, logado):
     client.post(reverse("parar_cronometro"), {"acao": "descartar", "nota": "x"})
     assert estudo.cronometro_ativo(ana) is None
     assert not Sessao.objects.exists()
+
+
+def test_continuar_lista_os_estudados_por_ultimo(client, logado):
+    ana = logado("ana")
+    a, _ = servicos.adicionar(ana, "https://a.org", titulo="Gemini", status="estudando")
+    b, _ = servicos.adicionar(ana, "https://b.org", titulo="Busuu", status="estudando")
+    c, _ = servicos.adicionar(ana, "https://c.org", titulo="Livro concluído", status="concluido")
+    servicos.adicionar(ana, "https://d.org", titulo="Novo", status="estudando")
+    hoje = timezone.localdate()
+    estudo.registrar_sessao(ana, a.id, 30, data=hoje - timedelta(days=2))
+    estudo.registrar_sessao(ana, b.id, 20, data=hoje)
+    estudo.registrar_sessao(ana, c.id, 50, data=hoje)
+    titulos = [x.registro.item.titulo for x in estudo.para_continuar(ana)]
+    assert titulos == ["Busuu", "Gemini", "Novo"]
+    pagina = client.get(reverse("meus_itens")).content.decode()
+    assert "Continuar" in pagina and "Começar agora: Busuu" in pagina

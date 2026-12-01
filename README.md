@@ -123,7 +123,10 @@ Para usar no celular e em qualquer lugar sem expor o app na internet: o servidor
    AT_ORIGENS_CONFIAVEIS=https://vm-ufma.tail1234.ts.net
    AT_HTTPS=1
    AT_PUBLICAR=127.0.0.1:8000
+   AT_CADASTRO=0
+   AT_SOCIAL=0
    ```
+   `AT_SOCIAL=0` tira feed, perfis e seguir: num servidor só seu, a navegação fica com Coleções, Itens, Cartões e Progresso.
    `AT_PUBLICAR` faz a porta 8000 existir só dentro da VM: ninguém na rede da UFMA a alcança.
 4. `docker compose up -d --build` e `docker compose exec web python manage.py createsuperuser`.
 5. `sudo tailscale serve --bg 8000`. Na primeira vez, ele pede para ligar HTTPS no painel do Tailscale.

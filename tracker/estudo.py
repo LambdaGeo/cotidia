@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import Max, Q, Sum
 from django.utils import timezone
 
 from .models import (
@@ -78,6 +78,33 @@ def minutos_por_registro(usuario) -> dict[int, int]:
     linhas = (Sessao.objects.filter(usuario=usuario).values("registro_id")
               .annotate(total=Sum("minutos")))
     return {x["registro_id"]: x["total"] for x in linhas}
+
+
+@dataclass
+class ParaContinuar:
+    registro: Registro
+    ultima: date | None
+    minutos_semana: int
+
+
+def para_continuar(usuario, n: int = 3, hoje: date | None = None) -> list[ParaContinuar]:
+    """Os itens em andamento estudados por último (um toque para retomar). Completa com
+    itens "Estudando" ainda sem sessão. Fora: arquivados, concluídos e abandonados."""
+    hoje = hoje or timezone.localdate()
+    segunda = hoje - timedelta(days=hoje.weekday())
+    vivos = (Registro.objects.filter(usuario=usuario, arquivado=False)
+             .exclude(status__in=[Status.CONCLUIDO, Status.ABANDONADO]))
+    recentes = list(
+        vivos.annotate(
+            ultima=Max("sessoes__data"),
+            semana=Sum("sessoes__minutos", filter=Q(sessoes__data__gte=segunda)),
+        ).filter(ultima__isnull=False).select_related("item").order_by("-ultima", "-id")[:n]
+    )
+    if len(recentes) < n:
+        recentes += list(vivos.filter(status=Status.ESTUDANDO, sessoes__isnull=True)
+                         .select_related("item").order_by("-atualizado_em")[:n - len(recentes)])
+    return [ParaContinuar(r, getattr(r, "ultima", None), getattr(r, "semana", None) or 0)
+            for r in recentes]
 
 
 # --- Cronômetro -------------------------------------------------------------

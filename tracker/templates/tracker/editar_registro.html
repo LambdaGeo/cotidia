@@ -53,7 +53,7 @@
   {% endif %}
 </div>
 
-<form class="cartao campos" method="post">
+<form class="cartao campos" method="post" id="form-registro">
   {% csrf_token %}
   {{ form.non_field_errors }}
   <div class="dupla">
@@ -74,8 +74,37 @@
     </div>
   </details>
   {% if not recursos.social %}<input type="hidden" name="visibilidade" value="{{ registro.visibilidade }}">{% endif %}
-  <button type="submit" style="margin-top:1rem">Salvar</button>
+  <div class="linha" style="margin-top:1rem">
+    <button type="submit">Salvar</button>
+    <span class="meta" id="estado-salvo" aria-live="polite"></span>
+  </div>
 </form>
+<script>
+  // Salva sozinho pouco depois de parar de digitar (as notas não se perdem ao sair da
+  // página). O botão Salvar continua funcionando sem JavaScript.
+  (function () {
+    const form = document.getElementById("form-registro"), estado = document.getElementById("estado-salvo");
+    let espera, pendente = false, enviando = null;
+    async function salvar() {
+      clearTimeout(espera);
+      if (!pendente) return;
+      pendente = false; estado.textContent = "Salvando…";
+      try {
+        enviando = fetch(location.pathname, { method: "POST", body: new FormData(form),
+          headers: { "X-Salvamento": "automatico" }, credentials: "same-origin", keepalive: true });
+        const r = await enviando, d = await r.json();
+        estado.textContent = d.ok ? "Salvo ✓ " + new Date().toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"})
+                                  : "Não salvo: " + d.erro;
+      } catch (e) { pendente = true; estado.textContent = "Sem conexão: não salvo"; }
+    }
+    const mudou = () => { pendente = true; estado.textContent = "…"; clearTimeout(espera); espera = setTimeout(salvar, 1200); };
+    form.addEventListener("input", mudou);
+    form.addEventListener("change", mudou);
+    form.addEventListener("submit", () => { pendente = false; clearTimeout(espera); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) salvar(); });
+    window.addEventListener("beforeunload", e => { if (pendente) { salvar(); e.preventDefault(); } });
+  })();
+</script>
 
 <div class="cartao" id="cartoes">
   <div class="linha" style="margin-top:0"><strong>Cartões</strong>

@@ -147,6 +147,7 @@ def meus_itens(request):
             "topicos": topicos,
             "tempos": estudo.minutos_por_registro(request.user),
             "passos": None if arquivados else servicos.cartao_de_passos(request.user),
+            "continuar": None if arquivados or request.GET else estudo.para_continuar(request.user),
             "arquivados": arquivados,
             "n_arquivados": Registro.objects.filter(usuario=request.user, arquivado=True).count(),
         },
@@ -254,6 +255,7 @@ def editar_registro(request, registro_id):
     registro = _meu_registro_ou_404(request, registro_id)
     form = RegistroForm(request.POST or None, instance=registro)
     tempo_total = estudo.minutos_por_registro(request.user).get(registro.id, 0)
+    automatico = request.headers.get("X-Salvamento") == "automatico"
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
         try:
@@ -261,8 +263,13 @@ def editar_registro(request, registro_id):
         except servicos.Invalido as e:
             form.add_error(None, str(e))
         else:
+            if automatico:
+                return JsonResponse({"ok": True})
             messages.success(request, "Registro salvo.")
-            return redirect("meus_itens")
+            return redirect("editar_registro", registro.id)
+    if automatico:  # salvamento automático das notas e campos (sem recarregar a página)
+        erros = [str(e) for lista in form.errors.values() for e in lista]
+        return JsonResponse({"ok": False, "erro": erros[0] if erros else "inválido"}, status=400)
     return render(
         request,
         "tracker/editar_registro.html",
@@ -476,7 +483,8 @@ def lista_colecoes(request):
         for c in colecoes.minhas_colecoes(request.user)
     ]
     return render(request, "tracker/colecoes.html", {
-        "lista": lista, "form": form, "passos": servicos.cartao_de_passos(request.user)})
+        "lista": lista, "form": form, "passos": servicos.cartao_de_passos(request.user),
+        "continuar": estudo.para_continuar(request.user)})
 
 
 def detalhe_colecao(request, colecao_id):
