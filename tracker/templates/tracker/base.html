@@ -306,6 +306,8 @@
     .faixa a.ativa span { color: rgb(255 255 255 / .8); }
     .faixa-status a { font-weight: 400; padding: .35rem .8rem; min-height: 2.25rem; }
     details.painel-filtros.busca > summary { min-width: 2.75rem; min-height: 2.5rem; justify-content: center; }
+    .etiqueta-filtro { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.5rem; padding: 0 .85rem; border-radius: 999px; background: var(--acento); color: #fff; text-decoration: none; font-size: .9rem; font-weight: 600; }
+    .etiqueta-filtro:hover { text-decoration: none; filter: brightness(1.08); }
     /* Estante: capas geradas a partir do título */
     .estante { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 1.1rem .9rem; margin-top: 1rem; }
     .capa-item { display: flex; flex-direction: column; gap: .4rem; text-decoration: none; color: var(--tinta); }
@@ -337,6 +339,7 @@
     /* --- Modo escuro: segue o sistema --- */
     :root { color-scheme: light dark; }
     @media (prefers-color-scheme: dark) {
+      .etiqueta-filtro { color: #0d1117; }
       .faixa a.ativa, .faixa a.ativa span { color: #0d1117; }
       :root { --tinta: #e6e9ed; --suave: #9aa5b1; --linha: #2c333c; --fundo: #12161b; --cartao: #1a1f26;
               --acento: #64a8f0; --acento-claro: #1c2c40; --ok: #5cc28a; --erro: #f2867c; }

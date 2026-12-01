@@ -348,7 +348,7 @@ def ordenar(qs: QuerySet[Registro], ordem: str | None) -> QuerySet[Registro]:
 
 def meus_registros(
     usuario, status: str | None = None, topico: str | None = None, texto: str | None = None,
-    arquivados: bool = False, tipo: str | None = None,
+    arquivados: bool = False, tipo: str | None = None, colecao_id: int | None = None,
 ) -> QuerySet[Registro]:
     """A lista do usuário; arquivados ficam de fora, a menos que se peça só eles."""
     qs = (Registro.objects.filter(usuario=usuario, arquivado=arquivados)
@@ -358,6 +358,8 @@ def meus_registros(
         qs = qs.filter(status=status)
     if tipo:
         qs = qs.filter(item__tipo=tipo)
+    if colecao_id:  # só coleções da própria pessoa
+        qs = qs.filter(entradas__colecao_id=colecao_id, entradas__colecao__usuario=usuario)
     if topico:
         qs = qs.filter(topicos__nome=topico.strip().lower())
     if texto:

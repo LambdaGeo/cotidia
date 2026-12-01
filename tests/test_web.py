@@ -227,3 +227,21 @@ def test_biblioteca_filtra_por_tipo_lembra_o_filtro_e_tem_estante(client, logado
     assert client.get(url).status_code == 200
     estante = client.get(url + "?visao=estante&f=1").content.decode()
     assert 'class="capa"' in estante and "--capa-h:" in estante
+
+
+def test_filtro_por_colecao_na_biblioteca(client, logado, criar_usuario):
+    from tracker import colecoes
+    from tracker.models import TipoColecao
+
+    ana = logado("ana")
+    c = colecoes.criar_colecao(ana, "Inglês", TipoColecao.TRILHA)
+    g, _ = servicos.adicionar(ana, "https://g.org", titulo="Gemini", tipo="pratica")
+    servicos.adicionar(ana, "https://l.org", titulo="Livro de fora", tipo="livro")
+    colecoes.adicionar_a_colecao(ana, c.id, g.id)
+    html = client.get(reverse("meus_itens") + f"?colecao={c.id}&f=1").content.decode()
+    assert ">Gemini<" in html and "Livro de fora" not in html and "📁 Inglês" in html
+    # coleção de outra pessoa não filtra nada (e não vaza o nome)
+    bia = criar_usuario("bia")
+    dela = colecoes.criar_colecao(bia, "Segredo", TipoColecao.TRILHA)
+    html = client.get(reverse("meus_itens") + f"?colecao={dela.id}&f=1").content.decode()
+    assert "Segredo" not in html and "Livro de fora" in html

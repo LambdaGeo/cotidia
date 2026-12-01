@@ -33,6 +33,10 @@
   {% if tipo_atual %}<input type="hidden" name="tipo" value="{{ tipo_atual }}">{% endif %}
   {% if request.GET.ordem %}<input type="hidden" name="ordem" value="{{ request.GET.ordem }}">{% endif %}
   <input type="search" name="q" value="{{ texto }}" placeholder="Buscar por título ou autor" aria-label="Buscar">
+  {% if colecoes_filtro %}<select name="colecao" aria-label="Coleção">
+    <option value="">todas as coleções</option>
+    {% for cid, nome in colecoes_filtro %}<option value="{{ cid }}" {% if colecao_atual.0 == cid %}selected{% endif %}>{{ nome }}</option>{% endfor %}
+  </select>{% endif %}
   <select name="topico" aria-label="Tópico">
     <option value="">todos os tópicos</option>
     {% for t in topicos %}<option value="{{ t.nome }}" {% if t.nome == topico_atual %}selected{% endif %}>{{ t.nome }}</option>{% endfor %}
@@ -41,6 +45,7 @@
   {% if texto or topico_atual %}<a href="{% com q='' topico='' f='1' %}">limpar</a>{% endif %}
 </form>
 </details>
+{% if colecao_atual %}<a class="etiqueta-filtro" href="{% com colecao='' f='1' %}" title="Tirar o filtro de coleção">📁 {{ colecao_atual.1|truncatechars:22 }} <span aria-hidden="true">✕</span></a>{% endif %}
 {% include "tracker/_alternar_visao.html" with com_estante=True %}
 </div>
 

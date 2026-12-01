@@ -101,7 +101,7 @@ def ocultar_passos(request):
     return redirect("meus_itens")
 
 
-FILTROS_ITENS = ("tipo", "status", "topico", "q")
+FILTROS_ITENS = ("tipo", "status", "topico", "q", "colecao")
 
 
 @login_required
@@ -119,10 +119,13 @@ def meus_itens(request):
     tipo = request.GET.get("tipo") or None
     topico = request.GET.get("topico") or None
     texto = request.GET.get("q") or None
+    minhas = list(request.user.colecoes.order_by("nome").values_list("id", "nome"))
+    colecao = next((c for c in minhas if str(c[0]) == request.GET.get("colecao")), None)
     visao = servicos.visao(request.user, "meus", request.GET.get("visao"))
     if visao == "kanban":
         status = None  # no kanban, os estados são as colunas
-    registros = servicos.meus_registros(request.user, status, topico, texto, arquivados, tipo)
+    registros = servicos.meus_registros(request.user, status, topico, texto, arquivados, tipo,
+                                        colecao[0] if colecao else None)
     if visao == "tabela":
         registros = servicos.ordenar(registros, request.GET.get("ordem"))
     colunas = None
@@ -135,6 +138,7 @@ def meus_itens(request):
     base = Registro.objects.filter(usuario=request.user, arquivado=arquivados)
     contagem = dict(
         (base.filter(item__tipo=tipo) if tipo else base)
+        .filter(**({"entradas__colecao_id": colecao[0]} if colecao else {}))
         .values_list("status")
         .annotate(n=Count("id"))
     )
@@ -154,6 +158,8 @@ def meus_itens(request):
             "total": sum(contagem.values()),
             "status_atual": status,
             "tipo_atual": tipo,
+            "colecoes_filtro": minhas,
+            "colecao_atual": colecao,
             "tipos": servicos.tipos_na_biblioteca(request.user, arquivados),
             "total_geral": base.count(),
             "topico_atual": topico,

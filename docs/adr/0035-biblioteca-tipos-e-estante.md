@@ -18,3 +18,7 @@ Não dava para filtrar Itens por tipo. "Os livros que estou lendo" misturavam o 
 
 - "Livros que estou lendo" fica a dois toques (Livros + Estudando) e, depois disso, a zero, porque o filtro é lembrado.
 - As capas reais (Open Library por ISBN) ficam como possível evolução, por cima da gerada.
+
+## Filtro por coleção (2026-12-01)
+
+O seletor "todas as coleções" fica dentro do 🔍, para não somar uma terceira faixa. Quando há uma coleção escolhida, aparece a etiqueta "📁 Nome ✕" ao lado do 🔍, e o ✕ tira o filtro. O filtro combina com tipo e status, conta nos status e é lembrado como os outros. Só filtra coleções da própria pessoa: o id de uma coleção alheia é ignorado.
