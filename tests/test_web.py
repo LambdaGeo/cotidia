@@ -84,7 +84,8 @@ def test_estados_pausado_e_abandonado(client, logado):
         assert reg.status == estado
         html = client.get(reverse("meus_itens") + f"?status={estado}").content.decode()
         assert "Geographic Information Systems" in html
-    assert "Abandonado (1)" in client.get(reverse("meus_itens")).content.decode()
+    html = client.get(reverse("meus_itens") + "?f=1").content.decode()
+    assert "Abandonado <span>1</span>" in html
 
 
 def test_titulos_das_paginas_sao_curtos(client, logado):
@@ -206,3 +207,23 @@ def test_atalhos_de_novo_e_ebook_em_porcentagem(client, logado):
     servicos.adicionar(ana, "https://g.org", titulo="Gemini", tipo="pratica")
     servicos.adicionar(ana, "https://d.org", titulo="Duolingo", tipo="pratica")
     assert servicos.atalhos_novo(ana)[:2] == ["pratica", "ebook"]
+
+
+def test_biblioteca_filtra_por_tipo_lembra_o_filtro_e_tem_estante(client, logado):
+    ana = logado("ana")
+    servicos.adicionar(ana, "https://l.org", titulo="Designing Data", tipo="livro",
+                       status="estudando")
+    servicos.adicionar(ana, "https://l2.org", titulo="Livro na fila", tipo="livro")
+    servicos.adicionar(ana, "https://g.org", titulo="Gemini", tipo="pratica", status="estudando")
+    url = reverse("meus_itens")
+    html = client.get(url + "?tipo=livro&status=estudando&f=1").content.decode()
+    assert "Designing Data" in html and ">Gemini<" not in html and "Livro na fila" not in html
+    assert ">Livros <span>2</span>" in html
+    # voltar a Itens reabre no último filtro
+    r = client.get(url)
+    assert r.status_code == 302 and "tipo=livro" in r.url and "status=estudando" in r.url
+    # "Tudo" e "Todos" limpam (e isso também é lembrado)
+    client.get(url + "?f=1")
+    assert client.get(url).status_code == 200
+    estante = client.get(url + "?visao=estante&f=1").content.decode()
+    assert 'class="capa"' in estante and "--capa-h:" in estante

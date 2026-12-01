@@ -348,7 +348,7 @@ def ordenar(qs: QuerySet[Registro], ordem: str | None) -> QuerySet[Registro]:
 
 def meus_registros(
     usuario, status: str | None = None, topico: str | None = None, texto: str | None = None,
-    arquivados: bool = False,
+    arquivados: bool = False, tipo: str | None = None,
 ) -> QuerySet[Registro]:
     """A lista do usuário; arquivados ficam de fora, a menos que se peça só eles."""
     qs = (Registro.objects.filter(usuario=usuario, arquivado=arquivados)
@@ -356,6 +356,8 @@ def meus_registros(
           .annotate(tempo=Coalesce(Sum("sessoes__minutos"), 0), status_ordem=_ORDEM_STATUS))
     if status:
         qs = qs.filter(status=status)
+    if tipo:
+        qs = qs.filter(item__tipo=tipo)
     if topico:
         qs = qs.filter(topicos__nome=topico.strip().lower())
     if texto:
@@ -392,6 +394,23 @@ def tipos_por_uso(usuario, escolhas=None) -> list[tuple[str, str]]:
         return (0, -uso.get(v, 0), ORDEM_TIPOS.index(v) if v in ORDEM_TIPOS else 99)
 
     return sorted(escolhas, key=chave)
+
+
+# Rótulos no plural para a faixa de tipos da biblioteca (Itens).
+PLURAL_TIPO = {
+    "livro": "Livros", "artigo": "Artigos", "curso": "Cursos", "pratica": "Práticas",
+    "video": "Vídeos", "documentacao": "Documentação", "podcast": "Podcasts",
+    "palestra": "Palestras", "capitulo": "Capítulos", "tese": "Teses",
+    "repositorio": "Repositórios", "outro": "Outros",
+}
+
+
+def tipos_na_biblioteca(usuario, arquivados: bool = False) -> list[tuple[str, str, int]]:
+    """(tipo, rótulo no plural, quantos) dos tipos que a pessoa tem, do mais usado ao menos."""
+    uso = dict(Registro.objects.filter(usuario=usuario, arquivado=arquivados)
+               .values_list("item__tipo").annotate(n=Count("id")))
+    return [(v, PLURAL_TIPO.get(v, rotulo), uso[v])
+            for v, rotulo in tipos_por_uso(usuario) if uso.get(v)]
 
 
 ATALHOS_NOVO = ["livro", "ebook", "pratica", "artigo"]
@@ -498,7 +517,7 @@ def perfil_de(usuario) -> Perfil:
     return Perfil.objects.get_or_create(usuario=usuario)[0]
 
 
-VISOES = ("cards", "tabela", "kanban")
+VISOES = ("cards", "tabela", "kanban", "estante")
 
 
 def visao(usuario, pagina: str, pedida: str | None) -> str:

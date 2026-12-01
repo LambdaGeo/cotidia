@@ -103,16 +103,28 @@ def ocultar_passos(request):
     return redirect("meus_itens")
 
 
+FILTROS_ITENS = ("tipo", "status", "topico", "q")
+
+
 @login_required
 def meus_itens(request):
+    arquivados = request.GET.get("arquivados") == "1"
+    # Lembra o último filtro (ex.: Livros · Estudando): voltar a Itens reabre nele.
+    if not arquivados:
+        if "f" in request.GET or any(k in request.GET for k in FILTROS_ITENS):
+            request.session["filtro_itens"] = {
+                k: request.GET[k] for k in FILTROS_ITENS if request.GET.get(k)}
+        elif request.session.get("filtro_itens"):
+            destino = {**request.session["filtro_itens"], **request.GET.dict()}
+            return redirect(f"{reverse('meus_itens')}?{urlencode(destino)}")
     status = request.GET.get("status") or None
+    tipo = request.GET.get("tipo") or None
     topico = request.GET.get("topico") or None
     texto = request.GET.get("q") or None
-    arquivados = request.GET.get("arquivados") == "1"
     visao = servicos.visao(request.user, "meus", request.GET.get("visao"))
     if visao == "kanban":
         status = None  # no kanban, os estados são as colunas
-    registros = servicos.meus_registros(request.user, status, topico, texto, arquivados)
+    registros = servicos.meus_registros(request.user, status, topico, texto, arquivados, tipo)
     if visao == "tabela":
         registros = servicos.ordenar(registros, request.GET.get("ordem"))
     colunas = None
@@ -122,8 +134,9 @@ def meus_itens(request):
             (v, rotulo, [r for r in lista if r.status == v])
             for v, rotulo in Status.choices
         ]
+    base = Registro.objects.filter(usuario=request.user, arquivado=arquivados)
     contagem = dict(
-        Registro.objects.filter(usuario=request.user, arquivado=arquivados)
+        (base.filter(item__tipo=tipo) if tipo else base)
         .values_list("status")
         .annotate(n=Count("id"))
     )
@@ -142,6 +155,9 @@ def meus_itens(request):
             "abas": [(v, rotulo, contagem.get(v, 0)) for v, rotulo in Status.choices],
             "total": sum(contagem.values()),
             "status_atual": status,
+            "tipo_atual": tipo,
+            "tipos": servicos.tipos_na_biblioteca(request.user, arquivados),
+            "total_geral": base.count(),
             "topico_atual": topico,
             "texto": texto or "",
             "topicos": topicos,

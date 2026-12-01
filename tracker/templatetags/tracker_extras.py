@@ -76,3 +76,27 @@ def quando(dia):
     if dias < 7:
         return f"há {dias} dias"
     return dia.strftime("%d/%m")
+
+
+# Capas geradas (estante): tons da paleta LambdaGeo — azuis, cianos, verdes.
+_MATIZES = (210, 200, 188, 175, 160, 140, 125, 222)
+_LUZES = (26, 31, 36)
+
+
+@register.filter
+def cor_capa(titulo) -> tuple[int, int]:
+    """(matiz, luminosidade) estáveis para um título: o mesmo livro tem sempre a mesma cor."""
+    import hashlib
+
+    h = int(hashlib.md5(str(titulo).encode(), usedforsecurity=False).hexdigest()[:8], 16)
+    return _MATIZES[h % len(_MATIZES)], _LUZES[(h // 8) % len(_LUZES)]
+
+
+_ICONES = {"livro": "📖", "artigo": "📄", "pratica": "🔁", "curso": "🎓", "video": "▶",
+           "podcast": "🎧", "palestra": "🎤", "capitulo": "📑", "tese": "🎓",
+           "documentacao": "📘", "repositorio": "⌨"}
+
+
+@register.filter
+def icone_tipo(tipo) -> str:
+    return _ICONES.get(tipo, "•")

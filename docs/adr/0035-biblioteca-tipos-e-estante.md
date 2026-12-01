@@ -1,0 +1,20 @@
+# 0035: Itens como biblioteca: tipo, filtro lembrado e estante
+
+- Status: aceito
+- Data: 2026-12-01
+
+## Contexto
+
+Não dava para filtrar Itens por tipo. "Os livros que estou lendo" misturavam o livro com o Duolingo, os artigos e os capítulos. Os filtros de status (seis botões grandes em duas linhas), a busca e os tópicos ocupavam meia tela antes do primeiro item.
+
+## Decisão
+
+- **Faixa de tipos** no topo: Tudo · Livros · Práticas · …, só com os tipos que a pessoa tem, do mais usado para o menos. Logo abaixo, uma **faixa de status** só com os estados que têm itens. As duas rolam para o lado e ocupam uma linha cada. As contagens de status respeitam o tipo escolhido.
+- **Busca e tópicos** ficam atrás do 🔍, que abre sozinho quando há busca ativa.
+- **Filtro lembrado:** o último tipo, status, tópico e busca ficam guardados na sessão. Voltar a Itens sem parâmetros reabre nesse filtro. Os links dos filtros levam `f=1`, para que "Tudo"/"Todos" também sejam lembrados (e assim seja possível limpar).
+- **Estante:** uma quarta visão, ao lado de Cards, Tabela e Kanban, com capas **geradas** a partir do título. A cor vem de um hash do título, nos tons da paleta LambdaGeo; o título aparece em serifa, com o autor embaixo, o ícone do tipo e uma lombada. Embaixo de cada capa vão o progresso e o status. Não há imagens externas, então funciona offline e no app desktop, e todas as capas têm o mesmo estilo.
+
+## Consequências
+
+- "Livros que estou lendo" fica a dois toques (Livros + Estudando) e, depois disso, a zero, porque o filtro é lembrado.
+- As capas reais (Open Library por ISBN) ficam como possível evolução, por cima da gerada.

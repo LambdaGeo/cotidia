@@ -1,0 +1,10 @@
+{% load tracker_extras %}{% with c=r.item.titulo|cor_capa %}
+<a class="capa-item" href="{% url 'editar_registro' r.id %}" title="{{ r.item.titulo }}">
+  <div class="capa" style="--capa-h:{{ c.0 }};--capa-l:{{ c.1 }}%">
+    <span class="capa-tipo" aria-hidden="true">{{ r.item.tipo|icone_tipo }}</span>
+    <strong class="capa-titulo">{{ r.item.titulo|truncatechars:90 }}</strong>
+    {% with a=r.item.autorias.all|first %}{% if a %}<span class="capa-autor">{{ a.autor.nome }} {{ a.autor.sobrenome }}</span>{% endif %}{% endwith %}
+  </div>
+  {% if r.total %}<div class="barra fina"><span style="width:{{ r.percentual }}%"></span></div>{% endif %}
+  <span class="capa-status pilula status-{{ r.status }}">{{ r.get_status_display }}</span>
+</a>{% endwith %}

@@ -1,4 +1,5 @@
 {% load tracker_extras %}<div class="alternar" role="group" aria-label="Visão">
+  {% if com_estante %}<a href="{% com visao='estante' ordem='' %}" class="{% if visao == 'estante' %}ativa{% endif %}" {% if visao == 'estante' %}aria-current="true"{% endif %} title="Estante">Estante</a>{% endif %}
   <a href="{% com visao='cards' ordem='' %}" class="{% if visao == 'cards' %}ativa{% endif %}" {% if visao == 'cards' %}aria-current="true"{% endif %}>Cards</a>
   <a href="{% com visao='tabela' %}" class="{% if visao == 'tabela' %}ativa{% endif %}" {% if visao == 'tabela' %}aria-current="true"{% endif %}>Tabela</a>
   <a href="{% com visao='kanban' ordem='' status='' %}" class="{% if visao == 'kanban' %}ativa{% endif %}" {% if visao == 'kanban' %}aria-current="true"{% endif %}>Kanban</a>
