@@ -12,7 +12,7 @@ def test_manifesto_valido_e_publico(client, db):
     r = client.get(reverse("manifesto"))
     assert r.status_code == 200 and r["Content-Type"].startswith("application/manifest+json")
     m = json.loads(r.content)
-    assert m["display"] == "standalone" and m["start_url"] == "/meus/"
+    assert m["display"] == "standalone" and m["start_url"] == "/"
     tamanhos = {i["sizes"] for i in m["icons"]}
     assert {"192x192", "512x512"} <= tamanhos
     assert any(i.get("purpose") == "maskable" for i in m["icons"])

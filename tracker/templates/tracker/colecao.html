@@ -89,7 +89,7 @@
       <div class="meta">{{ e.registro.item.get_tipo_display }}{% if e.registro.item.autores %} · {{ e.registro.item.autores|truncatechars:80 }}{% endif %}{% if e.registro.item.ano %} · {{ e.registro.item.ano }}{% endif %}</div>
       <div class="linha">
         <span class="pilula status-{{ e.registro.status }}">{{ e.registro.get_status_display }}</span>
-        {% if colecao.eh_projeto %}<span class="pilula sit-{{ e.situacao }}">{{ e.get_situacao_display }}</span>{% endif %}
+        {% if colecao.eh_projeto %}<span class="pilula sit-{{ e.situacao }}">{{ e.get_situacao_display }}</span>{% endif %}{% if eh_dono and e.registro.arquivado %} <span class="pilula">arquivado</span>{% endif %}
         {% if eh_dono and recursos.social and e.registro.publico %}<span class="pilula publico">público</span>{% endif %}
       </div>
       {% if e.nota %}<div class="contexto md">{{ e.nota|markdown }}</div>{% endif %}

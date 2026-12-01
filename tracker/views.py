@@ -46,7 +46,10 @@ from .recursos import requer_recurso
 
 
 def inicio(request):
-    return redirect("meus_itens" if request.user.is_authenticated else "entrar")
+    """Logado, começa pelas coleções (a lista de itens cresce); sem coleções, pelos itens."""
+    if not request.user.is_authenticated:
+        return redirect("entrar")
+    return redirect("colecoes" if request.user.colecoes.exists() else "meus_itens")
 
 
 @requer_recurso("cadastro")
@@ -103,10 +106,11 @@ def meus_itens(request):
     status = request.GET.get("status") or None
     topico = request.GET.get("topico") or None
     texto = request.GET.get("q") or None
+    arquivados = request.GET.get("arquivados") == "1"
     visao = servicos.visao(request.user, "meus", request.GET.get("visao"))
     if visao == "kanban":
         status = None  # no kanban, os estados são as colunas
-    registros = servicos.meus_registros(request.user, status, topico, texto)
+    registros = servicos.meus_registros(request.user, status, topico, texto, arquivados)
     if visao == "tabela":
         registros = servicos.ordenar(registros, request.GET.get("ordem"))
     colunas = None
@@ -117,7 +121,7 @@ def meus_itens(request):
             for v, rotulo in Status.choices
         ]
     contagem = dict(
-        Registro.objects.filter(usuario=request.user)
+        Registro.objects.filter(usuario=request.user, arquivado=arquivados)
         .values_list("status")
         .annotate(n=Count("id"))
     )
@@ -139,9 +143,24 @@ def meus_itens(request):
             "texto": texto or "",
             "topicos": topicos,
             "tempos": estudo.minutos_por_registro(request.user),
-            "passos": servicos.proximos_passos(request.user),
+            "passos": None if arquivados else servicos.proximos_passos(request.user),
+            "arquivados": arquivados,
+            "n_arquivados": Registro.objects.filter(usuario=request.user, arquivado=True).count(),
         },
     )
+
+
+@login_required
+@require_POST
+def arquivar_registro(request, registro_id):
+    arquivar = request.POST.get("acao") != "desarquivar"
+    r = _404(servicos.arquivar, request.user, registro_id, arquivar)
+    if arquivar:
+        messages.success(request, f"“{r.item.titulo}” arquivado: saiu da lista de itens, "
+                                  "mas continua nas coleções e no seu histórico.")
+        return redirect("meus_itens")
+    messages.success(request, f"“{r.item.titulo}” voltou para a lista de itens.")
+    return redirect("editar_registro", r.id)
 
 
 @login_required

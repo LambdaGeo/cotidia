@@ -277,7 +277,7 @@ def agrupar(colecao: Colecao, entradas: QuerySet[Entrada], incluir_vazias: bool)
 
 def registros_fora_da_colecao(usuario, colecao: Colecao) -> QuerySet[Registro]:
     return (
-        Registro.objects.filter(usuario=usuario)
+        Registro.objects.filter(usuario=usuario, arquivado=False)
         .exclude(entradas__colecao=colecao)
         .select_related("item")
         .order_by("item__titulo")

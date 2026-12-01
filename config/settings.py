@@ -105,7 +105,7 @@ LOGIN_BLOQUEIO_MINUTOS = int(os.environ.get("AT_LOGIN_BLOQUEIO_MINUTOS", "15"))
 # Backup diário do banco (servidor). Vazio desliga; no Docker é /data/backups.
 BACKUPS_DIR = os.environ.get("AT_BACKUPS", "")
 BACKUPS_GUARDADOS = int(os.environ.get("AT_BACKUPS_GUARDADOS", "30"))
-LOGIN_REDIRECT_URL = "meus_itens"
+LOGIN_REDIRECT_URL = "inicio"
 LOGOUT_REDIRECT_URL = "entrar"
 
 LANGUAGE_CODE = "pt-br"

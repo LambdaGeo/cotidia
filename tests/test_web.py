@@ -119,3 +119,38 @@ def test_titulo_na_minha_lista_abre_o_meu_registro(client, logado):
     reg, _ = servicos.adicionar(ana, "https://busuu.com", titulo="Busuu")
     pagina = client.get(reverse("meus_itens")).content.decode()
     assert f'href="{reverse("editar_registro", args=[reg.id])}">Busuu</a>' in pagina
+
+
+def test_arquivar_tira_da_lista_mas_nao_da_colecao(client, logado):
+    from tracker import colecoes
+    from tracker.models import TipoColecao
+
+    ana = logado("ana")
+    reg, _ = servicos.adicionar(ana, "https://busuu.com", titulo="Busuu")
+    c = colecoes.criar_colecao(ana, "Inglês", TipoColecao.TRILHA)
+    colecoes.adicionar_a_colecao(ana, c.id, reg.id)
+    client.post(reverse("arquivar_registro", args=[reg.id]), {"acao": "arquivar"})
+    lista = client.get(reverse("meus_itens")).content.decode()
+    assert ">Busuu</a>" not in lista and "Arquivados (1)" in lista
+    assert ">Busuu</a>" in client.get(reverse("meus_itens") + "?arquivados=1").content.decode()
+    colecao = client.get(reverse("colecao", args=[c.id])).content.decode()
+    assert "Busuu" in colecao and "arquivado" in colecao
+    client.post(reverse("arquivar_registro", args=[reg.id]), {"acao": "desarquivar"})
+    assert ">Busuu</a>" in client.get(reverse("meus_itens")).content.decode()
+
+
+def test_inicio_vai_para_colecoes_quando_ha_colecoes(client, logado):
+    from tracker import colecoes
+    from tracker.models import TipoColecao
+
+    ana = logado("ana")
+    assert client.get(reverse("inicio")).url == reverse("meus_itens")
+    colecoes.criar_colecao(ana, "Inglês", TipoColecao.TRILHA)
+    assert client.get(reverse("inicio")).url == reverse("colecoes")
+
+
+def test_arquivar_item_alheio_e_404(client, logado, criar_usuario):
+    bia = criar_usuario("bia")
+    reg, _ = servicos.adicionar(bia, "https://x.org", titulo="Dela")
+    logado("ana")
+    assert client.post(reverse("arquivar_registro", args=[reg.id])).status_code == 404

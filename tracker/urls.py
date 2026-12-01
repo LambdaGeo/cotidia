@@ -24,6 +24,7 @@ urlpatterns = [
     path("meus/<int:registro_id>/colecoes/", views.registro_para_colecao,
          name="registro_para_colecao"),
     path("meus/<int:registro_id>/remover/", views.remover_registro, name="remover_registro"),
+    path("meus/<int:registro_id>/arquivar/", views.arquivar_registro, name="arquivar_registro"),
     path("item/<int:item_id>/", views.detalhe_item, name="item"),
     path("item/<int:item_id>/quero-estudar/", views.quero_estudar, name="quero_estudar"),
     path("item/<int:item_id>/editar/", views.editar_item, name="editar_item"),

@@ -1,7 +1,8 @@
 {% extends "tracker/base.html" %}{% load tracker_extras %}
 {% block titulo %}Meus itens · Academic Tracker{% endblock %}
 {% block conteudo %}
-<h1>Meus itens</h1>
+<h1>{% if arquivados %}Itens arquivados{% else %}Meus itens{% endif %}</h1>
+{% if arquivados %}<p class="meta"><a href="{% url 'meus_itens' %}">← Meus itens</a> · Fora da lista, mas continuam nas coleções e no histórico. Abra um item para desarquivar.</p>{% endif %}
 
 {% if passos %}
 <div class="cartao passos">
@@ -22,6 +23,7 @@
 </div>
 {% endif %}
 
+{% if not arquivados %}
 <details class="cartao adicionar" {% if total == 0 %}open{% endif %}>
   <summary>+ Adicionar item</summary>
   <form class="campos" method="post" action="{% url 'adicionar' %}" data-buscando>
@@ -38,6 +40,7 @@
     <button type="submit">Adicionar</button>
   </form>
 </details>
+{% endif %}
 
 
 <details class="painel-filtros" data-ativos="{% if status_atual or texto or topico_atual %}1{% else %}0{% endif %}">
@@ -101,4 +104,5 @@
 {% endfor %}
 </div>
 {% endif %}
+{% if n_arquivados and not arquivados %}<p class="meta" style="margin-top:1.5rem"><a href="?arquivados=1">Arquivados ({{ n_arquivados }})</a></p>{% endif %}
 {% endblock %}

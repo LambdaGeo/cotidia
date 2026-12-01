@@ -28,7 +28,7 @@ def manifesto(request):
         "description": "Acompanhe o que você estuda: itens, coleções, sessões e progresso.",
         "lang": "pt-BR",
         "id": "/",
-        "start_url": reverse("meus_itens"),
+        "start_url": reverse("inicio"),
         "scope": "/",
         "display": "standalone",
         "background_color": "#f7f8fa",

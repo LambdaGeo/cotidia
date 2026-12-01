@@ -259,6 +259,8 @@ class Registro(models.Model):
                               help_text="Para e-books, use porcentagem ou posições do Kindle.")
     iniciado_em = models.DateField("início", null=True, blank=True)
     concluido_em = models.DateField("conclusão", null=True, blank=True)
+    # Fora da lista de itens (sem mudar o status nem o histórico); continua nas coleções.
+    arquivado = models.BooleanField(default=False, db_index=True)
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
 

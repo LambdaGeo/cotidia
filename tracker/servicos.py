@@ -346,9 +346,12 @@ def ordenar(qs: QuerySet[Registro], ordem: str | None) -> QuerySet[Registro]:
 
 
 def meus_registros(
-    usuario, status: str | None = None, topico: str | None = None, texto: str | None = None
+    usuario, status: str | None = None, topico: str | None = None, texto: str | None = None,
+    arquivados: bool = False,
 ) -> QuerySet[Registro]:
-    qs = (Registro.objects.filter(usuario=usuario).select_related("item", "item__onde")
+    """A lista do usuário; arquivados ficam de fora, a menos que se peça só eles."""
+    qs = (Registro.objects.filter(usuario=usuario, arquivado=arquivados)
+          .select_related("item", "item__onde")
           .annotate(tempo=Coalesce(Sum("sessoes__minutos"), 0), status_ordem=_ORDEM_STATUS))
     if status:
         qs = qs.filter(status=status)
@@ -363,6 +366,13 @@ def meus_registros(
         ).values("id")
         qs = qs.filter(id__in=casam)
     return qs.prefetch_related("topicos", "item__autorias__autor")
+
+
+def arquivar(usuario, registro_id: int, arquivado: bool = True) -> Registro:
+    r = meu_registro(usuario, registro_id)
+    r.arquivado = arquivado
+    r.save(update_fields=["arquivado", "atualizado_em"])
+    return r
 
 
 _MANTER = object()  # "não mexer neste campo" (None significa apagar)

@@ -3,6 +3,7 @@
 {% block conteudo %}
 <p class="meta"><a href="{% url 'meus_itens' %}">← Meus itens</a></p>
 <h1>{{ registro.item.titulo }}</h1>
+{% if registro.arquivado %}<p class="pilula">arquivado</p>{% endif %}
 <p class="meta">
   {{ registro.item.get_tipo_display }}{% if registro.item.autores %} · {{ registro.item.autores }}{% endif %}{% if registro.item.ano %} · {{ registro.item.ano }}{% endif %}
   {% if registro.item.url %} · <a href="{{ registro.item.url }}" rel="noopener nofollow" target="_blank">abrir</a>{% endif %}
@@ -110,9 +111,16 @@
   {% elif not nas_colecoes %}<p class="meta" style="margin:.5rem 0 0"><a href="{% url 'colecoes' %}">Criar uma coleção</a></p>{% endif %}
 </div>
 
-<form method="post" action="{% url 'remover_registro' registro.id %}" style="margin-top:1.5rem">
-  {% csrf_token %}
-  <button class="link" type="submit" style="color:var(--erro)">Remover da minha lista</button>
-</form>
+<div class="linha" style="margin-top:1.5rem;gap:1.5rem">
+  <form method="post" action="{% url 'arquivar_registro' registro.id %}">
+    {% csrf_token %}
+    {% if registro.arquivado %}<button class="link" name="acao" value="desarquivar" type="submit">Desarquivar</button>
+    {% else %}<button class="link" name="acao" value="arquivar" type="submit" title="Sai da lista de itens; continua nas coleções e no histórico">Arquivar</button>{% endif %}
+  </form>
+  <form method="post" action="{% url 'remover_registro' registro.id %}">
+    {% csrf_token %}
+    <button class="link" type="submit" style="color:var(--erro)">Remover da minha lista</button>
+  </form>
+</div>
 {% endwith %}
 {% endblock %}

@@ -118,6 +118,7 @@ def exportar(usuario, colecao_ids: list[int] | None = None) -> dict:
             "topicos": sorted(t.nome for t in r.topicos.all()),
             "posicao": r.posicao, "total": r.total, "medida": r.medida,
             "iniciado_em": _iso(r.iniciado_em), "concluido_em": _iso(r.concluido_em),
+            "arquivado": r.arquivado,
             "criado_em": _iso(r.criado_em), "atualizado_em": _iso(r.atualizado_em),
         } for r in registros],
         "sessoes": [{"item": ref[s.registro.item_id], "data": s.data.isoformat(),
@@ -331,6 +332,7 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
                 total=_inteiro(d, "total", 1, 1_000_000, onde),
                 iniciado_em=_data(d.get("iniciado_em"), onde),
                 concluido_em=_data(d.get("concluido_em"), onde),
+                arquivado=d.get("arquivado") is True,
             )
             definir_topicos(r, [t[:80] for t in _lista(d, "topicos", onde)[:50]
                                 if isinstance(t, str)])
