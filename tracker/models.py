@@ -274,6 +274,10 @@ class Registro(models.Model):
                               help_text="Para e-books, use porcentagem ou posições do Kindle.")
     iniciado_em = models.DateField("início", null=True, blank=True)
     concluido_em = models.DateField("conclusão", null=True, blank=True)
+    # Hábito (práticas): em quantos dias da semana quero praticar; 7 = todo dia.
+    meta_semanal = models.PositiveSmallIntegerField(
+        "meta", null=True, blank=True,
+        choices=[(n, "todo dia" if n == 7 else f"{n}× por semana") for n in range(1, 8)])
     # Fora da lista de itens (sem mudar o status nem o histórico); continua nas coleções.
     arquivado = models.BooleanField(default=False, db_index=True)
     criado_em = models.DateTimeField(auto_now_add=True)

@@ -189,3 +189,23 @@ def test_continuar_lista_os_estudados_por_ultimo(client, logado):
     pagina = client.get(reverse("meus_itens")).content.decode()
     assert "Continuar" in pagina and "Começar agora: Busuu" in pagina
     assert "Continuar" not in client.get(reverse("colecoes")).content.decode()
+
+
+def test_meta_semanal_de_pratica(client, logado):
+    ana = logado("ana")
+    g, _ = servicos.adicionar(ana, "https://g.org", titulo="Gemini", tipo="pratica",
+                              status="estudando")
+    servicos.atualizar_registro(ana, g.id, meta_semanal=3)
+    hoje = timezone.localdate()
+    segunda = hoje - timedelta(days=hoje.weekday())
+    estudo.registrar_sessao(ana, g.id, 5, data=segunda)
+    estudo.registrar_sessao(ana, g.id, 10, data=segunda)  # mesmo dia conta uma vez
+    s = estudo.semanas([servicos.meu_registro(ana, g.id)], hoje)[g.id]
+    assert s.feitos == 1 and s.meta == 3 and not s.cumprida
+    # aparece no Continuar com as bolinhas, mesmo sem ser dos mais recentes
+    html = client.get(reverse("meus_itens") + "?f=1").content.decode()
+    assert "semana-habito" in html and "1/3" in html
+    item = client.get(reverse("editar_registro", args=[g.id])).content.decode()
+    assert 'name="meta_semanal"' in item and "3× por semana" in item
+    with pytest.raises(servicos.Invalido):
+        servicos.atualizar_registro(ana, g.id, meta_semanal=9)

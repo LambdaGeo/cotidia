@@ -306,6 +306,13 @@
     .faixa a.ativa span { color: rgb(255 255 255 / .8); }
     .faixa-status a { font-weight: 400; padding: .35rem .8rem; min-height: 2.25rem; }
     details.painel-filtros.busca > summary { min-width: 2.75rem; min-height: 2.5rem; justify-content: center; }
+    .semana-habito { display: inline-flex; align-items: center; gap: .22rem; font-weight: 400; }
+    .semana-habito i { width: .62rem; height: .62rem; border-radius: 50%; border: 1.5px solid var(--marca-ciano); display: inline-block; }
+    .semana-habito i.feito { background: var(--marca-ciano); }
+    .semana-habito i.hoje { box-shadow: 0 0 0 2px var(--cartao), 0 0 0 3.5px var(--suave); }
+    .semana-habito i.futuro { opacity: .4; }
+    .semana-habito .meta { margin-left: .3rem; font-size: .85rem; }
+    .semana-habito.cumprida i.feito { background: var(--ok); border-color: var(--ok); }
     .etiqueta-filtro { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.5rem; padding: 0 .85rem; border-radius: 999px; background: var(--acento); color: #fff; text-decoration: none; font-size: .9rem; font-weight: 600; }
     .etiqueta-filtro:hover { text-decoration: none; filter: brightness(1.08); }
     /* Estante: capas geradas a partir do título */

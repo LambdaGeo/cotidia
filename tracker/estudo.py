@@ -81,10 +81,42 @@ def minutos_por_registro(usuario) -> dict[int, int]:
 
 
 @dataclass
+class SemanaDoHabito:
+    """Os 7 dias desta semana (seg–dom) de um item: praticado ou não, e a meta."""
+    dias: list[tuple[date, bool]]
+    meta: int | None
+    hoje: date
+
+    @property
+    def feitos(self) -> int:
+        return sum(f for _, f in self.dias)
+
+    @property
+    def cumprida(self) -> bool:
+        return bool(self.meta) and self.feitos >= self.meta
+
+
+def semanas(registros, hoje: date | None = None) -> dict[int, SemanaDoHabito]:
+    """A semana de cada registro, numa consulta só."""
+    hoje = hoje or timezone.localdate()
+    segunda = hoje - timedelta(days=hoje.weekday())
+    feitos: dict[int, set[date]] = {}
+    for rid, dia in (Sessao.objects.filter(registro__in=[r.id for r in registros],
+                                           data__gte=segunda, data__lte=hoje)
+                     .values_list("registro_id", "data").distinct()):
+        feitos.setdefault(rid, set()).add(dia)
+    dias = [segunda + timedelta(days=i) for i in range(7)]
+    return {r.id: SemanaDoHabito([(d, d in feitos.get(r.id, set())) for d in dias],
+                                 r.meta_semanal, hoje)
+            for r in registros}
+
+
+@dataclass
 class ParaContinuar:
     registro: Registro
     ultima: date | None
     minutos_semana: int
+    semana: SemanaDoHabito | None = None
 
 
 def para_continuar(usuario, n: int = 3, hoje: date | None = None) -> list[ParaContinuar]:
@@ -103,7 +135,16 @@ def para_continuar(usuario, n: int = 3, hoje: date | None = None) -> list[ParaCo
     if len(recentes) < n:
         recentes += list(vivos.filter(status=Status.ESTUDANDO, sessoes__isnull=True)
                          .select_related("item").order_by("-atualizado_em")[:n - len(recentes)])
-    return [ParaContinuar(r, getattr(r, "ultima", None), getattr(r, "semana", None) or 0)
+    # Hábitos com meta entram sempre (até 5 no total), mesmo sem sessão recente.
+    ja = {r.id for r in recentes}
+    for r in (vivos.filter(meta_semanal__isnull=False).exclude(id__in=ja)
+              .annotate(ultima=Max("sessoes__data"),
+                        semana=Sum("sessoes__minutos", filter=Q(sessoes__data__gte=segunda)))
+              .select_related("item").order_by("-ultima")[:max(0, 5 - len(recentes))]):
+        recentes.append(r)
+    sem = semanas([r for r in recentes if r.meta_semanal], hoje)
+    return [ParaContinuar(r, getattr(r, "ultima", None), getattr(r, "semana", None) or 0,
+                          sem.get(r.id))
             for r in recentes]
 
 

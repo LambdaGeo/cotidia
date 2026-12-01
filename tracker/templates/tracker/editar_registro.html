@@ -16,6 +16,7 @@
   <div class="linha" style="margin-top:0">
     <strong>Estudo</strong>
     <span class="meta">{% if tempo_total %}{{ tempo_total|horas }} no total{% else %}nenhuma sessão ainda{% endif %}</span>
+    {% if semana %}<span style="margin-left:auto">{% include "tracker/_semana.html" %}</span>{% endif %}
   </div>
   {% if cronometro.registro_id != registro.id %}
   <form method="post" action="{% url 'iniciar_cronometro' registro.id %}" style="margin-top:.75rem">
@@ -60,6 +61,8 @@
     <p>{{ form.status.label_tag }}{{ form.status }}</p>
     <p>{{ form.avaliacao.label_tag }}{{ form.avaliacao }}</p>
   </div>
+  {% if registro.eh_pratica %}<p>{{ form.meta_semanal.label_tag }}{{ form.meta_semanal }}<span class="ajuda">Quantos dias por semana você quer praticar. Conta os dias com sessão.</span></p>
+  {% else %}{{ form.meta_semanal.as_hidden }}{% endif %}
   <div class="campo-nota">{{ form.notas.label_tag }}{% include "tracker/_editor_markdown.html" with campo=form.notas %}{{ form.notas.errors }}</div>
   <p>{{ form.topicos_texto.label_tag }}{{ form.topicos_texto }}</p>
   <details class="recolhivel"{% if erros_detalhes or form.iniciado_em.errors or form.concluido_em.errors %} open{% endif %}>

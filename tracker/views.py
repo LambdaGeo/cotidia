@@ -276,6 +276,7 @@ def _salvar_registro(request, registro, d) -> None:
         topicos=servicos.topicos_de_texto(d["topicos_texto"]),
         posicao=d["posicao"], total=d["total"], medida=d["medida"],
         iniciado_em=d["iniciado_em"], concluido_em=d["concluido_em"],
+        meta_semanal=d.get("meta_semanal"),
     )
 
 
@@ -284,6 +285,7 @@ def editar_registro(request, registro_id):
     registro = _meu_registro_ou_404(request, registro_id)
     form = RegistroForm(request.POST or None, instance=registro)
     tempo_total = estudo.minutos_por_registro(request.user).get(registro.id, 0)
+    semana = estudo.semanas([registro])[registro.id] if registro.meta_semanal else None
     automatico = request.headers.get("X-Salvamento") == "automatico"
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
@@ -313,6 +315,7 @@ def editar_registro(request, registro_id):
             "sessoes": estudo.sessoes_do_registro(request.user, registro.id),
             "tempo_total": tempo_total,
             "previsao": estudo.previsao(registro, tempo_total),
+            "semana": semana,
             "cartoes_do_item": list(cartoes.listar(request.user, registro_id=registro.id)),
             "cartao_form": CartaoForm(usuario=None),
         },

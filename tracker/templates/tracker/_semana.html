@@ -1,0 +1,5 @@
+{# Bolinhas da semana de um hábito. Variável: semana (estudo.Semana) #}
+<span class="semana-habito{% if semana.cumprida %} cumprida{% endif %}" title="Esta semana: {{ semana.feitos }} de {{ semana.meta }}">
+  {% for dia, feito in semana.dias %}<i class="{% if feito %}feito{% endif %}{% if dia == semana.hoje %} hoje{% endif %}{% if dia > semana.hoje %} futuro{% endif %}" aria-hidden="true"></i>{% endfor %}
+  <span class="meta">{{ semana.feitos }}/{{ semana.meta }}{% if semana.cumprida %} ✓{% endif %}</span>
+</span>
