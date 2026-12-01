@@ -276,6 +276,12 @@
     details.recolhivel > summary::-webkit-details-marker { display: none; }
     details.recolhivel > summary::before { content: "▸"; color: var(--suave); transition: transform .15s; }
     details.recolhivel[open] > summary::before { transform: rotate(90deg); }
+    /* Leitor de código de barras (ISBN) pela câmera */
+    .ler-isbn { margin-top: .4rem; }
+    .camera-isbn { position: fixed; inset: 0; z-index: 50; background: rgb(0 0 0 / .88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1rem; color: #fff; }
+    .camera-isbn video { width: min(100%, 32rem); max-height: 60vh; border-radius: 12px; background: #000; object-fit: cover; }
+    .camera-isbn .mira { position: relative; }
+    .camera-isbn .mira::after { content: ""; position: absolute; left: 10%; right: 10%; top: 50%; height: 2px; background: var(--marca-ciano); box-shadow: 0 0 8px var(--marca-ciano); }
     .pilula.publico { background: var(--acento-claro); border-color: transparent; color: var(--acento); }
     /* --- Modo escuro: segue o sistema --- */
     :root { color-scheme: light dark; }
@@ -471,8 +477,58 @@ window.addEventListener("pageshow", () => {
 <script>
   // Um link para #id de um <details> (ex.: "#novo") abre a seção.
   function abrirAlvo() { var d = location.hash && document.getElementById(location.hash.slice(1));
-    if (d && d.tagName === "DETAILS") { d.open = true; d.scrollIntoView({block: "start"}); } }
+    if (d && d.tagName === "DETAILS") { d.open = true;
+      // Com mensagem (ex.: ISBN não encontrado), fica no topo para ela ser lida.
+      if (!document.querySelector(".mensagens")) d.scrollIntoView({block: "start"}); } }
   abrirAlvo(); window.addEventListener("hashchange", abrirAlvo);
+</script>
+<script>
+  // Ler o ISBN pelo código de barras do livro (EAN-13 978/979), com o leitor nativo do
+  // navegador (Chrome no Android). Onde não há leitor ou câmera, o botão não aparece.
+  (async function () {
+    if (!("BarcodeDetector" in window) || !navigator.mediaDevices?.getUserMedia) return;
+    try { if (!(await BarcodeDetector.getSupportedFormats()).includes("ean_13")) return; }
+    catch (e) { return; }
+    document.querySelectorAll("input[name=doi_ou_url]").forEach(campo => {
+      const botao = document.createElement("button");
+      botao.type = "button"; botao.className = "secundario ler-isbn";
+      botao.textContent = "📷 Ler código de barras (ISBN)";
+      campo.insertAdjacentElement("afterend", botao);
+      botao.addEventListener("click", () => ler(campo));
+    });
+    async function ler(campo) {
+      const tela = document.createElement("div");
+      tela.className = "camera-isbn"; tela.setAttribute("role", "dialog");
+      tela.innerHTML = '<p>Aponte para o código de barras do livro (verso da capa).</p>'
+        + '<div class="mira"><video playsinline muted></video></div>'
+        + '<button type="button" class="secundario">Cancelar</button>';
+      document.body.appendChild(tela);
+      const video = tela.querySelector("video");
+      let stream, ativo = true;
+      const fechar = () => { ativo = false; stream?.getTracks().forEach(t => t.stop()); tela.remove(); };
+      tela.querySelector("button").addEventListener("click", fechar);
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      } catch (e) {
+        fechar(); alert("Não foi possível abrir a câmera. Verifique a permissão do navegador."); return;
+      }
+      video.srcObject = stream; await video.play();
+      const leitor = new BarcodeDetector({ formats: ["ean_13"] });
+      while (ativo) {
+        try {
+          const achados = await leitor.detect(video);
+          const isbn = achados.map(a => a.rawValue).find(v => /^97[89]\d{10}$/.test(v));
+          if (isbn) {
+            fechar(); campo.value = isbn;
+            navigator.vibrate?.(80);
+            campo.form.requestSubmit();  // a busca pelo ISBN preenche título e autores
+            return;
+          }
+        } catch (e) { /* quadro ainda não pronto */ }
+        await new Promise(r => setTimeout(r, 250));
+      }
+    }
+  })();
 </script>
 </body>
 </html>

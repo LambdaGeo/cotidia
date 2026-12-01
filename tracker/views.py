@@ -1,5 +1,7 @@
 """Páginas web. As views só traduzem HTTP <-> serviços; as regras ficam em servicos.py."""
 
+from urllib.parse import urlencode
+
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -134,7 +136,8 @@ def meus_itens(request):
             "visao": visao,
             "colunas": colunas,
             "form": AdicionarForm(
-                initial={"visibilidade": servicos.perfil_de(request.user).visibilidade_padrao}
+                initial={"visibilidade": servicos.perfil_de(request.user).visibilidade_padrao,
+                         "doi_ou_url": request.GET.get("doi_ou_url", "")[:1000]}
             ),
             "abas": [(v, rotulo, contagem.get(v, 0)) for v, rotulo in Status.choices],
             "total": sum(contagem.values()),
@@ -199,7 +202,8 @@ def adicionar(request):
             )
         except servicos.Invalido as e:
             messages.error(request, str(e))
-            return redirect(voltar)
+            # Volta com o DOI/ISBN já digitado (ou lido pela câmera): só falta o título.
+            return redirect(f"{voltar}?{urlencode({'doi_ou_url': d['doi_ou_url']})}#novo")
         if colecao:
             secao_id = request.POST.get("secao_id") or None
             try:
@@ -512,7 +516,7 @@ def detalhe_colecao(request, colecao_id):
     }
     if eh_dono:
         contexto["disponiveis"] = colecoes.registros_fora_da_colecao(leitor, c)
-        novo = AdicionarForm()
+        novo = AdicionarForm(initial={"doi_ou_url": request.GET.get("doi_ou_url", "")[:1000]})
         novo.fields["doi_ou_url"].widget.attrs.pop("autofocus", None)
         contexto["novo_item_form"] = novo
     return render(request, "tracker/colecao.html", contexto)

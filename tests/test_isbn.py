@@ -112,3 +112,16 @@ def test_unidade_padrao_para_livro_na_web(criar_usuario):
     assert doc.unidade == "seções"
     r = servicos.atualizar_registro(u, web.id, medida="secoes")
     assert r.unidade == "seções"  # a escolha da pessoa sempre vence
+
+
+def test_isbn_nao_encontrado_volta_com_o_isbn_no_formulario(client, logado, monkeypatch):
+    from django.urls import reverse
+
+    from tracker import isbn
+
+    monkeypatch.setattr(isbn, "buscar_isbn", lambda numero: None)
+    logado("ana")
+    r = client.post(reverse("adicionar"), {"doi_ou_url": "9780131103627", "titulo": "",
+                                           "status": "quero_estudar", "visibilidade": "privado"})
+    assert r.url == reverse("meus_itens") + "?doi_ou_url=9780131103627#novo"
+    assert 'value="9780131103627"' in client.get(r.url).content.decode()
