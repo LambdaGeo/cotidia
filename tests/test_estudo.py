@@ -135,3 +135,31 @@ def test_paginas(client, ana_reg, criar_usuario):
     assert client.post(reverse("remover_sessao", args=[s.id])).status_code == 404
     assert client.post(reverse("lancar_sessao", args=[r.id]), {"minutos": "5"}).status_code == 404
     assert "intro" not in client.get(reverse("perfil", args=["ana"])).content.decode()
+
+
+def test_pausar_nao_conta_o_tempo_parado(ana_reg):
+    ana, r = ana_reg
+    t0 = timezone.make_aware(datetime(2026, 11, 25, 9, 0))
+    estudo.iniciar_cronometro(ana, r.id, agora=t0)
+    estudo.pausar_cronometro(ana, agora=t0 + timedelta(minutes=20))
+    c = estudo.cronometro_ativo(ana)
+    assert c.pausado and c.segundos(t0 + timedelta(hours=3)) == 20 * 60
+    estudo.retomar_cronometro(ana, agora=t0 + timedelta(minutes=50))
+    s = estudo.parar_cronometro(ana, agora=t0 + timedelta(minutes=65))
+    assert s.minutos == 35  # 20 antes da pausa + 15 depois
+    # parar enquanto pausado grava só o que contou
+    estudo.iniciar_cronometro(ana, r.id, agora=t0)
+    estudo.pausar_cronometro(ana, agora=t0 + timedelta(minutes=10))
+    assert estudo.parar_cronometro(ana, agora=t0 + timedelta(hours=5)).minutos == 10
+
+
+def test_botoes_de_pausa(client, logado):
+    ana = logado("ana")
+    r, _ = servicos.adicionar(ana, "https://x.org", titulo="Gemini")
+    client.post(reverse("iniciar_cronometro", args=[r.id]))
+    assert "⏸ Pausar" in client.get(reverse("progresso")).content.decode()
+    client.post(reverse("pausar_cronometro"), {"acao": "pausar"})
+    pagina = client.get(reverse("progresso")).content.decode()
+    assert "▶ Continuar" in pagina and "(pausado)" in pagina
+    client.post(reverse("pausar_cronometro"), {"acao": "retomar"})
+    assert not estudo.cronometro_ativo(ana).pausado

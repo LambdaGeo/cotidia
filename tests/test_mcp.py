@@ -60,7 +60,7 @@ def test_lista_as_ferramentas(asgi):
         "adicionar_item", "atualizar_registro", "listar_meus_itens",
         "buscar_catalogo", "ver_perfil", "atividade_de_quem_sigo",
         "listar_colecoes", "ver_colecao", "criar_colecao", "adicionar_a_colecao",
-        "registrar_estudo", "iniciar_estudo", "parar_estudo", "meu_progresso",
+        "registrar_estudo", "iniciar_estudo", "pausar_estudo", "parar_estudo", "meu_progresso",
         "corrigir_item", "guardar_cartao", "buscar_cartoes",
     }
 
@@ -130,6 +130,8 @@ def test_estudo_pelo_mcp(chamar, token):
     assert r["registrado"]["minutos"] == 40
     assert r["semana_atual"]["dias"] == 1
     assert chamar(t, "iniciar_estudo", item="cartographic")["cronometro"]
+    assert chamar(t, "pausar_estudo")["cronometro"]["pausado"] is True
+    assert chamar(t, "pausar_estudo", continuar=True)["cronometro"]["pausado"] is False
     assert "aviso" in chamar(t, "parar_estudo")  # menos de 1 minuto
     p = chamar(t, "meu_progresso")
     assert p["total_minutos"] == 40 and p["por_item"][0]["minutos"] == 40

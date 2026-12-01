@@ -468,6 +468,20 @@ def criar_servidor_mcp() -> MCPServer:
         return _com_usuario(ctx, op)
 
     @mcp.tool()
+    def pausar_estudo(ctx: Context, continuar: bool = False) -> dict[str, Any]:
+        """Pausa o cronômetro ("vou fazer uma pausa") ou retoma com continuar=True
+        ("voltei"). O tempo pausado não conta."""
+
+        def op(u):
+            c = (estudo.retomar_cronometro if continuar else estudo.pausar_cronometro)(u)
+            if not c:
+                return {"aviso": "nenhum cronômetro ligado"}
+            return {"cronometro": {"item": c.registro.item.titulo, "pausado": c.pausado,
+                                   "minutos_ate_agora": c.segundos() // 60}}
+
+        return _com_usuario(ctx, op)
+
+    @mcp.tool()
     def parar_estudo(ctx: Context, nota: str = "", parei_em: int | None = None
                      ) -> dict[str, Any]:
         """Desliga o cronômetro e grava a sessão ("terminei, parei na página 80")."""

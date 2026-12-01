@@ -104,7 +104,7 @@ def parar_cronometro(usuario, nota: str = "", agora: datetime | None = None,
     if not c:
         return None
     agora = agora or timezone.now()
-    minutos = min(int((agora - c.inicio).total_seconds() // 60), MAX_MINUTOS)
+    minutos = min(c.segundos(agora) // 60, MAX_MINUTOS)
     c.delete()
     if minutos < 1:
         return None
@@ -114,6 +114,26 @@ def parar_cronometro(usuario, nota: str = "", agora: datetime | None = None,
         usuario=usuario, registro=c.registro, data=data,
         minutos=minutos, nota=nota[:500], posicao=posicao,
     )
+
+
+def pausar_cronometro(usuario, agora: datetime | None = None) -> Cronometro | None:
+    """Pausa o cronômetro: o tempo para de contar até retomar. Sem efeito se já pausado."""
+    c = Cronometro.objects.filter(usuario=usuario).first()
+    if c and not c.pausado:
+        c.pausado_em = agora or timezone.now()
+        c.save(update_fields=["pausado_em"])
+    return c
+
+
+def retomar_cronometro(usuario, agora: datetime | None = None) -> Cronometro | None:
+    """Volta a contar depois de uma pausa, sem contar o tempo em que ficou pausado."""
+    c = Cronometro.objects.filter(usuario=usuario).first()
+    if c and c.pausado:
+        agora = agora or timezone.now()
+        c.inicio += agora - c.pausado_em
+        c.pausado_em = None
+        c.save(update_fields=["inicio", "pausado_em"])
+    return c
 
 
 # --- Meta e ofensiva --------------------------------------------------------

@@ -649,6 +649,16 @@ def iniciar_cronometro(request, registro_id):
 
 @login_required
 @require_POST
+def pausar_cronometro(request):
+    if request.POST.get("acao") == "retomar":
+        estudo.retomar_cronometro(request.user)
+    else:
+        estudo.pausar_cronometro(request.user)
+    return _voltar(request, reverse("progresso"))
+
+
+@login_required
+@require_POST
 def parar_cronometro(request):
     try:
         posicao = int(request.POST["posicao"]) if request.POST.get("posicao") else None

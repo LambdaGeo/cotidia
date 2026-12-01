@@ -57,6 +57,7 @@ urlpatterns = [
     path("meus/<int:registro_id>/cronometro/", views.iniciar_cronometro,
          name="iniciar_cronometro"),
     path("cronometro/parar/", views.parar_cronometro, name="parar_cronometro"),
+    path("cronometro/pausa/", views.pausar_cronometro, name="pausar_cronometro"),
     path("sessoes/<int:sessao_id>/remover/", views.remover_sessao, name="remover_sessao"),
     path("cartoes/", views_cartoes.lista, name="cartoes"),
     path("cartoes/anki.txt", views_cartoes.anki, name="cartoes_anki"),

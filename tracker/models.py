@@ -454,7 +454,20 @@ class Cronometro(models.Model):
 
     usuario = models.OneToOneField(Usuario, on_delete=models.CASCADE, related_name="cronometro")
     registro = models.ForeignKey(Registro, on_delete=models.CASCADE)
+    # Ao retomar depois de uma pausa, `inicio` avança o tempo que ficou pausado; assim o
+    # tempo estudado é sempre (agora ou pausado_em) - inicio.
     inicio = models.DateTimeField()
+    pausado_em = models.DateTimeField(null=True, blank=True)
+
+    @property
+    def pausado(self) -> bool:
+        return self.pausado_em is not None
+
+    def segundos(self, agora=None) -> int:
+        from django.utils import timezone
+
+        fim = self.pausado_em or agora or timezone.now()
+        return max(int((fim - self.inicio).total_seconds()), 0)
 
 
 class TipoMeta(models.TextChoices):

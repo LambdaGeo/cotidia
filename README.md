@@ -166,7 +166,7 @@ claude mcp add --transport http academic-tracker http://localhost:8000/mcp/ \
 
 Funciona com qualquer cliente MCP que permita definir cabeçalhos. Conectores que exigem OAuth ficam para uma versão futura.
 
-Ferramentas: `adicionar_item`, `atualizar_registro`, `listar_meus_itens`, `buscar_catalogo`, `ver_perfil`, `atividade_de_quem_sigo`, `listar_colecoes`, `ver_colecao`, `criar_colecao`, `adicionar_a_colecao`, `registrar_estudo`, `iniciar_estudo`, `parar_estudo`, `meu_progresso`, `corrigir_item`.
+Ferramentas: `adicionar_item`, `atualizar_registro`, `listar_meus_itens`, `buscar_catalogo`, `ver_perfil`, `atividade_de_quem_sigo`, `listar_colecoes`, `ver_colecao`, `criar_colecao`, `adicionar_a_colecao`, `registrar_estudo`, `iniciar_estudo`, `pausar_estudo`, `parar_estudo`, `meu_progresso`, `corrigir_item`.
 
 Exemplos: "estudei 40 minutos o artigo do Tomlin", "vou começar a ler o OWL Primer" e depois "terminei", "como está minha ofensiva?", "cria um projeto 'Artigo DisSModel' e põe o livro do Tomlin nele, com a nota 'base da álgebra de mapas, seção 2'".
 
