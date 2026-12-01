@@ -188,6 +188,21 @@ def test_tipos_ordenados_pelo_uso(client, logado):
     servicos.adicionar(ana, "https://v.org", titulo="V", tipo="video")
     assert [v for v, _ in servicos.tipos_por_uso(ana)][:3] == ["pratica", "video", "livro"]
     html = client.get(reverse("meus_itens")).content.decode()
-    trecho = html[html.index('name="tipo"'):]
+    trecho = html[html.index('<select name="tipo"'):]
     assert trecho.index('value="pratica"') < trecho.index('value="livro"')
     assert trecho.index('value=""') < trecho.index('value="pratica"')  # "detectar" no topo
+
+
+def test_atalhos_de_novo_e_ebook_em_porcentagem(client, logado):
+    ana = logado("ana")
+    assert servicos.atalhos_novo(ana) == ["livro", "ebook", "pratica", "artigo"]
+    html = client.get(reverse("meus_itens")).content.decode()
+    assert 'data-abrir="novo-ebook"' in html and "Outro item…" in html
+    client.post(reverse("adicionar"), {"titulo": "Clean Code (Kindle)", "tipo": "livro",
+                                       "status": "estudando", "visibilidade": "privado",
+                                       "medida": "percentual"})
+    reg = Registro.objects.get(item__titulo="Clean Code (Kindle)")
+    assert (reg.medida, reg.total) == ("percentual", 100)
+    servicos.adicionar(ana, "https://g.org", titulo="Gemini", tipo="pratica")
+    servicos.adicionar(ana, "https://d.org", titulo="Duolingo", tipo="pratica")
+    assert servicos.atalhos_novo(ana)[:2] == ["pratica", "ebook"]

@@ -1,0 +1,73 @@
+{% comment %}"+ Novo": atalhos por tipo (formulários curtos) e "Outro item…" (o formulário completo).
+   Variáveis: form (AdicionarForm), atalhos (servicos.atalhos_novo), colecao e tem_secoes
+   (opcionais, para criar já dentro de uma coleção), botao (texto do envio).{% endcomment %}
+{% with vis=form.visibilidade.value|default:"privado" %}
+<div class="novo-item" data-novo>
+  <div class="atalhos" role="group" aria-label="O que você quer adicionar?" hidden>
+    {% for a in atalhos %}
+      {% if a == "livro" %}<button type="button" class="atalho" data-abrir="novo-livro"><span aria-hidden="true">📖</span>Livro</button>
+      {% elif a == "ebook" %}<button type="button" class="atalho" data-abrir="novo-ebook"><span aria-hidden="true">📱</span>E-book</button>
+      {% elif a == "pratica" %}<button type="button" class="atalho" data-abrir="novo-pratica"><span aria-hidden="true">🔁</span>Prática</button>
+      {% elif a == "artigo" %}<button type="button" class="atalho" data-abrir="novo-artigo"><span aria-hidden="true">📄</span>Artigo</button>{% endif %}
+    {% endfor %}
+    <button type="button" class="atalho outro" data-abrir="novo-outro"><span aria-hidden="true">＋</span>Outro item…</button>
+  </div>
+
+  {% for a in atalhos %}
+  <form class="campos form-atalho" id="novo-{{ a }}" method="post" action="{% url 'adicionar' %}" data-buscando hidden>
+    {% csrf_token %}
+    {% if colecao %}<input type="hidden" name="colecao_id" value="{{ colecao.id }}">{% endif %}
+    <input type="hidden" name="visibilidade" value="{{ vis }}">
+    {% if a == "livro" %}
+      <input type="hidden" name="tipo" value="livro"><input type="hidden" name="status" value="quero_estudar">
+      <p><label for="livro-isbn">ISBN:</label><input type="text" name="doi_ou_url" id="livro-isbn" inputmode="numeric" placeholder="978-85-…" autocomplete="off"></p>
+      <p><label for="livro-titulo">Sem ISBN? Título:</label><input type="text" name="titulo" id="livro-titulo" maxlength="500"></p>
+      <p><label for="livro-autor">Autor:</label><input type="text" name="autores" id="livro-autor" placeholder="Sobrenome, Nome"></p>
+    {% elif a == "ebook" %}
+      <input type="hidden" name="tipo" value="livro"><input type="hidden" name="status" value="estudando">
+      <p><label for="ebook-titulo">Título:</label><input type="text" name="titulo" id="ebook-titulo" maxlength="500" required></p>
+      <p><label for="ebook-autor">Autor:</label><input type="text" name="autores" id="ebook-autor" placeholder="Sobrenome, Nome"></p>
+      <div class="dupla">
+        <p><label for="ebook-medida">Acompanhar em:</label><select name="medida" id="ebook-medida"><option value="percentual">porcentagem</option><option value="posicoes">posições do Kindle</option></select></p>
+        <p><label for="ebook-link">Link (opcional):</label><input type="url" name="doi_ou_url" id="ebook-link" data-sem-camera placeholder="https://…"></p>
+      </div>
+    {% elif a == "pratica" %}
+      <input type="hidden" name="tipo" value="pratica"><input type="hidden" name="status" value="estudando">
+      <p><label for="pratica-nome">Nome:</label><input type="text" name="titulo" id="pratica-nome" maxlength="500" placeholder="ex.: Gemini — conversação em inglês" required></p>
+      <p><label for="pratica-link">Link (opcional):</label><input type="url" name="doi_ou_url" id="pratica-link" data-sem-camera placeholder="https://…"></p>
+      <p><label for="pratica-topicos">Tópicos:</label><input type="text" name="topicos" id="pratica-topicos" placeholder="ex.: inglês, conversação"></p>
+    {% elif a == "artigo" %}
+      <input type="hidden" name="tipo" value="artigo"><input type="hidden" name="status" value="quero_estudar">
+      <p><label for="artigo-doi">DOI ou link:</label><input type="text" name="doi_ou_url" id="artigo-doi" data-sem-camera placeholder="10.1234/abcd ou https://…" required></p>
+      <p><label for="artigo-titulo">Título (se não tiver DOI):</label><input type="text" name="titulo" id="artigo-titulo" maxlength="500"></p>
+    {% endif %}
+    {% if colecao and tem_secoes %}
+    <p><label for="secao-{{ a }}">Seção:</label><select name="secao_id" id="secao-{{ a }}"><option value="">sem seção</option>{% for s in colecao.secoes.all %}<option value="{{ s.id }}">{{ s.nome }}</option>{% endfor %}</select></p>
+    {% endif %}
+    <div class="linha" style="margin-top:.75rem"><button type="submit">{{ botao|default:"Adicionar" }}</button><button type="button" class="link" data-voltar>outro tipo</button></div>
+  </form>
+  {% endfor %}
+
+  <form class="campos form-atalho" id="novo-outro" method="post" action="{% url 'adicionar' %}" data-buscando data-padrao>
+    {% csrf_token %}
+    {% if colecao %}<input type="hidden" name="colecao_id" value="{{ colecao.id }}">{% endif %}
+    <p>{{ form.doi_ou_url.label_tag }}{{ form.doi_ou_url }}</p>
+    <p>{{ form.titulo.label_tag }}{{ form.titulo }}<span class="ajuda">{{ form.titulo.help_text }}</span></p>
+    <div class="dupla">
+      <p>{{ form.tipo.label_tag }}{{ form.tipo }}</p>
+      <p><label for="{{ form.status.id_for_label }}">Status:</label>{{ form.status }}</p>
+    </div>
+    {% if colecao and tem_secoes %}
+    <p><label for="secao-outro">Seção:</label><select name="secao_id" id="secao-outro"><option value="">sem seção</option>{% for s in colecao.secoes.all %}<option value="{{ s.id }}">{{ s.nome }}</option>{% endfor %}</select></p>
+    {% endif %}
+    <details class="recolhivel">
+      <summary>Autores, tópicos{% if recursos.social %} e visibilidade{% endif %}</summary>
+      <p>{{ form.autores.label_tag }}{{ form.autores }}<span class="ajuda">{{ form.autores.help_text }}</span></p>
+      <p>{{ form.topicos.label_tag }}{{ form.topicos }}</p>
+      {% if recursos.social %}<p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}</p>{% endif %}
+    </details>
+    {% if not recursos.social %}<input type="hidden" name="visibilidade" value="{{ vis }}">{% endif %}
+    <div class="linha" style="margin-top:.75rem"><button type="submit">{{ botao|default:"Adicionar" }}</button><button type="button" class="link" data-voltar hidden>outro tipo</button></div>
+  </form>
+</div>
+{% endwith %}

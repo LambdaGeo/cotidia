@@ -290,6 +290,13 @@
     @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
     p.notas { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     a.toque, button.link.toque { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; justify-content: center; padding: 0 .4rem; }
+    .atalhos { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .5rem; margin-top: .75rem; }
+    .atalho { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .75rem .5rem; min-height: 4.5rem; background: var(--cartao); color: var(--tinta); border: 1px solid var(--linha); border-radius: 10px; font-weight: 600; }
+    .atalho span { font-size: 1.4rem; line-height: 1; }
+    .atalho:hover, .atalho:focus-visible { border-color: var(--acento); color: var(--acento); }
+    .atalho.outro { color: var(--suave); font-weight: 400; }
+    .form-atalho { margin-top: .75rem; }
+    .novo-item [hidden] { display: none !important; }
     button.largo { width: 100%; min-height: 3rem; font-size: 1.05rem; }
     .dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
     .dupla p { margin-top: 0; }
@@ -512,7 +519,7 @@ window.addEventListener("pageshow", () => {
     if (!("BarcodeDetector" in window) || !navigator.mediaDevices?.getUserMedia) return;
     try { if (!(await BarcodeDetector.getSupportedFormats()).includes("ean_13")) return; }
     catch (e) { return; }
-    document.querySelectorAll("input[name=doi_ou_url]").forEach(campo => {
+    document.querySelectorAll("input[name=doi_ou_url]:not([data-sem-camera])").forEach(campo => {
       const botao = document.createElement("button");
       botao.type = "button"; botao.className = "secundario ler-isbn";
       botao.textContent = "📷 Ler código de barras (ISBN)";
@@ -552,6 +559,27 @@ window.addEventListener("pageshow", () => {
       }
     }
   })();
+</script>
+<script>
+  // "+ Novo": com JavaScript, primeiro os atalhos (Livro, E-book, Prática, Artigo, Outro);
+  // sem ele, só o formulário completo, que já vem visível.
+  document.querySelectorAll("[data-novo]").forEach(bloco => {
+    const atalhos = bloco.querySelector(".atalhos"), forms = bloco.querySelectorAll(".form-atalho");
+    const mostrar = id => {
+      atalhos.hidden = !!id;
+      forms.forEach(f => { f.hidden = f.id !== id; });
+      const f = id && bloco.querySelector("#" + id);
+      if (f) { f.querySelector("[data-voltar]").hidden = false; f.querySelector("input:not([type=hidden])")?.focus(); }
+    };
+    // Voltou com erro (ex.: ISBN não encontrado): abre direto o formulário completo preenchido.
+    const preenchido = bloco.querySelector("#novo-outro [name=doi_ou_url]")?.value;
+    mostrar(preenchido ? "novo-outro" : null);
+    bloco.addEventListener("click", ev => {
+      const b = ev.target.closest("[data-abrir]");
+      if (b) mostrar(b.dataset.abrir);
+      if (ev.target.closest("[data-voltar]")) mostrar(null);
+    });
+  });
 </script>
 </body>
 </html>

@@ -394,6 +394,23 @@ def tipos_por_uso(usuario, escolhas=None) -> list[tuple[str, str]]:
     return sorted(escolhas, key=chave)
 
 
+ATALHOS_NOVO = ["livro", "ebook", "pratica", "artigo"]
+
+
+def atalhos_novo(usuario) -> list[str]:
+    """Os atalhos de "+ Novo" (livro, e-book, prática, artigo) na ordem de uso da pessoa.
+    E-book conta os livros medidos em % ou posições do Kindle."""
+    regs = Registro.objects.filter(usuario=usuario)
+    ebook = Q(item__tipo=TipoItem.LIVRO, medida__in=[Medida.PERCENTUAL, Medida.POSICOES])
+    uso = {
+        "ebook": regs.filter(ebook).count(),
+        "livro": regs.filter(item__tipo=TipoItem.LIVRO).exclude(ebook).count(),
+        "pratica": regs.filter(item__tipo=TipoItem.PRATICA).count(),
+        "artigo": regs.filter(item__tipo=TipoItem.ARTIGO).count(),
+    }
+    return sorted(ATALHOS_NOVO, key=lambda a: (-uso[a], ATALHOS_NOVO.index(a)))
+
+
 _MANTER = object()  # "não mexer neste campo" (None significa apagar)
 
 

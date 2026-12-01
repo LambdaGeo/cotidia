@@ -9,19 +9,7 @@
 {% if not arquivados %}
 <details class="cartao adicionar" id="novo" {% if total == 0 %}open{% endif %}>
   <summary>+ Novo item</summary>
-  <form class="campos" method="post" action="{% url 'adicionar' %}" data-buscando>
-    {% csrf_token %}
-    <p>{{ form.doi_ou_url.label_tag }}{{ form.doi_ou_url }}</p>
-    <p>{{ form.titulo.label_tag }}{{ form.titulo }}<span class="ajuda">{{ form.titulo.help_text }}</span></p>
-    <p>{{ form.autores.label_tag }}{{ form.autores }}<span class="ajuda">{{ form.autores.help_text }}</span></p>
-    <div class="grade">
-      <p>{{ form.tipo.label_tag }}{{ form.tipo }}</p>
-      <p>{{ form.status.label_tag }}{{ form.status }}</p>
-      <p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}</p>
-    </div>
-    <p>{{ form.topicos.label_tag }}{{ form.topicos }}</p>
-    <button type="submit">Adicionar</button>
-  </form>
+  {% include "tracker/_novo_item.html" %}
 </details>
 {% endif %}
 

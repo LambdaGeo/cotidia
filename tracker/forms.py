@@ -51,6 +51,9 @@ class AdicionarForm(forms.Form):
         required=False,
         widget=forms.TextInput(attrs={"placeholder": "separados por vírgula"}),
     )
+    # Atalho "E-book": já cria o registro medindo em % ou posições do Kindle.
+    medida = forms.ChoiceField(required=False, choices=[
+        ("", "conforme o tipo"), ("percentual", "porcentagem"), ("posicoes", "posições do Kindle")])
 
     def clean(self):
         d = super().clean()

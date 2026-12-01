@@ -147,6 +147,7 @@ def meus_itens(request):
             "topicos": topicos,
             "tempos": estudo.minutos_por_registro(request.user),
             "passos": None if arquivados else servicos.cartao_de_passos(request.user),
+            "atalhos": servicos.atalhos_novo(request.user),
             "arquivados": arquivados,
             "n_arquivados": Registro.objects.filter(usuario=request.user, arquivado=True).count(),
         },
@@ -204,6 +205,8 @@ def adicionar(request):
             messages.error(request, str(e))
             # Volta com o DOI/ISBN já digitado (ou lido pela câmera): só falta o título.
             return redirect(f"{voltar}?{urlencode({'doi_ou_url': d['doi_ou_url']})}#novo")
+        if d.get("medida"):
+            servicos.atualizar_registro(request.user, registro.id, medida=d["medida"])
         if colecao:
             secao_id = request.POST.get("secao_id") or None
             try:
@@ -535,6 +538,7 @@ def detalhe_colecao(request, colecao_id):
             initial={"doi_ou_url": request.GET.get("doi_ou_url", "")[:1000]}), leitor)
         novo.fields["doi_ou_url"].widget.attrs.pop("autofocus", None)
         contexto["novo_item_form"] = novo
+        contexto["atalhos"] = servicos.atalhos_novo(leitor)
     return render(request, "tracker/colecao.html", contexto)
 
 
