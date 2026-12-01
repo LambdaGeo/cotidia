@@ -200,6 +200,14 @@
     nav.principal a[aria-current=page] { color: var(--acento); background: var(--acento-claro); }
     nav.principal svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     nav.visitante { margin-left: auto; }
+    details.menu-acoes { position: relative; }
+    details.menu-acoes > summary { list-style: none; cursor: pointer; min-width: 2.75rem; min-height: 2.75rem; display: grid; place-items: center; border-radius: 999px; font-size: 1.3rem; color: var(--tinta); border: 1px solid var(--linha); background: var(--cartao); }
+    details.menu-acoes > summary::-webkit-details-marker { display: none; }
+    details.menu-acoes .painel { position: absolute; right: 0; top: calc(100% + .4rem); min-width: 13rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / .12); padding: .35rem; display: flex; flex-direction: column; z-index: 30; }
+    details.menu-acoes .painel a { padding: .65rem .75rem; border-radius: 7px; color: var(--tinta); }
+    details.menu-acoes .painel button.link { width: 100%; text-align: left; padding: .65rem .75rem; border-radius: 7px; }
+    details.menu-acoes .painel form { margin: 0; }
+    details.menu-acoes .painel a:hover { background: var(--fundo); text-decoration: none; }
     details.menu-conta { position: relative; }
     details.menu-conta summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .45rem; padding: .25rem .4rem; border-radius: 999px; color: var(--tinta); }
     details.menu-conta summary::-webkit-details-marker { display: none; }
@@ -227,6 +235,12 @@
       details.painel-filtros > summary::-webkit-details-marker { display: none; }
       details.painel-filtros > summary .ativo { color: var(--acento); font-weight: 600; }
     }
+    .barra-lista { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .5rem 0 .25rem; }
+    .barra-lista > .alternar { margin: 0 0 0 auto; order: 1; }
+    .barra-lista > details.painel-filtros { order: 0; }
+    .barra-lista > details.painel-filtros > summary { margin-bottom: 0; }
+    .barra-lista > details.painel-filtros[open] { flex-basis: 100%; order: 2; }
+    .alternar a { min-height: 2.5rem; display: inline-flex; align-items: center; }
     .linha-ferramentas { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
     .barra.fina { height: .35rem; margin: .45rem 0 .1rem; }
     .progresso-item { display: flex; align-items: center; gap: .6rem; margin-top: .55rem; }
@@ -275,6 +289,8 @@
     @media (prefers-reduced-motion: no-preference) { .flashcard .lado.verso:not([hidden]) { animation: aparecer .2s ease-out; } }
     @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
     p.notas { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    a.toque, button.link.toque { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; justify-content: center; padding: 0 .4rem; }
+    button.largo { width: 100%; min-height: 3rem; font-size: 1.05rem; }
     .dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
     .dupla p { margin-top: 0; }
     /* Seções opcionais recolhidas (página do item e outras) */
@@ -393,7 +409,7 @@
       var el = document.getElementById("decorrido"), base = Number(el.dataset.segundos) * 1000,
           t0 = Date.now() - base, parado = el.hasAttribute("data-pausado");
       function tick() { var m = Math.floor((parado ? base : Date.now() - t0) / 60000);
-        el.textContent = m < 60 ? m + " min" : Math.floor(m / 60) + "h" + String(m % 60).padStart(2, "0"); }
+        el.textContent = m < 1 ? "agora há pouco" : m < 60 ? m + " min" : Math.floor(m / 60) + "h" + String(m % 60).padStart(2, "0"); }
       tick(); if (!parado) setInterval(tick, 30000);
     })();
   </script>
@@ -438,10 +454,10 @@ if ("serviceWorker" in navigator && window.isSecureContext) {
 <script>
 // Menu da conta: fecha ao clicar fora ou com Esc.
 document.addEventListener("click", ev => {
-  document.querySelectorAll("details.menu-conta[open]").forEach(d => { if (!d.contains(ev.target)) d.open = false; });
+  document.querySelectorAll("details.menu-conta[open], details.menu-acoes[open]").forEach(d => { if (!d.contains(ev.target)) d.open = false; });
 });
 document.addEventListener("keydown", ev => {
-  if (ev.key === "Escape") document.querySelectorAll("details.menu-conta[open]").forEach(d => { d.open = false; d.querySelector("summary").focus(); });
+  if (ev.key === "Escape") document.querySelectorAll("details.menu-conta[open], details.menu-acoes[open]").forEach(d => { d.open = false; d.querySelector("summary").focus(); });
 });
 // Filtros: abertos em telas largas ou quando há filtro ativo; recolhidos no celular.
 document.querySelectorAll("details.painel-filtros").forEach(d => {

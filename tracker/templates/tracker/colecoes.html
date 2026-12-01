@@ -2,7 +2,7 @@
 {% block titulo %}Coleções · Academic Tracker{% endblock %}
 {% block conteudo %}
 <h1>Coleções</h1>
-<p class="meta">Trilhas de estudo e projetos (artigo, TCC, software, disciplina…). Um item pode estar em várias coleções.</p>
+{% if not lista %}<p class="meta">Trilhas de estudo e projetos (artigo, TCC, software, disciplina…). Um item pode estar em várias coleções.</p>{% endif %}
 
 {% if passos %}{% include "tracker/_passos.html" %}{% endif %}
 {% if continuar %}{% include "tracker/_continuar.html" %}{% endif %}

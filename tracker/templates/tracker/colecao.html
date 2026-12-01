@@ -7,11 +7,14 @@
   <span class="pilula">{{ colecao.get_tipo_display }}</span>
   {% if recursos.social %}{% if colecao.publica %}<span class="pilula publico">pública</span>{% else %}<span class="meta">só você vê</span>{% endif %}{% endif %}
   {% if not eh_dono %}<span class="meta">por <a href="{% url 'perfil' colecao.usuario.username %}">@{{ colecao.usuario.username }}</a></span>{% endif %}
-  <span style="margin-left:auto" class="linha">
-    <a href="{% url 'markdown_colecao' colecao.id %}">Exportar Markdown</a>
-    {% if colecao.eh_projeto %}<a href="{% url 'bibtex' colecao.id %}">Exportar BibTeX</a>{% endif %}
-    {% if eh_dono %}<a href="{% url 'editar_colecao' colecao.id %}">editar</a>{% endif %}
-  </span>
+  <details class="menu-acoes" style="margin-left:auto">
+    <summary aria-label="Mais ações da coleção" title="Mais ações">⋯</summary>
+    <div class="painel">
+      {% if eh_dono %}<a href="{% url 'editar_colecao' colecao.id %}">Editar coleção</a>{% endif %}
+      <a href="{% url 'markdown_colecao' colecao.id %}">Exportar Markdown</a>
+      {% if colecao.eh_projeto %}<a href="{% url 'bibtex' colecao.id %}">Exportar BibTeX</a>{% endif %}
+    </div>
+  </details>
 </div>
 {% if colecao.descricao %}<p>{{ colecao.descricao|linebreaksbr }}</p>{% endif %}
 
@@ -94,8 +97,14 @@
       </div>
       {% if e.nota %}<div class="contexto md">{{ e.nota|markdown }}</div>{% endif %}
       {% if eh_dono %}
-        <details style="margin-top:.5rem">
-          <summary class="meta" style="cursor:pointer">editar{% if tem_secoes %} seção,{% endif %} nota{% if colecao.eh_projeto %} e situação{% endif %}</summary>
+        <details class="recolhivel opcoes-entrada">
+          <summary>Opções</summary>
+          {% if colecao.tipo == "trilha" and not forloop.first or colecao.tipo == "trilha" and not forloop.last %}
+          <div class="acoes" style="margin-top:.5rem">
+            {% if not forloop.first %}<form method="post" action="{% url 'mover_entrada' e.id %}">{% csrf_token %}<input type="hidden" name="direcao" value="subir"><button class="secundario" title="Subir">↑ Subir</button></form>{% endif %}
+            {% if not forloop.last %}<form method="post" action="{% url 'mover_entrada' e.id %}">{% csrf_token %}<input type="hidden" name="direcao" value="descer"><button class="secundario" title="Descer">↓ Descer</button></form>{% endif %}
+          </div>
+          {% endif %}
           <form class="campos" method="post" action="{% url 'editar_entrada' e.id %}" style="margin-top:.5rem">
             {% csrf_token %}
             {% if tem_secoes %}<p>{{ e.form.secao.label_tag }}{{ e.form.secao }}</p>{% else %}<input type="hidden" name="{{ e.form.secao.html_name }}" value="">{% endif %}
@@ -103,19 +112,13 @@
             <div class="campo-nota">{{ e.form.nota.label_tag }}{% include "tracker/_editor_markdown.html" with campo=e.form.nota %}</div>
             <button class="secundario" type="submit">Salvar</button>
           </form>
+          <form method="post" action="{% url 'remover_entrada' e.id %}" style="margin-top:.75rem">{% csrf_token %}<button class="perigo" type="submit">Tirar da coleção</button></form>
         </details>
-        <div class="acoes">
-          {% if colecao.tipo == "trilha" %}
-            {% if not forloop.first %}<form method="post" action="{% url 'mover_entrada' e.id %}">{% csrf_token %}<input type="hidden" name="direcao" value="subir"><button class="link" title="Subir">↑ subir</button></form>{% endif %}
-            {% if not forloop.last %}<form method="post" action="{% url 'mover_entrada' e.id %}">{% csrf_token %}<input type="hidden" name="direcao" value="descer"><button class="link" title="Descer">↓ descer</button></form>{% endif %}
-          {% endif %}
-          <form method="post" action="{% url 'remover_entrada' e.id %}" style="margin-left:auto">{% csrf_token %}<button class="link" style="color:var(--erro)">tirar da coleção</button></form>
-        </div>
       {% endif %}
     </div>
   </article>
   {% empty %}
-    <p class="meta">Seção vazia. Mova itens para cá em “editar”, ou adicione abaixo.</p>
+    <p class="meta">Seção vazia. Mova itens para cá em “Opções” de cada item, ou adicione abaixo.</p>
   {% endfor %}
   </section>
 {% empty %}

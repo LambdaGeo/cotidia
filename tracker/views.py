@@ -147,7 +147,6 @@ def meus_itens(request):
             "topicos": topicos,
             "tempos": estudo.minutos_por_registro(request.user),
             "passos": None if arquivados else servicos.cartao_de_passos(request.user),
-            "continuar": None if arquivados or request.GET else estudo.para_continuar(request.user),
             "arquivados": arquivados,
             "n_arquivados": Registro.objects.filter(usuario=request.user, arquivado=True).count(),
         },

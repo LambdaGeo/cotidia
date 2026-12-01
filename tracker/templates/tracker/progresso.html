@@ -50,7 +50,10 @@
 <div class="cartao" style="padding:.8rem 1rem">
   <div class="linha" style="margin-top:0"><strong>Meta: {{ m.meta.quantidade }} {{ m.rotulo }}</strong>
     <span class="meta">{{ m.feitos }} concluído{{ m.feitos|pluralize }}{% if m.feitos >= m.meta.quantidade %} · <span class="pilula status-concluido">✓ cumprida</span>{% endif %}</span>
-    <form method="post" action="{% url 'remover_meta_anual' m.meta.id %}" style="margin-left:auto">{% csrf_token %}<button class="link" title="Remover a meta" style="color:var(--suave)">remover</button></form></div>
+    <details class="menu-acoes" style="margin-left:auto">
+      <summary aria-label="Opções da meta" title="Opções">⋯</summary>
+      <div class="painel"><form method="post" action="{% url 'remover_meta_anual' m.meta.id %}">{% csrf_token %}<button class="link" type="submit" style="color:var(--erro)">Remover esta meta</button></form></div>
+    </details></div>
   <div class="barra" style="margin-top:.5rem"><span style="width:{{ m.percentual }}%"></span></div>
 </div>
 {% endfor %}

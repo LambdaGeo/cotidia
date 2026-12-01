@@ -16,12 +16,12 @@
   <div class="linha" style="margin-top:0">
     <strong>Estudo</strong>
     <span class="meta">{% if tempo_total %}{{ tempo_total|horas }} no total{% else %}nenhuma sessão ainda{% endif %}</span>
-    {% if cronometro.registro_id != registro.id %}
-      <form method="post" action="{% url 'iniciar_cronometro' registro.id %}" style="margin-left:auto">
-        {% csrf_token %}<button type="submit">⏱ Começar agora</button>
-      </form>
-    {% else %}<span class="meta" style="margin-left:auto">cronômetro rodando ↑</span>{% endif %}
   </div>
+  {% if cronometro.registro_id != registro.id %}
+  <form method="post" action="{% url 'iniciar_cronometro' registro.id %}" style="margin-top:.75rem">
+    {% csrf_token %}<button type="submit" class="largo">⏱ Começar agora</button>
+  </form>
+  {% else %}<p class="meta" style="margin:.75rem 0 0">⏱ Sessão em andamento: pause ou pare na barra amarela, no topo.</p>{% endif %}
   {% if registro.total %}
   <div class="progresso-item" style="margin-top:.75rem">
     <div class="barra"><span style="width:{{ registro.percentual }}%"></span></div>

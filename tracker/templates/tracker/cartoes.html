@@ -2,7 +2,7 @@
 {% block titulo %}Cartões · Academic Tracker{% endblock %}
 {% block conteudo %}
 <h1>Cartões</h1>
-<p class="meta">O que você aprendeu: expressões, termos, trechos. Para revisar com repetição espaçada, exporte para o Anki.</p>
+{% if not total %}<p class="meta">O que você aprendeu: expressões, termos, trechos. Para revisar com repetição espaçada, exporte para o Anki.</p>{% endif %}
 
 <details class="cartao"{% if not total or form.errors %} open{% endif %}>
   <summary><strong>+ Novo cartão</strong></summary>
@@ -23,35 +23,14 @@
   <button class="secundario" type="submit">Filtrar</button>
 </form>
 </details>
-<div class="linha-ferramentas">
-  <a class="botao" href="{% url 'revisar_cartoes' %}?{{ request.GET.urlencode }}">Revisar {% if filtrado %}estes {% endif %}cartões</a>
-  <label class="meta" style="margin:0 0 0 auto;font-weight:400"><input type="checkbox" id="so-frente"> mostrar só a frente</label>
+<div class="linha-ferramentas" style="margin:.25rem 0 .5rem">
+  <a class="botao" href="{% url 'revisar_cartoes' %}?{{ request.GET.urlencode }}">Revisar ({{ cartoes|length }})</a>
+  <span class="meta">{% if filtrado %}{{ cartoes|length }} de {{ total }} · <a href="{% url 'cartoes' %}">limpar filtros</a>{% else %}{{ total }} cartõ{{ total|pluralize:"ão,es" }}{% endif %}</span>
+  <a href="{% url 'cartoes_anki' %}?{{ request.GET.urlencode }}" style="margin-left:auto" class="meta">exportar para o Anki</a>
 </div>
-<p class="meta">{{ cartoes|length }} de {{ total }} cartõ{{ total|pluralize:"ão,es" }}{% if filtrado %} · <a href="{% url 'cartoes' %}">limpar filtros</a>{% endif %}
-  · <a href="{% url 'cartoes_anki' %}?{{ request.GET.urlencode }}">exportar {% if filtrado %}estes {% endif %}para o Anki</a></p>
 <div id="lista-cartoes">
 {% for c in cartoes %}{% include "tracker/_cartao.html" with mostrar_origem=True %}{% empty %}<p class="vazio">Nenhum cartão com esses filtros.</p>{% endfor %}
 </div>
-<script>
-// "Mostrar só a frente": esconde significado e exemplo; tocar na frente revela o cartão.
-(() => {
-  const caixa = document.getElementById("so-frente"), lista = document.getElementById("lista-cartoes");
-  const aplicar = () => {
-    lista.classList.toggle("so-frente", caixa.checked);
-    lista.querySelectorAll(".cartao-aprendido").forEach(c => c.classList.remove("revelado"));
-  };
-  try { caixa.checked = localStorage.getItem("cartoes-so-frente") === "1"; } catch (e) {}
-  caixa.addEventListener("change", () => {
-    try { localStorage.setItem("cartoes-so-frente", caixa.checked ? "1" : "0"); } catch (e) {}
-    aplicar();
-  });
-  lista.addEventListener("click", ev => {
-    const frente = ev.target.closest(".frente");
-    if (frente && lista.classList.contains("so-frente")) frente.closest(".cartao-aprendido").classList.toggle("revelado");
-  });
-  aplicar();
-})();
-</script>
 {% else %}
 <p class="vazio">Ainda não há cartões. Guarde o primeiro acima, pela página de um item ou pedindo à IA: “guarda a expressão <em>break the ice</em>”.</p>
 {% endif %}
