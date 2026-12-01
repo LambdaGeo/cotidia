@@ -178,3 +178,16 @@ def test_sem_social_some_o_feed(client, logado, settings):
     pagina = client.get(reverse("meus_itens")).content.decode()
     assert "<span>Feed</span>" not in pagina
     assert client.get(reverse("feed")).status_code == 404
+
+
+def test_tipos_ordenados_pelo_uso(client, logado):
+    ana = logado("ana")
+    assert [v for v, _ in servicos.tipos_por_uso(ana)][:3] == ["livro", "artigo", "curso"]
+    for n in range(2):
+        servicos.adicionar(ana, f"https://p.org/{n}", titulo=f"P{n}", tipo="pratica")
+    servicos.adicionar(ana, "https://v.org", titulo="V", tipo="video")
+    assert [v for v, _ in servicos.tipos_por_uso(ana)][:3] == ["pratica", "video", "livro"]
+    html = client.get(reverse("meus_itens")).content.decode()
+    trecho = html[html.index('name="tipo"'):]
+    assert trecho.index('value="pratica"') < trecho.index('value="livro"')
+    assert trecho.index('value=""') < trecho.index('value="pratica"')  # "detectar" no topo

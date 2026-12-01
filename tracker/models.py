@@ -16,8 +16,8 @@ class TipoItem(models.TextChoices):
     ARTIGO = "artigo", "Artigo"
     LIVRO = "livro", "Livro"
     CAPITULO = "capitulo", "Capítulo"
-    TESE = "tese", "Tese (doutorado)"
-    DISSERTACAO = "dissertacao", "Dissertação (mestrado)"
+    # Tese e dissertação são um tipo só; o grau (Item.grau) separa no BibTeX.
+    TESE = "tese", "Tese ou dissertação"
     CURSO = "curso", "Curso"
     VIDEO = "video", "Vídeo"
     PALESTRA = "palestra", "Palestra"
@@ -92,7 +92,7 @@ CATEGORIA_POR_TIPO = {
     "livro": CategoriaVeiculo.EDITORA,
     "capitulo": CategoriaVeiculo.EDITORA,
     "tese": CategoriaVeiculo.INSTITUICAO,
-    "dissertacao": CategoriaVeiculo.INSTITUICAO,
+    "pratica": CategoriaVeiculo.PLATAFORMA,
     "curso": CategoriaVeiculo.PLATAFORMA,
     "video": CategoriaVeiculo.PLATAFORMA,
     "palestra": CategoriaVeiculo.EVENTO,
@@ -108,7 +108,6 @@ ROTULOS_POR_TIPO = {
     "livro": ("Autores", "Editora"),
     "capitulo": ("Autores", "Editora"),
     "tese": ("Autor", "Instituição"),
-    "dissertacao": ("Autor", "Instituição"),
     "curso": ("Instrutores", "Plataforma"),
     "video": ("Autores ou canal", "Plataforma"),
     "palestra": ("Palestrantes", "Evento ou plataforma"),
@@ -146,8 +145,22 @@ class Veiculo(models.Model):
         return self.nome
 
 
+class Grau(models.TextChoices):
+    """Só para teses e dissertações: decide phdthesis ou mastersthesis no BibTeX."""
+
+    NAO_INFORMADO = "", "não informado"
+    MESTRADO = "mestrado", "Mestrado (dissertação)"
+    DOUTORADO = "doutorado", "Doutorado (tese)"
+
+
+# Ordem inicial dos tipos nas listas; depois, os mais usados por cada pessoa sobem.
+ORDEM_TIPOS = ["livro", "artigo", "curso", "pratica", "video", "documentacao", "podcast",
+               "palestra", "capitulo", "tese", "repositorio", "outro"]
+
+
 class Item(models.Model):
     tipo = models.CharField(max_length=15, choices=TipoItem.choices, default=TipoItem.OUTRO)
+    grau = models.CharField(max_length=10, choices=Grau.choices, blank=True)
     titulo = models.CharField("título", max_length=500)
     ano = models.PositiveSmallIntegerField(null=True, blank=True)
     doi = models.CharField("DOI", max_length=200, unique=True, null=True, blank=True)
@@ -215,7 +228,7 @@ class Topico(models.Model):
 
 UNIDADE_POR_TIPO = {
     TipoItem.LIVRO: "páginas", TipoItem.CAPITULO: "páginas", TipoItem.ARTIGO: "páginas",
-    TipoItem.TESE: "páginas", TipoItem.DISSERTACAO: "páginas",
+    TipoItem.TESE: "páginas",
     TipoItem.CURSO: "aulas",
     TipoItem.VIDEO: "minutos", TipoItem.PALESTRA: "minutos", TipoItem.PODCAST: "minutos",
     TipoItem.DOCUMENTACAO: "seções",

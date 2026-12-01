@@ -177,7 +177,7 @@ def editar_item(usuario, item_id: int, *, titulo: str, tipo: str,
                 onde: str = "", onde_categoria: str = "", editora: str = "",
                 titulo_obra: str = "", volume: str = "", numero: str = "",
                 paginas: str = "", edicao: str = "", isbn: str = "",
-                paginas_total: int | None = None) -> Item:
+                paginas_total: int | None = None, grau: str = "") -> Item:
     """Corrige os dados de um item do catálogo. Só quem o cadastrou pode editar,
     porque o item é compartilhado por todos que o registraram.
     `autores=None` mantém os autores; uma lista (mesmo vazia) os substitui."""
@@ -199,6 +199,7 @@ def editar_item(usuario, item_id: int, *, titulo: str, tipo: str,
     item.titulo_obra, item.volume, item.numero = titulo_obra.strip(), volume.strip(), numero.strip()
     item.paginas, item.edicao = paginas.strip(), edicao.strip()
     item.paginas_total = paginas_total
+    item.grau = grau if tipo == TipoItem.TESE and grau in ("mestrado", "doutorado") else ""
     if isbn.strip():
         codigo = isbn_mod.normalizar_isbn(isbn)
         if not codigo:
@@ -373,6 +374,24 @@ def arquivar(usuario, registro_id: int, arquivado: bool = True) -> Registro:
     r.arquivado = arquivado
     r.save(update_fields=["arquivado", "atualizado_em"])
     return r
+
+
+def tipos_por_uso(usuario, escolhas=None) -> list[tuple[str, str]]:
+    """Os tipos na ordem de uso da pessoa (mais registrados primeiro); empate e tipos
+    nunca usados seguem ORDEM_TIPOS."""
+    from .models import ORDEM_TIPOS
+
+    escolhas = list(escolhas if escolhas is not None else TipoItem.choices)
+    uso = dict(Registro.objects.filter(usuario=usuario).values_list("item__tipo")
+               .annotate(n=Count("id"))) if usuario else {}
+
+    def chave(par):
+        v = par[0]
+        if v == "":
+            return (-1, 0, 0)  # "detectar" fica no topo
+        return (0, -uso.get(v, 0), ORDEM_TIPOS.index(v) if v in ORDEM_TIPOS else 99)
+
+    return sorted(escolhas, key=chave)
 
 
 _MANTER = object()  # "não mexer neste campo" (None significa apagar)

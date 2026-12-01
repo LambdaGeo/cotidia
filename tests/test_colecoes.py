@@ -127,7 +127,9 @@ def test_fluxo_web(client, ana_com_itens):
 def test_bibtex_tese_e_dissertacao(criar_usuario):
     ana = criar_usuario("ana")
     t, _ = servicos.adicionar(ana, "https://x.org/t", titulo="Tese T", tipo="tese")
-    d, _ = servicos.adicionar(ana, "https://x.org/d", titulo="Dissertação D", tipo="dissertacao")
+    d, _ = servicos.adicionar(ana, "https://x.org/d", titulo="Dissertação D", tipo="tese")
+    d.item.grau = "mestrado"
+    d.item.save()
     c = colecoes.criar_colecao(ana, "Refs", TipoColecao.PROJETO)
     for r in (t, d):
         colecoes.adicionar_a_colecao(ana, c.id, r.id)

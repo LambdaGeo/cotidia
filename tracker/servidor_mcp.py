@@ -153,7 +153,7 @@ def criar_servidor_mcp() -> MCPServer:
         ou do Google Books.
         Com DOI, título, autores, periódico e editora vêm do Crossref. Com link do YouTube,
         título e canal vêm sozinhos, e a plataforma é detectada pelo endereço. Nos demais
-        links, informe o título, o tipo (artigo, livro, capitulo, tese, dissertacao, curso,
+        links, informe o título, o tipo (artigo, livro, capitulo, tese (inclui dissertação), curso,
         video, palestra, podcast, documentacao, repositorio, outro) e, se souber, os
         `autores` ("Sobrenome, Nome", um por item da lista).
         Se o usuário já tinha o item, devolve o registro existente sem alterá-lo.

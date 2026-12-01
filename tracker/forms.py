@@ -5,6 +5,7 @@ from .models import (
     CategoriaVeiculo,
     Colecao,
     Entrada,
+    Grau,
     MetaEstudo,
     Registro,
     Status,
@@ -199,6 +200,9 @@ class ItemForm(forms.Form):
 
     titulo = forms.CharField(label="Título", max_length=500)
     tipo = forms.ChoiceField(choices=TipoItem.choices)
+    grau = forms.ChoiceField(choices=Grau.choices, required=False,
+                             help_text="Define tese (phdthesis) ou dissertação (mastersthesis) "
+                                       "no BibTeX.")
     autores = forms.CharField(
         label="Autores", required=False,
         widget=forms.Textarea(attrs={"rows": 3, "placeholder": "um por linha: Sobrenome, Nome"}),

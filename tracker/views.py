@@ -135,10 +135,10 @@ def meus_itens(request):
             "registros": registros,
             "visao": visao,
             "colunas": colunas,
-            "form": AdicionarForm(
+            "form": _com_tipos(AdicionarForm(
                 initial={"visibilidade": servicos.perfil_de(request.user).visibilidade_padrao,
                          "doi_ou_url": request.GET.get("doi_ou_url", "")[:1000]}
-            ),
+            ), request.user),
             "abas": [(v, rotulo, contagem.get(v, 0)) for v, rotulo in Status.choices],
             "total": sum(contagem.values()),
             "status_atual": status,
@@ -226,6 +226,12 @@ def adicionar(request):
     erros = form.non_field_errors()
     messages.error(request, erros[0] if erros else "Confira os campos do formulário.")
     return redirect(voltar)
+
+
+def _com_tipos(form, usuario):
+    """Ordena o campo tipo pelo uso da pessoa (os mais usados primeiro)."""
+    form.fields["tipo"].choices = servicos.tipos_por_uso(usuario, form.fields["tipo"].choices)
+    return form
 
 
 def _meu_registro_ou_404(request, registro_id):
@@ -333,9 +339,10 @@ def editar_item(request, item_id):
         "editora": item.editora.nome if item.editora else "",
         "titulo_obra": item.titulo_obra, "volume": item.volume, "numero": item.numero,
         "paginas": item.paginas, "edicao": item.edicao,
-        "isbn": item.isbn or "", "paginas_total": item.paginas_total,
+        "isbn": item.isbn or "", "paginas_total": item.paginas_total, "grau": item.grau,
     }
     form = ItemForm(request.POST or None, initial=inicial)
+    form.fields["tipo"].choices = servicos.tipos_por_uso(request.user)
     if request.method == "POST" and form.is_valid():
         d = dict(form.cleaned_data)
         d["autores"] = catalogo.autores_de_texto(d["autores"])
@@ -525,7 +532,8 @@ def detalhe_colecao(request, colecao_id):
     }
     if eh_dono:
         contexto["disponiveis"] = colecoes.registros_fora_da_colecao(leitor, c)
-        novo = AdicionarForm(initial={"doi_ou_url": request.GET.get("doi_ou_url", "")[:1000]})
+        novo = _com_tipos(AdicionarForm(
+            initial={"doi_ou_url": request.GET.get("doi_ou_url", "")[:1000]}), leitor)
         novo.fields["doi_ou_url"].widget.attrs.pop("autofocus", None)
         contexto["novo_item_form"] = novo
     return render(request, "tracker/colecao.html", contexto)

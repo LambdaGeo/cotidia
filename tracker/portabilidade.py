@@ -84,7 +84,7 @@ def exportar(usuario, colecao_ids: list[int] | None = None) -> dict:
                         for a in i.lista_autores],
             "onde": _veiculo(i.onde), "editora": _veiculo(i.editora),
             "titulo_obra": i.titulo_obra, "volume": i.volume, "numero": i.numero,
-            "paginas": i.paginas, "edicao": i.edicao,
+            "paginas": i.paginas, "edicao": i.edicao, "grau": i.grau,
         })
     perfil = perfil_de(usuario)
     meta = MetaEstudo.objects.filter(usuario=usuario).first()
@@ -264,7 +264,12 @@ def _importar_item(usuario, d: dict, n: int, resumo: Resumo) -> Item:
         or _achar_item(usuario, doi, url, titulo)
     if existente:
         return existente
+    grau = d.get("grau") if d.get("grau") in ("mestrado", "doutorado") else ""
+    if d.get("tipo") == "dissertacao":  # arquivos de antes da fusão (ADR 0032)
+        d = {**d, "tipo": TipoItem.TESE}
+        grau = grau or "mestrado"
     item = Item(
+        grau=grau,
         titulo=titulo, tipo=_escolha(d, "tipo", TipoItem, TipoItem.OUTRO, onde),
         ano=_inteiro(d, "ano", 1, 3000, onde), doi=doi, url=url, criado_por=usuario,
         isbn=codigo_isbn, paginas_total=_inteiro(d, "paginas_total", 1, 100_000, onde),
