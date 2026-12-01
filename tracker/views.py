@@ -143,7 +143,7 @@ def meus_itens(request):
             "texto": texto or "",
             "topicos": topicos,
             "tempos": estudo.minutos_por_registro(request.user),
-            "passos": None if arquivados else servicos.proximos_passos(request.user),
+            "passos": None if arquivados else servicos.cartao_de_passos(request.user),
             "arquivados": arquivados,
             "n_arquivados": Registro.objects.filter(usuario=request.user, arquivado=True).count(),
         },
@@ -471,7 +471,8 @@ def lista_colecoes(request):
         (c, colecoes.progresso(c.entradas.all()))
         for c in colecoes.minhas_colecoes(request.user)
     ]
-    return render(request, "tracker/colecoes.html", {"lista": lista, "form": form})
+    return render(request, "tracker/colecoes.html", {
+        "lista": lista, "form": form, "passos": servicos.cartao_de_passos(request.user)})
 
 
 def detalhe_colecao(request, colecao_id):

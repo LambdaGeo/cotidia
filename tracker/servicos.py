@@ -527,15 +527,22 @@ def proximos_passos(usuario) -> list[Passo] | None:
         return None
     passos = [
         Passo("item", "Adicionar o primeiro item", usuario.registros.exists()),
-        Passo("tempo", "Registrar um tempo de estudo (cronômetro ou à mão)",
-              usuario.sessoes.exists()),
+        Passo("tempo", "Registrar um tempo de estudo", usuario.sessoes.exists()),
         Passo("colecao", "Criar uma coleção: uma trilha ou um projeto",
               usuario.colecoes.exists()),
         *([Passo("seguir", "Seguir alguém", usuario.seguindo.exists())]
           if recursos.ligado("social") else []),
-        Passo("ia", "Conectar o Claude (ou outro assistente)", usuario.tokens.exists()),
     ]
     return None if all(x.feito for x in passos) else passos
+
+
+def cartao_de_passos(usuario) -> dict | None:
+    """Resumo para o cartão: quantos feitos e qual o próximo (o primeiro pendente)."""
+    passos = proximos_passos(usuario)
+    if not passos:
+        return None
+    return {"total": len(passos), "feitos": sum(p.feito for p in passos),
+            "proximo": next(p for p in passos if not p.feito)}
 
 
 def ocultar_proximos_passos(usuario) -> None:

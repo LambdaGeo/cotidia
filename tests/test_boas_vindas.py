@@ -51,15 +51,12 @@ def test_item_so_com_titulo_na_boas_vindas(client, db):
 def test_proximos_passos_somem_quando_feitos_ou_ocultos(client, logado, criar_usuario):
     ana = logado("ana")
     passos = {p.chave: p.feito for p in servicos.proximos_passos(ana)}
-    assert passos == {"item": False, "tempo": False, "colecao": False, "seguir": False,
-                      "ia": False}
+    assert passos == {"item": False, "tempo": False, "colecao": False, "seguir": False}
     r, _ = servicos.adicionar(ana, DOI_TOMLIN)
     estudo.registrar_sessao(ana, r.id, 20)
     colecoes.criar_colecao(ana, "T", "trilha")
     criar_usuario("bia")
     servicos.seguir(ana, "bia")
-    assert [p.chave for p in servicos.proximos_passos(ana) if not p.feito] == ["ia"]
-    servicos.criar_token(ana, "claude")
     assert servicos.proximos_passos(ana) is None
     # ocultar vale mesmo sem ter feito tudo
     bia = criar_usuario("bia2")

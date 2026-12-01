@@ -1,0 +1,16 @@
+{# Primeiros passos: só o próximo à vista. Variável: passos (servicos.cartao_de_passos) #}
+<div class="cartao passos">
+  <div class="linha" style="margin-top:0"><strong>Primeiros passos</strong>
+    <span class="meta">{{ passos.feitos }} de {{ passos.total }}</span>
+    <form method="post" action="{% url 'ocultar_passos' %}" style="margin-left:auto">{% csrf_token %}<button class="link meta" title="Não mostrar mais">ocultar</button></form>
+  </div>
+  <div class="barra fina" style="margin:.5rem 0 .6rem"><span style="width:{% widthratio passos.feitos passos.total 100 %}%"></span></div>
+  {% with p=passos.proximo %}
+  <p style="margin:0"><span class="meta">Próximo:</span>
+    {% if p.chave == "item" %}<a href="{% url 'meus_itens' %}#novo">{{ p.texto }}</a>
+    {% elif p.chave == "tempo" %}{{ p.texto }}: abra um <a href="{% url 'meus_itens' %}">item</a> e toque em ⏱ Começar agora.
+    {% elif p.chave == "colecao" %}<a href="{% url 'colecoes' %}#nova">{{ p.texto }}</a>
+    {% else %}<a href="{% url 'pessoas' %}">{{ p.texto }}</a>{% endif %}
+  </p>
+  {% endwith %}
+</div>

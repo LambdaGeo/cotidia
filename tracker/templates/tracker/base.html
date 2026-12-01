@@ -165,9 +165,7 @@
     button.pilula.sugestao.escolhida { background: var(--acento-claro); border-color: #bcd3ee; color: var(--acento); }
     .opcoes { display: flex; flex-direction: column; gap: .4rem; margin-bottom: .4rem; }
     label.opcao { display: flex; gap: .5rem; align-items: center; font-weight: 400; font-size: .95rem; }
-    .passos ol { margin: .5rem 0 0; padding-left: 1.2rem; }
-    .passos li { margin: .25rem 0; }
-    .passos li.feito { color: var(--suave); text-decoration: line-through; }
+    .passos { border-color: #bcd3ee; }
     .secao { margin-top: 1.5rem; }
     .cabecalho-secao { margin: 0 0 .4rem; }
     .cabecalho-secao h2 { font-size: 1.1rem; }
@@ -469,6 +467,12 @@ window.addEventListener("pageshow", () => {
   });
   document.querySelectorAll("form[data-buscando] .buscando").forEach(a => a.remove());
 });
+</script>
+<script>
+  // Um link para #id de um <details> (ex.: "#novo") abre a seção.
+  function abrirAlvo() { var d = location.hash && document.getElementById(location.hash.slice(1));
+    if (d && d.tagName === "DETAILS") { d.open = true; d.scrollIntoView({block: "start"}); } }
+  abrirAlvo(); window.addEventListener("hashchange", abrirAlvo);
 </script>
 </body>
 </html>
