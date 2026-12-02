@@ -27,7 +27,8 @@ class AdicionarForm(forms.Form):
         max_length=1000,
         required=False,
         widget=forms.TextInput(
-            attrs={"placeholder": "10.1234/abcd, 978-85-… ou https://...", "autofocus": True}
+            attrs={"placeholder": "10.1234/abcd, 978-85-… ou https://...", "autofocus": True,
+                   "enterkeyhint": "search"}
         ),
     )
     titulo = forms.CharField(

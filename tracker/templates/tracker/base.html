@@ -381,6 +381,12 @@
     .cronometro.compacta .dentro > span .meta, .cronometro.compacta .dentro > span .onde { display: none; }
     .cronometro.compacta form.form-parar { margin-left: auto; }
     a.abrir-link { background: var(--cartao); color: var(--acento); display: flex; justify-content: center; align-items: center; width: 100%; margin-top: .5rem; min-height: 2.75rem; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* Campo de DOI/ISBN com o botão Buscar ao lado (deixa claro que não precisa de mais nada) */
+    .campo-buscar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: stretch; }
+    .campo-buscar input { flex: 1 1 12rem; min-width: 0; }
+    .campo-buscar > button[type=submit] { flex: 0 0 auto; }
+    .campo-buscar .ler-isbn { flex: 1 1 100%; order: 3; margin-top: 0; }
+    .campo-buscar + .ajuda { display: block; margin: .3rem 0 .6rem; }
     button.largo { width: 100%; min-height: 3rem; font-size: 1.05rem; }
     .dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
     .dupla p { margin-top: 0; }
