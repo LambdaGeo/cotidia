@@ -147,29 +147,49 @@ def test_lista_de_cartoes_tem_botao_de_esconder_respostas(client, logado):
     assert 'localStorage.getItem("at-respostas")' in html
 
 
-def test_rodada_de_revisao_comeca_pelos_nunca_revisados(criar_usuario):
+def test_leitner_sabia_adia_e_nao_sabia_volta_hoje(criar_usuario):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
     u, outro = criar_usuario("ana"), criar_usuario("bia")
-    criados = [cartoes.guardar(u, f"frase {i}", "x").cartao for i in range(25)]
-    alheio = cartoes.guardar(outro, "alheio", "x").cartao
-    primeira = cartoes.para_revisar(u)
-    assert len(primeira) == cartoes.RODADA
-    assert cartoes.marcar_revisados(u, [c.id for c in primeira] + [alheio.id, "x"]) == 20
-    segunda = cartoes.para_revisar(u)
-    assert {c.id for c in segunda[:5]} == {c.id for c in criados} - {c.id for c in primeira}
-    assert segunda[5].id == primeira[0].id  # depois, os vistos há mais tempo
-    alheio.refresh_from_db()
-    assert alheio.revisado_em is None
+    a = cartoes.guardar(u, "take off", "decolar").cartao
+    b = cartoes.guardar(u, "give up", "desistir").cartao
+    hoje = timezone.localdate()
+    assert cartoes.para_hoje(u).count() == 2  # novos entram
+    c = cartoes.responder(u, a.id, sabia=True)
+    assert (c.caixa, c.proxima_revisao) == (1, hoje + timedelta(days=1))
+    c = cartoes.responder(u, a.id, sabia=True)
+    assert (c.caixa, c.proxima_revisao) == (2, hoje + timedelta(days=3))
+    assert [x.id for x in cartoes.para_revisar(u)] == [b.id]
+    c = cartoes.responder(u, a.id, sabia=False)
+    assert (c.caixa, c.proxima_revisao) == (0, hoje)
+    # o atrasado (vence hoje) vem antes do novo
+    assert [x.id for x in cartoes.para_revisar(u)] == [a.id, b.id]
+    for _ in range(10):
+        c = cartoes.responder(u, b.id, sabia=True)
+    assert c.caixa == len(cartoes.INTERVALOS)
+    assert c.proxima_revisao == hoje + timedelta(days=cartoes.INTERVALOS[-1])
+    with pytest.raises(servicos.NaoEncontrado):
+        cartoes.responder(outro, a.id, sabia=True)
 
 
-def test_revisao_grava_e_oferece_mais_uma_rodada(client, logado):
+def test_revisao_por_dia_e_em_dia(client, logado):
     u = logado("ana")
-    for i in range(30):
-        cartoes.guardar(u, f"frase {i}", "x")
+    ids = [cartoes.guardar(u, f"frase {i}", "x").cartao.id for i in range(30)]
     html = client.get(reverse("revisar_cartoes")).content.decode()
-    assert "Rodada de 20 de 30" in html and "Mais 20" in html
-    c = Cartao.objects.filter(usuario=u).first()
-    assert client.post(reverse("cartoes_revisados"), {"id": [c.id]}).json() == {"marcados": 1}
-    assert client.get(reverse("cartoes_revisados")).status_code == 405
+    assert "Rodada de 20 dos 30 para hoje" in html and "Próxima rodada" in html
+    r = client.post(reverse("responder_cartao"), {"id": ids[0], "sabia": "1"}).json()
+    assert r["caixa"] == 1
+    assert client.post(reverse("responder_cartao"), {"id": 99999, "sabia": "1"}).status_code == 404
+    assert client.get(reverse("responder_cartao")).status_code == 405
+    for i in ids[1:]:
+        cartoes.responder(u, i, sabia=True)
+    html = client.get(reverse("revisar_cartoes")).content.decode()
+    assert "Em dia" in html and "Revisar mesmo assim" in html
+    html = client.get(reverse("revisar_cartoes") + "?todos=1").content.decode()
+    assert "dados-cartoes" in html
+    assert "em dia" in client.get(reverse("cartoes")).content.decode()
 
 
 def test_lista_de_cartoes_mostra_50_e_depois_mais(client, logado):
@@ -178,6 +198,17 @@ def test_lista_de_cartoes_mostra_50_e_depois_mais(client, logado):
         cartoes.guardar(u, f"frase {i}", "x")
     html = client.get(reverse("cartoes")).content.decode()
     assert html.count('class="cartao cartao-aprendido') == 50
-    assert "50 de 60" in html and "n=100" in html and "Revisar 20" in html
+    assert "50 de 60" in html and "n=100" in html and "60 para hoje" in html
     html = client.get(reverse("cartoes") + "?n=100").content.decode()
     assert html.count('class="cartao cartao-aprendido') == 60 and "Mostrar mais" not in html
+
+
+def test_backup_leva_o_agendamento_dos_cartoes(criar_usuario):
+    u, v = criar_usuario("ana"), criar_usuario("bia")
+    c = cartoes.guardar(u, "take off", "decolar").cartao
+    cartoes.responder(u, c.id, sabia=True)
+    dados = portabilidade.exportar(u)
+    assert dados["cartoes"][0]["caixa"] == 1
+    portabilidade.importar(v, dados)
+    novo = Cartao.objects.get(usuario=v)
+    assert (novo.caixa, novo.proxima_revisao) == (1, Cartao.objects.get(pk=c.pk).proxima_revisao)

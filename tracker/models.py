@@ -560,6 +560,10 @@ class Cartao(models.Model):
     atualizado_em = models.DateTimeField(auto_now=True)
     revisado_em = models.DateTimeField(null=True, blank=True, editable=False,
                                        help_text="Última vez que apareceu numa revisão.")
+    caixa = models.PositiveSmallIntegerField(default=0, editable=False,
+                                             help_text="Caixa de Leitner: acertos seguidos.")
+    proxima_revisao = models.DateField(null=True, blank=True, editable=False,
+                                       help_text="Vazio: nunca revisado.")
 
     class Meta:
         verbose_name = "cartão"

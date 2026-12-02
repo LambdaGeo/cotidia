@@ -24,7 +24,7 @@
 </form>
 </details>
 <div class="linha-ferramentas" style="margin:.25rem 0 .5rem">
-  <a class="botao" href="{% url 'revisar_cartoes' %}?{{ request.GET.urlencode }}">{% if n_filtrados > rodada %}Revisar {{ rodada }}{% else %}Revisar ({{ n_filtrados }}){% endif %}</a>
+  <a class="botao" href="{% url 'revisar_cartoes' %}?{{ request.GET.urlencode }}">{% if para_hoje %}Revisar ({{ para_hoje }} para hoje){% else %}Revisar · em dia ✓{% endif %}</a>
   <span class="meta">{% if filtrado %}{{ n_filtrados }} de {{ total }} · <a href="{% url 'cartoes' %}">limpar filtros</a>{% else %}{{ total }} cartõ{{ total|pluralize:"ão,es" }}{% endif %}</span>
   <span style="margin-left:auto"><button type="button" class="link alternar-respostas so-com-js meta"><span class="rotulo-esconder-mostrar"></span></button> · <a href="{% url 'cartoes_anki' %}?{{ request.GET.urlencode }}" class="meta">exportar para o Anki</a></span>
 </div>

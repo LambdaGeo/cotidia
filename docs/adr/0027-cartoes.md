@@ -41,3 +41,15 @@ Com centenas de cartões, a lista virava uma rolagem sem fim, e "Revisar (300)" 
 - **Lista compacta.** Fechado, o cartão ocupa uma linha, com a frente e, ao lado, de onde veio (cerca de 12 por tela no celular). Tocar abre o cartão inteiro, com o editar. Cartões sem resposta não fecham.
 - **50 por vez.** A página Cartões mostra os 50 mais recentes, com "Mostrar mais" (`?n=100`, `?n=150`…). Funciona sem JavaScript e volta para o ponto onde a lista parou.
 - **Rodadas de 20.** A revisão pega 20 cartões, primeiro os nunca revisados e depois os vistos há mais tempo, e no fim oferece "Mais 20". Para isso o cartão ganhou `revisado_em`, gravado a cada resposta (POST `cartoes/revisados/`, só nos cartões da própria pessoa). Ainda não é repetição espaçada: "sabia" e "não sabia" não mudam a ordem, e a repetição espaçada continua sendo do Anki.
+
+## Adendo: repetição espaçada simples (2026-12-02)
+
+A revisão passou a usar **caixas de Leitner**. Cada cartão guarda uma `caixa` (acertos seguidos) e uma `proxima_revisao`:
+
+- "Sabia" sobe uma caixa, e o cartão volta em 1, 3, 7, 16, 35 e depois 60 dias.
+- "Não sabia" volta à caixa 0, e o cartão vence hoje.
+- Só a primeira resposta de cada cartão na rodada conta. Repetir os errados é treino.
+
+Uma rodada pega até 20 dos que vencem hoje: primeiro os atrasados, do mais atrasado ao menos, e depois os nunca revisados. No fim, "Próxima rodada" aparece se ainda houver cartões. Sem nada vencendo, a página diz "Em dia ✓" com a data do próximo e oferece "Revisar mesmo assim" (`?todos=1`). O botão da lista mostra "Revisar (N para hoje)".
+
+Preferimos Leitner ao SM-2 (Anki) porque é previsível, cabe em duas colunas e não pede notas de 0 a 5. O backup leva a caixa e a data, e quem quiser o algoritmo do Anki continua exportando para lá. Isto substitui a ordem por `revisado_em` do adendo anterior; `revisado_em` continua sendo gravado.

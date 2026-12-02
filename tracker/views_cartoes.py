@@ -67,7 +67,7 @@ def lista(request):
         "n_filtrados": n_filtrados,
         "mostrando": min(limite, n_filtrados),
         "url_mais": mais.urlencode() if n_filtrados > limite else "",
-        "rodada": min(cartoes.RODADA, n_filtrados),
+        "para_hoje": cartoes.para_hoje(request.user, texto, registro_id, topico).count(),
         "total": todos.count(),
         "texto": texto, "item_atual": registro_id, "topico_atual": topico,
         "itens": (request.user.registros.filter(cartoes__isnull=False).distinct()
@@ -124,30 +124,42 @@ def anki(request):
 
 @login_required
 def revisar(request):
-    """Modo de estudo: um cartão por vez, frente e verso (ADR 0027), em rodadas de 20,
-    primeiro os nunca revisados e depois os vistos há mais tempo. Só se grava quando
-    cada cartão foi revisado; a repetição espaçada de verdade continua no Anki."""
+    """Modo de estudo: um cartão por vez, frente e verso (ADR 0027), em rodadas de 20.
+    Repetição espaçada simples (caixas de Leitner): entram os que vencem hoje; "sabia"
+    empurra o cartão para mais longe, "não sabia" faz ele voltar hoje."""
     texto, registro_id, topico = _filtros(request)
+    todos = request.GET.get("todos") == "1"
     lista = [
         {"id": c.id, "frente": c.frente, "verso": c.verso, "exemplo": c.exemplo,
          "origem": " · ".join(x for x in (c.registro.item.titulo if c.registro else "",
                                            c.referencia) if x)}
-        for c in cartoes.para_revisar(request.user, texto, registro_id, topico)
+        for c in cartoes.para_revisar(request.user, texto, registro_id, topico, todos=todos)
     ]
     filtro = request.GET.copy()
-    filtro.pop("n", None)
+    for k in ("n", "todos"):
+        filtro.pop(k, None)
+    vencem = cartoes.para_hoje(request.user, texto, registro_id, topico)
+    proxima = (cartoes.listar(request.user, texto, registro_id, topico)
+               .filter(proxima_revisao__isnull=False).order_by("proxima_revisao")
+               .values_list("proxima_revisao", flat=True).first())
     return render(request, "tracker/revisar_cartoes.html", {
-        "cartoes_json": lista, "total": len(lista),
+        "cartoes_json": lista, "total": len(lista), "todos": todos,
+        "para_hoje": vencem.count(),
         "no_filtro": cartoes.listar(request.user, texto, registro_id, topico).count(),
+        "proxima": proxima,
         "filtro": filtro.urlencode(),
     })
 
 
 @login_required
 @require_POST
-def revisados(request):
-    """Recebe os ids dos cartões que acabaram de ser revisados (um ou mais)."""
+def responder(request):
+    """Resposta a um cartão na revisão: id e sabia=1 ou 0."""
     from django.http import JsonResponse
 
-    n = cartoes.marcar_revisados(request.user, request.POST.getlist("id"))
-    return JsonResponse({"marcados": n})
+    try:
+        c = cartoes.responder(request.user, int(request.POST.get("id") or 0),
+                              request.POST.get("sabia") == "1")
+    except (ValueError, servicos.NaoEncontrado):
+        raise Http404 from None
+    return JsonResponse({"caixa": c.caixa, "proxima": c.proxima_revisao.isoformat()})

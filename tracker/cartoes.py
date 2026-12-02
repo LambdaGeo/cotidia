@@ -92,24 +92,52 @@ def listar(usuario, texto: str = "", registro_id: int | None = None,
 
 
 RODADA = 20
+# Caixas de Leitner: depois de N acertos seguidos, o cartão volta em INTERVALOS[N-1] dias.
+# "Não sabia" volta à caixa 0 e o cartão aparece de novo hoje.
+INTERVALOS = (1, 3, 7, 16, 35, 60)
+
+
+def _hoje():
+    from django.utils import timezone
+
+    return timezone.localdate()
+
+
+def para_hoje(usuario, texto: str = "", registro_id: int | None = None, topico: str = ""):
+    """Cartões que vencem hoje (ou antes) e os nunca revisados."""
+    return listar(usuario, texto, registro_id, topico).filter(
+        Q(proxima_revisao__isnull=True) | Q(proxima_revisao__lte=_hoje()))
 
 
 def para_revisar(usuario, texto: str = "", registro_id: int | None = None, topico: str = "",
-                 quantos: int = RODADA) -> list[Cartao]:
-    """Uma rodada de revisão: primeiro os nunca revisados, depois os vistos há mais tempo."""
+                 quantos: int = RODADA, todos: bool = False) -> list[Cartao]:
+    """Uma rodada: primeiro os atrasados (o mais atrasado antes), depois os novos.
+    Com `todos`, ignora o calendário e pega os que vencem mais cedo."""
     from django.db.models import F
 
-    qs = listar(usuario, texto, registro_id, topico).order_by(
-        F("revisado_em").asc(nulls_first=True), "criado_em")
+    qs = (listar(usuario, texto, registro_id, topico) if todos
+          else para_hoje(usuario, texto, registro_id, topico))
+    qs = qs.order_by(F("proxima_revisao").asc(nulls_last=True), "criado_em")
     return list(qs[:quantos])
 
 
-def marcar_revisados(usuario, ids) -> int:
-    """Marca como revisados agora; ignora ids que não são da pessoa."""
+def responder(usuario, cartao_id: int, sabia: bool) -> Cartao:
+    """Registra a resposta e agenda a próxima revisão (Leitner)."""
+    from datetime import timedelta
+
     from django.utils import timezone
 
-    ids = [int(i) for i in ids if str(i).isdigit()][:500]
-    return Cartao.objects.filter(usuario=usuario, id__in=ids).update(revisado_em=timezone.now())
+    c = meu_cartao(usuario, cartao_id)
+    hoje = _hoje()
+    if sabia:
+        c.caixa = min(c.caixa + 1, len(INTERVALOS))
+        c.proxima_revisao = hoje + timedelta(days=INTERVALOS[c.caixa - 1])
+    else:
+        c.caixa, c.proxima_revisao = 0, hoje
+    c.revisado_em = timezone.now()
+    Cartao.objects.filter(pk=c.pk).update(caixa=c.caixa, proxima_revisao=c.proxima_revisao,
+                                          revisado_em=c.revisado_em)
+    return c
 
 
 def _campo_anki(texto: str) -> str:

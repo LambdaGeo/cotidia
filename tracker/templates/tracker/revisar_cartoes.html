@@ -3,8 +3,14 @@
 {% block conteudo %}
 <p class="meta"><a href="{% url 'cartoes' %}{% if filtro %}?{{ filtro }}{% endif %}">← Cartões</a></p>
 <h1>Revisar</h1>
-{% if total and no_filtro > total %}<p class="meta" style="margin-top:-.5rem">Rodada de {{ total }} de {{ no_filtro }}: primeiro os que você nunca revisou, depois os vistos há mais tempo.</p>{% endif %}
-{% if not total %}
+{% if total and not todos %}<p class="meta" style="margin-top:-.5rem">{% if para_hoje > total %}Rodada de {{ total }} dos {{ para_hoje }} para hoje.{% else %}{{ para_hoje }} para hoje.{% endif %} Quem você sabe volta daqui a alguns dias; quem errou volta hoje.</p>{% endif %}
+{% if not total and no_filtro %}
+<div class="cartao">
+  <h2 style="margin-top:0">Em dia ✓</h2>
+  <p>Nenhum cartão vence hoje.{% if proxima %} O próximo volta em {{ proxima|date:"d/m" }}.{% endif %}</p>
+  <a class="botao secundario" href="?{% if filtro %}{{ filtro }}&amp;{% endif %}todos=1">Revisar mesmo assim</a>
+</div>
+{% elif not total %}
 <p class="vazio">Nenhum cartão para revisar com esses filtros.</p>
 {% else %}
 <div id="revisao" class="revisao">
@@ -33,13 +39,13 @@
     <button type="button" id="sabia">Sabia</button>
   </div>
 
-  <form id="form-revisados" action="{% url 'cartoes_revisados' %}" hidden>{% csrf_token %}</form>
+  <form id="form-revisados" action="{% url 'responder_cartao' %}" hidden>{% csrf_token %}</form>
   <div class="cartao fim" id="fim" hidden>
     <h2 style="margin-top:0">Fim da rodada</h2>
     <p id="resultado"></p>
     <div class="linha-ferramentas">
       <button type="button" id="repetir-erros">Revisar os que errei</button>
-      {% if no_filtro > total %}<a class="botao" href="{% url 'revisar_cartoes' %}{% if filtro %}?{{ filtro }}{% endif %}">Mais {{ total }}</a>{% endif %}
+      {% if para_hoje > total and not todos %}<a class="botao" href="{% url 'revisar_cartoes' %}{% if filtro %}?{{ filtro }}{% endif %}">Próxima rodada</a>{% endif %}
       <button type="button" class="secundario" id="recomecar">Recomeçar esta rodada</button>
     </div>
   </div>
@@ -88,15 +94,16 @@
     $("lado-verso").hidden = !virado;
     if (virado) $("respostas").hidden = false;
   }
-  // Grava que o cartão foi revisado, para a próxima rodada começar pelos outros.
+  // Grava a primeira resposta de cada cartão: "sabia" adia, "não sabia" faz voltar hoje.
+  // Repetir os errados na mesma rodada é treino e não muda o agendamento.
   const formRev = $("form-revisados");
-  function marcar(c) {
-    const dados = new FormData(formRev); dados.append("id", c.id);
+  function marcar(c, sabia) {
+    const dados = new FormData(formRev); dados.append("id", c.id); dados.append("sabia", sabia ? "1" : "0");
     fetch(formRev.action, { method: "POST", body: dados, keepalive: true }).catch(() => {});
   }
   function responder(sabia) {
     if (!virado) return;
-    marcar(fila[pos]);
+    if (!fila[pos].respondido) { marcar(fila[pos], sabia); fila[pos].respondido = true; }
     if (sabia) acertos++; else errados.push(fila[pos]);
     pos++; mostrar();
   }

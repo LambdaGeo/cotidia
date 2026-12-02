@@ -132,6 +132,8 @@ def exportar(usuario, colecao_ids: list[int] | None = None) -> dict:
             "referencia": c.referencia,
             "item": ref.get(c.registro.item_id) if c.registro else None,
             "topicos": sorted(t.nome for t in c.topicos.all()),
+            **({"caixa": c.caixa, "proxima_revisao": c.proxima_revisao.isoformat()}
+               if completo and c.proxima_revisao else {}),
         } for c in Cartao.objects.filter(usuario=usuario).select_related("registro")
             .prefetch_related("topicos").order_by("criado_em", "id")
             if completo or (c.registro and c.registro.item_id in ref)],
@@ -436,6 +438,17 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
                              topicos=[t[:80] for t in _lista(d, "topicos", onde)[:50]
                                       if isinstance(t, str)])
         resumo.cartoes_novos += res.criado
+        if res.criado and isinstance(d.get("caixa"), int) and isinstance(
+                d.get("proxima_revisao"), str):
+            from datetime import date
+
+            try:
+                proxima = date.fromisoformat(d["proxima_revisao"][:10])
+            except ValueError:
+                proxima = None
+            if proxima:
+                Cartao.objects.filter(pk=res.cartao.pk).update(
+                    caixa=max(0, min(d["caixa"], 6)), proxima_revisao=proxima)
 
     perfil = perfil_de(usuario)
     p = dados.get("perfil")
