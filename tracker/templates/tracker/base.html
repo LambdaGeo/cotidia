@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="sem-js"><script>document.documentElement.className = "js";</script>
+<html lang="pt-BR" class="sem-js"><script>document.documentElement.className = "js";try{if(localStorage.getItem("at-respostas")!=="mostrar")document.documentElement.classList.add("so-frente")}catch(e){document.documentElement.classList.add("so-frente")}</script>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -266,9 +266,12 @@
     .cartao-aprendido .verso { margin-top: .25rem; }
     .cartao-aprendido .exemplo { margin-top: .35rem; color: var(--suave); font-style: italic; }
     .cartao-aprendido .linha { margin-top: .5rem; font-size: .85rem; }
+    /* Cartões nas listas: só a frente; toque revela (testar a memória antes de ler a resposta) */
     .so-frente .cartao-aprendido:not(.revelado) .verso, .so-frente .cartao-aprendido:not(.revelado) .exemplo { display: none; }
     .so-frente .cartao-aprendido .frente { cursor: pointer; }
     .so-frente .cartao-aprendido:not(.revelado) .frente::after { content: " · tocar para ver"; font-weight: 400; font-size: .8rem; color: var(--suave); }
+    html:not(.so-frente) .rotulo-esconder-mostrar::before { content: "esconder respostas"; }
+    html.so-frente .rotulo-esconder-mostrar::before { content: "mostrar respostas"; }
     .cartao .cartao-aprendido { border: 0; border-top: 1px solid var(--linha); border-radius: 0; padding: .7rem 0; margin: 0; background: none; }
     /* Revisão de cartões: frente e verso */
     .revisao { max-width: 34rem; margin: 0 auto; }
@@ -698,6 +701,25 @@ window.addEventListener("pageshow", () => {
     ta.focus(); ta.setSelectionRange(cursor, cursor);
     ta.dispatchEvent(new Event("input", { bubbles: true }));  // salva sozinho
   });
+  // Cartões nas listas: começam só com a frente (como no Anki); tocar na frente revela.
+  // "mostrar respostas" liga tudo e fica lembrado neste navegador.
+  (() => {
+    document.querySelectorAll(".cartao-aprendido .frente").forEach(f => {
+      if (f.parentElement.querySelector(".verso, .exemplo")) { f.setAttribute("role", "button"); f.tabIndex = 0; }
+    });
+    const revelar = f => f.closest(".cartao-aprendido").classList.toggle("revelado");
+    document.addEventListener("click", e => {
+      const f = e.target.closest(".so-frente .cartao-aprendido .frente"); if (f) revelar(f);
+      if (e.target.closest(".alternar-respostas")) {
+        const agora = !document.documentElement.classList.toggle("so-frente");
+        try { localStorage.setItem("at-respostas", agora ? "mostrar" : "esconder"); } catch (e2) {}
+      }
+    });
+    document.addEventListener("keydown", e => {
+      const f = e.target.closest?.(".so-frente .cartao-aprendido .frente");
+      if (f && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); revelar(f); }
+    });
+  })();
 </script>
 </body>
 </html>

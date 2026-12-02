@@ -26,7 +26,7 @@
 <div class="linha-ferramentas" style="margin:.25rem 0 .5rem">
   <a class="botao" href="{% url 'revisar_cartoes' %}?{{ request.GET.urlencode }}">Revisar ({{ cartoes|length }})</a>
   <span class="meta">{% if filtrado %}{{ cartoes|length }} de {{ total }} · <a href="{% url 'cartoes' %}">limpar filtros</a>{% else %}{{ total }} cartõ{{ total|pluralize:"ão,es" }}{% endif %}</span>
-  <a href="{% url 'cartoes_anki' %}?{{ request.GET.urlencode }}" style="margin-left:auto" class="meta">exportar para o Anki</a>
+  <span style="margin-left:auto"><button type="button" class="link alternar-respostas so-com-js meta"><span class="rotulo-esconder-mostrar"></span></button> · <a href="{% url 'cartoes_anki' %}?{{ request.GET.urlencode }}" class="meta">exportar para o Anki</a></span>
 </div>
 <div id="lista-cartoes">
 {% for c in cartoes %}{% include "tracker/_cartao.html" with mostrar_origem=True %}{% empty %}<p class="vazio">Nenhum cartão com esses filtros.</p>{% endfor %}

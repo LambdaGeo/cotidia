@@ -184,7 +184,7 @@
 <section data-secao="cartoes" aria-label="Cartões">
 <div class="cartao" id="cartoes">
   <div class="linha" style="margin-top:0"><strong>Cartões</strong>
-    {% if cartoes_do_item %}<span style="margin-left:auto"><a href="{% url 'revisar_cartoes' %}?item={{ registro.id }}">revisar</a> · <a href="{% url 'cartoes' %}?item={{ registro.id }}">ver todos ({{ cartoes_do_item|length }})</a></span>
+    {% if cartoes_do_item %}<span style="margin-left:auto"><button type="button" class="link alternar-respostas so-com-js meta"><span class="rotulo-esconder-mostrar"></span></button> · <a href="{% url 'revisar_cartoes' %}?item={{ registro.id }}">revisar</a> · <a href="{% url 'cartoes' %}?item={{ registro.id }}">ver todos ({{ cartoes_do_item|length }})</a></span>
     {% else %}<span class="meta">o que você aprendeu aqui</span>{% endif %}</div>
   {% for c in cartoes_do_item|slice:":3" %}{% include "tracker/_cartao.html" with mostrar_origem=False %}{% endfor %}
   <details class="recolhivel">

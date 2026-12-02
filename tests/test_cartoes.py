@@ -135,3 +135,12 @@ def test_revisao_escapa_html_dos_cartoes(client, logado):
     cartoes.guardar(u, "</script><script>alert(1)</script>", "x")
     html = client.get(reverse("revisar_cartoes")).content.decode()
     assert "<script>alert(1)" not in html  # json_script escapa < > &
+
+
+def test_lista_de_cartoes_tem_botao_de_esconder_respostas(client, logado):
+    # A resposta continua no HTML (sem JS aparece tudo); com JS a lista começa só com a frente.
+    u = logado("ana")
+    cartoes.guardar(u, "look forward to", "esperar ansiosamente")
+    html = client.get(reverse("cartoes")).content.decode()
+    assert "alternar-respostas" in html and "esperar ansiosamente" in html
+    assert 'localStorage.getItem("at-respostas")' in html
