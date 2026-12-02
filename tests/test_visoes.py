@@ -108,7 +108,7 @@ def test_nao_move_cartao_alheio(client, itens, criar_usuario):
     e = colecoes.adicionar_a_colecao(ana, col.id, a.id)
     client.force_login(criar_usuario("bia"))
     assert client.post(reverse("mudar_status", args=[b.id]),
-                       {"status": "abandonado"}).status_code == 404
+                       {"status": "pausado"}).status_code == 404
     assert client.post(reverse("mudar_situacao", args=[e.id]),
                        {"situacao": "descartada"}).status_code == 404
     b.refresh_from_db()

@@ -71,21 +71,22 @@ def test_token_aparece_uma_vez(client, logado):
     assert "at_" not in client.get(reverse("tokens")).content.decode()
 
 
-def test_estados_pausado_e_abandonado(client, logado):
+def test_estado_pausado_e_abandonado_vira_arquivado(client, logado):
     ana = logado("ana")
     client.post(reverse("adicionar"), {"doi_ou_url": DOI_TOMLIN, "status": "estudando",
                                        "visibilidade": "privado"})
     reg = Registro.objects.get(usuario=ana)
-    for estado in ["pausado", "abandonado"]:
-        client.post(reverse("editar_registro", args=[reg.id]),
-                    {"status": estado, "avaliacao": "", "visibilidade": "privado",
-                     "notas": "", "topicos_texto": ""})
-        reg.refresh_from_db()
-        assert reg.status == estado
-        html = client.get(reverse("meus_itens") + f"?status={estado}").content.decode()
-        assert "Geographic Information Systems" in html
-    html = client.get(reverse("meus_itens") + "?f=1").content.decode()
-    assert "Abandonado <span>1</span>" in html
+    client.post(reverse("editar_registro", args=[reg.id]),
+                {"status": "pausado", "avaliacao": "", "visibilidade": "privado",
+                 "notas": "", "topicos_texto": ""})
+    reg.refresh_from_db()
+    assert reg.status == "pausado"
+    html = client.get(reverse("meus_itens") + "?status=pausado").content.decode()
+    assert "Geographic Information Systems" in html and "Abandonado" not in html
+    # "abandonado" (MCP antigo, backups) vira pausado + arquivado
+    servicos.atualizar_registro(ana, reg.id, status="abandonado")
+    reg.refresh_from_db()
+    assert (reg.status, reg.arquivado) == ("pausado", True)
 
 
 def test_titulos_das_paginas_sao_curtos(client, logado):

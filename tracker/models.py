@@ -34,7 +34,6 @@ class Status(models.TextChoices):
     ESTUDANDO = "estudando", "Estudando"
     PAUSADO = "pausado", "Pausado"
     CONCLUIDO = "concluido", "Concluído"
-    ABANDONADO = "abandonado", "Abandonado"
 
 
 class Visibilidade(models.TextChoices):

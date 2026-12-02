@@ -327,6 +327,8 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
         if r:
             resumo.registros_existentes += 1
         else:
+            if d.get("status") == "abandonado":  # arquivos de antes do ADR 0040
+                d = {**d, "status": Status.PAUSADO, "arquivado": True}
             r = Registro.objects.create(
                 usuario=usuario, item=item,
                 status=_escolha(d, "status", Status, Status.QUERO_ESTUDAR, onde),

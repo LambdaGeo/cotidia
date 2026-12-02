@@ -29,7 +29,8 @@ from .models import (
 
 INSTRUCOES = (
     "Academic Tracker guarda o que o usuário estuda (artigos, livros, cursos, vídeos) "
-    "com status (quero_estudar, estudando, pausado, concluido, abandonado), notas, "
+    "com status (quero_estudar, estudando, pausado, concluido; \"abandonei\" = pausado e "
+    "arquivado), notas, "
     "avaliação de 0 a 5 e tópicos. Registros são privados por padrão. "
     "Ao atualizar um item, se houver mais de uma opção, pergunte ao usuário qual é."
 )

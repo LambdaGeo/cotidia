@@ -186,11 +186,11 @@ class ParaContinuar:
 
 def para_continuar(usuario, n: int = 3, hoje: date | None = None) -> list[ParaContinuar]:
     """Os itens em andamento estudados por último (um toque para retomar). Completa com
-    itens "Estudando" ainda sem sessão. Fora: arquivados, concluídos e abandonados."""
+    itens "Estudando" ainda sem sessão. Fora: arquivados e concluídos."""
     hoje = hoje or timezone.localdate()
     segunda = hoje - timedelta(days=hoje.weekday())
     vivos = (Registro.objects.filter(usuario=usuario, arquivado=False)
-             .exclude(status__in=[Status.CONCLUIDO, Status.ABANDONADO]))
+             .exclude(status=Status.CONCLUIDO))
     recentes = list(
         vivos.annotate(
             ultima=Max("sessoes__data"),
@@ -447,7 +447,7 @@ class Previsao:
 def previsao(r: Registro, minutos_estudados: int, hoje: date | None = None) -> Previsao | None:
     """Estimativa ingênua: o ritmo médio desde o início vale para o que falta."""
     if not r.total or r.posicao is None or r.posicao >= r.total or \
-            r.status in (Status.CONCLUIDO, Status.ABANDONADO):
+            r.status == Status.CONCLUIDO:
         return None
     hoje = hoje or timezone.localdate()
     restante = r.total - r.posicao

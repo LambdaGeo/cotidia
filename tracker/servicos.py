@@ -320,8 +320,7 @@ def meu_registro(usuario, registro_id: int) -> Registro:
 # estudo, não a ordem alfabética.
 _ORDEM_STATUS = Case(
     *[When(status=v, then=Value(i)) for i, v in enumerate(
-        [Status.ESTUDANDO, Status.PAUSADO, Status.QUERO_ESTUDAR, Status.CONCLUIDO,
-         Status.ABANDONADO])],
+        [Status.ESTUDANDO, Status.PAUSADO, Status.QUERO_ESTUDAR, Status.CONCLUIDO])],
     output_field=IntegerField(),
 )
 ORDENACOES = {
@@ -483,6 +482,8 @@ def atualizar_registro(
     r = meu_registro(usuario, registro_id)
     _validar_avaliacao(avaliacao)
     anterior = r.status
+    if status == "abandonado":  # estado antigo (ADR 0040): larguei = pausado + arquivado
+        status, r.arquivado = Status.PAUSADO, True
     if status is not None:
         r.status = status
     if avaliacao is not None or limpar_avaliacao:

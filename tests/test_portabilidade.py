@@ -184,3 +184,16 @@ def test_nao_exporta_colecao_de_outra_pessoa(client, dados_da_ana, criar_usuario
     client.force_login(ana)
     r = client.get(reverse("exportar") + f"?escopo=colecoes&formato=json&colecao={alheia.id}")
     assert r.status_code == 302
+
+
+def test_importar_abandonado_vira_pausado_e_arquivado(logado):
+    from tracker import portabilidade
+    from tracker.models import Registro
+
+    ana = logado("ana")
+    dados = {"formato": "academic-tracker", "versao": 1,
+             "itens": [{"ref": "i1", "titulo": "Livro largado", "tipo": "livro"}],
+             "registros": [{"item": "i1", "status": "abandonado"}]}
+    portabilidade.importar(ana, dados)
+    r = Registro.objects.get(usuario=ana)
+    assert (r.status, r.arquivado) == ("pausado", True)

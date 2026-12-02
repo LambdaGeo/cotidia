@@ -2,7 +2,7 @@
 {# Quadro kanban. Variáveis: colunas [(valor, rótulo, cartões)], modo "registro" ou "entrada", editavel #}
 <div class="kanban" data-kanban>
 {% for valor, rotulo, cartoes in colunas %}
-  <section class="coluna{% if valor == 'abandonado' or valor == 'descartada' %} recolhida{% endif %}" data-valor="{{ valor }}" aria-label="{{ rotulo }}">
+  <section class="coluna{% if valor == 'descartada' %} recolhida{% endif %}" data-valor="{{ valor }}" aria-label="{{ rotulo }}">
     <header><span class="pilula {% if modo == 'registro' or not colecao.eh_projeto %}status-{{ valor }}{% else %}sit-{{ valor }}{% endif %}">{{ rotulo }}</span> <span class="meta" data-contagem>{{ cartoes|length }}</span></header>
     <div class="cartoes" data-cartoes>
     {% for c in cartoes %}
