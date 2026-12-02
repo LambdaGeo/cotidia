@@ -80,10 +80,10 @@
 </section>
 
 <section data-secao="notas" aria-label="Notas">
+<a class="botao secundario abrir-link" href="{% url 'diario' registro.id %}" style="margin:0 0 .75rem">📖 Diário de leitura{% if diario %} ({{ diario|length }} anotaç{{ diario|length|pluralize:"ão,ões" }}){% endif %}</a>
 {% if diario %}
 <details class="cartao diario"{% if diario|length <= 5 %} open{% endif %}>
-  <summary><strong>Anotações das sessões</strong> <span class="meta">{{ diario|length }}</span>
-    <a href="{% url 'diario' registro.id %}" style="margin-left:auto">ver diário completo →</a></summary>
+  <summary><strong>Anotações das sessões</strong> <span class="meta">{{ diario|length }}</span></summary>
   {% for s in diario %}
   <article class="entrada-diario">
     <div class="meta"><a href="{% url 'editar_sessao' s.id %}" title="Editar">{{ s.data|date:"d/m/Y" }}</a> · {{ s.minutos|horas }}{% if s.posicao is not None %} · até {{ s.posicao }} {{ registro.unidade }}{% endif %}</div>
