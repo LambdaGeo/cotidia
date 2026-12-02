@@ -484,6 +484,8 @@ class Cronometro(models.Model):
     registro = models.ForeignKey(Registro, on_delete=models.CASCADE)
     # Anotações feitas durante a sessão; viram a nota da sessão ao parar.
     nota = models.CharField(max_length=2000, blank=True)
+    # Modo foco (Pomodoro): meta de minutos contados; cada "mais um bloco" soma 25.
+    foco_minutos = models.PositiveSmallIntegerField(null=True, blank=True)
     # Ao retomar depois de uma pausa, `inicio` avança o tempo que ficou pausado; assim o
     # tempo estudado é sempre (agora ou pausado_em) - inicio.
     inicio = models.DateTimeField()
@@ -496,6 +498,26 @@ class Cronometro(models.Model):
     @property
     def minutos(self) -> int:
         return self.segundos() // 60
+
+    @property
+    def foco_restante(self) -> int | None:
+        """Segundos que faltam no bloco de foco (0 = bloco concluído); None fora do foco."""
+        if not self.foco_minutos:
+            return None
+        return max(self.foco_minutos * 60 - self.segundos(), 0)
+
+    @property
+    def foco_bloco(self) -> int:
+        return max(1, round((self.foco_minutos or 0) / 25))
+
+    @property
+    def esquecido_ao_parar(self) -> bool:
+        return not self.foco_minutos and self.segundos() >= 2 * 3600
+
+    @property
+    def esquecido(self) -> bool:
+        """Rodando (sem pausa) há mais de 2 h fora do modo foco: talvez tenha esquecido."""
+        return not self.pausado and not self.foco_minutos and self.segundos() >= 2 * 3600
 
     def segundos(self, agora=None) -> int:
         from django.utils import timezone

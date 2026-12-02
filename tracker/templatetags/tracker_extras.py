@@ -106,3 +106,22 @@ def icone_tipo(tipo) -> str:
 def linhas(texto) -> int:
     """Quantas linhas não vazias tem um texto (resumo das anotações da sessão)."""
     return sum(1 for linha in str(texto or "").splitlines() if linha.strip())
+
+
+@register.filter
+def mmss(segundos) -> str:
+    s = int(segundos or 0)
+    return f"{s // 60}:{s % 60:02d}"
+
+
+@register.filter
+def pausa_restante(cronometro) -> int:
+    """Segundos que faltam na pausa do modo foco (5 min a partir de quando pausou)."""
+    from django.utils import timezone
+
+    from ..estudo import FOCO_PAUSA
+
+    if not cronometro.pausado_em:
+        return 0
+    passou = (timezone.now() - cronometro.pausado_em).total_seconds()
+    return max(int(FOCO_PAUSA * 60 - passou), 0)

@@ -1,0 +1,130 @@
+{% load tracker_extras %}{% comment %}
+Barra do cronômetro (aparece em todas as páginas enquanto há sessão).
+Estados: rodando · pausado · encerrando (depois de "Parar") · foco rodando · bloco de foco
+concluído · pausa do foco. Tudo funciona sem JavaScript; o JS só conta o tempo e dá o sinal.
+{% endcomment %}
+{% with c=cronometro encerrando=request.session.encerrando %}
+{% with foco=c.foco_minutos restante=c.foco_restante %}
+<div class="cronometro{% if foco %} em-foco{% endif %}"><div class="dentro">
+  {% if foco and not c.pausado and restante %}
+    <span>🍅 <strong>Bloco {{ c.foco_bloco }}</strong> · faltam <strong data-regressivo="{{ restante }}" data-fim="bloco" id="decorrido">{{ restante|mmss }}</strong> em
+      <a href="{% url 'editar_registro' c.registro.id %}">{{ c.registro.item.titulo|truncatechars:50 }}</a></span>
+  {% elif foco and not c.pausado %}
+    <span>🍅 <strong>Bloco {{ c.foco_bloco }} concluído!</strong> {{ c.minutos|horas }} de foco em
+      <a href="{% url 'editar_registro' c.registro.id %}">{{ c.registro.item.titulo|truncatechars:50 }}</a></span>
+  {% elif foco and c.pausado and not encerrando %}
+    {% with pausa=c|pausa_restante %}
+    <span>☕ <strong>Pausa</strong>{% if pausa %} · volta em <strong data-regressivo="{{ pausa }}" data-fim="pausa" id="decorrido">{{ pausa|mmss }}</strong>{% else %} · <strong>acabou: hora do próximo bloco</strong>{% endif %}
+      <span class="meta">({{ c.minutos|horas }} de foco em <a href="{% url 'editar_registro' c.registro.id %}">{{ c.registro.item.titulo|truncatechars:40 }}</a>)</span></span>
+    {% endwith %}
+  {% else %}
+    <span>{% if c.pausado %}⏸{% else %}⏱{% endif %} <strong data-segundos="{{ c.segundos }}"{% if c.pausado %} data-pausado{% endif %} id="decorrido">…</strong>{% if c.pausado %} <span class="meta">(pausado)</span>{% endif %} em
+      <a href="{% url 'editar_registro' c.registro.id %}">{{ c.registro.item.titulo|truncatechars:50 }}</a></span>
+  {% endif %}
+
+  {% if not encerrando or not c.pausado %}
+  <form method="post" action="{% url 'pausar_cronometro' %}" class="form-pausa">
+    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+    {% if foco and not c.pausado and not restante %}
+      <button class="secundario" name="acao" value="pausar" type="submit">☕ Pausa de 5 min</button>
+      <button class="secundario" name="acao" value="mais_foco" type="submit" title="Mais 25 minutos sem pausa">+25 min</button>
+    {% elif foco and c.pausado %}
+      <button name="acao" value="mais_foco" type="submit">🍅 Próximo bloco</button>
+    {% elif c.pausado %}
+      <button class="secundario" name="acao" value="retomar" type="submit">▶ Continuar</button>
+    {% else %}
+      <button class="secundario" name="acao" value="pausar" type="submit">⏸ Pausar</button>
+    {% endif %}
+  </form>
+  {% endif %}
+
+  <details class="anotar"{% if c.nota %} data-tem-nota{% endif %}>
+    <summary class="botao secundario" title="Anotações da sessão" aria-label="Anotações da sessão">📝{% if c.nota %}<span class="ponto" aria-hidden="true"></span>{% endif %}</summary>
+    <form method="post" action="{% url 'anotar_cronometro' %}" data-anotar>
+      {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <textarea name="nota" rows="3" maxlength="2000" placeholder="Anotações da sessão: ficam guardadas na sessão ao salvar." aria-label="Anotações da sessão">{{ c.nota }}</textarea>
+      <div class="linha" style="margin-top:.35rem"><span class="meta" data-estado></span><noscript><button class="secundario" type="submit">Guardar</button></noscript><button class="link" type="button" style="margin-left:auto" onclick="this.closest('details').open=false">fechar</button></div>
+    </form>
+  </details>
+
+  {% if encerrando and c.pausado %}
+  <div class="encerrar" role="group" aria-label="Encerrar a sessão">
+    <form method="post" action="{% url 'parar_cronometro' %}" id="form-encerrar">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+      <p><label class="tempo-sessao"><strong>Sessão de</strong> <input type="number" name="minutos" min="0" max="720" value="{{ c.minutos }}" aria-label="Minutos da sessão (corrija se esqueceu o cronômetro ligado)"> <strong>min</strong></label>
+        · <span class="meta" data-resumo-nota>{% if c.nota %}📝 {{ c.nota|linhas }} linha{{ c.nota|linhas|pluralize }} anotada{{ c.nota|linhas|pluralize }}{% else %}sem anotações{% endif %}</span></p>
+      {% if c.esquecido_ao_parar %}<p class="meta" style="margin-top:-.3rem">Ficou ligado bastante tempo: confira os minutos.</p>{% endif %}
+      {% if c.registro.total %}<label class="parei">Parei em <input type="number" name="posicao" min="0" max="{{ c.registro.total }}" value="{{ c.registro.posicao|default_if_none:'' }}" aria-label="Onde parei ({{ c.registro.unidade }})"> {{ c.registro.unidade }}</label>{% endif %}
+    </form>
+    <div class="botoes">
+      <button type="submit" form="form-encerrar">Salvar sessão</button>
+      <button class="perigo" type="submit" form="form-encerrar" name="acao" value="descartar" formnovalidate>Descartar</button>
+      <form method="post" action="{% url 'pausar_cronometro' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="secundario" name="acao" value="retomar" type="submit">▶ Continuar</button></form>
+    </div>
+  </div>
+  {% else %}
+  <form method="post" action="{% url 'pausar_cronometro' %}" class="form-parar">
+    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" name="acao" value="encerrar" title="Para o tempo e pergunta se salva">■ Parar</button>
+  </form>
+  {% endif %}
+
+  {% if c.esquecido and not encerrando %}
+  <p class="aviso-esquecido">⏰ Ligado há {{ c.minutos|horas }}. Ainda estudando? Se não, toque em <strong>Parar</strong> e ajuste os minutos.</p>
+  {% endif %}
+</div></div>
+<script>
+  (function () {
+    var el = document.getElementById("decorrido");
+    var fmt = function (m) { return m < 1 ? "agora há pouco" : m < 60 ? m + " min" : Math.floor(m / 60) + "h" + String(m % 60).padStart(2, "0"); };
+    var mmss = function (s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+    // Sinal no fim do bloco ou da pausa: vibração e três bipes (o navegador só toca som
+    // depois de um toque na página; com a tela apagada, o aviso chega ao voltar).
+    var sinal = function () {
+      try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {}
+      try {
+        var a = new (window.AudioContext || window.webkitAudioContext)();
+        [0, 0.35, 0.7].forEach(function (t) {
+          var o = a.createOscillator(), g = a.createGain();
+          o.frequency.value = 880; o.connect(g); g.connect(a.destination);
+          g.gain.setValueAtTime(0.2, a.currentTime + t); g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + t + 0.3);
+          o.start(a.currentTime + t); o.stop(a.currentTime + t + 0.3);
+        });
+      } catch (e) {}
+    };
+    if (el && el.dataset.regressivo !== undefined) {
+      var fim = Date.now() + Number(el.dataset.regressivo) * 1000;
+      var tickR = function () {
+        var s = Math.max(0, Math.round((fim - Date.now()) / 1000));
+        el.textContent = mmss(s);
+        document.title = "⏱ " + mmss(s) + " · Academic Tracker";
+        if (s === 0) { clearInterval(iv); sinal(); setTimeout(function () { location.reload(); }, 1500); }
+      };
+      var iv = setInterval(tickR, 1000); tickR();
+    } else if (el) {
+      var base = Number(el.dataset.segundos) * 1000, t0 = Date.now() - base, parado = el.hasAttribute("data-pausado");
+      var tick = function () { el.textContent = fmt(Math.floor((parado ? base : Date.now() - t0) / 60000)); };
+      tick(); if (!parado) setInterval(tick, 30000);
+    }
+    // Anotações da sessão: salvam sozinhas; viram a nota da sessão ao salvar.
+    var f = document.querySelector("[data-anotar]");
+    if (f) {
+      var ta = f.querySelector("textarea"), estado = f.querySelector("[data-estado]"),
+          resumo = document.querySelector("[data-resumo-nota]"), espera;
+      var salvar = function () {
+        estado.textContent = "Salvando…";
+        fetch(f.action, { method: "POST", body: new FormData(f), credentials: "same-origin",
+                          headers: { "X-Salvamento": "automatico" }, keepalive: true })
+          .then(function (r) { estado.textContent = r.ok ? "Guardado ✓" : "Não guardado"; })
+          .catch(function () { estado.textContent = "Sem conexão: não guardado"; });
+      };
+      ta.addEventListener("input", function () {
+        if (resumo) { var n = ta.value.split(/\r?\n/).filter(function (l) { return l.trim(); }).length;
+          resumo.textContent = n ? "📝 " + n + (n > 1 ? " linhas anotadas" : " linha anotada") : "sem anotações"; }
+        estado.textContent = "…"; clearTimeout(espera); espera = setTimeout(salvar, 800);
+      });
+      f.closest("details").addEventListener("toggle", function (e) { if (e.target.open) ta.focus(); });
+    }
+  })();
+</script>
+{% endwith %}{% endwith %}

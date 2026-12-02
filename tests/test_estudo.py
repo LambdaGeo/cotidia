@@ -270,14 +270,64 @@ def test_parar_congela_e_pergunta(client, logado):
     c = estudo.cronometro_ativo(ana)
     assert c.pausado  # o tempo congelou
     html = client.get(reverse("meus_itens") + "?f=1").content.decode()
-    assert "Sessão de 25 min" in html and "📝 2 linhas anotadas" in html
+    assert 'name="minutos" min="0" max="720" value="25"' in html and "📝 2 linhas anotadas" in html
     assert 'name="posicao"' in html and "▶ Continuar" in html and "⏸ Pausar" not in html
     # desistir: volta a contar, sem painel
     client.post(reverse("pausar_cronometro"), {"acao": "retomar"})
     assert not estudo.cronometro_ativo(ana).pausado
-    assert "Sessão de" not in client.get(reverse("meus_itens") + "?f=1").content.decode()
+    assert 'name="minutos"' not in client.get(reverse("meus_itens") + "?f=1").content.decode()
     # parar e salvar: nota vem das anotações, parei em entra no progresso
     client.post(reverse("pausar_cronometro"), {"acao": "encerrar"})
     client.post(reverse("parar_cronometro"), {"posicao": "40"})
     s = Sessao.objects.get()
     assert s.nota == "cap. 3\ncap. 4" and s.posicao == 40 and s.minutos == 25
+
+
+def test_corrigir_minutos_ao_parar_e_editar_sessao(client, logado, criar_usuario):
+    ana = logado("ana")
+    r, _ = servicos.adicionar(ana, "https://g.org", titulo="Livro", tipo="livro")
+    estudo.iniciar_cronometro(ana, r.id, agora=timezone.now() - timedelta(hours=3))
+    c = estudo.cronometro_ativo(ana)
+    assert c.esquecido
+    assert "Ligado há 3h00" in client.get(reverse("meus_itens") + "?f=1").content.decode()
+    client.post(reverse("pausar_cronometro"), {"acao": "encerrar"})
+    client.post(reverse("parar_cronometro"), {"minutos": "40"})  # esqueceu ligado
+    s = Sessao.objects.get()
+    assert s.minutos == 40
+    # editar depois: minutos, dia e anotações
+    url = reverse("editar_sessao", args=[s.id])
+    assert client.get(url).status_code == 200
+    ontem = timezone.localdate() - timedelta(days=1)
+    r2 = client.post(url, {"minutos": "35", "data": ontem.isoformat(), "nota": "cap. 2"})
+    assert r2.status_code == 302
+    s.refresh_from_db()
+    assert (s.minutos, s.data, s.nota, s.inicio) == (35, ontem, "cap. 2", None)
+    # validação e privacidade
+    futuro = (timezone.localdate() + timedelta(days=2)).isoformat()
+    assert "não pode ser no futuro" in client.post(
+        url, {"minutos": "35", "data": futuro}).content.decode()
+    client.force_login(criar_usuario("bia"))
+    assert client.get(url).status_code == 404
+
+
+def test_modo_foco(client, logado):
+    ana = logado("ana")
+    r, _ = servicos.adicionar(ana, "https://g.org", titulo="Livro", tipo="livro")
+    client.post(reverse("iniciar_cronometro", args=[r.id]), {"foco": "1"})
+    c = estudo.cronometro_ativo(ana)
+    assert c.foco_minutos == 25 and c.foco_restante > 24 * 60
+    html = client.get(reverse("meus_itens") + "?f=1").content.decode()
+    assert "🍅" in html and "Bloco 1" in html and "data-regressivo" in html
+    # o bloco acaba: pausa de 5 ou mais 25
+    c.inicio -= timedelta(minutes=26)
+    c.save()
+    html = client.get(reverse("meus_itens") + "?f=1").content.decode()
+    assert "Bloco 1 concluído" in html and "Pausa de 5 min" in html
+    client.post(reverse("pausar_cronometro"), {"acao": "pausar"})
+    assert "volta em" in client.get(reverse("meus_itens") + "?f=1").content.decode()
+    client.post(reverse("pausar_cronometro"), {"acao": "mais_foco"})
+    c = estudo.cronometro_ativo(ana)
+    assert not c.pausado and c.foco_minutos == 26 + 25 and c.foco_bloco == 2
+    # a sessão grava só o tempo de foco
+    s = estudo.parar_cronometro(ana)
+    assert s.minutos == 26

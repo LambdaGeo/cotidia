@@ -63,6 +63,7 @@ urlpatterns = [
     path("progresso/sessoes.csv", views.exportar_sessoes_csv, name="exportar_sessoes_csv"),
     path("progresso/sessoes.ics", views.exportar_sessoes_ics, name="exportar_sessoes_ics"),
     path("sessoes/<int:sessao_id>/remover/", views.remover_sessao, name="remover_sessao"),
+    path("sessoes/<int:sessao_id>/", views.editar_sessao, name="editar_sessao"),
     path("cartoes/", views_cartoes.lista, name="cartoes"),
     path("cartoes/anki.txt", views_cartoes.anki, name="cartoes_anki"),
     path("cartoes/revisar/", views_cartoes.revisar, name="revisar_cartoes"),

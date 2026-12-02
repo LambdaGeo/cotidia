@@ -68,6 +68,25 @@ def registrar_sessao(usuario, registro_id: int, minutos: int, data: date | None 
                                  nota=nota[:NOTA_MAX], posicao=posicao)
 
 
+def editar_sessao(usuario, sessao_id: int, minutos: int, data: date, nota: str = "",
+                  posicao: int | None = None) -> Sessao:
+    """Corrige uma sessão já gravada (tempo, dia, anotações, onde parei)."""
+    s = Sessao.objects.select_related("registro").filter(id=sessao_id, usuario=usuario).first()
+    if not s:
+        raise NaoEncontrado("sessão não encontrada")
+    if not 1 <= minutos <= MAX_MINUTOS:
+        raise Invalido(f"a sessão deve ter entre 1 e {MAX_MINUTOS} minutos")
+    if data > timezone.localdate():
+        raise Invalido("a sessão não pode ser no futuro")
+    if posicao is not None and posicao != s.posicao:
+        _avancar(s.registro, data, posicao)
+    if s.inicio and data != s.data:  # mudou o dia: a hora guardada já não vale
+        s.inicio = None
+    s.minutos, s.data, s.nota, s.posicao = minutos, data, nota[:NOTA_MAX], posicao
+    s.save()
+    return s
+
+
 def remover_sessao(usuario, sessao_id: int) -> None:
     if not Sessao.objects.filter(id=sessao_id, usuario=usuario).delete()[0]:
         raise NaoEncontrado("sessão não encontrada")
@@ -202,23 +221,44 @@ def cronometro_ativo(usuario) -> Cronometro | None:
 
 
 @transaction.atomic
-def iniciar_cronometro(usuario, registro_id: int, agora: datetime | None = None) -> Cronometro:
-    """Começa a contar. Se já havia outro rodando, ele é encerrado e salvo antes."""
+def iniciar_cronometro(usuario, registro_id: int, agora: datetime | None = None,
+                       foco: bool = False) -> Cronometro:
+    """Começa a contar. Se já havia outro rodando, ele é encerrado e salvo antes.
+    Com foco=True, é um bloco de FOCO_MINUTOS (Pomodoro)."""
     r = meu_registro(usuario, registro_id)
     agora = agora or timezone.now()
     parar_cronometro(usuario, agora=agora)
-    return Cronometro.objects.create(usuario=usuario, registro=r, inicio=agora)
+    return Cronometro.objects.create(usuario=usuario, registro=r, inicio=agora,
+                                     foco_minutos=FOCO_MINUTOS if foco else None)
+
+
+FOCO_MINUTOS = 25
+FOCO_PAUSA = 5
+
+
+def mais_um_bloco(usuario, agora: datetime | None = None) -> Cronometro | None:
+    """Depois de um bloco (e da pausa), mais FOCO_MINUTOS de foco a partir de agora."""
+    c = Cronometro.objects.filter(usuario=usuario).first()
+    if c and c.foco_minutos:
+        if c.pausado:
+            c = retomar_cronometro(usuario, agora)
+        c.foco_minutos = c.segundos(agora) // 60 + FOCO_MINUTOS
+        c.save(update_fields=["foco_minutos"])
+    return c
 
 
 @transaction.atomic
 def parar_cronometro(usuario, nota: str = "", agora: datetime | None = None,
-                     posicao: int | None = None) -> Sessao | None:
-    """Encerra o cronômetro e grava a sessão. Menos de 1 minuto é descartado."""
+                     posicao: int | None = None, minutos: int | None = None) -> Sessao | None:
+    """Encerra o cronômetro e grava a sessão. Menos de 1 minuto é descartado.
+    `minutos` corrige o tempo medido (ex.: esqueceu o cronômetro ligado)."""
     c = Cronometro.objects.filter(usuario=usuario).first()
     if not c:
         return None
     agora = agora or timezone.now()
-    minutos = min(c.segundos(agora) // 60, MAX_MINUTOS)
+    if minutos is not None and not 0 <= minutos <= MAX_MINUTOS:
+        raise Invalido(f"a sessão deve ter entre 1 e {MAX_MINUTOS} minutos")
+    minutos = min(c.segundos(agora) // 60, MAX_MINUTOS) if minutos is None else minutos
     c.delete()
     if minutos < 1:
         return None

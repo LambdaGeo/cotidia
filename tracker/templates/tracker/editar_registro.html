@@ -19,8 +19,10 @@
     {% if semana %}<span style="margin-left:auto">{% include "tracker/_semana.html" %}</span>{% endif %}
   </div>
   {% if cronometro.registro_id != registro.id %}
-  <form method="post" action="{% url 'iniciar_cronometro' registro.id %}" style="margin-top:.75rem">
-    {% csrf_token %}<button type="submit" class="largo">⏱ Começar agora</button>
+  <form method="post" action="{% url 'iniciar_cronometro' registro.id %}" class="comecar" style="margin-top:.75rem">
+    {% csrf_token %}
+    <button type="submit" class="largo">⏱ Começar agora</button>
+    <button type="submit" class="secundario foco" name="foco" value="1" title="Bloco de 25 minutos de foco, com pausa de 5 (Pomodoro)">🍅 Foco 25′</button>
   </form>
   {% else %}<p class="meta" style="margin:.75rem 0 0">⏱ Sessão em andamento: pause ou pare na barra amarela, no topo.</p>{% endif %}
   {% if forca %}
@@ -59,8 +61,8 @@
     <summary>Histórico ({{ sessoes|length }} sess{{ sessoes|length|pluralize:"ão,ões" }})</summary>
     <table style="margin-top:.5rem">
       {% for s in sessoes %}
-      <tr><td>{{ s.data|date:"d/m" }}</td><td class="tempo">{{ s.minutos|horas }}</td><td class="meta">{% if s.posicao is not None %}até {{ s.posicao }}{% if s.nota %} · {% endif %}{% endif %}{{ s.nota }}</td>
-        <td><form method="post" action="{% url 'remover_sessao' s.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="link" title="Apagar sessão" style="color:var(--erro)">×</button></form></td></tr>
+      <tr><td><a href="{% url 'editar_sessao' s.id %}" title="Editar sessão">{{ s.data|date:"d/m" }}</a></td><td class="tempo"><a href="{% url 'editar_sessao' s.id %}">{{ s.minutos|horas }}</a></td><td class="meta">{% if s.posicao is not None %}até {{ s.posicao }}{% if s.nota %} · {% endif %}{% endif %}{{ s.nota|linebreaksbr }}</td>
+        <td><a class="toque" href="{% url 'editar_sessao' s.id %}" aria-label="Editar sessão de {{ s.data|date:'d/m' }}">✎</a></td></tr>
       {% endfor %}
     </table>
   </details>

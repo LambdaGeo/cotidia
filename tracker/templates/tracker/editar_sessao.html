@@ -1,0 +1,22 @@
+{% extends "tracker/base.html" %}{% load tracker_extras %}
+{% block titulo %}Editar sessão{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'editar_registro' s.registro_id %}">← {{ s.registro.item.titulo|truncatechars:60 }}</a></p>
+<h1>Editar sessão</h1>
+{% if s.inicio %}<p class="meta">Começou às {{ s.inicio|time:"H:i" }}. Mudar o dia apaga essa hora.</p>{% endif %}
+{% if erro %}<ul class="errorlist"><li>{{ erro }}</li></ul>{% endif %}
+<form class="cartao campos" method="post">
+  {% csrf_token %}
+  <div class="dupla">
+    <p><label for="minutos">Minutos:</label><input type="number" name="minutos" id="minutos" min="1" max="720" value="{{ request.POST.minutos|default:s.minutos }}" required></p>
+    <p><label for="data">Dia:</label><input type="date" name="data" id="data" value="{{ request.POST.data|default:s.data|date:'Y-m-d' }}" max="{% now 'Y-m-d' %}" required></p>
+  </div>
+  {% if s.registro.total %}<p><label for="posicao">Parei em ({{ s.registro.unidade }}):</label><input type="number" name="posicao" id="posicao" min="0" max="{{ s.registro.total }}" value="{{ s.posicao|default_if_none:'' }}"></p>{% endif %}
+  <p><label for="nota">Anotações da sessão:</label><textarea name="nota" id="nota" rows="5" maxlength="2000">{{ s.nota }}</textarea></p>
+  <button type="submit" style="margin-top:.75rem">Salvar</button>
+</form>
+<form method="post" action="{% url 'remover_sessao' s.id %}" style="margin-top:1.5rem">
+  {% csrf_token %}<input type="hidden" name="next" value="{% url 'editar_registro' s.registro_id %}">
+  <button class="link" type="submit" style="color:var(--erro)">Apagar esta sessão</button>
+</form>
+{% endblock %}

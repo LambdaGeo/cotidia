@@ -455,15 +455,17 @@ def criar_servidor_mcp() -> MCPServer:
         return _com_usuario(ctx, op)
 
     @mcp.tool()
-    def iniciar_estudo(item: str, ctx: Context) -> dict[str, Any]:
-        """Liga o cronômetro num item ("vou começar a ler X agora")."""
+    def iniciar_estudo(item: str, ctx: Context, foco: bool = False) -> dict[str, Any]:
+        """Liga o cronômetro num item ("vou começar a ler X agora"). foco=True começa um
+        bloco de 25 min (Pomodoro), com pausa de 5 sugerida no fim."""
 
         def op(u):
             r = _um_registro(u, item)
             if isinstance(r, dict):
                 return r
-            c = estudo.iniciar_cronometro(u, r.id)
-            return {"cronometro": {"item": r.item.titulo, "inicio": c.inicio.isoformat()}}
+            c = estudo.iniciar_cronometro(u, r.id, foco=foco)
+            return {"cronometro": {"item": r.item.titulo, "inicio": c.inicio.isoformat(),
+                                   "foco_minutos": c.foco_minutos}}
 
         return _com_usuario(ctx, op)
 

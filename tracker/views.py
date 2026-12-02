@@ -1,5 +1,6 @@
 """Páginas web. As views só traduzem HTTP <-> serviços; as regras ficam em servicos.py."""
 
+from datetime import date
 from urllib.parse import urlencode
 
 from django.contrib import messages
@@ -47,6 +48,7 @@ from .models import (
     Autor,
     Item,
     Registro,
+    Sessao,
     Situacao,
     Status,
     Topico,
@@ -733,6 +735,29 @@ def lancar_sessao(request, registro_id):
 
 
 @login_required
+def editar_sessao(request, sessao_id):
+    s = Sessao.objects.select_related("registro__item").filter(
+        id=sessao_id, usuario=request.user).first()
+    if not s:
+        raise Http404
+    erro = None
+    if request.method == "POST":
+        try:
+            dia = date.fromisoformat(request.POST.get("data", ""))
+            posicao = int(request.POST["posicao"]) if request.POST.get("posicao") else None
+            estudo.editar_sessao(request.user, s.id, int(request.POST.get("minutos") or 0), dia,
+                                 request.POST.get("nota", ""), posicao)
+        except ValueError:
+            erro = "Confira a data e os minutos."
+        except servicos.Invalido as e:
+            erro = str(e)
+        else:
+            messages.success(request, "Sessão atualizada.")
+            return redirect("editar_registro", s.registro_id)
+    return render(request, "tracker/editar_sessao.html", {"s": s, "erro": erro})
+
+
+@login_required
 @require_POST
 def remover_sessao(request, sessao_id):
     _404(estudo.remover_sessao, request.user, sessao_id)
@@ -743,7 +768,8 @@ def remover_sessao(request, sessao_id):
 @require_POST
 def iniciar_cronometro(request, registro_id):
     request.session.pop("encerrando", None)
-    _404(estudo.iniciar_cronometro, request.user, registro_id)
+    _404(estudo.iniciar_cronometro, request.user, registro_id,
+         foco=request.POST.get("foco") == "1")
     return _voltar(request, reverse("editar_registro", args=[registro_id]))
 
 
@@ -762,7 +788,10 @@ def pausar_cronometro(request):
     """Pausar, continuar, ou "Parar": congela o tempo e mostra o painel de encerrar
     (salvar, descartar ou continuar). Quem fecha o app ali deixa a sessão pausada."""
     acao = request.POST.get("acao")
-    if acao == "retomar":
+    if acao == "mais_foco":
+        estudo.mais_um_bloco(request.user)
+        request.session.pop("encerrando", None)
+    elif acao == "retomar":
         estudo.retomar_cronometro(request.user)
         request.session.pop("encerrando", None)
     else:
@@ -784,7 +813,9 @@ def parar_cronometro(request):
         return _voltar(request, reverse("progresso"))
     try:
         posicao = int(request.POST["posicao"]) if request.POST.get("posicao") else None
-        s = estudo.parar_cronometro(request.user, request.POST.get("nota", ""), posicao=posicao)
+        minutos = int(request.POST["minutos"]) if request.POST.get("minutos") else None
+        s = estudo.parar_cronometro(request.user, request.POST.get("nota", ""), posicao=posicao,
+                                    minutos=minutos)
     except (ValueError, servicos.Invalido) as e:
         messages.error(request, f"Não foi possível parar: {e}")
         return _voltar(request, reverse("progresso"))
