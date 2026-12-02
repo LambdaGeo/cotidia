@@ -25,3 +25,14 @@ Cogitamos registrar a sessão com um toque ("✓ fiz hoje", com duração padrã
 
 - **Força do hábito** (só para itens com meta): uma média móvel exponencial, com peso 0,25 por semana, do cumprimento semanal da meta (dias feitos ÷ meta, limitado a 1). A conta começa na semana da primeira sessão e olha no máximo 26 semanas. A semana atual só entra quando a meta já foi cumprida, para não punir quem está no meio da semana. Faixas: até 39% é "começando", de 40% a 69% é "em formação", e 70% ou mais é "firme". Exemplo: oito semanas cumprindo a meta dão cerca de 90%; uma semana falhada depois disso baixa para cerca de 67%, sem zerar. É o modelo do Loop Habit Tracker, preferido a uma sequência que zera com a primeira falha.
 - **Calendário por item:** o mapa de calor de Progresso, filtrado por item, com os últimos 6 meses. Fica num bloco recolhível na página do item, aberto por padrão para os itens com meta. O SVG virou um include (`_calendario_svg.html`), usado nas duas páginas.
+
+## Meta do hábito em qualquer tipo (2026-12-02)
+
+Um curso que se pratica todo dia, como o Duolingo, tem progresso (seções, unidades) **e** hábito, e antes era preciso escolher entre os dois tipos. Agora a meta do hábito existe para qualquer tipo:
+
+- nas práticas, e em qualquer item que já tenha meta, o campo aparece em destaque;
+- nos demais, fica em "Mais detalhes … hábito".
+
+Bolinhas, força, calendário aberto e presença no Continuar seguem a meta, não o tipo.
+
+Também foi cogitado tirar "Concluído" das práticas, mas a ideia foi descartada: o ganho seria só de rótulo, e status diferentes por tipo complicariam o Kanban, os filtros e a IA. Para encerrar uma prática, o caminho é Pausado + Arquivar.

@@ -84,13 +84,14 @@
     <p>{{ form.status.label_tag }}{{ form.status }}</p>
     <p>{{ form.avaliacao.label_tag }}{{ form.avaliacao }}</p>
   </div>
-  {% if registro.eh_pratica %}<p>{{ form.meta_semanal.label_tag }}{{ form.meta_semanal }}<span class="ajuda">Meta do hábito: quantos dias por semana praticar este item. Conta os dias com sessão.</span></p>
-  {% else %}{{ form.meta_semanal.as_hidden }}{% endif %}
+  {# Meta do hábito: em destaque nas práticas e em quem já usa; nos demais, em "Mais detalhes" #}
+  {% if registro.eh_pratica or registro.meta_semanal %}<p>{{ form.meta_semanal.label_tag }}{{ form.meta_semanal }}<span class="ajuda">Quantos dias por semana praticar este item. Conta os dias com sessão.</span></p>{% endif %}
   <div class="campo-nota">{{ form.notas.label_tag }}{% include "tracker/_editor_markdown.html" with campo=form.notas %}{{ form.notas.errors }}</div>
   <p>{{ form.topicos_texto.label_tag }}{{ form.topicos_texto }}</p>
   <details class="recolhivel"{% if erros_detalhes or form.iniciado_em.errors or form.concluido_em.errors %} open{% endif %}>
-    <summary>Mais detalhes{% if registro.eh_pratica %}: datas{% elif not registro.total %}: acompanhar páginas, aulas ou %{% else %}: progresso, datas{% endif %}{% if recursos.social %}, visibilidade{% endif %}</summary>
+    <summary>Mais detalhes{% if registro.eh_pratica %}: datas{% elif not registro.total %}: acompanhar páginas, aulas ou %{% else %}: progresso, datas{% endif %}{% if not registro.eh_pratica and not registro.meta_semanal %}, hábito{% endif %}{% if recursos.social %}, visibilidade{% endif %}</summary>
     <div class="grade" style="margin-top:.6rem">
+      {% if not registro.eh_pratica and not registro.meta_semanal %}<p>{{ form.meta_semanal.label_tag }}{{ form.meta_semanal }}<span class="ajuda">Para estudar este item com frequência (ex.: Duolingo como curso, todo dia).</span></p>{% endif %}
       {% if registro.eh_pratica %}{# prática não tem fim nem páginas: só tempo e constância #}
       {{ form.medida.as_hidden }}{{ form.posicao.as_hidden }}{{ form.total.as_hidden }}
       {% else %}

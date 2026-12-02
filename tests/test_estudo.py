@@ -331,3 +331,18 @@ def test_modo_foco(client, logado):
     # a sessão grava só o tempo de foco
     s = estudo.parar_cronometro(ana)
     assert s.minutos == 26
+
+
+def test_meta_do_habito_em_qualquer_tipo(client, logado):
+    ana = logado("ana")
+    duo, _ = servicos.adicionar(ana, "https://duolingo.com", titulo="Duolingo", tipo="curso",
+                                status="estudando")
+    url = reverse("editar_registro", args=[duo.id])
+    html = client.get(url).content.decode()
+    assert "Mais detalhes: acompanhar páginas, aulas ou %, hábito" in html
+    assert html.count('name="meta_semanal"') == 1
+    servicos.atualizar_registro(ana, duo.id, meta_semanal=7, total=40, posicao=12)
+    estudo.registrar_sessao(ana, duo.id, 5)
+    html = client.get(url).content.decode()
+    assert "semana-habito" in html and "Força do hábito" in html and "12 de 40" in html
+    assert html.count('name="meta_semanal"') == 1  # agora em destaque, fora de "Mais detalhes"
