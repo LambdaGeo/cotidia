@@ -25,3 +25,7 @@ Arquivar não é um status novo: um item continua "Concluído" ou "Pausado". Arq
 ## Adendo: confirmação antes de remover (2026-12-02)
 
 "Remover da minha lista" apagava com um clique o registro e, em cascata, as sessões, as anotações e a presença nas coleções. Agora o link abre uma página de confirmação que diz quantas sessões e quanto tempo serão perdidos, quantas sessões têm anotação e em quantas coleções o item está. A página oferece **Arquivar** em primeiro lugar, porque é o que quase sempre se quer, e **Remover de vez**. O `POST` só apaga com `confirmar=1`; sem isso, mostra a confirmação. Item de outra pessoa continua dando 404.
+
+## Adendo: menu ⋯ no topo do item (2026-12-02)
+
+Arquivar e Remover ficavam no fim da aba Anotações, onde ninguém os procura. Agora há um menu **⋯** ao lado do título do item, visível em todas as abas, com **Arquivar** (ou Desarquivar), **Pôr em uma coleção…** (abre a aba Anotações já com o seletor de coleção aberto, pelo link `#por-em-colecao`) e, por último e em vermelho, **Remover da minha lista…**, que leva à confirmação. Os links do fim de Anotações saíram. O menu é o mesmo `details.menu-acoes` das coleções e funciona sem JavaScript.
