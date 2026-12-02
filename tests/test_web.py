@@ -217,6 +217,7 @@ def test_biblioteca_filtra_por_tipo_lembra_o_filtro_e_tem_estante(client, logado
     servicos.adicionar(ana, "https://g.org", titulo="Gemini", tipo="pratica", status="estudando")
     url = reverse("meus_itens")
     html = client.get(url + "?tipo=livro&status=estudando&f=1").content.decode()
+    html = html[html.index('aria-label="Filtrar por tipo"'):]  # depois do Continuar
     assert "Designing Data" in html and ">Gemini<" not in html and "Livro na fila" not in html
     assert ">Livros <span>2</span>" in html
     # voltar a Itens reabre no último filtro

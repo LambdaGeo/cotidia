@@ -125,3 +125,9 @@ def pausa_restante(cronometro) -> int:
         return 0
     passou = (timezone.now() - cronometro.pausado_em).total_seconds()
     return max(int(FOCO_PAUSA * 60 - passou), 0)
+
+
+@register.filter
+def letra_semana(dia) -> str:
+    """Inicial do dia da semana (seg = S … dom = D)."""
+    return "STQQSSD"[dia.weekday()] if dia else ""

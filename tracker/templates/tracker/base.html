@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="sem-js"><script>document.documentElement.className = "js";</script>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -175,13 +175,6 @@
     .opcoes { display: flex; flex-direction: column; gap: .4rem; margin-bottom: .4rem; }
     label.opcao { display: flex; gap: .5rem; align-items: center; font-weight: 400; font-size: .95rem; }
     .passos { border-color: #bcd3ee; }
-    .continuar { padding: .8rem 1rem; }
-    .linha-continuar { display: flex; align-items: center; gap: .75rem; padding: .5rem 0; border-top: 1px solid var(--linha); }
-    .continuar > strong + .linha-continuar { margin-top: .5rem; }
-    .linha-continuar .titulo { flex: 1; min-width: 0; display: flex; flex-direction: column; text-decoration: none; font-weight: 600; }
-    .linha-continuar .titulo .meta { font-weight: 400; font-size: .85rem; }
-    .linha-continuar form { margin: 0; }
-    .linha-continuar button { width: 3rem; height: 3rem; padding: 0; border-radius: 50%; font-size: 1.25rem; }
     .secao { margin-top: 1.5rem; }
     .cabecalho-secao { margin: 0 0 .4rem; }
     .cabecalho-secao h2 { font-size: 1.1rem; }
@@ -346,6 +339,48 @@
     .cronometro .form-pausa { display: flex; gap: .4rem; }
     .cronometro .tempo-sessao input { width: 5rem; display: inline-block; }
     .aviso-esquecido { flex: 1 1 100%; order: 7; margin: 0; padding: .5rem .75rem; border-radius: 8px; background: rgb(255 255 255 / .7); font-size: .92rem; }
+    /* Com JavaScript, somem os controles que só servem sem ele (e vice-versa). */
+    .js .so-sem-js, .sem-js .so-com-js { display: none !important; }
+    /* Abas do item */
+    .abas-item { display: flex; gap: .25rem; border-bottom: 1px solid var(--linha); margin: .5rem 0 1rem; }
+    .abas-item button { flex: 1 1 0; background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--suave); padding: .7rem .5rem; font-weight: 600; min-height: 2.75rem; }
+    .abas-item button[aria-current="true"] { color: var(--acento); border-bottom-color: var(--acento); }
+    .abas-item button span { font-weight: 400; font-size: .85rem; }
+    .semana-habito.com-letras .dia { display: inline-flex; flex-direction: column; align-items: center; gap: .1rem; }
+    .semana-habito.com-letras small { font-size: .62rem; color: var(--suave); line-height: 1; }
+    /* Continuar: faixa horizontal de cartõezinhos */
+    .titulo-faixa { font-size: .95rem; margin: 0 0 .4rem; color: var(--suave); font-weight: 600; }
+    .faixa-continuar { display: flex; gap: .6rem; overflow-x: auto; scrollbar-width: none; margin: 0 -1rem; padding: .1rem 1rem .3rem; scroll-snap-type: x mandatory; }
+    .faixa-continuar::-webkit-scrollbar { display: none; }
+    .cont-item { flex: 0 0 min(15rem, 78%); scroll-snap-align: start; background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: .65rem .75rem; display: flex; flex-direction: column; gap: .4rem; }
+    .cont-item .titulo { font-weight: 600; text-decoration: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; line-height: 1.3; }
+    .cont-item .rodape { display: flex; align-items: center; gap: .4rem; margin-top: auto; }
+    .cont-item form { margin: 0 0 0 auto; }
+    .cont-item button { width: 2.6rem; height: 2.6rem; padding: 0; border-radius: 50%; font-size: 1.1rem; }
+    section.continuar { margin: .25rem 0 1rem; }
+    /* Botão flutuante "+" (novo item / nova coleção) */
+    .fab { position: fixed; right: 1.1rem; bottom: 1.25rem; z-index: 24; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--acento); color: #fff; font-size: 2rem; line-height: 1; display: grid; place-items: center; text-decoration: none; box-shadow: 0 6px 16px rgb(0 0 0 / .22); }
+    .fab:hover { text-decoration: none; filter: brightness(1.07); }
+    .js details.via-fab:not([open]) { display: none; }
+    @media (max-width: 40rem) { .fab { bottom: calc(5rem + env(safe-area-inset-bottom)); } }
+    /* Faixa de tipos com cara de abas (a de status continua em botões) */
+    .faixa:not(.faixa-status) { gap: 0; border-bottom: 1px solid var(--linha); margin-top: .25rem; }
+    .faixa:not(.faixa-status) a { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: .55rem .8rem; }
+    .faixa:not(.faixa-status) a.ativa { background: none; color: var(--acento); border-bottom-color: var(--acento); }
+    .faixa:not(.faixa-status) a.ativa span { color: var(--suave); }
+    .faixa-status { margin-top: .6rem; }
+    /* ⋯ das entradas da coleção, no canto do card */
+    article.entrada { position: relative; }
+    details.opcoes-entrada > summary { position: absolute; top: .5rem; right: .5rem; list-style: none; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--suave); font-size: 1.3rem; }
+    details.opcoes-entrada > summary::-webkit-details-marker { display: none; }
+    details.opcoes-entrada[open] > summary { background: var(--fundo); color: var(--acento); }
+    details.opcoes-entrada[open] { margin-top: .5rem; border-top: 1px solid var(--linha); padding-top: .5rem; }
+    /* Barra do cronômetro fixa; ao rolar, fica compacta (tempo + Parar) */
+    .cronometro { position: sticky; top: 0; z-index: 22; }
+    .cronometro.compacta .dentro { padding: .35rem 1rem; }
+    .cronometro.compacta .form-pausa, .cronometro.compacta details.anotar:not([open]), .cronometro.compacta .aviso-esquecido { display: none; }
+    .cronometro.compacta .dentro > span .meta, .cronometro.compacta .dentro > span .onde { display: none; }
+    .cronometro.compacta form.form-parar { margin-left: auto; }
     button.largo { width: 100%; min-height: 3rem; font-size: 1.05rem; }
     .dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
     .dupla p { margin-top: 0; }
@@ -365,6 +400,7 @@
     /* --- Modo escuro: segue o sistema --- */
     :root { color-scheme: light dark; }
     @media (prefers-color-scheme: dark) {
+      .fab { color: #0d1117; }
       .cronometro.em-foco { background: #3a2420; border-bottom-color: #6b3a2e; }
       .aviso-esquecido { background: rgb(0 0 0 / .25); }
       .etiqueta-filtro { color: #0d1117; }

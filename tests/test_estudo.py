@@ -188,7 +188,7 @@ def test_continuar_lista_os_estudados_por_ultimo(client, logado):
     assert titulos == ["Busuu", "Gemini", "Novo"]
     pagina = client.get(reverse("meus_itens")).content.decode()
     assert "Continuar" in pagina and "Começar agora: Busuu" in pagina
-    assert "Continuar" not in client.get(reverse("colecoes")).content.decode()
+    assert "Continuar estudando" not in client.get(reverse("colecoes")).content.decode()
 
 
 def test_meta_semanal_de_pratica(client, logado):

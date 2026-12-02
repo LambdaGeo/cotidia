@@ -276,7 +276,7 @@ class Registro(models.Model):
     concluido_em = models.DateField("conclusão", null=True, blank=True)
     # Hábito (práticas): em quantos dias da semana quero praticar; 7 = todo dia.
     meta_semanal = models.PositiveSmallIntegerField(
-        "meta", null=True, blank=True,
+        "meta do hábito", null=True, blank=True,
         choices=[(n, "todo dia" if n == 7 else f"{n}× por semana") for n in range(1, 8)])
     # Fora da lista de itens (sem mudar o status nem o histórico); continua nas coleções.
     arquivado = models.BooleanField(default=False, db_index=True)

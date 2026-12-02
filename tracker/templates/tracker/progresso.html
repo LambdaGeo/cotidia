@@ -6,7 +6,7 @@
 <div class="cartao">
   <div class="heroi">
     <span class="numero">🔥 {{ o.semanas }}</span>
-    <span>semana{{ o.semanas|pluralize }} seguida{{ o.semanas|pluralize }} cumprindo a meta</span>
+    <span>semana{{ o.semanas|pluralize }} seguida{{ o.semanas|pluralize }} cumprindo a <strong>meta da semana</strong></span>
   </div>
   <p style="margin:.75rem 0 .2rem"><strong>Esta semana:</strong>
     {% if form.instance.tipo == "dias" %}{{ s.dias }} de {{ form.instance.valor }} dias{% else %}{{ s.minutos|horas }} de {{ form.instance.valor|horas }}{% endif %}
@@ -16,7 +16,7 @@
   <div class="barra"><span style="width:{{ s.percentual }}%"></span></div>
   {% if not s.cumprida and o.semanas %}<p class="meta">A sequência continua se você cumprir a meta até domingo.</p>{% endif %}
   <details style="margin-top:.5rem">
-    <summary class="meta" style="cursor:pointer">mudar a meta</summary>
+    <summary class="meta" style="cursor:pointer">mudar a meta da semana</summary>
     <form class="inline" method="post" style="margin-top:.5rem">
       {% csrf_token %}
       {{ form.valor }}{{ form.tipo }}
@@ -62,7 +62,6 @@
 <div class="numeros">
   <div><strong>{{ ano.minutos|horas }}</strong><span>de estudo</span></div>
   <div><strong>{{ ano.dias_com_estudo }}</strong><span>dia{{ ano.dias_com_estudo|pluralize }} com estudo</span></div>
-  <div><strong>{{ ano.maior_sequencia }}</strong><span>dia{{ ano.maior_sequencia|pluralize }} seguido{{ ano.maior_sequencia|pluralize }} (recorde)</span></div>
   <div><strong>{{ ano.concluidos|length }}</strong><span>concluído{{ ano.concluidos|length|pluralize }}</span></div>
 </div>
 {% if ano.concluidos %}

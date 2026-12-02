@@ -6,7 +6,7 @@
 
 {% if passos %}{% include "tracker/_passos.html" %}{% endif %}
 
-<details class="cartao adicionar" id="nova" {% if not lista or form.errors %}open{% endif %}>
+<details class="cartao adicionar via-fab" id="nova" {% if not lista or form.errors %}open{% endif %}>
   <summary>+ Nova coleção</summary>
   <form class="campos" method="post">
     {% csrf_token %}
@@ -25,7 +25,7 @@
   <a class="cartao" href="{% url 'colecao' c.id %}" style="display:block;color:inherit;text-decoration:none">
     <strong style="color:var(--acento)">{{ c.nome }}</strong>
     <div class="meta">{{ c.get_tipo_display }} · {{ n }} ite{{ n|pluralize:"m,ns" }}{% if recursos.social and c.publica %} · <span class="pilula publico">pública</span>{% endif %}</div>
-    {% if c.tipo == "trilha" and p.total %}
+    {% if c.tipo == "trilha" and p.total >= 3 %}
       <div class="barra" title="{{ p.percentual }}%"><span style="width:{{ p.percentual }}%"></span></div>
       <div class="meta">{{ p.concluidos }} de {{ p.total }} concluídos</div>
     {% endif %}
@@ -35,4 +35,5 @@
   <p class="vazio">Nenhuma coleção ainda. Crie uma <strong>trilha</strong> para organizar um assunto em etapas (com progresso), ou um <strong>projeto</strong> para juntar os recursos de um trabalho (artigo, TCC, software, disciplina), marcar o que está em uso e exportar o BibTeX.</p>
 {% endfor %}
 
+<a class="fab so-com-js" href="#nova" aria-label="Nova coleção" title="Nova coleção" onclick="setTimeout(abrirAlvo)">+</a>
 {% endblock %}

@@ -12,22 +12,28 @@
 </p>
 
 {% with erros_detalhes=form.posicao.errors|add:form.total.errors %}
+<nav class="abas-item" aria-label="Seções do item" data-abas{% if form.errors %} data-inicial="notas"{% endif %} hidden>
+  <button type="button" data-aba="estudo">Estudo</button>
+  <button type="button" data-aba="notas">Notas</button>
+  <button type="button" data-aba="cartoes">Cartões{% if cartoes_do_item %} <span>{{ cartoes_do_item|length }}</span>{% endif %}</button>
+</nav>
+<section data-secao="estudo" aria-label="Estudo">
 <div class="cartao">
   <div class="linha" style="margin-top:0">
     <strong>Estudo</strong>
     <span class="meta">{% if tempo_total %}{{ tempo_total|horas }} no total{% else %}nenhuma sessão ainda{% endif %}</span>
-    {% if semana %}<span style="margin-left:auto">{% include "tracker/_semana.html" %}</span>{% endif %}
+    {% if semana %}<span style="margin-left:auto">{% include "tracker/_semana.html" with letras=True %}</span>{% endif %}
   </div>
   {% if cronometro.registro_id != registro.id %}
   <form method="post" action="{% url 'iniciar_cronometro' registro.id %}" class="comecar" style="margin-top:.75rem">
     {% csrf_token %}
-    <button type="submit" class="largo">⏱ Começar agora</button>
-    <button type="submit" class="secundario foco" name="foco" value="1" title="Bloco de 25 minutos de foco, com pausa de 5 (Pomodoro)">🍅 Foco 25′</button>
+    <button type="submit" class="largo">⏱ Começar</button>
+    <button type="submit" class="secundario foco" name="foco" value="1" title="Bloco de 25 minutos de foco, com pausa de 5 (Pomodoro)" aria-label="Modo foco: bloco de 25 minutos">🍅 Foco 25′</button>
   </form>
   {% else %}<p class="meta" style="margin:.75rem 0 0">⏱ Sessão em andamento: pause ou pare na barra amarela, no topo.</p>{% endif %}
   {% if forca %}
-  <div class="forca" title="Sobe quando você cumpre a meta da semana e cai aos poucos quando não cumpre.">
-    <span>Força do hábito</span>
+  <div class="forca" title="Força do hábito: sobe quando você cumpre a meta do hábito na semana e cai aos poucos quando não cumpre.">
+    <span>Hábito</span>
     <div class="barra fina"><span style="width:{{ forca.percentual }}%"></span></div>
     <strong>{{ forca.percentual }}%</strong> <span class="meta">{% if forca.semanas %}{{ forca.rotulo }}{% else %}comece hoje{% endif %}</span>
   </div>
@@ -68,7 +74,9 @@
   </details>
   {% endif %}
 </div>
+</section>
 
+<section data-secao="notas" aria-label="Notas">
 <form class="cartao campos" method="post" id="form-registro">
   {% csrf_token %}
   {{ form.non_field_errors }}
@@ -76,7 +84,7 @@
     <p>{{ form.status.label_tag }}{{ form.status }}</p>
     <p>{{ form.avaliacao.label_tag }}{{ form.avaliacao }}</p>
   </div>
-  {% if registro.eh_pratica %}<p>{{ form.meta_semanal.label_tag }}{{ form.meta_semanal }}<span class="ajuda">Quantos dias por semana você quer praticar. Conta os dias com sessão.</span></p>
+  {% if registro.eh_pratica %}<p>{{ form.meta_semanal.label_tag }}{{ form.meta_semanal }}<span class="ajuda">Meta do hábito: quantos dias por semana praticar este item. Conta os dias com sessão.</span></p>
   {% else %}{{ form.meta_semanal.as_hidden }}{% endif %}
   <div class="campo-nota">{{ form.notas.label_tag }}{% include "tracker/_editor_markdown.html" with campo=form.notas %}{{ form.notas.errors }}</div>
   <p>{{ form.topicos_texto.label_tag }}{{ form.topicos_texto }}</p>
@@ -97,8 +105,8 @@
   </details>
   {% if not recursos.social %}<input type="hidden" name="visibilidade" value="{{ registro.visibilidade }}">{% endif %}
   <div class="linha" style="margin-top:1rem">
-    <button type="submit">Salvar</button>
-    <span class="meta" id="estado-salvo" aria-live="polite"></span>
+    <button type="submit" class="so-sem-js">Salvar</button>
+    <span class="meta" id="estado-salvo" aria-live="polite"><span class="so-com-js">Salva sozinho enquanto você edita.</span></span>
   </div>
 </form>
 <script>
@@ -127,24 +135,6 @@
     window.addEventListener("beforeunload", e => { if (pendente) { salvar(); e.preventDefault(); } });
   })();
 </script>
-
-<div class="cartao" id="cartoes">
-  <div class="linha" style="margin-top:0"><strong>Cartões</strong>
-    {% if cartoes_do_item %}<span style="margin-left:auto"><a href="{% url 'revisar_cartoes' %}?item={{ registro.id }}">revisar</a> · <a href="{% url 'cartoes' %}?item={{ registro.id }}">ver todos ({{ cartoes_do_item|length }})</a></span>
-    {% else %}<span class="meta">o que você aprendeu aqui</span>{% endif %}</div>
-  {% for c in cartoes_do_item|slice:":3" %}{% include "tracker/_cartao.html" with mostrar_origem=False %}{% endfor %}
-  <details class="recolhivel">
-    <summary>Novo cartão deste item</summary>
-    <form class="campos" method="post" action="{% url 'cartoes' %}" style="margin-top:.5rem">
-      {% csrf_token %}
-      <input type="hidden" name="registro" value="{{ registro.id }}">
-      <input type="hidden" name="next" value="{{ request.path }}#cartoes">
-      {% include "tracker/_campos_cartao.html" with form=cartao_form esconder_origem=True %}
-      <button class="secundario" type="submit">Guardar</button>
-    </form>
-  </details>
-</div>
-
 <div class="cartao">
   <div class="linha" style="margin-top:0"><strong>Coleções</strong>
     {% for c in nas_colecoes %}<a class="pilula" href="{% url 'colecao' c.id %}">{{ c.nome }}</a>{% empty %}<span class="meta">em nenhuma</span>{% endfor %}</div>
@@ -173,5 +163,47 @@
     <button class="link" type="submit" style="color:var(--erro)">Remover da minha lista</button>
   </form>
 </div>
+</section>
+
+<section data-secao="cartoes" aria-label="Cartões">
+<div class="cartao" id="cartoes">
+  <div class="linha" style="margin-top:0"><strong>Cartões</strong>
+    {% if cartoes_do_item %}<span style="margin-left:auto"><a href="{% url 'revisar_cartoes' %}?item={{ registro.id }}">revisar</a> · <a href="{% url 'cartoes' %}?item={{ registro.id }}">ver todos ({{ cartoes_do_item|length }})</a></span>
+    {% else %}<span class="meta">o que você aprendeu aqui</span>{% endif %}</div>
+  {% for c in cartoes_do_item|slice:":3" %}{% include "tracker/_cartao.html" with mostrar_origem=False %}{% endfor %}
+  <details class="recolhivel">
+    <summary>Novo cartão deste item</summary>
+    <form class="campos" method="post" action="{% url 'cartoes' %}" style="margin-top:.5rem">
+      {% csrf_token %}
+      <input type="hidden" name="registro" value="{{ registro.id }}">
+      <input type="hidden" name="next" value="{{ request.path }}#cartoes">
+      {% include "tracker/_campos_cartao.html" with form=cartao_form esconder_origem=True %}
+      <button class="secundario" type="submit">Guardar</button>
+    </form>
+  </details>
+</div>
+
+</section>
 {% endwith %}
+<script>
+  // Abas do item (Estudo · Notas · Cartões). Sem JavaScript, tudo aparece em sequência.
+  (function () {
+    const nav = document.querySelector("[data-abas]");
+    if (!nav) return;
+    const secoes = document.querySelectorAll("[data-secao]");
+    const mostrar = aba => {
+      secoes.forEach(s => { s.hidden = s.dataset.secao !== aba; });
+      nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", b.dataset.aba === aba ? "true" : "false"));
+    };
+    const doHash = () => ({ "#notas": "notas", "#cartoes": "cartoes" })[location.hash];
+    nav.hidden = false;
+    mostrar(doHash() || nav.dataset.inicial || "estudo");
+    nav.addEventListener("click", e => {
+      const b = e.target.closest("button[data-aba]"); if (!b) return;
+      mostrar(b.dataset.aba);
+      history.replaceState(null, "", b.dataset.aba === "estudo" ? location.pathname : "#" + b.dataset.aba);
+    });
+    window.addEventListener("hashchange", () => mostrar(doHash() || "estudo"));
+  })();
+</script>
 {% endblock %}

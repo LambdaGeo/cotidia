@@ -7,19 +7,16 @@ concluído · pausa do foco. Tudo funciona sem JavaScript; o JS só conta o temp
 {% with foco=c.foco_minutos restante=c.foco_restante %}
 <div class="cronometro{% if foco %} em-foco{% endif %}"><div class="dentro">
   {% if foco and not c.pausado and restante %}
-    <span>🍅 <strong>Bloco {{ c.foco_bloco }}</strong> · faltam <strong data-regressivo="{{ restante }}" data-fim="bloco" id="decorrido">{{ restante|mmss }}</strong> em
-      <a href="{% url 'editar_registro' c.registro.id %}">{{ c.registro.item.titulo|truncatechars:50 }}</a></span>
+    <span>🍅 <strong>Bloco {{ c.foco_bloco }}</strong> · faltam <strong data-regressivo="{{ restante }}" data-fim="bloco" id="decorrido">{{ restante|mmss }}</strong><span class="onde"> em <a href="{% url 'editar_registro' c.registro.id %}">{{ c.registro.item.titulo|truncatechars:50 }}</a></span></span>
   {% elif foco and not c.pausado %}
-    <span>🍅 <strong>Bloco {{ c.foco_bloco }} concluído!</strong> {{ c.minutos|horas }} de foco em
-      <a href="{% url 'editar_registro' c.registro.id %}">{{ c.registro.item.titulo|truncatechars:50 }}</a></span>
+    <span>🍅 <strong>Bloco {{ c.foco_bloco }} concluído!</strong> {{ c.minutos|horas }} de foco<span class="onde"> em <a href="{% url 'editar_registro' c.registro.id %}">{{ c.registro.item.titulo|truncatechars:50 }}</a></span></span>
   {% elif foco and c.pausado and not encerrando %}
     {% with pausa=c|pausa_restante %}
     <span>☕ <strong>Pausa</strong>{% if pausa %} · volta em <strong data-regressivo="{{ pausa }}" data-fim="pausa" id="decorrido">{{ pausa|mmss }}</strong>{% else %} · <strong>acabou: hora do próximo bloco</strong>{% endif %}
       <span class="meta">({{ c.minutos|horas }} de foco em <a href="{% url 'editar_registro' c.registro.id %}">{{ c.registro.item.titulo|truncatechars:40 }}</a>)</span></span>
     {% endwith %}
   {% else %}
-    <span>{% if c.pausado %}⏸{% else %}⏱{% endif %} <strong data-segundos="{{ c.segundos }}"{% if c.pausado %} data-pausado{% endif %} id="decorrido">…</strong>{% if c.pausado %} <span class="meta">(pausado)</span>{% endif %} em
-      <a href="{% url 'editar_registro' c.registro.id %}">{{ c.registro.item.titulo|truncatechars:50 }}</a></span>
+    <span>{% if c.pausado %}⏸{% else %}⏱{% endif %} <strong data-segundos="{{ c.segundos }}"{% if c.pausado %} data-pausado{% endif %} id="decorrido">…</strong>{% if c.pausado %} <span class="meta">(pausado)</span>{% endif %}<span class="onde"> em <a href="{% url 'editar_registro' c.registro.id %}">{{ c.registro.item.titulo|truncatechars:50 }}</a></span></span>
   {% endif %}
 
   {% if not encerrando or not c.pausado %}
@@ -105,6 +102,12 @@ concluído · pausa do foco. Tudo funciona sem JavaScript; o JS só conta o temp
       var base = Number(el.dataset.segundos) * 1000, t0 = Date.now() - base, parado = el.hasAttribute("data-pausado");
       var tick = function () { el.textContent = fmt(Math.floor((parado ? base : Date.now() - t0) / 60000)); };
       tick(); if (!parado) setInterval(tick, 30000);
+    }
+    // Ao rolar a página, a barra fica fixa e compacta (só o tempo e o Parar).
+    var barra = document.querySelector(".cronometro");
+    if (barra && !barra.querySelector(".encerrar")) {
+      var compactar = function () { barra.classList.toggle("compacta", window.scrollY > 140); };
+      window.addEventListener("scroll", compactar, { passive: true }); compactar();
     }
     // Anotações da sessão: salvam sozinhas; viram a nota da sessão ao salvar.
     var f = document.querySelector("[data-anotar]");

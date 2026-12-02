@@ -1,5 +1,5 @@
-{# Bolinhas da semana de um hábito. Variável: semana (estudo.Semana) #}
-<span class="semana-habito{% if semana.cumprida %} cumprida{% endif %}" title="Esta semana: {{ semana.feitos }} de {{ semana.meta }}">
-  {% for dia, feito in semana.dias %}<i class="{% if feito %}feito{% endif %}{% if dia == semana.hoje %} hoje{% endif %}{% if dia > semana.hoje %} futuro{% endif %}" aria-hidden="true"></i>{% endfor %}
+{% load tracker_extras %}{# Bolinhas da semana de um hábito. Variáveis: semana (estudo.SemanaDoHabito), letras (opcional) #}
+<span class="semana-habito{% if semana.cumprida %} cumprida{% endif %}{% if letras %} com-letras{% endif %}" title="Hábito nesta semana: {{ semana.feitos }} de {{ semana.meta }} dias">
+  {% for dia, feito in semana.dias %}<span class="dia"><i class="{% if feito %}feito{% endif %}{% if dia == semana.hoje %} hoje{% endif %}{% if dia > semana.hoje %} futuro{% endif %}" aria-hidden="true"></i>{% if letras %}<small aria-hidden="true">{{ dia|letra_semana }}</small>{% endif %}</span>{% endfor %}
   <span class="meta">{{ semana.feitos }}/{{ semana.meta }}{% if semana.cumprida %} ✓{% endif %}</span>
 </span>

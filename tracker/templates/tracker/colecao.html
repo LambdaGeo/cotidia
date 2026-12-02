@@ -18,7 +18,7 @@
 </div>
 {% if colecao.descricao %}<p>{{ colecao.descricao|linebreaksbr }}</p>{% endif %}
 
-{% if colecao.tipo == "trilha" and progresso.total %}
+{% if colecao.tipo == "trilha" and progresso.total >= 3 %}
   <div class="barra"><span style="width:{{ progresso.percentual }}%"></span></div>
   <p class="meta">{{ progresso.concluidos }} de {{ progresso.total }} concluídos ({{ progresso.percentual }}%)</p>
 {% endif %}
@@ -97,8 +97,8 @@
       </div>
       {% if e.nota %}<div class="contexto md">{{ e.nota|markdown }}</div>{% endif %}
       {% if eh_dono %}
-        <details class="recolhivel opcoes-entrada">
-          <summary>Opções</summary>
+        <details class="opcoes-entrada">
+          <summary aria-label="Opções do item na coleção" title="Opções">⋯</summary>
           {% if colecao.tipo == "trilha" and not forloop.first or colecao.tipo == "trilha" and not forloop.last %}
           <div class="acoes" style="margin-top:.5rem">
             {% if not forloop.first %}<form method="post" action="{% url 'mover_entrada' e.id %}">{% csrf_token %}<input type="hidden" name="direcao" value="subir"><button class="secundario" title="Subir">↑ Subir</button></form>{% endif %}
@@ -118,7 +118,7 @@
     </div>
   </article>
   {% empty %}
-    <p class="meta">Seção vazia. Mova itens para cá em “Opções” de cada item, ou adicione abaixo.</p>
+    <p class="meta">Seção vazia. Mova itens para cá pelo ⋯ de cada item, ou adicione abaixo.</p>
   {% endfor %}
   </section>
 {% empty %}
