@@ -22,3 +22,7 @@ Não dava para filtrar Itens por tipo. "Os livros que estou lendo" misturavam o 
 ## Filtro por coleção (2026-12-01)
 
 O seletor "todas as coleções" fica dentro do 🔍, para não somar uma terceira faixa. Quando há uma coleção escolhida, aparece a etiqueta "📁 Nome ✕" ao lado do 🔍, e o ✕ tira o filtro. O filtro combina com tipo e status, conta nos status e é lembrado como os outros. Só filtra coleções da própria pessoa: o id de uma coleção alheia é ignorado.
+
+## Adendo: "+ Novo" no computador (2026-12-02)
+
+O botão flutuante "+" fica no canto da janela, e numa tela larga isso é longe da coluna de conteúdo. No computador (mais de 40rem de largura) ele some e dá lugar a um botão "+ Novo item" (ou "+ Nova coleção") ao lado do título da página, que abre o mesmo painel. No celular continua o botão flutuante, porque o polegar alcança o canto de baixo.

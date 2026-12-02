@@ -1,7 +1,10 @@
 {% extends "tracker/base.html" %}{% load tracker_extras %}
 {% block titulo %}Coleções · Academic Tracker{% endblock %}
 {% block conteudo %}
-<h1>Coleções</h1>
+<div class="titulo-com-acao">
+  <h1>Coleções</h1>
+  <a class="botao novo-topo so-com-js" href="#nova" onclick="setTimeout(abrirAlvo)">+ Nova coleção</a>
+</div>
 {% if not lista %}<p class="meta">Trilhas de estudo e projetos (artigo, TCC, software, disciplina…). Um item pode estar em várias coleções.</p>{% endif %}
 
 {% if passos %}{% include "tracker/_passos.html" %}{% endif %}
