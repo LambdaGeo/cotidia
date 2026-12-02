@@ -43,3 +43,14 @@ Agora:
 - Quem fecha o app com o painel aberto deixa a sessão **pausada**, não rodando.
 - O estado "encerrando" fica na sessão do navegador. Ele é limpo ao continuar, ao salvar, ao descartar, ao iniciar outro cronômetro e ao usar Pausar.
 - **Anotações da sessão** têm um lugar só, o 📝, que continua disponível com o painel aberto. O painel não tem mais a caixa de texto, e ao salvar a nota da sessão vem das anotações.
+
+## Anotações estruturadas e diário do item (2026-12-02)
+
+- As anotações das sessões usam o mesmo **Markdown** das notas do item: aparecem formatadas no Histórico, no diário e na exportação para Markdown/Obsidian.
+- **Atalhos no 📝** (e em "Editar sessão"):
+  - **❝ Trecho** insere `> ` e a referência de onde você está (`(p. 42)`, `(cap. 3)`, `(35%)`), tirada do "parei em";
+  - **💡 Ideia** e **❓ Dúvida** inserem os emojis.
+  - Cada atalho abre uma linha nova depois da linha atual. Depois de uma citação, entra uma linha em branco, para o Markdown não juntar a linha seguinte à citação.
+- **Diário:** a aba Notas ganhou "Anotações das sessões", com todas as anotações do item em ordem, com data, tempo e "até onde". Vem aberto até 5 anotações.
+- **Exportação:** o Markdown de coleção leva as anotações das sessões para o dono.
+- Próximo passo possível: trechos como entidade própria (com página, busca e "virar cartão"), se o "❝ Trecho" for muito usado.

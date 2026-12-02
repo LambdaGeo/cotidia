@@ -346,3 +346,24 @@ def test_meta_do_habito_em_qualquer_tipo(client, logado):
     html = client.get(url).content.decode()
     assert "semana-habito" in html and "Força do hábito" in html and "12 de 40" in html
     assert html.count('name="meta_semanal"') == 1  # agora em destaque, fora de "Mais detalhes"
+
+
+def test_anotacoes_da_sessao_em_markdown_e_diario(client, logado):
+    from tracker import colecoes, exportar_md
+    from tracker.models import TipoColecao
+
+    ana = logado("ana")
+    r, _ = servicos.adicionar(ana, "https://l.org", titulo="Livro", tipo="livro")
+    servicos.atualizar_registro(ana, r.id, total=300, posicao=42)
+    estudo.registrar_sessao(ana, r.id, 30, nota="> o mapa não é o território (p. 42)\n💡 ideia")
+    estudo.registrar_sessao(ana, r.id, 10)
+    html = client.get(reverse("editar_registro", args=[r.id])).content.decode()
+    assert "Anotações das sessões" in html and "<blockquote>" in html
+    assert "data-ref=" not in html  # sem cronômetro, os atalhos não aparecem aqui
+    estudo.iniciar_cronometro(ana, r.id)
+    html = client.get(reverse("editar_registro", args=[r.id])).content.decode()
+    assert 'data-ref="cap. 42"' in html and "❝ Trecho" in html  # livro web: capítulos
+    c = colecoes.criar_colecao(ana, "Leituras", TipoColecao.TRILHA)
+    colecoes.adicionar_a_colecao(ana, c.id, r.id)
+    md = exportar_md.colecao_markdown(c, ana)
+    assert "**Anotações das sessões**" in md and "> o mapa não é o território" in md

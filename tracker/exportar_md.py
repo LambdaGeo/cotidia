@@ -64,6 +64,11 @@ def _linha(entrada, eh_projeto: bool, dono: bool) -> str:
         blocos.append(_recuar(entrada.nota))
     if dono and r.notas.strip():
         blocos.append(_recuar("**Minhas notas**\n\n" + r.notas))
+    if dono:
+        diario = [s for s in r.sessoes.order_by("data", "id") if s.nota.strip()]
+        if diario:
+            texto = "\n\n".join(f"*{s.data:%d/%m/%Y}*\n\n{s.nota.strip()}" for s in diario)
+            blocos.append(_recuar("**Anotações das sessões**\n\n" + texto))
     return "\n\n".join(blocos)
 
 

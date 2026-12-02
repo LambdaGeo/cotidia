@@ -387,6 +387,14 @@
     .campo-buscar > button[type=submit] { flex: 0 0 auto; }
     .campo-buscar .ler-isbn { flex: 1 1 100%; order: 3; margin-top: 0; }
     .campo-buscar + .ajuda { display: block; margin: .3rem 0 .6rem; }
+    .atalhos-nota { display: flex; gap: .35rem; flex-wrap: wrap; margin: 0 0 .4rem; }
+    .atalhos-nota button { padding: .3rem .65rem; font-size: .88rem; min-height: 2.25rem; }
+    .md-compacta p { margin: 0; } .md-compacta blockquote { margin: 0; padding-left: .6rem; }
+    .diario > summary { cursor: pointer; list-style: none; display: flex; gap: .5rem; align-items: baseline; }
+    .diario > summary::-webkit-details-marker { display: none; }
+    .entrada-diario { border-top: 1px solid var(--linha); padding: .6rem 0 .1rem; }
+    .entrada-diario:first-of-type { margin-top: .6rem; }
+    .entrada-diario .md > :first-child { margin-top: .25rem; }
     button.largo { width: 100%; min-height: 3rem; font-size: 1.05rem; }
     .dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
     .dupla p { margin-top: 0; }
@@ -651,6 +659,25 @@ window.addEventListener("pageshow", () => {
   // Calendários no celular começam mostrando os meses mais recentes (também ao abrir um <details>).
   const rolarFim = () => document.querySelectorAll("[data-rolar-fim]").forEach(el => { el.scrollLeft = el.scrollWidth; });
   rolarFim(); document.addEventListener("toggle", rolarFim, true);
+</script>
+<script>
+  // Atalhos das anotações: abrem uma linha nova depois da linha atual (sem quebrar o que já
+  // foi escrito) com "> … (p. 42)", "💡 " ou "❓ ", e põem o cursor no lugar de escrever.
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-inserir]"); if (!b) return;
+    const ta = b.closest(".atalhos-nota").parentElement.querySelector("textarea"); if (!ta) return;
+    const ref = b.dataset.ref ? " (" + b.dataset.ref + ")" : "";
+    const [antes, depois] = { trecho: ["> ", ref], ideia: ["💡 ", ""], duvida: ["❓ ", ""] }[b.dataset.inserir];
+    const v = ta.value, fimLinha = v.indexOf("\n", ta.selectionEnd ?? v.length);
+    const pos = fimLinha === -1 ? v.length : fimLinha;
+    // Depois de uma citação, linha em branco: senão o Markdown junta a próxima linha à citação.
+    const linha = v.slice(v.lastIndexOf("\n", pos - 1) + 1, pos);
+    const quebra = !v.slice(0, pos).trim() ? "" : linha.trimStart().startsWith(">") ? "\n\n" : "\n";
+    ta.value = v.slice(0, pos) + quebra + antes + depois + v.slice(pos);
+    const cursor = pos + quebra.length + antes.length;
+    ta.focus(); ta.setSelectionRange(cursor, cursor);
+    ta.dispatchEvent(new Event("input", { bubbles: true }));  // salva sozinho
+  });
 </script>
 </body>
 </html>

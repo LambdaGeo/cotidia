@@ -140,3 +140,16 @@ def dominio(url) -> str:
 
     host = urlparse(str(url or "")).hostname or ""
     return host.removeprefix("www.")
+
+
+_ABREV_UNIDADE = {"páginas": "p.", "capítulos": "cap.", "seções": "seç.", "aulas": "aula",
+                  "minutos": "min", "posições": "pos.", "%": "%"}
+
+
+@register.filter
+def ref_curta(registro, posicao) -> str:
+    """Referência curta para um trecho: p. 42, cap. 3, 35%…"""
+    if posicao in (None, ""):
+        return ""
+    u = _ABREV_UNIDADE.get(registro.unidade, registro.unidade)
+    return f"{posicao}%" if u == "%" else f"{u} {posicao}"

@@ -1,0 +1,10 @@
+{% load tracker_extras %}{% comment %}
+Atalhos que inserem estrutura nas anotações da sessão (no textarea logo a seguir).
+O trecho leva a referência de onde você está ("parei em"), se houver.
+Variáveis: registro, posicao (onde parei; pode ser vazia).
+{% endcomment %}
+<div class="atalhos-nota so-com-js" role="toolbar" aria-label="Inserir nas anotações">
+  <button type="button" class="secundario" data-inserir="trecho" data-ref="{{ registro|ref_curta:posicao }}" title="Citação de um trecho">❝ Trecho</button>
+  <button type="button" class="secundario" data-inserir="ideia" title="Uma ideia sua">💡 Ideia</button>
+  <button type="button" class="secundario" data-inserir="duvida" title="Uma dúvida para resolver">❓ Dúvida</button>
+</div>

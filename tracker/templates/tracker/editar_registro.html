@@ -70,7 +70,7 @@
     <summary>Histórico ({{ sessoes|length }} sess{{ sessoes|length|pluralize:"ão,ões" }})</summary>
     <table style="margin-top:.5rem">
       {% for s in sessoes %}
-      <tr><td><a href="{% url 'editar_sessao' s.id %}" title="Editar sessão">{{ s.data|date:"d/m" }}</a></td><td class="tempo"><a href="{% url 'editar_sessao' s.id %}">{{ s.minutos|horas }}</a></td><td class="meta">{% if s.posicao is not None %}até {{ s.posicao }}{% if s.nota %} · {% endif %}{% endif %}{{ s.nota|linebreaksbr }}</td>
+      <tr><td><a href="{% url 'editar_sessao' s.id %}" title="Editar sessão">{{ s.data|date:"d/m" }}</a></td><td class="tempo"><a href="{% url 'editar_sessao' s.id %}">{{ s.minutos|horas }}</a></td><td class="meta">{% if s.posicao is not None %}até {{ s.posicao }}{% if s.nota %} · {% endif %}{% endif %}<div class="md md-compacta">{{ s.nota|markdown }}</div></td>
         <td><a class="toque" href="{% url 'editar_sessao' s.id %}" aria-label="Editar sessão de {{ s.data|date:'d/m' }}">✎</a></td></tr>
       {% endfor %}
     </table>
@@ -80,6 +80,17 @@
 </section>
 
 <section data-secao="notas" aria-label="Notas">
+{% if diario %}
+<details class="cartao diario"{% if diario|length <= 5 %} open{% endif %}>
+  <summary><strong>Anotações das sessões</strong> <span class="meta">{{ diario|length }}</span></summary>
+  {% for s in diario %}
+  <article class="entrada-diario">
+    <div class="meta"><a href="{% url 'editar_sessao' s.id %}" title="Editar">{{ s.data|date:"d/m/Y" }}</a> · {{ s.minutos|horas }}{% if s.posicao is not None %} · até {{ s.posicao }} {{ registro.unidade }}{% endif %}</div>
+    <div class="md">{{ s.nota|markdown }}</div>
+  </article>
+  {% endfor %}
+</details>
+{% endif %}
 <form class="cartao campos" method="post" id="form-registro">
   {% csrf_token %}
   {{ form.non_field_errors }}
