@@ -211,8 +211,7 @@
       secoes.forEach(s => { s.hidden = s.dataset.secao !== aba; });
       nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", b.dataset.aba === aba ? "true" : "false"));
     };
-    // #notas era o nome antigo da aba; continua abrindo Anotações.
-    const doHash = () => ({ "#anotacoes": "anotacoes", "#notas": "anotacoes", "#cartoes": "cartoes" })[location.hash];
+    const doHash = () => ({ "#anotacoes": "anotacoes", "#cartoes": "cartoes" })[location.hash];
     nav.hidden = false;
     mostrar(doHash() || nav.dataset.inicial || "estudo");
     nav.addEventListener("click", e => {
