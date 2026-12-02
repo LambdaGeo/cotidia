@@ -1,6 +1,6 @@
 """Páginas web. As views só traduzem HTTP <-> serviços; as regras ficam em servicos.py."""
 
-from datetime import date
+from datetime import date, timedelta
 from urllib.parse import urlencode
 
 from django.contrib import messages
@@ -737,6 +737,33 @@ def lancar_sessao(request, registro_id):
     return redirect("editar_registro", registro_id)
 
 
+PERIODOS_SESSOES = {"semana": 7, "mes": 31, "tres": 92}
+
+
+@login_required
+def sessoes(request):
+    """Timesheet: o que estudei, dia a dia (Progresso → Sessões)."""
+    periodo = request.GET.get("periodo") if request.GET.get("periodo") in PERIODOS_SESSOES \
+        else "semana"
+    hoje = timezone.localdate()
+    desde = hoje - timedelta(days=PERIODOS_SESSOES[periodo] - 1)
+    qs = (Sessao.objects.filter(usuario=request.user, data__gte=desde)
+          .select_related("registro__item").order_by("-data", "-inicio", "-id"))
+    item = None
+    if request.GET.get("item"):
+        item = _404(servicos.meu_registro, request.user, int(request.GET["item"])
+                    if request.GET["item"].isdigit() else 0)
+        qs = qs.filter(registro=item)
+    dias: dict = {}
+    for s in qs:
+        dias.setdefault(s.data, []).append(s)
+    grupos = [(d, ss, sum(x.minutos for x in ss)) for d, ss in dias.items()]
+    return render(request, "tracker/sessoes.html", {
+        "grupos": grupos, "periodo": periodo, "item": item, "hoje": hoje,
+        "total": sum(t for _, _, t in grupos),
+    })
+
+
 @login_required
 def diario_do_item(request, registro_id):
     """Página de leitura das anotações de um item: linha do tempo ou só trechos/ideias/dúvidas."""
@@ -892,7 +919,6 @@ def progresso(request):
         "maior_minutos": maior,
         "maior_item": max([t for _, _, t in p.por_item] + [1]),
         "maior_topico": max([t for _, t in p.por_topico] + [1]),
-        "recentes": request.user.sessoes.select_related("registro__item")[:15],
     })
 
 

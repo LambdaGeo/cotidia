@@ -45,3 +45,14 @@ Mais dois recursos vindos dos time trackers:
   - A sessão grava só o tempo de foco: as pausas não contam.
   - `Cronometro.foco_minutos` guarda a meta acumulada de minutos contados; cada novo bloco soma 25 ao tempo já contado.
   - Limitação: o sinal depende da página aberta. Com a tela apagada, o navegador pode segurar o aviso até a pessoa voltar, mas o estado continua certo, porque é calculado no servidor.
+
+## Página de sessões, dia a dia (2026-12-02)
+
+As "Sessões recentes" ficavam escondidas num bloco recolhido no fim de Progresso. Agora Progresso tem duas abas, **Resumo · Sessões**, e a segunda é um timesheet:
+
+- as sessões aparecem agrupadas por dia (Hoje, Ontem, Seg 30/11…), com o total de cada dia;
+- cada linha mostra o horário de início e fim (ou "sem hora", nas lançadas à mão), o item, os minutos, o "parei em" e o começo da anotação, e um toque abre a edição da sessão;
+- os períodos são 7 dias, 30 dias e 3 meses, e `?item=<id>` filtra um item só, restrito aos itens da própria pessoa;
+- a exportação (CSV e .ics) passou para essa aba.
+
+A barra de navegação não ganhou uma quinta aba: o timesheet fica dentro de Progresso.

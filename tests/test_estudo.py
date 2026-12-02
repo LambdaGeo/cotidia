@@ -367,3 +367,20 @@ def test_anotacoes_da_sessao_em_markdown_e_diario(client, logado):
     colecoes.adicionar_a_colecao(ana, c.id, r.id)
     md = exportar_md.colecao_markdown(c, ana)
     assert "**Anotações das sessões**" in md and "> o mapa não é o território" in md
+
+
+def test_pagina_de_sessoes_dia_a_dia(client, logado, criar_usuario):
+    ana = logado("ana")
+    a, _ = servicos.adicionar(ana, "https://a.org", titulo="Livro A", tipo="livro")
+    b, _ = servicos.adicionar(ana, "https://b.org", titulo="Prática B", tipo="pratica")
+    hoje = timezone.localdate()
+    estudo.registrar_sessao(ana, a.id, 40, nota="> trecho bom")
+    estudo.registrar_sessao(ana, b.id, 20, data=hoje - timedelta(days=1))
+    estudo.registrar_sessao(ana, b.id, 15, data=hoje - timedelta(days=20))
+    url = reverse("sessoes")
+    html = client.get(url).content.decode()
+    assert "Hoje" in html and "Ontem" in html and "Livro A" in html and "Prática B" in html
+    assert "trecho bom" in html and "1h00 no período" in html  # 20 dias atrás fica de fora
+    assert "35 min" in client.get(f"{url}?periodo=mes&item={b.id}").content.decode()
+    client.force_login(criar_usuario("bia"))
+    assert client.get(f"{url}?item={a.id}").status_code == 404

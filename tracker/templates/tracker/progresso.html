@@ -2,6 +2,7 @@
 {% block titulo %}Progresso · Academic Tracker{% endblock %}
 {% block conteudo %}
 <h1>Progresso</h1>
+{% include "tracker/_abas_progresso.html" with aba="resumo" %}
 {% with o=p.ofensiva s=p.ofensiva.semana_atual %}
 <div class="cartao">
   <div class="heroi">
@@ -115,21 +116,7 @@
 </tbody></table>
 </details>
 {% endif %}
-{% if recentes %}
-<details class="recolhivel"><summary>Sessões recentes</summary>
-<table><tbody>
-{% for s in recentes %}<tr><td>{{ s.data|date:"d/m" }}</td><td class="tempo">{{ s.minutos|horas }}</td><td><a href="{% url 'editar_registro' s.registro_id %}">{{ s.registro.item.titulo|truncatechars:40 }}</a>{% if s.nota %}<div class="meta">{{ s.nota }}</div>{% endif %}</td></tr>{% endfor %}
-</tbody></table>
-</details>
-{% endif %}
-<details class="recolhivel"><summary>Levar as sessões para outro app</summary>
-  <p class="meta" style="margin:.5rem 0">Todas as sessões, com data, hora, duração, item, coleção, tópicos e nota.</p>
-  <div class="linha-ferramentas">
-    <a class="botao secundario" href="{% url 'exportar_sessoes_csv' %}" download>Planilha (CSV)</a>
-    <a class="botao secundario" href="{% url 'exportar_sessoes_ics' %}" download>Calendário (.ics)</a>
-  </div>
-  <p class="meta" style="margin:.5rem 0 0">O CSV segue o formato do Toggl Track e também serve para Clockify, Kimai e planilhas. O .ics abre no Google Agenda ou no Outlook. Sessões lançadas à mão não têm hora: entram a partir das 8h do dia.</p>
-</details>
+<p style="margin-top:1rem"><a href="{% url 'sessoes' %}">Ver todas as sessões, dia a dia →</a></p>
 {% else %}
 <p class="vazio">Nenhuma sessão ainda. Abra um item em <a href="{% url 'meus_itens' %}">Meus itens</a> e clique em “Começar agora”, ou lance o tempo à mão.</p>
 {% endif %}

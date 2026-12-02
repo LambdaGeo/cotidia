@@ -1,0 +1,43 @@
+{% extends "tracker/base.html" %}{% load tracker_extras %}
+{% block titulo %}Sessões · Academic Tracker{% endblock %}
+{% block conteudo %}
+<h1>Progresso</h1>
+{% include "tracker/_abas_progresso.html" with aba="sessoes" %}
+
+<nav class="faixa faixa-status" aria-label="Período">
+  {% for valor, rotulo in "semana:7 dias,mes:30 dias,tres:3 meses"|pares %}
+  <a href="?periodo={{ valor }}{% if item %}&amp;item={{ item.id }}{% endif %}" class="{% if periodo == valor %}ativa{% endif %}">{{ rotulo }}</a>
+  {% endfor %}
+</nav>
+{% if item %}<p style="margin:.6rem 0 0"><a class="etiqueta-filtro" href="?periodo={{ periodo }}" title="Ver todos os itens">{{ item.item.titulo|truncatechars:40 }} <span aria-hidden="true">✕</span></a></p>{% endif %}
+
+{% if grupos %}
+<p class="meta" style="margin:.75rem 0 0">{{ total|horas }} no período</p>
+{% for dia, lista, minutos in grupos %}
+<section class="dia-sessoes">
+  <h2><span>{% if dia == hoje %}Hoje{% elif dia|quando == "ontem" %}Ontem{% else %}{{ dia|date:"D, d/m"|capfirst }}{% endif %}</span> <span class="meta">{{ minutos|horas }}</span></h2>
+  {% for s in lista %}
+  <a class="sessao-linha" href="{% url 'editar_sessao' s.id %}" title="Editar esta sessão">
+    <span class="horario">{% if s.inicio %}{{ s.inicio|time:"H:i" }}–{{ s|fim_sessao|time:"H:i" }}{% else %}<span class="meta">sem hora</span>{% endif %}</span>
+    <span class="o-que">
+      <strong>{{ s.registro.item.titulo|truncatechars:60 }}</strong>
+      <span class="meta">{{ s.minutos|horas }}{% if s.posicao is not None %} · até {{ s.posicao }} {{ s.registro.unidade }}{% endif %}</span>
+      {% if s.nota %}<span class="trecho-nota">{{ s.nota|resumo:110 }}</span>{% endif %}
+    </span>
+  </a>
+  {% endfor %}
+</section>
+{% endfor %}
+{% else %}
+<p class="vazio">Nenhuma sessão neste período.</p>
+{% endif %}
+
+<details class="recolhivel" style="margin-top:1.5rem"><summary>Levar as sessões para outro app</summary>
+  <p class="meta" style="margin:.5rem 0">Todas as sessões, com data, hora, duração, item, coleção, tópicos e nota.</p>
+  <div class="linha-ferramentas">
+    <a class="botao secundario" href="{% url 'exportar_sessoes_csv' %}" download>Planilha (CSV)</a>
+    <a class="botao secundario" href="{% url 'exportar_sessoes_ics' %}" download>Calendário (.ics)</a>
+  </div>
+  <p class="meta" style="margin:.5rem 0 0">O CSV segue o formato do Toggl Track e também serve para Clockify, Kimai e planilhas. O .ics abre no Google Agenda ou no Outlook. Sessões lançadas à mão não têm hora: entram a partir das 8h do dia.</p>
+</details>
+{% endblock %}

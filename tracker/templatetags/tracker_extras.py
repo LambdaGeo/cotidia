@@ -164,3 +164,13 @@ def pares(texto) -> list[tuple[str, str]]:
 @register.filter
 def chave(dicionario, k):
     return (dicionario or {}).get(k)
+
+
+@register.filter
+def fim_sessao(sessao):
+    """Hora em que a sessão terminou (início + minutos), no fuso local."""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    return timezone.localtime(sessao.inicio) + timedelta(minutes=sessao.minutos)

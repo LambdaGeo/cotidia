@@ -343,7 +343,8 @@
     /* Abas do item */
     .abas-item { display: flex; gap: .25rem; border-bottom: 1px solid var(--linha); margin: .5rem 0 1rem; }
     .abas-item button { flex: 1 1 0; background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--suave); padding: .7rem .5rem; font-weight: 600; min-height: 2.75rem; }
-    .abas-item button[aria-current="true"] { color: var(--acento); border-bottom-color: var(--acento); }
+    .abas-item button[aria-current="true"], .abas-item a[aria-current="true"] { color: var(--acento); border-bottom-color: var(--acento); }
+    .abas-item a { flex: 1 1 0; text-align: center; text-decoration: none; border-bottom: 3px solid transparent; color: var(--suave); padding: .7rem .5rem; font-weight: 600; min-height: 2.75rem; }
     .abas-item button span { font-weight: 400; font-size: .85rem; }
     .semana-habito.com-letras .dia { display: inline-flex; flex-direction: column; align-items: center; gap: .1rem; }
     .semana-habito.com-letras small { font-size: .62rem; color: var(--suave); line-height: 1; }
@@ -407,6 +408,13 @@
     .lista-blocos { margin-top: 1rem; display: grid; gap: .75rem; }
     .bloco-diario { background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: .6rem .9rem; }
     .bloco-diario .meta { margin: .2rem 0 0; }
+    /* Sessões (timesheet) */
+    .dia-sessoes h2 { display: flex; justify-content: space-between; align-items: baseline; font-size: 1rem; margin: 1.3rem 0 .4rem; }
+    .sessao-linha { display: flex; gap: .8rem; padding: .6rem .75rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; margin-bottom: .45rem; text-decoration: none; color: var(--tinta); }
+    .sessao-linha:hover { border-color: var(--acento); text-decoration: none; }
+    .sessao-linha .horario { flex: 0 0 5.6rem; font-variant-numeric: tabular-nums; font-size: .9rem; padding-top: .1rem; }
+    .sessao-linha .o-que { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+    .sessao-linha .trecho-nota { font-size: .88rem; color: var(--suave); }
     button.largo { width: 100%; min-height: 3rem; font-size: 1.05rem; }
     .dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
     .dupla p { margin-top: 0; }
