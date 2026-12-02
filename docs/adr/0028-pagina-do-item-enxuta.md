@@ -34,3 +34,7 @@ O mesmo padrão foi aplicado em outras três páginas:
 - **Progresso:** "Onde foi o seu tempo" mostra os 5 itens com mais tempo e lista o resto em "Todos os itens". "Por tópico", "Por coleção" e "Sessões recentes" ficam recolhidos. A página caiu de cerca de 4.200 para 2.700 px. Também foi corrigido o eixo do gráfico semanal, que transbordava a tela no celular: lá, só metade das datas aparece.
 - **Coleção:** "Adicionar da minha lista" e "Nova seção" ficam num só cartão, recolhidos. O primeiro já vem aberto quando a coleção está vazia.
 - **Meus itens:** a nota de cada item aparece com no máximo 3 linhas.
+
+## Adendo: aba "Anotações" (2026-12-02)
+
+A aba Notas passou a se chamar **Anotações** (Estudo · Anotações · Cartões). Num app acadêmico, "notas" lembra nota de prova, e o nome também confundia com a anotação da sessão. "Anotações" é o mesmo termo usado no cronômetro, na sessão e no Diário de leitura. O hash `#notas` continua o mesmo, para os links antigos seguirem funcionando.
