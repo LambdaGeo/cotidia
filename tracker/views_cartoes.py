@@ -68,6 +68,7 @@ def lista(request):
         "mostrando": min(limite, n_filtrados),
         "url_mais": mais.urlencode() if n_filtrados > limite else "",
         "para_hoje": cartoes.para_hoje(request.user, texto, registro_id, topico).count(),
+        "favorito": _favorito(request),
         "total": todos.count(),
         "texto": texto, "item_atual": registro_id, "topico_atual": topico,
         "itens": (request.user.registros.filter(cartoes__isnull=False).distinct()
@@ -163,3 +164,70 @@ def responder(request):
     except (ValueError, servicos.NaoEncontrado):
         raise Http404 from None
     return JsonResponse({"caixa": c.caixa, "proxima": c.proxima_revisao.isoformat()})
+
+
+def _favorito(request) -> str:
+    """O favorito (bookmarklet) "＋ Cartão": manda a seleção da página para /cartoes/novo/."""
+    base = request.build_absolute_uri(reverse("novo_cartao"))
+    return ("javascript:(()=>{const s=String(getSelection()).trim();"
+            f"open('{base}?popup=1&text='+encodeURIComponent(s)+'&url='"
+            "+encodeURIComponent(location.href),'cartao','width=480,height=720')})()")
+
+
+FRENTE_CURTA = 200  # mais que isso, o texto compartilhado vira o exemplo
+
+
+def _do_compartilhado(request) -> dict:
+    """Preenche um cartão com o que veio do "Compartilhar" do Android ou do favorito:
+    texto curto vira a frente; texto longo vira o exemplo (escolha a frente nele);
+    o endereço vira a referência."""
+    from urllib.parse import urlsplit
+
+    texto = (request.GET.get("text") or request.GET.get("frente") or "").strip()
+    url = (request.GET.get("url") or "").strip()
+    if not url and texto.startswith("http") and " " not in texto:
+        texto, url = "", texto  # alguns apps mandam só o link no texto
+    if not url:  # outros mandam o link no fim do texto
+        partes = texto.rsplit(None, 1)
+        if len(partes) == 2 and partes[1].startswith(("http://", "https://")):
+            texto, url = partes[0].strip(), partes[1]
+    inicial = {"referencia": (urlsplit(url).netloc or url)[:100] if url else ""}
+    if len(texto) <= FRENTE_CURTA:
+        inicial["frente"] = texto
+    else:
+        inicial["exemplo"] = texto[:5000]
+    ultimo = request.session.get("cartao_ultimo_registro")
+    if ultimo and request.user.registros.filter(id=ultimo).exists():
+        inicial["registro"] = ultimo
+    return inicial
+
+
+@login_required
+def novo(request):
+    """Novo cartão a partir de texto de fora: alvo do "Compartilhar" do Android (PWA
+    share_target) e do favorito "＋ Cartão" no computador (ADR 0027)."""
+    popup = request.GET.get("popup") == "1" or request.POST.get("popup") == "1"
+    if request.GET.get("salvo"):
+        return render(request, "tracker/novo_cartao.html", {"salvo": True, "popup": popup})
+    form = CartaoForm(request.POST or None, usuario=request.user,
+                      initial=None if request.method == "POST" else _do_compartilhado(request))
+    if request.method == "POST" and form.is_valid():
+        d = form.cleaned_data
+        try:
+            r = cartoes.guardar(request.user, d["frente"], d["verso"], d["exemplo"],
+                                registro_id=d["registro"], referencia=d["referencia"],
+                                topicos=servicos.topicos_de_texto(d["topicos_texto"]))
+        except servicos.NaoEncontrado:
+            raise Http404 from None
+        except servicos.Invalido as e:
+            form.add_error("frente", str(e))
+        else:
+            request.session["cartao_ultimo_registro"] = d["registro"]
+            if popup:
+                return redirect(reverse("novo_cartao") + "?salvo=1&popup=1")
+            if r.criado:
+                messages.success(request, f"Cartão “{r.cartao.frente}” guardado.")
+            else:
+                messages.info(request, f"Você já tinha um cartão “{r.cartao.frente}”.")
+            return redirect("cartoes")
+    return render(request, "tracker/novo_cartao.html", {"form": form, "popup": popup})

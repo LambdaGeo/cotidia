@@ -32,7 +32,7 @@ Versão 0.6: Django, com páginas web, coleções, tempo de estudo, ofensiva e c
 
 **Livros pelo ISBN:** cole o ISBN (com ou sem hífens) onde se cola o DOI; título, autores, editora, ano e número de páginas vêm da Open Library ou do Google Books, e o progresso já começa com o total de páginas.
 
-**Cartões:** guarde o que aprendeu (uma expressão em inglês, um termo, um trecho com a página), com significado, exemplo, tópicos e o item de onde veio. Ficam na página *Cartões* e na aba Cartões de cada item; pelo MCP, basta pedir à IA "guarda essa expressão". Nas listas aparece só a frente, e um toque revela a resposta. A lista mostra 50 por vez.
+**Cartões:** guarde o que aprendeu (uma expressão em inglês, um termo, um trecho com a página), com significado, exemplo, tópicos e o item de onde veio. Ficam na página *Cartões* e na aba Cartões de cada item; pelo MCP, basta pedir à IA "guarda essa expressão". Nas listas aparece só a frente, e um toque revela a resposta. Para guardar de outro app, selecione o texto e use *Compartilhar → Academic Tracker* (Android, com o app instalado), ou o favorito "＋ Cartão" no computador. A lista mostra 50 por vez.
 
 **Revisão espaçada:** *Revisar* mostra um cartão por vez em rodadas de até 20, com os que vencem hoje: primeiro os atrasados, depois os novos. A agenda segue as caixas de Leitner: "Sabia" faz o cartão voltar em 1, 3, 7, 16, 35 e depois 60 dias; "Não sabia" faz ele voltar hoje. Quando nada vence, a página mostra "Em dia ✓". Para o algoritmo do Anki, exporte (*Arquivo → Importar* no Anki).
 

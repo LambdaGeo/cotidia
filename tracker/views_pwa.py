@@ -34,9 +34,16 @@ def manifesto(request):
         "background_color": "#f7f8fa",
         "theme_color": "#1565C0",
         "icons": icones,
+        # "Compartilhar" do Android: texto selecionado em outro app vira um cartão.
+        "share_target": {
+            "action": reverse("novo_cartao"),
+            "method": "GET",
+            "params": {"title": "title", "text": "text", "url": "url"},
+        },
         "shortcuts": [
             {"name": "Meus itens", "url": reverse("meus_itens")},
             {"name": "Progresso", "url": reverse("progresso")},
+            {"name": "Novo cartão", "url": reverse("novo_cartao")},
         ],
     }
     return HttpResponse(json.dumps(dados, ensure_ascii=False),

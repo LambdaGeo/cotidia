@@ -53,3 +53,19 @@ A revisão passou a usar **caixas de Leitner**. Cada cartão guarda uma `caixa` 
 Uma rodada pega até 20 dos que vencem hoje: primeiro os atrasados, do mais atrasado ao menos, e depois os nunca revisados. No fim, "Próxima rodada" aparece se ainda houver cartões. Sem nada vencendo, a página diz "Em dia ✓" com a data do próximo e oferece "Revisar mesmo assim" (`?todos=1`). O botão da lista mostra "Revisar (N para hoje)".
 
 Preferimos Leitner ao SM-2 (Anki) porque é previsível, cabe em duas colunas e não pede notas de 0 a 5. O backup leva a caixa e a data, e quem quiser o algoritmo do Anki continua exportando para lá. Isto substitui a ordem por `revisado_em` do adendo anterior; `revisado_em` continua sendo gravado.
+
+## Adendo: cartões a partir de outros apps e sites (2026-12-02)
+
+No Anki, dá para selecionar um texto no Gemini e mandar para um cartão. Aqui isso funciona de dois jeitos, e os dois abrem `/cartoes/novo/` já preenchido:
+
+- **Android:** o manifesto do PWA declara um `share_target` (GET, com `title`, `text` e `url`). Com o app instalado, *Compartilhar* → Academic Tracker. O iOS não oferece isso para apps web.
+- **Computador:** o favorito (bookmarklet) "＋ Cartão", oferecido na página Cartões, abre uma janelinha com a seleção da página. Depois de guardar, a janela mostra "Cartão guardado ✓" e fecha sozinha.
+
+Como o texto é preenchido:
+
+- até 200 caracteres, o texto vira a frente;
+- mais que isso, vai para o exemplo e a pessoa escreve a frente;
+- o endereço vira a referência, só com o domínio (`gemini.google.com`); um link que vem no fim do texto, como alguns apps mandam, também conta;
+- "De onde veio" lembra o último item usado.
+
+Nada é salvo sem a pessoa tocar em Guardar.

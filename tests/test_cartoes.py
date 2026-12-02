@@ -212,3 +212,32 @@ def test_backup_leva_o_agendamento_dos_cartoes(criar_usuario):
     portabilidade.importar(v, dados)
     novo = Cartao.objects.get(usuario=v)
     assert (novo.caixa, novo.proxima_revisao) == (1, Cartao.objects.get(pk=c.pk).proxima_revisao)
+
+
+def test_compartilhar_texto_curto_vira_frente(client, logado):
+    u = logado("ana")
+    r = _conversa(u)
+    url = reverse("novo_cartao")
+    html = client.get(url, {"text": "Suppose they were aliens",
+                            "url": "https://gemini.google.com/app/123"}).content.decode()
+    assert 'value="Suppose they were aliens"' in html and 'value="gemini.google.com"' in html
+    # texto longo vai para o exemplo; link no fim do texto vira a referência
+    longo = "x " * 150 + "https://g.co/abc"
+    html = client.get(url, {"text": longo}).content.decode()
+    assert "foi para o exemplo" in html and 'value="g.co"' in html
+    resposta = client.post(url, {"frente": "suppose", "verso": "suponha", "registro": r.id,
+                                 "popup": "1"})
+    assert resposta.url.endswith("?salvo=1&popup=1")
+    assert Cartao.objects.get(usuario=u).registro_id == r.id
+    # o item fica lembrado para o próximo
+    assert f'<option value="{r.id}" selected>' in client.get(url, {"text": "y"}).content.decode()
+
+
+def test_manifesto_aceita_compartilhar_e_pagina_tem_favorito(client, logado):
+    import json
+
+    logado("ana")
+    m = json.loads(client.get(reverse("manifesto")).content)
+    assert m["share_target"]["action"] == reverse("novo_cartao")
+    html = client.get(reverse("cartoes")).content.decode()
+    assert "javascript:(()=&gt;" in html and "/cartoes/novo/?popup=1" in html
