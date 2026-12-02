@@ -122,7 +122,8 @@ def exportar(usuario, colecao_ids: list[int] | None = None) -> dict:
             "criado_em": _iso(r.criado_em), "atualizado_em": _iso(r.atualizado_em),
         } for r in registros],
         "sessoes": [{"item": ref[s.registro.item_id], "data": s.data.isoformat(),
-                     "minutos": s.minutos, "nota": s.nota, "posicao": s.posicao}
+                     "minutos": s.minutos, "nota": s.nota, "posicao": s.posicao,
+                     "inicio": _iso(s.inicio)}
                     for s in Sessao.objects.filter(usuario=usuario, registro__in=registros)
                     .select_related("registro").order_by("data", "id")],
         "colecoes": colecoes,
@@ -369,10 +370,14 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
         minutos = _inteiro(d, "minutos", 1, 1440, onde)
         if minutos is None:
             raise ArquivoInvalido(f"{onde}: 'minutos' é obrigatório")
-        nota = _texto(d, "nota", 500, onde)
+        nota = _texto(d, "nota", 2000, onde)
+        try:
+            inicio = dt.datetime.fromisoformat(d["inicio"]) if d.get("inicio") else None
+        except (TypeError, ValueError):
+            inicio = None
         _, criada = Sessao.objects.get_or_create(
             usuario=usuario, registro=r, data=data, minutos=minutos, nota=nota,
-            defaults={"posicao": _inteiro(d, "posicao", 0, 1_000_000, onde)})
+            defaults={"posicao": _inteiro(d, "posicao", 0, 1_000_000, onde), "inicio": inicio})
         resumo.sessoes_novas += criada
 
     for n, d in enumerate(_lista(dados, "colecoes", "arquivo"), 1):

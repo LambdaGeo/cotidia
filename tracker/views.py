@@ -14,7 +14,16 @@ from django.utils import timezone
 from django.utils.http import content_disposition_header, url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from . import cartoes, catalogo, colecoes, estudo, exportar_md, portabilidade, servicos
+from . import (
+    cartoes,
+    catalogo,
+    colecoes,
+    estudo,
+    exportar_md,
+    exportar_sessoes,
+    portabilidade,
+    servicos,
+)
 from .forms import (
     SUGESTOES_INTERESSES,
     AdicionarForm,
@@ -683,6 +692,25 @@ def bibtex_colecao(request, colecao_id):
 
 
 # --- Estudo: sessões, cronômetro, progresso ---------------------------------
+
+
+@login_required
+def exportar_sessoes_csv(request):
+    """Sessões no formato do Toggl Track (também aceito por Clockify e Kimai)."""
+    resposta = HttpResponse(exportar_sessoes.csv_toggl(request.user),
+                            content_type="text/csv; charset=utf-8")
+    nome = f"sessoes-academic-tracker-{timezone.localdate():%Y-%m-%d}.csv"
+    resposta["Content-Disposition"] = content_disposition_header(True, nome)
+    return resposta
+
+
+@login_required
+def exportar_sessoes_ics(request):
+    """Sessões como eventos de calendário (Google Agenda, Outlook…)."""
+    resposta = HttpResponse(exportar_sessoes.ics(request.user),
+                            content_type="text/calendar; charset=utf-8")
+    resposta["Content-Disposition"] = content_disposition_header(True, "estudo.ics")
+    return resposta
 
 
 @login_required

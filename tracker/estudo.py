@@ -227,6 +227,7 @@ def parar_cronometro(usuario, nota: str = "", agora: datetime | None = None,
     return Sessao.objects.create(
         usuario=usuario, registro=c.registro, data=data,
         minutos=minutos, nota=(nota or c.nota)[:NOTA_MAX], posicao=posicao,
+        inicio=agora - timedelta(minutes=minutos),  # fim menos o tempo contado (sem pausas)
     )
 
 

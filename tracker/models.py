@@ -465,6 +465,9 @@ class Sessao(models.Model):
     )
     nota = models.CharField(max_length=2000, blank=True)
     posicao = models.PositiveIntegerField("onde parei", null=True, blank=True)
+    # Hora em que começou (sessões do cronômetro). Lançadas à mão ficam sem: a exportação
+    # para time trackers põe um horário nominal (ver exportar_sessoes).
+    inicio = models.DateTimeField(null=True, blank=True)
     criada_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:

@@ -123,6 +123,14 @@
 </tbody></table>
 </details>
 {% endif %}
+<details class="recolhivel"><summary>Levar as sessões para outro app</summary>
+  <p class="meta" style="margin:.5rem 0">Todas as sessões, com data, hora, duração, item, coleção, tópicos e nota.</p>
+  <div class="linha-ferramentas">
+    <a class="botao secundario" href="{% url 'exportar_sessoes_csv' %}" download>Planilha (CSV)</a>
+    <a class="botao secundario" href="{% url 'exportar_sessoes_ics' %}" download>Calendário (.ics)</a>
+  </div>
+  <p class="meta" style="margin:.5rem 0 0">O CSV segue o formato do Toggl Track e também serve para Clockify, Kimai e planilhas. O .ics abre no Google Agenda ou no Outlook. Sessões lançadas à mão não têm hora: entram a partir das 8h do dia.</p>
+</details>
 {% else %}
 <p class="vazio">Nenhuma sessão ainda. Abra um item em <a href="{% url 'meus_itens' %}">Meus itens</a> e clique em “Começar agora”, ou lance o tempo à mão.</p>
 {% endif %}
