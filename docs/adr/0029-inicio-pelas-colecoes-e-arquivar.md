@@ -21,3 +21,7 @@ Arquivar não é um status novo: um item continua "Concluído" ou "Pausado". Arq
 
 - A lista de itens fica restrita ao que está vivo, sem perder dados.
 - O JSON exportado leva `arquivado`, e a importação o respeita.
+
+## Adendo: confirmação antes de remover (2026-12-02)
+
+"Remover da minha lista" apagava com um clique o registro e, em cascata, as sessões, as anotações e a presença nas coleções. Agora o link abre uma página de confirmação que diz quantas sessões e quanto tempo serão perdidos, quantas sessões têm anotação e em quantas coleções o item está. A página oferece **Arquivar** em primeiro lugar, porque é o que quase sempre se quer, e **Remover de vez**. O `POST` só apaga com `confirmar=1`; sem isso, mostra a confirmação. Item de outra pessoa continua dando 404.

@@ -38,7 +38,11 @@ def test_adicionar_editar_e_remover(client, logado):
     pagina = client.get(reverse("meus_itens") + "?status=concluido").content.decode()
     assert "Geographic Information Systems" in pagina
 
-    client.post(reverse("remover_registro", args=[reg.id]))
+    url = reverse("remover_registro", args=[reg.id])
+    client.post(url)  # sem confirmar: só mostra o que se perde
+    assert Registro.objects.filter(id=reg.id).exists()
+    assert "não tem como desfazer" in client.get(url).content.decode()
+    client.post(url, {"confirmar": "1"})
     assert not Registro.objects.filter(id=reg.id).exists()
 
 

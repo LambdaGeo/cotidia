@@ -341,12 +341,25 @@ def editar_registro(request, registro_id):
 
 
 @login_required
-@require_POST
 def remover_registro(request, registro_id):
-    _meu_registro_ou_404(request, registro_id)
-    servicos.remover_registro(request.user, registro_id)
-    messages.success(request, "Registro removido.")
-    return redirect("meus_itens")
+    """Pede confirmação, mostrando o que se perde, antes de apagar (não tem como desfazer)."""
+    from django.db.models import Sum
+
+    registro = _meu_registro_ou_404(request, registro_id)
+    if request.method == "POST" and request.POST.get("confirmar") == "1":
+        titulo = registro.item.titulo
+        servicos.remover_registro(request.user, registro_id)
+        messages.success(request, f"“{titulo}” removido da sua lista.")
+        return redirect("meus_itens")
+    sessoes = registro.sessoes.all()
+    return render(request, "tracker/remover_registro.html", {
+        "registro": registro,
+        "n_sessoes": sessoes.count(),
+        "minutos": sessoes.aggregate(t=Sum("minutos"))["t"] or 0,
+        "n_anotadas": sessoes.exclude(nota="").count(),
+        "n_cartoes": registro.cartoes.count(),
+        "n_colecoes": registro.entradas.count(),
+    })
 
 
 def detalhe_item(request, item_id):

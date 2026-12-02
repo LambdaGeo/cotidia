@@ -1,0 +1,21 @@
+{% extends "tracker/base.html" %}{% load tracker_extras %}
+{% block titulo %}Remover · Academic Tracker{% endblock %}
+{% block conteudo %}
+<p class="meta"><a href="{% url 'editar_registro' registro.id %}#anotacoes">← {{ registro.item.titulo|truncatechars:60 }}</a></p>
+<h1>Remover “{{ registro.item.titulo|truncatechars:80 }}”?</h1>
+<div class="cartao">
+  <p style="margin-top:0">Isto apaga de vez, e não tem como desfazer:</p>
+  <ul>
+    <li>{% if n_sessoes %}<strong>{{ n_sessoes }} sess{{ n_sessoes|pluralize:"ão,ões" }}</strong>, {{ minutos|horas }} de estudo{% if n_anotadas %}, {{ n_anotadas }} com anotações (o diário de leitura){% endif %}{% else %}nenhuma sessão registrada{% endif %};</li>
+    <li>as anotações, o status, a avaliação, os tópicos e a meta do hábito{% if n_colecoes %};{% else %}.{% endif %}</li>
+    {% if n_colecoes %}<li>a presença em {{ n_colecoes }} coleç{{ n_colecoes|pluralize:"ão,ões" }}.</li>{% endif %}
+  </ul>
+  {% if n_cartoes %}<p class="meta">Os {{ n_cartoes }} cart{{ n_cartoes|pluralize:"ão,ões" }} continuam, só sem a ligação com o item.</p>{% endif %}
+  {% if not registro.arquivado %}<p><strong>Só quer tirar da frente?</strong> Arquivar tira da lista de Itens e guarda tudo.</p>{% endif %}
+  <div class="linha-ferramentas">
+    {% if not registro.arquivado %}<form method="post" action="{% url 'arquivar_registro' registro.id %}">{% csrf_token %}<button name="acao" value="arquivar" type="submit">Arquivar</button></form>{% endif %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="confirmar" value="1"><button type="submit" class="perigo">Remover de vez</button></form>
+    <a href="{% url 'editar_registro' registro.id %}#anotacoes" style="margin-left:auto">Cancelar</a>
+  </div>
+</div>
+{% endblock %}

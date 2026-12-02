@@ -174,10 +174,7 @@
     {% if registro.arquivado %}<button class="link" name="acao" value="desarquivar" type="submit">Desarquivar</button>
     {% else %}<button class="link" name="acao" value="arquivar" type="submit" title="Sai da lista de itens; continua nas coleções e no histórico">Arquivar</button>{% endif %}
   </form>
-  <form method="post" action="{% url 'remover_registro' registro.id %}">
-    {% csrf_token %}
-    <button class="link" type="submit" style="color:var(--erro)">Remover da minha lista</button>
-  </form>
+  <a href="{% url 'remover_registro' registro.id %}" style="color:var(--erro)">Remover da minha lista…</a>
 </div>
 </section>
 

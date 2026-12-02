@@ -67,3 +67,16 @@ def test_nao_segue_a_si_mesmo(criar_usuario):
     ana = criar_usuario("ana")
     with pytest.raises(servicos.Invalido):
         servicos.seguir(ana, "ana")
+
+
+def test_confirmacao_de_remover_alheio_da_404(client, logado, criar_usuario):
+    from tracker.models import Item, Registro
+
+    dono = criar_usuario("dono")
+    r = Registro.objects.create(usuario=dono,
+                                 item=Item.objects.create(titulo="Secreto", criado_por=dono))
+    logado("intrusa")
+    assert client.get(reverse("remover_registro", args=[r.id])).status_code == 404
+    assert client.post(reverse("remover_registro", args=[r.id]),
+                       {"confirmar": "1"}).status_code == 404
+    assert Registro.objects.filter(id=r.id).exists()
