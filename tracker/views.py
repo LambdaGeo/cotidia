@@ -742,6 +742,7 @@ def remover_sessao(request, sessao_id):
 @login_required
 @require_POST
 def iniciar_cronometro(request, registro_id):
+    request.session.pop("encerrando", None)
     _404(estudo.iniciar_cronometro, request.user, registro_id)
     return _voltar(request, reverse("editar_registro", args=[registro_id]))
 
@@ -758,16 +759,25 @@ def anotar_cronometro(request):
 @login_required
 @require_POST
 def pausar_cronometro(request):
-    if request.POST.get("acao") == "retomar":
+    """Pausar, continuar, ou "Parar": congela o tempo e mostra o painel de encerrar
+    (salvar, descartar ou continuar). Quem fecha o app ali deixa a sessão pausada."""
+    acao = request.POST.get("acao")
+    if acao == "retomar":
         estudo.retomar_cronometro(request.user)
+        request.session.pop("encerrando", None)
     else:
         estudo.pausar_cronometro(request.user)
+        if acao == "encerrar":
+            request.session["encerrando"] = True
+        else:
+            request.session.pop("encerrando", None)
     return _voltar(request, reverse("progresso"))
 
 
 @login_required
 @require_POST
 def parar_cronometro(request):
+    request.session.pop("encerrando", None)
     if request.POST.get("acao") == "descartar":
         if estudo.descartar_cronometro(request.user):
             messages.info(request, "Sessão descartada; nada foi registrado.")

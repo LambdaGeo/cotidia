@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Academic Tracker{% endblock %}</title>
-  {% load static %}
+  {% load static tracker_extras %}
   <link rel="icon" type="image/png" href="{% static 'tracker/icones/favicon-32.png' %}">
   {% if not recursos.desktop %}
   <link rel="manifest" href="{% url 'manifesto' %}">
@@ -114,6 +114,14 @@
     .cronometro .dentro { max-width: 52rem; margin: 0 auto; padding: .6rem 1rem; display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
     .cronometro form { margin: 0 0 0 auto; flex: 1 1 16rem; }
     .cronometro form[action$="/pausa/"] { flex: 0 0 auto; margin: 0 0 0 auto; }
+    .cronometro form.form-parar { flex: 0 0 auto; margin: 0; }
+    .cronometro .encerrar { flex: 1 1 100%; order: 6; background: var(--cartao); border: 1px solid #f0dc8c; border-radius: 10px; padding: .75rem 1rem; }
+    .cronometro .encerrar p { margin: 0 0 .6rem; }
+    .cronometro .encerrar form { margin: 0; flex: none; }
+    .cronometro .encerrar .parei { display: inline-flex; align-items: center; gap: .4rem; margin: 0 0 .6rem; font-weight: 400; }
+    .cronometro .encerrar .parei input { width: 6.5rem; }
+    .cronometro .encerrar .botoes { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    .cronometro .encerrar .botoes form:last-child { margin-left: auto; }
     .cronometro details.anotar { flex: 0 0 auto; }
     .cronometro details.anotar > summary { list-style: none; position: relative; min-width: 2.75rem; text-align: center; }
     .cronometro details.anotar > summary::-webkit-details-marker { display: none; }
@@ -121,18 +129,7 @@
     .cronometro details.anotar[open] { flex: 1 1 100%; order: 5; }
     .cronometro details.anotar[open] > summary { display: none; }
     .cronometro details.anotar > form { margin: 0; }
-    .cronometro .dentro:has(details.parar[open]) details.anotar { display: none; }
     .cronometro details.anotar textarea { width: 100%; }
-    .cronometro details.parar { flex: 0 0 auto; }
-    /* <details> não repassa flex aos filhos de forma confiável (o conteúdo fica num slot
-       interno), então: bloco, com o "Parar" à direita e o formulário embaixo. */
-    .cronometro details.parar[open] { flex: 1 1 100%; display: block; }
-    .cronometro details.parar[open] > summary { display: block; width: fit-content; margin: 0 0 .6rem auto; }
-    .cronometro details.parar > summary { list-style: none; flex: 0 0 auto; }
-    .cronometro details.parar > summary::-webkit-details-marker { display: none; }
-    .cronometro details.parar[open] > summary { background: var(--cartao); color: var(--acento); }
-    .cronometro .dentro:has(details.parar[open]) form[action$="/pausa/"] { display: none; }
-    .cronometro details.parar > form { width: 100%; margin: 0; justify-content: flex-end; }
     .heroi { display: flex; gap: 1rem; align-items: baseline; }
     .heroi .numero { font-size: 2.6rem; font-weight: 700; line-height: 1; white-space: nowrap; }
     td.tempo { white-space: nowrap; }
@@ -441,30 +438,43 @@
   <div class="cronometro"><div class="dentro">
     <span>{% if cronometro.pausado %}⏸{% else %}⏱{% endif %} <strong data-segundos="{{ cronometro.segundos }}"{% if cronometro.pausado %} data-pausado{% endif %} id="decorrido">…</strong>{% if cronometro.pausado %} <span class="meta">(pausado)</span>{% endif %} em
       <a href="{% url 'editar_registro' cronometro.registro.id %}">{{ cronometro.registro.item.titulo|truncatechars:50 }}</a></span>
+    {% with encerrando=request.session.encerrando %}
+    {% if not encerrando or not cronometro.pausado %}
     <form method="post" action="{% url 'pausar_cronometro' %}">
       {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
       {% if cronometro.pausado %}<button class="secundario" name="acao" value="retomar" type="submit">▶ Continuar</button>
       {% else %}<button class="secundario" name="acao" value="pausar" type="submit">⏸ Pausar</button>{% endif %}
     </form>
+    {% endif %}
     <details class="anotar"{% if cronometro.nota %} data-tem-nota{% endif %}>
-      <summary class="botao secundario" title="Anotar durante a sessão" aria-label="Anotar durante a sessão">📝{% if cronometro.nota %}<span class="ponto" aria-hidden="true"></span>{% endif %}</summary>
+      <summary class="botao secundario" title="Anotações da sessão" aria-label="Anotações da sessão">📝{% if cronometro.nota %}<span class="ponto" aria-hidden="true"></span>{% endif %}</summary>
       <form method="post" action="{% url 'anotar_cronometro' %}" data-anotar>
         {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <textarea name="nota" rows="3" maxlength="2000" placeholder="Anote enquanto estuda: vira a nota da sessão ao parar." aria-label="Anotações da sessão">{{ cronometro.nota }}</textarea>
+        <textarea name="nota" rows="3" maxlength="2000" placeholder="Anotações da sessão: ficam guardadas na sessão ao salvar." aria-label="Anotações da sessão">{{ cronometro.nota }}</textarea>
         <div class="linha" style="margin-top:.35rem"><span class="meta" data-estado></span><noscript><button class="secundario" type="submit">Guardar</button></noscript><button class="link" type="button" style="margin-left:auto" onclick="this.closest('details').open=false">fechar</button></div>
       </form>
     </details>
-    <details class="parar">
-      <summary class="botao" title="Parar e salvar a sessão">■ Parar</summary>
-      <form method="post" action="{% url 'parar_cronometro' %}" class="inline">
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{{ request.path }}">
-        {% if cronometro.registro.total %}<input type="number" name="posicao" min="0" max="{{ cronometro.registro.total }}" placeholder="parei em" title="Onde parei ({{ cronometro.registro.unidade }})" aria-label="Onde parei ({{ cronometro.registro.unidade }})" style="flex:0 1 9rem">{% endif %}
-        <textarea name="nota" rows="2" maxlength="2000" placeholder="o que estudou (opcional)" aria-label="O que estudou" style="flex:1 1 100%">{{ cronometro.nota }}</textarea>
-        <button type="submit">Salvar sessão</button>
-        <button class="perigo" type="submit" name="acao" value="descartar" formnovalidate>Descartar</button>
+    {% if encerrando and cronometro.pausado %}
+    <div class="encerrar" role="group" aria-label="Encerrar a sessão">
+      <p><strong>Sessão de {{ cronometro.minutos|horas }}</strong>{% if cronometro.minutos < 1 %} <span class="meta">(menos de 1 min: não será gravada)</span>{% endif %}
+        · <span class="meta" data-resumo-nota>{% if cronometro.nota %}📝 {{ cronometro.nota|linhas }} linha{{ cronometro.nota|linhas|pluralize }} anotada{{ cronometro.nota|linhas|pluralize }}{% else %}sem anotações{% endif %}</span></p>
+      <form method="post" action="{% url 'parar_cronometro' %}" id="form-encerrar">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+        {% if cronometro.registro.total %}<label class="parei">Parei em <input type="number" name="posicao" min="0" max="{{ cronometro.registro.total }}" value="{{ cronometro.registro.posicao|default_if_none:'' }}" aria-label="Onde parei ({{ cronometro.registro.unidade }})"> {{ cronometro.registro.unidade }}</label>{% endif %}
       </form>
-    </details>
+      <div class="botoes">
+        <button type="submit" form="form-encerrar">Salvar sessão</button>
+        <button class="perigo" type="submit" form="form-encerrar" name="acao" value="descartar" formnovalidate>Descartar</button>
+        <form method="post" action="{% url 'pausar_cronometro' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="secundario" name="acao" value="retomar" type="submit">▶ Continuar</button></form>
+      </div>
+    </div>
+    {% else %}
+    <form method="post" action="{% url 'pausar_cronometro' %}" class="form-parar">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" name="acao" value="encerrar" title="Para o tempo e pergunta se salva">■ Parar</button>
+    </form>
+    {% endif %}
+    {% endwith %}
   </div></div>
   <script>
     (function () {
@@ -473,11 +483,11 @@
       function tick() { var m = Math.floor((parado ? base : Date.now() - t0) / 60000);
         el.textContent = m < 1 ? "agora há pouco" : m < 60 ? m + " min" : Math.floor(m / 60) + "h" + String(m % 60).padStart(2, "0"); }
       tick(); if (!parado) setInterval(tick, 30000);
-      // Anotações durante a sessão: salvam sozinhas e já preenchem a nota de "Parar".
+      // Anotações da sessão: salvam sozinhas; viram a nota da sessão ao salvar.
       var f = document.querySelector("[data-anotar]");
       if (f) {
         var ta = f.querySelector("textarea"), estado = f.querySelector("[data-estado]"),
-            campoParar = document.querySelector(".cronometro details.parar [name=nota]"), espera;
+            resumo = document.querySelector("[data-resumo-nota]"), espera;
         var salvar = function () {
           estado.textContent = "Salvando…";
           fetch(f.action, { method: "POST", body: new FormData(f), credentials: "same-origin",
@@ -486,7 +496,8 @@
             .catch(function () { estado.textContent = "Sem conexão: não guardado"; });
         };
         ta.addEventListener("input", function () {
-          if (campoParar) campoParar.value = ta.value;
+          if (resumo) { var n = ta.value.split(/\r?\n/).filter(function (l) { return l.trim(); }).length;
+            resumo.textContent = n ? "📝 " + n + (n > 1 ? " linhas anotadas" : " linha anotada") : "sem anotações"; }
           estado.textContent = "…"; clearTimeout(espera); espera = setTimeout(salvar, 800);
         });
         f.closest("details").addEventListener("toggle", function (e) { if (e.target.open) ta.focus(); });

@@ -28,3 +28,18 @@ Uma avaliação de usabilidade no celular apontou três atritos no uso diário:
 A nota da sessão só podia ser escrita ao parar o cronômetro. Agora a barra do cronômetro tem um botão 📝, que abre um campo de anotações. O texto é salvo sozinho em `Cronometro.nota`, 0,8 s depois de parar de digitar. Ao tocar em "Parar", o campo "o que estudou" já vem preenchido com essas anotações. Parar pela IA (MCP), sem informar nota, usa o rascunho.
 
 A nota de uma sessão passou de 500 para 2.000 caracteres. Um ponto ciano no 📝 indica que já há anotação.
+
+## "Parar" congela o tempo; anotações só no 📝 (2026-12-02)
+
+Antes, "Parar" só abria um painel: o tempo continuava contando e, para desistir, era preciso tocar de novo no botão, o que ninguém adivinhava. Além disso, a nota aparecia em dois lugares com nomes diferentes ("📝" e "o que estudou").
+
+Agora:
+
+- **"■ Parar" pausa o cronômetro na hora** e abre o painel de encerramento:
+  - "Sessão de 25 min · 📝 2 linhas anotadas";
+  - "Parei em", só para itens com total;
+  - os botões **Salvar sessão**, **Descartar** e **▶ Continuar**.
+- **Continuar** retoma o tempo de onde parou. Os minutos gastos decidindo não contam.
+- Quem fecha o app com o painel aberto deixa a sessão **pausada**, não rodando.
+- O estado "encerrando" fica na sessão do navegador. Ele é limpo ao continuar, ao salvar, ao descartar, ao iniciar outro cronômetro e ao usar Pausar.
+- **Anotações da sessão** têm um lugar só, o 📝, que continua disponível com o painel aberto. O painel não tem mais a caixa de texto, e ao salvar a nota da sessão vem das anotações.

@@ -493,6 +493,10 @@ class Cronometro(models.Model):
     def pausado(self) -> bool:
         return self.pausado_em is not None
 
+    @property
+    def minutos(self) -> int:
+        return self.segundos() // 60
+
     def segundos(self, agora=None) -> int:
         from django.utils import timezone
 

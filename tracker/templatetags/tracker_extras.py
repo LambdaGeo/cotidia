@@ -100,3 +100,9 @@ _ICONES = {"livro": "📖", "artigo": "📄", "pratica": "🔁", "curso": "🎓"
 @register.filter
 def icone_tipo(tipo) -> str:
     return _ICONES.get(tipo, "•")
+
+
+@register.filter
+def linhas(texto) -> int:
+    """Quantas linhas não vazias tem um texto (resumo das anotações da sessão)."""
+    return sum(1 for linha in str(texto or "").splitlines() if linha.strip())

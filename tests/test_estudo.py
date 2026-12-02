@@ -258,3 +258,26 @@ def test_anotar_durante_a_sessao_vira_a_nota(client, logado):
     # parar sem mexer na nota (como pelo MCP) usa o rascunho
     s = estudo.parar_cronometro(ana)
     assert s.nota == "phrasal verbs: give up"
+
+
+def test_parar_congela_e_pergunta(client, logado):
+    ana = logado("ana")
+    r, _ = servicos.adicionar(ana, "https://g.org", titulo="Livro", tipo="livro")
+    servicos.atualizar_registro(ana, r.id, total=300)
+    estudo.iniciar_cronometro(ana, r.id, agora=timezone.now() - timedelta(minutes=25))
+    estudo.anotar_cronometro(ana, "cap. 3\ncap. 4")
+    client.post(reverse("pausar_cronometro"), {"acao": "encerrar"})
+    c = estudo.cronometro_ativo(ana)
+    assert c.pausado  # o tempo congelou
+    html = client.get(reverse("meus_itens") + "?f=1").content.decode()
+    assert "Sessão de 25 min" in html and "📝 2 linhas anotadas" in html
+    assert 'name="posicao"' in html and "▶ Continuar" in html and "⏸ Pausar" not in html
+    # desistir: volta a contar, sem painel
+    client.post(reverse("pausar_cronometro"), {"acao": "retomar"})
+    assert not estudo.cronometro_ativo(ana).pausado
+    assert "Sessão de" not in client.get(reverse("meus_itens") + "?f=1").content.decode()
+    # parar e salvar: nota vem das anotações, parei em entra no progresso
+    client.post(reverse("pausar_cronometro"), {"acao": "encerrar"})
+    client.post(reverse("parar_cronometro"), {"posicao": "40"})
+    s = Sessao.objects.get()
+    assert s.nota == "cap. 3\ncap. 4" and s.posicao == 40 and s.minutos == 25
