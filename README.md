@@ -23,7 +23,7 @@ Versão 0.6: Django, com páginas web, coleções, tempo de estudo, ofensiva e c
 
 **Primeiro acesso:** depois de criar a conta, uma tela de boas-vindas pergunta o que você está estudando agora, sobre quais assuntos, quantos dias por semana quer estudar e se seus estudos aparecem no perfil (tudo pode ser pulado). Em Meus itens, um cartão de primeiros passos mostra o que falta experimentar e some quando tudo é feito (ou quando você oculta).
 
-**Notas em Markdown:** as notas de um item e as notas de contexto nas coleções aceitam Markdown (negrito, listas, checklists `- [ ]`, tabelas, código, citações, links), com abas *Escrever | Visualizar*. Por segurança, HTML embutido aparece como texto e imagens não são carregadas.
+**Anotações em Markdown:** as anotações de um item (aba *Anotações*) e as notas de contexto nas coleções aceitam Markdown (negrito, listas, checklists `- [ ]`, tabelas, código, citações, links), com abas *Escrever | Visualizar*. Por segurança, HTML embutido aparece como texto e imagens não são carregadas.
 
 **Item sem link:** um livro impresso ou uma disciplina presencial pode ser cadastrado só pelo título.
 

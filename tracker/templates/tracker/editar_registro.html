@@ -14,7 +14,7 @@
 {% with erros_detalhes=form.posicao.errors|add:form.total.errors %}
 <nav class="abas-item" aria-label="Seções do item" data-abas{% if form.errors %} data-inicial="notas"{% endif %} hidden>
   <button type="button" data-aba="estudo">Estudo</button>
-  <button type="button" data-aba="notas">Notas</button>
+  <button type="button" data-aba="notas">Anotações</button>
   <button type="button" data-aba="cartoes">Cartões{% if cartoes_do_item %} <span>{{ cartoes_do_item|length }}</span>{% endif %}</button>
 </nav>
 <section data-secao="estudo" aria-label="Estudo">
@@ -79,7 +79,7 @@
 </div>
 </section>
 
-<section data-secao="notas" aria-label="Notas">
+<section data-secao="notas" aria-label="Anotações">
 <a class="botao secundario abrir-link" href="{% url 'diario' registro.id %}" style="margin:0 0 .75rem">📖 Diário de leitura{% if diario %} ({{ diario|length }} anotaç{{ diario|length|pluralize:"ão,ões" }}){% endif %}</a>
 {% if diario %}
 <details class="cartao diario"{% if diario|length <= 5 %} open{% endif %}>
@@ -202,7 +202,7 @@
 </section>
 {% endwith %}
 <script>
-  // Abas do item (Estudo · Notas · Cartões). Sem JavaScript, tudo aparece em sequência.
+  // Abas do item (Estudo · Anotações · Cartões). Sem JavaScript, tudo aparece em sequência.
   (function () {
     const nav = document.querySelector("[data-abas]");
     if (!nav) return;
