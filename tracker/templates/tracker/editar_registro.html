@@ -6,7 +6,7 @@
 {% if registro.arquivado %}<p class="pilula">arquivado</p>{% endif %}
 <p class="meta">
   {{ registro.item.get_tipo_display }}{% if registro.item.autores %} · {{ registro.item.autores }}{% endif %}{% if registro.item.ano %} · {{ registro.item.ano }}{% endif %}
-  {% if registro.item.url %} · <a href="{{ registro.item.url }}" rel="noopener nofollow" target="_blank">abrir</a>{% endif %}
+
   {% if registro.item.criado_por_id == user.id %} · <a href="{% url 'editar_item' registro.item.id %}?next={{ request.path|urlencode }}">atualizar dados</a>{% endif %}
   {% if recursos.social %} · <a href="{% url 'item' registro.item.id %}">quem mais estuda</a>{% endif %}
 </p>
@@ -31,11 +31,14 @@
     <button type="submit" class="secundario foco" name="foco" value="1" title="Bloco de 25 minutos de foco, com pausa de 5 (Pomodoro)" aria-label="Modo foco: bloco de 25 minutos">🍅 Foco 25′</button>
   </form>
   {% else %}<p class="meta" style="margin:.75rem 0 0">⏱ Sessão em andamento: pause ou pare na barra amarela, no topo.</p>{% endif %}
+  {% if registro.item.url %}
+  <a class="botao secundario abrir-link" href="{{ registro.item.url }}" rel="noopener nofollow" target="_blank">↗ Abrir {{ registro.item.url|dominio }}</a>
+  {% endif %}
   {% if forca %}
   <div class="forca" title="Força do hábito: sobe quando você cumpre a meta do hábito na semana e cai aos poucos quando não cumpre.">
     <span>Hábito</span>
     <div class="barra fina"><span style="width:{{ forca.percentual }}%"></span></div>
-    <strong>{{ forca.percentual }}%</strong> <span class="meta">{% if forca.semanas %}{{ forca.rotulo }}{% else %}comece hoje{% endif %}</span>
+    <strong>{{ forca.percentual }}%</strong> <span class="meta">{% if forca.semanas %}{{ forca.rotulo }}{% else %}conta a partir da 1ª semana{% endif %}</span>
   </div>
   {% endif %}
   {% if registro.total %}

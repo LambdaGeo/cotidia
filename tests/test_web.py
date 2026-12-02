@@ -247,3 +247,11 @@ def test_filtro_por_colecao_na_biblioteca(client, logado, criar_usuario):
     dela = colecoes.criar_colecao(bia, "Segredo", TipoColecao.TRILHA)
     html = client.get(reverse("meus_itens") + f"?colecao={dela.id}&f=1").content.decode()
     assert "Segredo" not in html and "Livro de fora" in html
+
+
+def test_link_do_item_em_botao_com_o_site(client, logado):
+    ana = logado("ana")
+    reg, _ = servicos.adicionar(ana, "https://www.geographicdata.science/book/",
+                                titulo="Geographic Data Science with Python", tipo="livro")
+    html = client.get(reverse("editar_registro", args=[reg.id])).content.decode()
+    assert "↗ Abrir geographicdata.science" in html and 'target="_blank"' in html

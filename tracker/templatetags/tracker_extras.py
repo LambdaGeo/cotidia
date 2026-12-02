@@ -131,3 +131,12 @@ def pausa_restante(cronometro) -> int:
 def letra_semana(dia) -> str:
     """Inicial do dia da semana (seg = S … dom = D)."""
     return "STQQSSD"[dia.weekday()] if dia else ""
+
+
+@register.filter
+def dominio(url) -> str:
+    """O site de um link, sem "www.": https://www.duolingo.com/learn → duolingo.com."""
+    from urllib.parse import urlparse
+
+    host = urlparse(str(url or "")).hostname or ""
+    return host.removeprefix("www.")

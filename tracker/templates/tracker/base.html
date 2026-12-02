@@ -380,6 +380,7 @@
     .cronometro.compacta .form-pausa, .cronometro.compacta details.anotar:not([open]), .cronometro.compacta .aviso-esquecido { display: none; }
     .cronometro.compacta .dentro > span .meta, .cronometro.compacta .dentro > span .onde { display: none; }
     .cronometro.compacta form.form-parar { margin-left: auto; }
+    a.abrir-link { background: var(--cartao); color: var(--acento); display: flex; justify-content: center; align-items: center; width: 100%; margin-top: .5rem; min-height: 2.75rem; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     button.largo { width: 100%; min-height: 3rem; font-size: 1.05rem; }
     .dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
     .dupla p { margin-top: 0; }
@@ -399,6 +400,7 @@
     /* --- Modo escuro: segue o sistema --- */
     :root { color-scheme: light dark; }
     @media (prefers-color-scheme: dark) {
+      a.abrir-link { color: var(--acento); }
       .fab { color: #0d1117; }
       .cronometro.em-foco { background: #3a2420; border-bottom-color: #6b3a2e; }
       .aviso-esquecido { background: rgb(0 0 0 / .25); }
