@@ -90,7 +90,9 @@ Um único processo serve as páginas e o MCP. O roteador Starlette entrega `/mcp
 | `models.py` | Modelo de dados (seção 5.3) |
 | `servicos.py` | Itens, registros, social, perfil, tokens, visões, boas-vindas |
 | `colecoes.py` | Coleções, seções, entradas, progresso, BibTeX |
-| `estudo.py` | Sessões, cronômetro, meta, ofensiva, painel |
+| `estudo.py` | Sessões, cronômetro (pausa, foco, anotação), meta, ofensiva, hábito por item, painel |
+| `diario.py` | Diário de leitura: anotações das sessões separadas em trechos, ideias e dúvidas |
+| `exportar_sessoes.py` | Sessões em CSV (cabeçalhos do Toggl) e iCalendar (RFC 5545) |
 | `catalogo.py` | Autores e veículos compartilhados: reaproveitar, sugerir, mesclar, detectar plataforma, páginas visíveis |
 | `normalizacao.py` | Chaves sem acento e sem caixa que identificam a mesma pessoa ou veículo |
 | `recursos.py` | O que está ligado em cada modo (web, desktop) e o decorador `requer_recurso` |
@@ -98,10 +100,11 @@ Um único processo serve as páginas e o MCP. O roteador Starlette entrega `/mcp
 | `crossref.py` | Busca de metadados por DOI, inclusive periódico, editora, volume e páginas (substituível nos testes) |
 | `isbn.py` | Livros pelo ISBN: validação, Open Library e Google Books (substituível nos testes) |
 | `oembed.py` | Título e canal de vídeos do YouTube (substituível nos testes) |
-| `cartoes.py` | Cartões (o que se aprendeu): guardar sem duplicar, buscar, exportar para o Anki |
+| `cartoes.py` | Cartões (o que se aprendeu): guardar sem duplicar, buscar, revisão espaçada (caixas de Leitner), exportar para o Anki |
 | `portabilidade.py` | Exportação (tudo ou coleções escolhidas) e importação em JSON versionado, com validação e prévia |
 | `exportar_md.py` | Coleções em Markdown portátil (GitHub, MkDocs, Obsidian) |
 | `markdown.py` | Notas em Markdown: renderização sanitizada e resumo em texto puro |
+| `views_cartoes.py` | Páginas dos cartões: lista, revisão, resposta (`POST`), Anki |
 | `views.py`, `urls.py`, `forms.py`, `templates/` | Interface web; só traduzem HTTP ↔ serviços |
 | `servidor_mcp.py` | Ferramentas MCP; só traduzem MCP ↔ serviços |
 | `contexto.py`, `templatetags/` | Dados comuns a todas as páginas (cronômetro), filtros de template |
@@ -130,10 +133,14 @@ erDiagram
     Colecao ||--o{ Entrada : contem
     Registro ||--o{ Entrada : "aparece em"
     Secao |o--o{ Entrada : agrupa
+    User ||--o{ Cartao : aprende
+    Registro |o--o{ Cartao : "de onde veio"
+    Cartao }o--o{ Topico : classifica
 ```
 
 - **Item** é o catálogo compartilhado; **Registro** é a relação pessoal com ele ([0006](adr/0006-catalogo-compartilhado-e-registro-pessoal.md)).
 - **Autor** e **Veiculo** (periódico, evento, editora, plataforma, instituição, organização) são tabelas compartilhadas; uma chave normalizada impede variações de grafia. Qualquer pessoa logada cria, só o admin edita e mescla; as páginas de autor e veículo mostram só itens com registro público, mais os do leitor ([0021](adr/0021-autores-e-veiculos.md)).
+- **Cartao** guarda o que se aprendeu, opcionalmente ligado ao registro de onde veio; `caixa` e `proxima_revisao` agendam a revisão espaçada ([0027](adr/0027-cartoes.md)).
 - **Entrada** liga um registro a uma coleção, com ordem, nota de contexto, situação e seção ([0010](adr/0010-colecoes-trilhas-e-projetos.md)).
 - Restrições no banco: um registro por pessoa e item; uma entrada por coleção e registro; ninguém segue a si mesmo; avaliação até 5.
 
@@ -292,6 +299,8 @@ Ver o [índice de ADRs](adr/README.md).
 | Autor | Pessoa ou canal que assina itens; compartilhado e citado como "Sobrenome, Nome" |
 | Veículo | Onde o item saiu: periódico, evento, editora, plataforma, instituição ou organização |
 | Situação | Papel do recurso num projeto: em avaliação, em uso ou descartada |
-| Sessão | Um bloco de estudo num item, com data e minutos |
+| Sessão | Um bloco de estudo num item, com data, hora de início, minutos, onde parou e anotação |
+| Cartão | Algo aprendido (expressão, termo, trecho), com frente, significado, exemplo e o item de onde veio |
+| Caixa (Leitner) | Acertos seguidos de um cartão; define quando ele volta na revisão (1, 3, 7, 16, 35, 60 dias) |
 | Meta / Ofensiva | Meta semanal em dias ou minutos / semanas seguidas cumprindo a meta |
 | Token pessoal | Credencial do MCP, revogável, guardada como hash |

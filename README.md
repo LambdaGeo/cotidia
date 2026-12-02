@@ -8,10 +8,11 @@ Versão 0.6: Django, com páginas web, coleções, tempo de estudo, ofensiva e c
 
 | Interface | Endereço | Para quê |
 |---|---|---|
-| Meus itens | `/meus/` | adicionar por DOI ou link, filtrar por status, tópico ou texto |
-| Editar registro | `/meus/<id>/` | status, avaliação (0–5), notas, tópicos, visibilidade |
+| Meus itens | `/meus/` | a página inicial: sua biblioteca, com abas por tipo, filtro por status, tópico, coleção ou texto, e visão de estante; "+" adiciona livro, e-book, prática, artigo ou outro item |
+| Item (seu) | `/meus/<id>/` | abas **Estudo** (cronômetro, sessões, hábito), **Anotações** (Markdown, status, tópicos, diário de leitura) e **Cartões** |
+| Cartões | `/cartoes/` | o que você aprendeu, com revisão espaçada em rodadas e exportação para o Anki |
 | Coleções | `/colecoes/` | trilhas de estudo (em ordem, com progresso) e projetos: recursos de um artigo, TCC, software ou disciplina, com situação (em avaliação, em uso, descartada), nota de uso e exportação BibTeX |
-| Progresso | `/progresso/` | ofensiva, meta semanal, minutos por semana, tempo por coleção, tópico e item |
+| Progresso | `/progresso/` | aba **Resumo** (ofensiva, meta semanal, minutos por semana, tempo por coleção, tópico e item) e aba **Sessões** (`/progresso/sessoes/`: o que você estudou, dia a dia, com exportação CSV e .ics) |
 | Feed | `/feed/` | registros públicos de quem você segue |
 | Pessoas | `/pessoas/` | buscar por nome ou @username e seguir; lista quem tem itens públicos |
 | Conta | `/conta/` | nome, bio e visibilidade padrão dos novos itens |
@@ -31,7 +32,9 @@ Versão 0.6: Django, com páginas web, coleções, tempo de estudo, ofensiva e c
 
 **Livros pelo ISBN:** cole o ISBN (com ou sem hífens) onde se cola o DOI; título, autores, editora, ano e número de páginas vêm da Open Library ou do Google Books, e o progresso já começa com o total de páginas.
 
-**Cartões:** guarde o que aprendeu (uma expressão em inglês, um termo, um trecho com a página), com significado, exemplo, tópicos e o item de onde veio. Ficam na página *Cartões* e na página de cada item; pelo MCP, basta pedir à IA "guarda essa expressão". Para revisar com repetição espaçada, exporte para o Anki (*Arquivo → Importar*).
+**Cartões:** guarde o que aprendeu (uma expressão em inglês, um termo, um trecho com a página), com significado, exemplo, tópicos e o item de onde veio. Ficam na página *Cartões* e na aba Cartões de cada item; pelo MCP, basta pedir à IA "guarda essa expressão". Nas listas aparece só a frente, e um toque revela a resposta. A lista mostra 50 por vez.
+
+**Revisão espaçada:** *Revisar* mostra um cartão por vez em rodadas de até 20, com os que vencem hoje: primeiro os atrasados, depois os novos. A agenda segue as caixas de Leitner: "Sabia" faz o cartão voltar em 1, 3, 7, 16, 35 e depois 60 dias; "Não sabia" faz ele voltar hoje. Quando nada vence, a página mostra "Em dia ✓". Para o algoritmo do Anki, exporte (*Arquivo → Importar* no Anki).
 
 **Progresso e constância:** informe o total de páginas, aulas ou minutos de um item (ou escolha medir em porcentagem, para e-books, ou em posições do Kindle) e, a cada sessão, onde parou; o cartão mostra a barra ("212 de 616 páginas") e a página do item estima quanto falta no seu ritmo. As datas de início e conclusão são preenchidas sozinhas ao mudar o status. Em Progresso, o calendário dos últimos 12 meses mostra a constância dia a dia, e "Ano em números" traz metas anuais ("12 livros em 2027"), horas, dias com estudo, maior sequência, concluídos e tópicos. Pelo MCP: "estudei 40 min do Kleppmann, parei na página 250".
 
@@ -40,6 +43,10 @@ Versão 0.6: Django, com páginas web, coleções, tempo de estudo, ofensiva e c
 **Autores e veículos:** autores, periódicos, eventos, editoras, plataformas e instituições ficam em tabelas compartilhadas. Ao digitar, o sistema sugere os já cadastrados, e grafias diferentes do mesmo nome ("Câmara, Gilberto" e "Gilberto Camara", "YouTube" e "Youtube") viram um só. Com DOI, o Crossref traz periódico, editora, volume, número e páginas; links do YouTube trazem título e canal; Coursera, Udemy, GitHub, arXiv e outras plataformas são reconhecidas pelo endereço. Cada autor e veículo tem uma página com os itens públicos dele. Duplicatas que escaparem são mescladas no admin. O BibTeX das coleções sai com journal, booktitle, publisher, school, volume e páginas.
 
 **Tempo de estudo:** na página de um item, "Começar agora" liga um cronômetro (fica visível no topo de todas as páginas até você parar), ou lance os minutos à mão. A **ofensiva** conta semanas seguidas cumprindo a meta (padrão: 4 dias por semana; dá para trocar por minutos semanais). A semana atual só entra na conta quando a meta é batida, mas também não quebra a sequência antes de domingo. Sessões e metas são sempre privadas.
+
+**Durante a sessão:** o cronômetro pode ser pausado, tem modo foco (blocos de 25 minutos) e um 📝 para anotar enquanto estuda, com atalhos para ❝ trecho (com a página), 💡 ideia e ❓ dúvida. Ao parar, dá para corrigir os minutos, dizer onde parou, salvar, descartar ou continuar. Cada item pode ter uma meta de dias por semana, com calendário e força do hábito.
+
+**Sessões e diário:** a aba Sessões de Progresso lista o que você estudou, agrupado por dia, com horário, item e começo da anotação; um toque abre a sessão para corrigir. O **Diário de leitura** de um item junta as anotações de todas as sessões, separando trechos, ideias e dúvidas, e baixa em `.md`. As sessões saem em CSV (colunas no formato do Toggl) e em `.ics`, para abrir num calendário.
 
 Um item pode estar em várias coleções, e cada coleção guarda a própria nota sobre ele ("usar na seção 2"). Dentro de uma coleção, **seções** agrupam os itens: módulos de uma trilha (RDF, SPARQL, OWL), com progresso por seção, ou partes de um artigo (Introdução, Trabalhos relacionados), que viram comentários no BibTeX exportado.
 

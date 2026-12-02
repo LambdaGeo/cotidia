@@ -33,3 +33,16 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0025 | [Livros pelo ISBN e unidade de medida escolhida (e-books)](0025-isbn-e-medida-do-progresso.md) | Aceita |
 | 0026 | [App instalável no celular (PWA), sem guardar dados no aparelho](0026-app-instalavel-pwa.md) | Aceita |
 | 0027 | [Cartões: o que se aprendeu, curto e revisável](0027-cartoes.md) | Aceita |
+| 0028 | [Página do item enxuta (campos opcionais recolhidos)](0028-pagina-do-item-enxuta.md) | Aceita |
+| 0029 | [Início pelas coleções e itens arquivados](0029-inicio-pelas-colecoes-e-arquivar.md) | Aceita |
+| 0030 | [Continuar, social opcional e salvamento automático](0030-continuar-social-opcional-e-salvamento-automatico.md) | Aceita |
+| 0031 | [Tipo "Prática" para atividades contínuas](0031-tipo-pratica.md) | Aceita |
+| 0032 | [Tipos ordenados pelo uso; tese e dissertação num tipo só](0032-tipos-pelo-uso-e-tese-com-grau.md) | Aceita |
+| 0033 | [Ajustes da segunda avaliação de usabilidade](0033-segunda-avaliacao-de-usabilidade.md) | Aceita |
+| 0034 | ["+ Novo" por atalhos de tipo](0034-novo-por-atalhos.md) | Aceita |
+| 0035 | [Itens como biblioteca: tipo, filtro lembrado e estante](0035-biblioteca-tipos-e-estante.md) | Aceita |
+| 0036 | [Início pela biblioteca (Itens)](0036-inicio-pela-biblioteca.md) | Aceita |
+| 0037 | [Meta semanal por item (hábito), força do hábito e calendário](0037-meta-semanal-por-pratica.md) | Aceita |
+| 0038 | [Exportar sessões para time trackers (CSV) e calendário (.ics)](0038-exportar-sessoes-csv-e-ics.md) | Aceita |
+| 0039 | [Ajustes da terceira avaliação de usabilidade](0039-terceira-avaliacao-de-usabilidade.md) | Aceita |
+| 0040 | [Sem o status "Abandonado"](0040-sem-status-abandonado.md) | Aceita |
