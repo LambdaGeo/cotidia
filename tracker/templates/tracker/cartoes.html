@@ -24,13 +24,15 @@
 </form>
 </details>
 <div class="linha-ferramentas" style="margin:.25rem 0 .5rem">
-  <a class="botao" href="{% url 'revisar_cartoes' %}?{{ request.GET.urlencode }}">Revisar ({{ cartoes|length }})</a>
-  <span class="meta">{% if filtrado %}{{ cartoes|length }} de {{ total }} · <a href="{% url 'cartoes' %}">limpar filtros</a>{% else %}{{ total }} cartõ{{ total|pluralize:"ão,es" }}{% endif %}</span>
+  <a class="botao" href="{% url 'revisar_cartoes' %}?{{ request.GET.urlencode }}">{% if n_filtrados > rodada %}Revisar {{ rodada }}{% else %}Revisar ({{ n_filtrados }}){% endif %}</a>
+  <span class="meta">{% if filtrado %}{{ n_filtrados }} de {{ total }} · <a href="{% url 'cartoes' %}">limpar filtros</a>{% else %}{{ total }} cartõ{{ total|pluralize:"ão,es" }}{% endif %}</span>
   <span style="margin-left:auto"><button type="button" class="link alternar-respostas so-com-js meta"><span class="rotulo-esconder-mostrar"></span></button> · <a href="{% url 'cartoes_anki' %}?{{ request.GET.urlencode }}" class="meta">exportar para o Anki</a></span>
 </div>
 <div id="lista-cartoes">
 {% for c in cartoes %}{% include "tracker/_cartao.html" with mostrar_origem=True %}{% empty %}<p class="vazio">Nenhum cartão com esses filtros.</p>{% endfor %}
 </div>
+{% if url_mais %}<p class="mais-cartoes"><span class="meta">{{ mostrando }} de {{ n_filtrados }}, os mais recentes primeiro</span>
+  <a class="botao secundario" href="?{{ url_mais }}{% with ultimo=cartoes|last %}#c{{ ultimo.id }}{% endwith %}">Mostrar mais</a></p>{% endif %}
 {% else %}
 <p class="vazio">Ainda não há cartões. Guarde o primeiro acima, pela página de um item ou pedindo à IA: “guarda a expressão <em>break the ice</em>”.</p>
 {% endif %}

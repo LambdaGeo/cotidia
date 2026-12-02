@@ -558,6 +558,8 @@ class Cartao(models.Model):
     topicos = models.ManyToManyField(Topico, blank=True, related_name="cartoes")
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
+    revisado_em = models.DateTimeField(null=True, blank=True, editable=False,
+                                       help_text="Última vez que apareceu numa revisão.")
 
     class Meta:
         verbose_name = "cartão"

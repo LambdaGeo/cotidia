@@ -3,6 +3,7 @@
 {% block conteudo %}
 <p class="meta"><a href="{% url 'cartoes' %}{% if filtro %}?{{ filtro }}{% endif %}">← Cartões</a></p>
 <h1>Revisar</h1>
+{% if total and no_filtro > total %}<p class="meta" style="margin-top:-.5rem">Rodada de {{ total }} de {{ no_filtro }}: primeiro os que você nunca revisou, depois os vistos há mais tempo.</p>{% endif %}
 {% if not total %}
 <p class="vazio">Nenhum cartão para revisar com esses filtros.</p>
 {% else %}
@@ -32,12 +33,14 @@
     <button type="button" id="sabia">Sabia</button>
   </div>
 
+  <form id="form-revisados" action="{% url 'cartoes_revisados' %}" hidden>{% csrf_token %}</form>
   <div class="cartao fim" id="fim" hidden>
     <h2 style="margin-top:0">Fim da rodada</h2>
     <p id="resultado"></p>
     <div class="linha-ferramentas">
       <button type="button" id="repetir-erros">Revisar os que errei</button>
-      <button type="button" class="secundario" id="recomecar">Recomeçar tudo</button>
+      {% if no_filtro > total %}<a class="botao" href="{% url 'revisar_cartoes' %}{% if filtro %}?{{ filtro }}{% endif %}">Mais {{ total }}</a>{% endif %}
+      <button type="button" class="secundario" id="recomecar">Recomeçar esta rodada</button>
     </div>
   </div>
 </div>
@@ -85,8 +88,15 @@
     $("lado-verso").hidden = !virado;
     if (virado) $("respostas").hidden = false;
   }
+  // Grava que o cartão foi revisado, para a próxima rodada começar pelos outros.
+  const formRev = $("form-revisados");
+  function marcar(c) {
+    const dados = new FormData(formRev); dados.append("id", c.id);
+    fetch(formRev.action, { method: "POST", body: dados, keepalive: true }).catch(() => {});
+  }
   function responder(sabia) {
     if (!virado) return;
+    marcar(fila[pos]);
     if (sabia) acertos++; else errados.push(fila[pos]);
     pos++; mostrar();
   }

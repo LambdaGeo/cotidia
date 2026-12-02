@@ -33,3 +33,11 @@ O Academic Tracker registra *com o que* se estuda (itens, sessões, progresso), 
 ## Adendo: listas mostram só a frente (2026-12-02)
 
 Na aba Cartões do item e na página Cartões, a resposta aparecia junto com a frente, e quem rolava a lista lia a resposta antes de tentar lembrar. Agora as listas começam só com a frente, com "· tocar para ver"; o toque (ou Enter) revela aquele cartão, como no Anki. O botão "mostrar respostas / esconder respostas" muda a lista inteira, e a escolha fica salva no `localStorage` deste navegador, aplicada já no `<head>` para a resposta não aparecer por um instante. Sem JavaScript, tudo aparece como antes. A revisão (flashcards) continua igual.
+
+## Adendo: muitos cartões (2026-12-02)
+
+Com centenas de cartões, a lista virava uma rolagem sem fim, e "Revisar (300)" virava uma maratona. Três ajustes:
+
+- **Lista compacta.** Fechado, o cartão ocupa uma linha, com a frente e, ao lado, de onde veio (cerca de 12 por tela no celular). Tocar abre o cartão inteiro, com o editar. Cartões sem resposta não fecham.
+- **50 por vez.** A página Cartões mostra os 50 mais recentes, com "Mostrar mais" (`?n=100`, `?n=150`…). Funciona sem JavaScript e volta para o ponto onde a lista parou.
+- **Rodadas de 20.** A revisão pega 20 cartões, primeiro os nunca revisados e depois os vistos há mais tempo, e no fim oferece "Mais 20". Para isso o cartão ganhou `revisado_em`, gravado a cada resposta (POST `cartoes/revisados/`, só nos cartões da própria pessoa). Ainda não é repetição espaçada: "sabia" e "não sabia" não mudam a ordem, e a repetição espaçada continua sendo do Anki.

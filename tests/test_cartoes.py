@@ -122,6 +122,7 @@ def test_modo_de_revisao(client, logado):
     html = client.get(reverse("revisar_cartoes") + "?topico=inglês").content.decode()
     dados = json.loads(re.search(r'id="dados-cartoes" type="application/json">(.*?)</script>',
                                  html, re.S).group(1))
+    assert all(d.pop("id") for d in dados)
     assert dados == [{"frente": "break the ice", "verso": "quebrar o gelo",
                       "exemplo": "He told a joke.", "origem": "Conversação com IA"}]
     assert "mostrar o significado primeiro" in html
@@ -144,3 +145,39 @@ def test_lista_de_cartoes_tem_botao_de_esconder_respostas(client, logado):
     html = client.get(reverse("cartoes")).content.decode()
     assert "alternar-respostas" in html and "esperar ansiosamente" in html
     assert 'localStorage.getItem("at-respostas")' in html
+
+
+def test_rodada_de_revisao_comeca_pelos_nunca_revisados(criar_usuario):
+    u, outro = criar_usuario("ana"), criar_usuario("bia")
+    criados = [cartoes.guardar(u, f"frase {i}", "x").cartao for i in range(25)]
+    alheio = cartoes.guardar(outro, "alheio", "x").cartao
+    primeira = cartoes.para_revisar(u)
+    assert len(primeira) == cartoes.RODADA
+    assert cartoes.marcar_revisados(u, [c.id for c in primeira] + [alheio.id, "x"]) == 20
+    segunda = cartoes.para_revisar(u)
+    assert {c.id for c in segunda[:5]} == {c.id for c in criados} - {c.id for c in primeira}
+    assert segunda[5].id == primeira[0].id  # depois, os vistos há mais tempo
+    alheio.refresh_from_db()
+    assert alheio.revisado_em is None
+
+
+def test_revisao_grava_e_oferece_mais_uma_rodada(client, logado):
+    u = logado("ana")
+    for i in range(30):
+        cartoes.guardar(u, f"frase {i}", "x")
+    html = client.get(reverse("revisar_cartoes")).content.decode()
+    assert "Rodada de 20 de 30" in html and "Mais 20" in html
+    c = Cartao.objects.filter(usuario=u).first()
+    assert client.post(reverse("cartoes_revisados"), {"id": [c.id]}).json() == {"marcados": 1}
+    assert client.get(reverse("cartoes_revisados")).status_code == 405
+
+
+def test_lista_de_cartoes_mostra_50_e_depois_mais(client, logado):
+    u = logado("ana")
+    for i in range(60):
+        cartoes.guardar(u, f"frase {i}", "x")
+    html = client.get(reverse("cartoes")).content.decode()
+    assert html.count('class="cartao cartao-aprendido') == 50
+    assert "50 de 60" in html and "n=100" in html and "Revisar 20" in html
+    html = client.get(reverse("cartoes") + "?n=100").content.decode()
+    assert html.count('class="cartao cartao-aprendido') == 60 and "Mostrar mais" not in html

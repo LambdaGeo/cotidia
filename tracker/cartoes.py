@@ -91,6 +91,27 @@ def listar(usuario, texto: str = "", registro_id: int | None = None,
     return qs
 
 
+RODADA = 20
+
+
+def para_revisar(usuario, texto: str = "", registro_id: int | None = None, topico: str = "",
+                 quantos: int = RODADA) -> list[Cartao]:
+    """Uma rodada de revisão: primeiro os nunca revisados, depois os vistos há mais tempo."""
+    from django.db.models import F
+
+    qs = listar(usuario, texto, registro_id, topico).order_by(
+        F("revisado_em").asc(nulls_first=True), "criado_em")
+    return list(qs[:quantos])
+
+
+def marcar_revisados(usuario, ids) -> int:
+    """Marca como revisados agora; ignora ids que não são da pessoa."""
+    from django.utils import timezone
+
+    ids = [int(i) for i in ids if str(i).isdigit()][:500]
+    return Cartao.objects.filter(usuario=usuario, id__in=ids).update(revisado_em=timezone.now())
+
+
 def _campo_anki(texto: str) -> str:
     """Uma célula do arquivo: sem tabulação nem quebra crua; HTML escapado."""
     from html import escape

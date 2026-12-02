@@ -20,6 +20,9 @@ def _voltar(request, padrao: str):
     return redirect(padrao)
 
 
+POR_PAGINA = 50
+
+
 def _filtros(request):
     try:
         registro_id = int(request.GET.get("item") or 0) or None
@@ -50,9 +53,21 @@ def lista(request):
             return _voltar(request, reverse("cartoes"))
     texto, registro_id, topico = _filtros(request)
     todos = cartoes.listar(request.user)
+    filtrados = cartoes.listar(request.user, texto, registro_id, topico)
+    try:
+        limite = max(POR_PAGINA, int(request.GET.get("n") or POR_PAGINA))
+    except ValueError:
+        limite = POR_PAGINA
+    n_filtrados = filtrados.count()
+    mais = request.GET.copy()
+    mais["n"] = limite + POR_PAGINA
     return render(request, "tracker/cartoes.html", {
         "form": form,
-        "cartoes": cartoes.listar(request.user, texto, registro_id, topico),
+        "cartoes": list(filtrados[:limite]),
+        "n_filtrados": n_filtrados,
+        "mostrando": min(limite, n_filtrados),
+        "url_mais": mais.urlencode() if n_filtrados > limite else "",
+        "rodada": min(cartoes.RODADA, n_filtrados),
         "total": todos.count(),
         "texto": texto, "item_atual": registro_id, "topico_atual": topico,
         "itens": (request.user.registros.filter(cartoes__isnull=False).distinct()
@@ -109,16 +124,30 @@ def anki(request):
 
 @login_required
 def revisar(request):
-    """Modo de estudo: um cartão por vez, frente e verso (ADR 0027). Tudo no navegador;
-    nada é gravado. A repetição espaçada de verdade continua no Anki."""
+    """Modo de estudo: um cartão por vez, frente e verso (ADR 0027), em rodadas de 20,
+    primeiro os nunca revisados e depois os vistos há mais tempo. Só se grava quando
+    cada cartão foi revisado; a repetição espaçada de verdade continua no Anki."""
     texto, registro_id, topico = _filtros(request)
     lista = [
-        {"frente": c.frente, "verso": c.verso, "exemplo": c.exemplo,
+        {"id": c.id, "frente": c.frente, "verso": c.verso, "exemplo": c.exemplo,
          "origem": " · ".join(x for x in (c.registro.item.titulo if c.registro else "",
                                            c.referencia) if x)}
-        for c in cartoes.listar(request.user, texto, registro_id, topico)[:500]
+        for c in cartoes.para_revisar(request.user, texto, registro_id, topico)
     ]
+    filtro = request.GET.copy()
+    filtro.pop("n", None)
     return render(request, "tracker/revisar_cartoes.html", {
         "cartoes_json": lista, "total": len(lista),
-        "filtro": request.GET.urlencode(),
+        "no_filtro": cartoes.listar(request.user, texto, registro_id, topico).count(),
+        "filtro": filtro.urlencode(),
     })
+
+
+@login_required
+@require_POST
+def revisados(request):
+    """Recebe os ids dos cartões que acabaram de ser revisados (um ou mais)."""
+    from django.http import JsonResponse
+
+    n = cartoes.marcar_revisados(request.user, request.POST.getlist("id"))
+    return JsonResponse({"marcados": n})
