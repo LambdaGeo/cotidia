@@ -1,0 +1,49 @@
+{% extends "tracker/base.html" %}{% load tracker_extras %}
+{% block titulo %}Diário: {{ registro.item.titulo|truncatechars:40 }}{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'editar_registro' registro.id %}">← {{ registro.item.titulo|truncatechars:60 }}</a></p>
+<div class="linha" style="align-items:baseline">
+  <h1 style="margin-bottom:.25rem">Diário</h1>
+  {% if entradas %}<a class="meta" href="{% url 'diario_md' registro.id %}" style="margin-left:auto" download>baixar .md</a>{% endif %}
+</div>
+<p class="meta" style="margin-top:0">{{ registro.item.titulo }}{% with a=registro.item.autorias.all|first %}{% if a %} · {{ a.autor }}{% endif %}{% endwith %}</p>
+
+{% if not entradas %}
+<p class="vazio">Ainda não há anotações. Durante uma sessão, toque em 📝 na barra do cronômetro: ❝ Trecho, 💡 Ideia, ❓ Dúvida.</p>
+{% else %}
+<nav class="faixa faixa-status" aria-label="O que ver">
+  <a href="?" class="{% if not filtro %}ativa{% endif %}">Tudo <span>{{ entradas|length }}</span></a>
+  {% for chave, tipo in "trechos:trecho,ideias:ideia,duvidas:duvida"|pares %}{% with n=contagem|chave:tipo %}{% if n %}
+  <a href="?ver={{ chave }}" class="{% if filtro == tipo %}ativa{% endif %}">{{ rotulos|chave:tipo }} <span>{{ n }}</span></a>
+  {% endif %}{% endwith %}{% endfor %}
+</nav>
+
+{% if filtro %}
+<div class="lista-blocos">
+  {% for s, b in blocos %}
+  <article class="bloco-diario {{ b.tipo }}">
+    {% if b.tipo == "trecho" %}<blockquote class="md">{{ b.texto|markdown }}</blockquote>
+    {% else %}<div class="md"><span class="icone" aria-hidden="true">{% if b.tipo == "ideia" %}💡{% else %}❓{% endif %}</span>{{ b.texto|markdown }}</div>{% endif %}
+    <p class="meta"><a href="{% url 'editar_sessao' s.id %}">{{ s.data|date:"d/m/Y" }}</a>{% if s.posicao is not None %} · até {{ s.posicao }} {{ registro.unidade }}{% endif %}</p>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="linha-do-tempo">
+  {% for mes, es in meses %}
+  <h2 class="mes">{{ mes|date:"F \d\e Y"|capfirst }}</h2>
+  {% for e in es %}
+  <article class="sessao-diario">
+    <p class="meta quando"><a href="{% url 'editar_sessao' e.sessao.id %}">{{ e.sessao.data|date:"d/m" }}</a> · {{ e.sessao.minutos|horas }}{% if e.sessao.posicao is not None %} · até {{ e.sessao.posicao }} {{ registro.unidade }}{% endif %}</p>
+    {% for b in e.blocos %}
+      {% if b.tipo == "trecho" %}<blockquote class="md">{{ b.texto|markdown }}</blockquote>
+      {% elif b.tipo == "texto" %}<div class="md">{{ b.texto|markdown }}</div>
+      {% else %}<div class="md {{ b.tipo }}"><span class="icone" aria-hidden="true">{% if b.tipo == "ideia" %}💡{% else %}❓{% endif %}</span>{{ b.texto|markdown }}</div>{% endif %}
+    {% endfor %}
+  </article>
+  {% endfor %}
+  {% endfor %}
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

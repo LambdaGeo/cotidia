@@ -153,3 +153,14 @@ def ref_curta(registro, posicao) -> str:
         return ""
     u = _ABREV_UNIDADE.get(registro.unidade, registro.unidade)
     return f"{posicao}%" if u == "%" else f"{u} {posicao}"
+
+
+@register.filter
+def pares(texto) -> list[tuple[str, str]]:
+    """"a:b,c:d" -> [("a", "b"), ("c", "d")] (listas fixas em templates)."""
+    return [tuple(p.split(":", 1)) for p in str(texto).split(",") if ":" in p]
+
+
+@register.filter
+def chave(dicionario, k):
+    return (dicionario or {}).get(k)

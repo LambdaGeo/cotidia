@@ -13,12 +13,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import content_disposition_header, url_has_allowed_host_and_scheme
+from django.utils.text import slugify
 from django.views.decorators.http import require_POST
 
 from . import (
     cartoes,
     catalogo,
     colecoes,
+    diario,
     estudo,
     exportar_md,
     exportar_sessoes,
@@ -733,6 +735,35 @@ def lancar_sessao(request, registro_id):
     else:
         messages.error(request, "Informe os minutos (1 a 720).")
     return redirect("editar_registro", registro_id)
+
+
+@login_required
+def diario_do_item(request, registro_id):
+    """Página de leitura das anotações de um item: linha do tempo ou só trechos/ideias/dúvidas."""
+    registro = _404(servicos.meu_registro, request.user, registro_id)
+    entradas = diario.do_registro(registro)
+    filtro = diario.TIPOS.get(request.GET.get("ver", ""))
+    contexto = {"registro": registro, "entradas": entradas, "filtro": filtro,
+                "contagem": diario.contagem(entradas), "rotulos": diario.ROTULOS}
+    if filtro:
+        contexto["blocos"] = [(e.sessao, b) for e in reversed(entradas) for b in e.blocos
+                              if b.tipo == filtro]
+    else:
+        meses: dict[tuple[int, int], list] = {}
+        for e in reversed(entradas):
+            meses.setdefault((e.sessao.data.year, e.sessao.data.month), []).append(e)
+        contexto["meses"] = [(date(a, m, 1), es) for (a, m), es in meses.items()]
+    return render(request, "tracker/diario.html", contexto)
+
+
+@login_required
+def diario_md(request, registro_id):
+    registro = _404(servicos.meu_registro, request.user, registro_id)
+    texto = diario.markdown(registro, diario.do_registro(registro))
+    resposta = HttpResponse(texto, content_type="text/markdown; charset=utf-8")
+    nome = f"diario-{slugify(registro.item.titulo)[:60] or 'item'}.md"
+    resposta["Content-Disposition"] = content_disposition_header(True, nome)
+    return resposta
 
 
 @login_required

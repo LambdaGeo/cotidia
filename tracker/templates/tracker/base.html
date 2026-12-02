@@ -395,6 +395,18 @@
     .entrada-diario { border-top: 1px solid var(--linha); padding: .6rem 0 .1rem; }
     .entrada-diario:first-of-type { margin-top: .6rem; }
     .entrada-diario .md > :first-child { margin-top: .25rem; }
+    /* Diário do item */
+    .linha-do-tempo { position: relative; margin-top: 1rem; padding-left: 1.1rem; border-left: 2px solid var(--linha); }
+    .linha-do-tempo h2.mes { font-size: 1rem; color: var(--suave); margin: 1.2rem 0 .4rem -1.1rem; padding-left: 1.1rem; }
+    .sessao-diario { position: relative; background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: .6rem .9rem; margin: 0 0 .75rem; }
+    .sessao-diario::before { content: ""; position: absolute; left: -1.55rem; top: .95rem; width: .7rem; height: .7rem; border-radius: 50%; background: var(--marca-ciano); border: 2px solid var(--fundo); }
+    .sessao-diario .quando { margin: 0 0 .3rem; }
+    .sessao-diario blockquote, .bloco-diario blockquote { margin: .4rem 0; padding: .1rem 0 .1rem .8rem; border-left: 3px solid var(--marca-azul); font-family: Georgia, serif; }
+    .md.ideia, .md.duvida, .bloco-diario .md { display: flex; gap: .4rem; align-items: baseline; }
+    .md.ideia p, .md.duvida p, .bloco-diario .md p { margin: .2rem 0; }
+    .lista-blocos { margin-top: 1rem; display: grid; gap: .75rem; }
+    .bloco-diario { background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: .6rem .9rem; }
+    .bloco-diario .meta { margin: .2rem 0 0; }
     button.largo { width: 100%; min-height: 3rem; font-size: 1.05rem; }
     .dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
     .dupla p { margin-top: 0; }

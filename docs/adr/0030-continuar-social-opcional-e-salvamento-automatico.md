@@ -54,3 +54,15 @@ Agora:
 - **Diário:** a aba Notas ganhou "Anotações das sessões", com todas as anotações do item em ordem, com data, tempo e "até onde". Vem aberto até 5 anotações.
 - **Exportação:** o Markdown de coleção leva as anotações das sessões para o dono.
 - Próximo passo possível: trechos como entidade própria (com página, busca e "virar cartão"), se o "❝ Trecho" for muito usado.
+
+## Página do diário (2026-12-02)
+
+Em `/meus/<id>/diario/`, acessada por "ver diário completo →" na aba Notas:
+
+- **Tudo** mostra uma linha do tempo das sessões com anotação, agrupadas por mês, da mais recente para a mais antiga, com data, tempo e "até onde".
+- **❝ Trechos**, **💡 Ideias** e **❓ Dúvidas** listam só aquele tipo, cada um com a data e a referência.
+- **baixar .md** gera o diário inteiro num arquivo, para o Obsidian, uma resenha ou um fichamento.
+
+A separação vem de `tracker/diario.py`, que lê as marcas que os atalhos do 📝 escrevem: linhas com `>`, `💡` e `❓`. O resto é texto livre da sessão. Não há modelo novo.
+
+Dúvidas como pendências (marcar como resolvida) ficam para depois, porque exigem guardar estado por dúvida.

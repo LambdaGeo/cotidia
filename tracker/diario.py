@@ -1,0 +1,93 @@
+"""Diário de um item: as anotações das sessões, separadas em trechos, ideias e dúvidas.
+
+As anotações são texto livre em Markdown. Os atalhos do 📝 (ADR 0030) escrevem linhas
+com marcas reconhecíveis, e é por elas que o diário separa:
+  > …        trecho (citação); linhas seguidas de ">" formam um trecho só
+  💡 …       ideia
+  ❓ …       dúvida
+  o resto    texto livre (fica com a sessão)
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from .models import Registro, Sessao
+
+TIPOS = {"trechos": "trecho", "ideias": "ideia", "duvidas": "duvida"}
+ROTULOS = {"trecho": "❝ Trechos", "ideia": "💡 Ideias", "duvida": "❓ Dúvidas"}
+
+
+@dataclass
+class Bloco:
+    tipo: str  # trecho, ideia, duvida, texto
+    texto: str
+
+
+@dataclass
+class Entrada:
+    sessao: Sessao
+    blocos: list[Bloco] = field(default_factory=list)
+
+
+def blocos(nota: str) -> list[Bloco]:
+    saida: list[Bloco] = []
+    citacao: list[str] = []
+    texto: list[str] = []
+
+    def fechar_citacao():
+        if citacao:
+            saida.append(Bloco("trecho", "\n".join(citacao).strip()))
+            citacao.clear()
+
+    def fechar_texto():
+        if "".join(texto).strip():
+            saida.append(Bloco("texto", "\n".join(texto).strip()))
+        texto.clear()
+
+    for linha in nota.splitlines():
+        limpa = linha.strip()
+        if limpa.startswith(">"):
+            fechar_texto()
+            citacao.append(limpa[1:].lstrip())
+        elif limpa.startswith("💡") or limpa.startswith("❓"):
+            fechar_citacao()
+            fechar_texto()
+            tipo = "ideia" if limpa.startswith("💡") else "duvida"
+            saida.append(Bloco(tipo, limpa[1:].strip()))
+        else:
+            fechar_citacao()
+            texto.append(linha)
+    fechar_citacao()
+    fechar_texto()
+    return saida
+
+
+def do_registro(registro: Registro) -> list[Entrada]:
+    """Sessões com anotação, da mais antiga para a mais recente (a leitura acontecendo)."""
+    return [Entrada(s, blocos(s.nota))
+            for s in registro.sessoes.exclude(nota="").order_by("data", "id")]
+
+
+def contagem(entradas: list[Entrada]) -> dict[str, int]:
+    n = {"trecho": 0, "ideia": 0, "duvida": 0}
+    for e in entradas:
+        for b in e.blocos:
+            if b.tipo in n:
+                n[b.tipo] += 1
+    return n
+
+
+def markdown(registro: Registro, entradas: list[Entrada]) -> str:
+    """O diário inteiro num arquivo .md (para o Obsidian, uma resenha, um fichamento)."""
+    linhas = [f"# Diário: {registro.item.titulo}", ""]
+    autores = ", ".join(str(a.autor) for a in registro.item.autorias.all())
+    if autores:
+        linhas += [autores, ""]
+    for e in entradas:
+        s = e.sessao
+        cab = f"## {s.data:%d/%m/%Y} · {s.minutos} min"
+        if s.posicao is not None:
+            cab += f" · até {s.posicao} {registro.unidade}"
+        linhas += [cab, "", s.nota.strip(), ""]
+    return "\n".join(linhas)
