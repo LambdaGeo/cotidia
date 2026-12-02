@@ -243,3 +243,18 @@ def test_calendario_e_forca_na_pagina_da_pratica(client, logado):
     html = client.get(reverse("editar_registro", args=[g.id])).content.decode()
     assert "Força do hábito" in html and "Calendário (6 meses · 1 dia)" in html
     assert "Calendário deste item" in html
+
+
+def test_anotar_durante_a_sessao_vira_a_nota(client, logado):
+    ana = logado("ana")
+    r, _ = servicos.adicionar(ana, "https://g.org", titulo="Gemini", tipo="pratica")
+    t0 = timezone.now() - timedelta(minutes=20)
+    estudo.iniciar_cronometro(ana, r.id, agora=t0)
+    resp = client.post(reverse("anotar_cronometro"), {"nota": "phrasal verbs: give up"},
+                       HTTP_X_SALVAMENTO="automatico")
+    assert resp.json() == {"ok": True}
+    html = client.get(reverse("meus_itens") + "?f=1").content.decode()
+    assert "phrasal verbs: give up" in html  # rascunho na barra e no campo de Parar
+    # parar sem mexer na nota (como pelo MCP) usa o rascunho
+    s = estudo.parar_cronometro(ana)
+    assert s.nota == "phrasal verbs: give up"

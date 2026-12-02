@@ -463,7 +463,7 @@ class Sessao(models.Model):
     minutos = models.PositiveIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(720)]
     )
-    nota = models.CharField(max_length=500, blank=True)
+    nota = models.CharField(max_length=2000, blank=True)
     posicao = models.PositiveIntegerField("onde parei", null=True, blank=True)
     criada_em = models.DateTimeField(auto_now_add=True)
 
@@ -479,6 +479,8 @@ class Cronometro(models.Model):
 
     usuario = models.OneToOneField(Usuario, on_delete=models.CASCADE, related_name="cronometro")
     registro = models.ForeignKey(Registro, on_delete=models.CASCADE)
+    # Anotações feitas durante a sessão; viram a nota da sessão ao parar.
+    nota = models.CharField(max_length=2000, blank=True)
     # Ao retomar depois de uma pausa, `inicio` avança o tempo que ficou pausado; assim o
     # tempo estudado é sempre (agora ou pausado_em) - inicio.
     inicio = models.DateTimeField()

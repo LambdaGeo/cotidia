@@ -22,3 +22,9 @@ Uma avaliação de usabilidade no celular apontou três atritos no uso diário:
 - Retomar o estudo leva um toque a partir do início.
 - Com `AT_SOCIAL=0`, a barra de navegação fica com Coleções, Itens, Cartões e Progresso.
 - Mudanças em posição ou total digitadas pela metade podem ser salvas num estado intermediário. Como o envio espera 1,2 s, isso é raro, e o valor final sobrescreve o anterior.
+
+## Anotar durante a sessão (2026-12-02)
+
+A nota da sessão só podia ser escrita ao parar o cronômetro. Agora a barra do cronômetro tem um botão 📝, que abre um campo de anotações. O texto é salvo sozinho em `Cronometro.nota`, 0,8 s depois de parar de digitar. Ao tocar em "Parar", o campo "o que estudou" já vem preenchido com essas anotações. Parar pela IA (MCP), sem informar nota, usa o rascunho.
+
+A nota de uma sessão passou de 500 para 2.000 caracteres. Um ponto ciano no 📝 indica que já há anotação.

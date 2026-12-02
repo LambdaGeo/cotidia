@@ -720,6 +720,15 @@ def iniciar_cronometro(request, registro_id):
 
 @login_required
 @require_POST
+def anotar_cronometro(request):
+    c = estudo.anotar_cronometro(request.user, request.POST.get("nota", ""))
+    if request.headers.get("X-Salvamento") == "automatico":
+        return JsonResponse({"ok": bool(c)})
+    return _voltar(request, reverse("progresso"))
+
+
+@login_required
+@require_POST
 def pausar_cronometro(request):
     if request.POST.get("acao") == "retomar":
         estudo.retomar_cronometro(request.user)

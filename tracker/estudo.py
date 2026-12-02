@@ -50,6 +50,9 @@ def _avancar(r: Registro, data: date, posicao: int | None) -> None:
     r.save()
 
 
+NOTA_MAX = 2000
+
+
 @transaction.atomic
 def registrar_sessao(usuario, registro_id: int, minutos: int, data: date | None = None,
                      nota: str = "", posicao: int | None = None) -> Sessao:
@@ -62,7 +65,7 @@ def registrar_sessao(usuario, registro_id: int, minutos: int, data: date | None 
         raise Invalido("a sessão não pode ser no futuro")
     _avancar(r, data, posicao)
     return Sessao.objects.create(usuario=usuario, registro=r, data=data, minutos=minutos,
-                                 nota=nota[:500], posicao=posicao)
+                                 nota=nota[:NOTA_MAX], posicao=posicao)
 
 
 def remover_sessao(usuario, sessao_id: int) -> None:
@@ -223,8 +226,17 @@ def parar_cronometro(usuario, nota: str = "", agora: datetime | None = None,
     _avancar(c.registro, data, posicao)
     return Sessao.objects.create(
         usuario=usuario, registro=c.registro, data=data,
-        minutos=minutos, nota=nota[:500], posicao=posicao,
+        minutos=minutos, nota=(nota or c.nota)[:NOTA_MAX], posicao=posicao,
     )
+
+
+def anotar_cronometro(usuario, texto: str) -> Cronometro | None:
+    """Guarda o rascunho da nota durante a sessão (sem esperar o fim)."""
+    c = Cronometro.objects.filter(usuario=usuario).first()
+    if c:
+        c.nota = texto[:NOTA_MAX]
+        c.save(update_fields=["nota"])
+    return c
 
 
 def descartar_cronometro(usuario) -> bool:
