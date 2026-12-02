@@ -124,12 +124,15 @@
     .cronometro .dentro:has(details.parar[open]) details.anotar { display: none; }
     .cronometro details.anotar textarea { width: 100%; }
     .cronometro details.parar { flex: 0 0 auto; }
-    .cronometro details.parar[open] { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: .6rem; justify-content: flex-end; }
+    /* <details> não repassa flex aos filhos de forma confiável (o conteúdo fica num slot
+       interno), então: bloco, com o "Parar" à direita e o formulário embaixo. */
+    .cronometro details.parar[open] { flex: 1 1 100%; display: block; }
+    .cronometro details.parar[open] > summary { display: block; width: fit-content; margin: 0 0 .6rem auto; }
     .cronometro details.parar > summary { list-style: none; flex: 0 0 auto; }
     .cronometro details.parar > summary::-webkit-details-marker { display: none; }
     .cronometro details.parar[open] > summary { background: var(--cartao); color: var(--acento); }
     .cronometro .dentro:has(details.parar[open]) form[action$="/pausa/"] { display: none; }
-    .cronometro details.parar > form { flex: 1 1 100%; margin: 0; }
+    .cronometro details.parar > form { width: 100%; margin: 0; justify-content: flex-end; }
     .heroi { display: flex; gap: 1rem; align-items: baseline; }
     .heroi .numero { font-size: 2.6rem; font-weight: 700; line-height: 1; white-space: nowrap; }
     td.tempo { white-space: nowrap; }
