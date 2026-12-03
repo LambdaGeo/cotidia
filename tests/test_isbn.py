@@ -92,12 +92,12 @@ def test_formulario_de_registro_com_medida(client, logado):
     u = logado("ana")
     r, _ = servicos.adicionar(u, "", titulo="Kindle", tipo="livro")
     url = reverse("editar_registro", args=[r.id])
-    client.post(url, {"status": "estudando", "visibilidade": "privado", "notas": "",
-                      "medida": "percentual", "posicao": "35"})
+    client.post(reverse("progresso_do_item", args=[r.id]),
+                {"medida": "percentual", "posicao": "35", "total": ""})
     r.refresh_from_db()
     assert (r.medida, r.total, r.posicao) == ("percentual", 100, 35)
     html = client.get(url).content.decode()
-    assert "<strong>35%</strong>" in html and "Em porcentagem, o total é sempre 100." in html
+    assert "<strong>35%</strong>" in html and "E-book no Kindle ou no Play Livros" in html
 
 
 def test_unidade_padrao_para_livro_na_web(criar_usuario):

@@ -111,12 +111,11 @@ class RegistroForm(forms.ModelForm):
 
     class Meta:
         model = Registro
-        fields = ["status", "avaliacao", "visibilidade", "notas", "posicao", "total", "medida",
-                  "iniciado_em", "concluido_em"]
+        # Progresso (medida, onde estou, total) e meta do hábito têm formulários próprios
+        # na aba Estudo; este formulário não os toca.
+        fields = ["status", "avaliacao", "visibilidade", "notas", "iniciado_em", "concluido_em"]
         widgets = {
             "notas": forms.Textarea(attrs={"rows": 4}),
-            "posicao": forms.NumberInput(attrs={"min": 0, "placeholder": "ex.: 120"}),
-            "total": forms.NumberInput(attrs={"min": 1, "placeholder": "ex.: 300"}),
             "iniciado_em": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "concluido_em": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
         }
@@ -124,13 +123,6 @@ class RegistroForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if self.instance.pk:
-            unidade = self.instance.unidade
-            self.fields["posicao"].label = f"Onde parei ({unidade})"
-            self.fields["total"].label = f"Total de {unidade}"
-            if self.instance.medida == "percentual":
-                self.fields["total"].label = "Total"
-                self.fields["total"].disabled = True
-                self.fields["total"].help_text = "Em porcentagem, o total é sempre 100."
             self.fields["topicos_texto"].initial = ", ".join(
                 t.nome for t in self.instance.topicos.all()
             )

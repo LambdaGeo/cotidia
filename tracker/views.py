@@ -49,6 +49,7 @@ from .models import (
     ROTULOS_POR_TIPO,
     Autor,
     Item,
+    Medida,
     Registro,
     Sessao,
     Situacao,
@@ -299,7 +300,6 @@ def _salvar_registro(request, registro, d) -> None:
         notas=d["notas"],
         visibilidade=d["visibilidade"],
         topicos=servicos.topicos_de_texto(d["topicos_texto"]),
-        posicao=d["posicao"], total=d["total"], medida=d["medida"],
         iniciado_em=d["iniciado_em"], concluido_em=d["concluido_em"],
     )
 
@@ -347,6 +347,7 @@ def editar_registro(request, registro_id):
             if tem_sessao else None,
             "cartoes_do_item": list(cartoes.listar(request.user, registro_id=registro.id)),
             "cartao_form": CartaoForm(usuario=None),
+            "medidas": Medida.choices,
         },
     )
 
@@ -740,6 +741,32 @@ def exportar_sessoes_ics(request):
                             content_type="text/calendar; charset=utf-8")
     resposta["Content-Disposition"] = content_disposition_header(True, "estudo.ics")
     return resposta
+
+
+def _inteiro_ou_none(valor):
+    valor = (valor or "").strip()
+    return int(valor) if valor else None
+
+
+@login_required
+@require_POST
+def progresso_do_item(request, registro_id):
+    """Medida, onde estou e total, na aba Estudo, junto da barra de progresso."""
+    _meu_registro_ou_404(request, registro_id)
+    try:
+        servicos.atualizar_registro(
+            request.user, registro_id,
+            medida=request.POST.get("medida", ""),
+            posicao=_inteiro_ou_none(request.POST.get("posicao")),
+            total=_inteiro_ou_none(request.POST.get("total")),
+        )
+    except ValueError:
+        messages.error(request, "Use números inteiros.")
+    except servicos.Invalido as e:
+        messages.error(request, f"Progresso não salvo: {e}.")
+    else:
+        messages.success(request, "Progresso atualizado.")
+    return redirect("editar_registro", registro_id)
 
 
 @login_required

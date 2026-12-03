@@ -25,7 +25,6 @@
   {% if recursos.social %} · <a href="{% url 'item' registro.item.id %}">quem mais estuda</a>{% endif %}
 </p>
 
-{% with erros_detalhes=form.posicao.errors|add:form.total.errors %}
 <nav class="abas-item" aria-label="Seções do item" data-abas{% if form.errors %} data-inicial="anotacoes"{% endif %} hidden>
   <button type="button" data-aba="estudo">Estudo</button>
   <button type="button" data-aba="anotacoes">Anotações</button>
@@ -74,6 +73,32 @@
     <span><strong>{{ registro.progresso_texto }}</strong>{% if registro.medida != "percentual" %} · {{ registro.percentual }}%{% endif %}</span>
   </div>
   {% if previsao %}<p class="meta" style="margin:.35rem 0 0">Faltam {{ previsao.restante|quantidade:registro }}{% if previsao.minutos %} · ~{{ previsao.minutos|horas }} de estudo{% endif %}{% if previsao.dias %} · no seu ritmo, termina em ~{{ previsao.dias }} dia{{ previsao.dias|pluralize }} ({{ previsao.termino|date:"d/m" }}){% endif %}</p>{% endif %}
+  {% endif %}
+  {% comment %}Progresso na aba Estudo, junto da barra (antes ficava em Anotações → Mais detalhes).{% endcomment %}
+  {% if not registro.eh_pratica %}
+  <details class="ajuste-progresso">
+    <summary class="meta">{% if registro.total %}alterar progresso{% else %}📏 acompanhar o progresso (páginas, %, capítulos…){% endif %}</summary>
+    <form class="campos" method="post" action="{% url 'progresso_do_item' registro.id %}">
+      {% csrf_token %}
+      <div class="grade">
+        <p><label for="medida-{{ registro.id }}">Medida</label>
+          <select name="medida" id="medida-{{ registro.id }}" data-medida>
+            {% for valor, rotulo in medidas %}<option value="{{ valor }}"{% if registro.medida == valor %} selected{% endif %}>{% if not valor %}{{ registro.unidade }} (conforme o tipo){% else %}{{ rotulo }}{% endif %}</option>{% endfor %}
+          </select>
+          <span class="ajuda">E-book no Kindle ou no Play Livros: porcentagem.</span></p>
+        <p><label for="posicao-{{ registro.id }}">Onde estou</label>
+          <input type="number" name="posicao" id="posicao-{{ registro.id }}" min="0" value="{{ registro.posicao|default_if_none:'' }}" placeholder="ex.: 120"></p>
+        <p data-total{% if registro.medida == "percentual" %} hidden{% endif %}><label for="total-{{ registro.id }}">Total</label>
+          <input type="number" name="total" id="total-{{ registro.id }}" min="1" value="{{ registro.total|default_if_none:'' }}" placeholder="ex.: 300"></p>
+      </div>
+      <button class="secundario" type="submit">Salvar progresso</button>
+    </form>
+    <script>
+      (() => { const f = document.currentScript.previousElementSibling;
+        const m = f.querySelector("[data-medida]"), t = f.querySelector("[data-total]");
+        m.addEventListener("change", () => { t.hidden = m.value === "percentual"; }); })();
+    </script>
+  </details>
   {% endif %}
   <details class="recolhivel">
     <summary>Lançar uma sessão feita</summary>
@@ -128,16 +153,9 @@
   </div>
   <div class="campo-nota">{{ form.notas.label_tag }}{% include "tracker/_editor_markdown.html" with campo=form.notas %}{{ form.notas.errors }}</div>
   <p>{{ form.topicos_texto.label_tag }}{{ form.topicos_texto }}</p>
-  <details class="recolhivel"{% if erros_detalhes or form.iniciado_em.errors or form.concluido_em.errors %} open{% endif %}>
-    <summary>Mais detalhes{% if registro.eh_pratica %}: datas{% elif not registro.total %}: acompanhar páginas, aulas ou %{% else %}: progresso, datas{% endif %}{% if recursos.social %}, visibilidade{% endif %}</summary>
+  <details class="recolhivel"{% if form.iniciado_em.errors or form.concluido_em.errors %} open{% endif %}>
+    <summary>Mais detalhes: datas{% if recursos.social %}, visibilidade{% endif %}</summary>
     <div class="grade" style="margin-top:.6rem">
-      {% if registro.eh_pratica %}{# prática não tem fim nem páginas: só tempo e constância #}
-      {{ form.medida.as_hidden }}{{ form.posicao.as_hidden }}{{ form.total.as_hidden }}
-      {% else %}
-      <p>{{ form.medida.label_tag }}{{ form.medida }}<span class="ajuda">{{ form.medida.help_text }}</span></p>
-      <p>{{ form.posicao.label_tag }}{{ form.posicao }}{{ form.posicao.errors }}</p>
-      <p>{{ form.total.label_tag }}{{ form.total }}{{ form.total.errors }}{% if form.total.help_text %}<span class="ajuda">{{ form.total.help_text }}</span>{% endif %}</p>
-      {% endif %}
       <p>{{ form.iniciado_em.label_tag }}{{ form.iniciado_em }}<span class="ajuda">Preenchida ao começar.</span></p>
       <p>{{ form.concluido_em.label_tag }}{{ form.concluido_em }}<span class="ajuda">Preenchida ao concluir.</span></p>
       {% if recursos.social %}<p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}<span class="ajuda">Público aparece no seu perfil e no feed de quem te segue.</span></p>{% endif %}
@@ -213,7 +231,6 @@
 </div>
 
 </section>
-{% endwith %}
 <script>
   // Abas do item (Estudo · Anotações · Cartões). Sem JavaScript, tudo aparece em sequência.
   (function () {

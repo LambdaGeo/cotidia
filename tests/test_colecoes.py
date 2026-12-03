@@ -267,5 +267,5 @@ def test_pratica_nao_conta_no_progresso_e_colecao_mostra_atividade(client, logad
     pagina = client.get(reverse("colecoes")).content.decode()
     assert "25 min esta semana" in pagina and "última sessão hoje" in pagina
     item = client.get(reverse("editar_registro", args=[pratica.id])).content.decode()
-    assert "Mais detalhes: datas" in item and 'name="total"' in item  # oculto, sem campo
-    assert "Total" not in item.split("Mais detalhes")[1].split("</details>")[0]
+    assert "Mais detalhes: datas" in item and 'name="total"' not in item  # prática: sem progresso
+    assert "acompanhar o progresso" not in item

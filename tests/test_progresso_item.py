@@ -97,17 +97,30 @@ def test_pagina_do_registro_mostra_progresso_e_previsao(client, logado):
     r = _livro(u)
     url = reverse("editar_registro", args=[r.id])
     resposta = client.post(url, {"status": "estudando", "visibilidade": "privado", "notas": "",
-                                 "posicao": "120", "total": "300",
                                  "iniciado_em": (HOJE - timedelta(days=6)).isoformat()})
     assert resposta.status_code == 302
+    assert "acompanhar o progresso" in client.get(url).content.decode()
+    # progresso agora tem formulário próprio, na aba Estudo
+    client.post(reverse("progresso_do_item", args=[r.id]),
+                {"medida": "", "posicao": "120", "total": "300"})
     estudo.registrar_sessao(u, r.id, 240, HOJE - timedelta(days=1))
     html = client.get(url).content.decode()
     assert "<strong>120 de 300 páginas</strong> · 40%" in html
     assert "Faltam 180 páginas · ~6h00 de estudo · no seu ritmo, termina em ~9 dias" in html
-    erro = client.post(url, {"status": "estudando", "visibilidade": "privado", "notas": "",
-                             "posicao": "500", "total": "300"})
+    erro = client.post(reverse("progresso_do_item", args=[r.id]),
+                       {"medida": "", "posicao": "500", "total": "300"}, follow=True)
     assert "passa do total" in erro.content.decode()
-    assert "120 de 300 páginas" in client.get(reverse("meus_itens")).content.decode()
+    # salvar as anotações não mexe no progresso
+    client.post(url, {"status": "estudando", "visibilidade": "privado", "notas": "oi"})
+    r.refresh_from_db()
+    assert (r.posicao, r.total) == (120, 300)
+    # e-book: porcentagem, total 100
+    client.post(reverse("progresso_do_item", args=[r.id]),
+                {"medida": "percentual", "posicao": "37", "total": ""})
+    r.refresh_from_db()
+    assert (r.medida, r.posicao, r.total) == ("percentual", 37, 100)
+    assert "alterar progresso" in client.get(url).content.decode()
+    assert "37%" in client.get(reverse("meus_itens")).content.decode()
 
 
 def test_calendario(criar_usuario):

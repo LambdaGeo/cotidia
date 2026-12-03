@@ -38,3 +38,14 @@ O mesmo padrão foi aplicado em outras três páginas:
 ## Adendo: aba "Anotações" (2026-12-02)
 
 A aba Notas passou a se chamar **Anotações** (Estudo · Anotações · Cartões). Num app acadêmico, "notas" lembra nota de prova, e o nome também confundia com a anotação da sessão. "Anotações" é o mesmo termo usado no cronômetro, na sessão e no Diário de leitura. O link da aba passou a ser `#anotacoes`. Como ainda não há usuários, `#notas` deixou de existir, sem alias.
+
+## Adendo: progresso na aba Estudo (2026-12-03)
+
+Assim como a meta do hábito (ADR 0037), o progresso (medida, onde estou e total) ficava em Anotações → Mais detalhes, e ninguém o achava: quem lia no Play Livros não encontrava onde trocar para porcentagem. Agora ele fica na aba **Estudo**, junto da barra:
+
+- com progresso definido, "alterar progresso" aparece logo abaixo da barra;
+- sem progresso, aparece "📏 acompanhar o progresso (páginas, %, capítulos…)";
+- tem formulário próprio (`POST meus/<id>/progresso/`), e ao escolher porcentagem o campo "Total" some, porque é sempre 100;
+- o formulário das anotações não toca mais nesses campos;
+- práticas continuam sem progresso;
+- "Mais detalhes" em Anotações fica só com datas e visibilidade.
