@@ -1,5 +1,14 @@
 {% extends "tracker/base.html" %}
-{% block titulo %}Cartões · Academic Tracker{% endblock %}
+{% block titulo %}Cartões · Academic Tracker
+{# Configuração feita uma vez: fica no fim, e cada aparelho vê só o seu jeito. #}
+<details class="recolhivel outros-apps">
+  <summary>Guardar cartões a partir de outros apps</summary>
+  <div class="meta">
+    <p class="so-toque">Selecione um texto no Gemini (ou em outro app), toque em <em>Compartilhar</em> e escolha <strong>Academic Tracker</strong>. Precisa do app instalado: menu do Chrome → <em>Instalar app</em>. No Android.</p>
+    <p class="so-mouse">Arraste <a class="favorito" href="{{ favorito }}" onclick="event.preventDefault(); this.textContent = 'arraste-me para os favoritos'" title="Arraste para a barra de favoritos">＋ Cartão</a> para a barra de favoritos. Depois, em qualquer site, selecione um texto e clique no favorito.</p>
+  </div>
+</details>
+{% endblock %}
 {% block conteudo %}
 <h1>Cartões</h1>
 {% if not total %}<p class="meta">O que você aprendeu: expressões, termos, trechos. Para revisar com repetição espaçada, exporte para o Anki.</p>{% endif %}
@@ -11,16 +20,6 @@
     {% include "tracker/_campos_cartao.html" %}
     <button type="submit">Guardar</button>
   </form>
-</details>
-
-<details class="recolhivel" style="margin:.25rem 0 .5rem">
-  <summary>Guardar cartões de outros apps e sites</summary>
-  <div class="meta" style="margin-top:.5rem">
-    <p><strong>No celular (Android):</strong> com o app instalado (menu do Chrome → <em>Instalar app</em>), selecione um texto no Gemini ou em outro app, toque em <em>Compartilhar</em> e escolha <strong>Academic Tracker</strong>. Abre um cartão novo com o texto.</p>
-    <p><strong>No computador:</strong> arraste este botão para a barra de favoritos:
-      <a class="botao secundario" href="{{ favorito }}" onclick="event.preventDefault(); this.textContent = 'Arraste-me para os favoritos'" title="Arraste para a barra de favoritos">＋ Cartão</a>
-      Depois, em qualquer site, selecione um texto e clique no favorito.</p>
-  </div>
 </details>
 
 {% if total %}
@@ -46,4 +45,13 @@
 {% else %}
 <p class="vazio">Ainda não há cartões. Guarde o primeiro acima, pela página de um item ou pedindo à IA: “guarda a expressão <em>break the ice</em>”.</p>
 {% endif %}
+
+{# Configuração feita uma vez: fica no fim, e cada aparelho vê só o seu jeito. #}
+<details class="recolhivel outros-apps">
+  <summary>Guardar cartões a partir de outros apps</summary>
+  <div class="meta">
+    <p class="so-toque">Selecione um texto no Gemini (ou em outro app), toque em <em>Compartilhar</em> e escolha <strong>Academic Tracker</strong>. Precisa do app instalado: menu do Chrome → <em>Instalar app</em>. No Android.</p>
+    <p class="so-mouse">Arraste <a class="favorito" href="{{ favorito }}" onclick="event.preventDefault(); this.textContent = 'arraste-me para os favoritos'" title="Arraste para a barra de favoritos">＋ Cartão</a> para a barra de favoritos. Depois, em qualquer site, selecione um texto e clique no favorito.</p>
+  </div>
+</details>
 {% endblock %}

@@ -32,7 +32,7 @@ O Academic Tracker registra *com o que* se estuda (itens, sessões, progresso), 
 
 ## Adendo: listas mostram só a frente (2026-12-02)
 
-Na aba Cartões do item e na página Cartões, a resposta aparecia junto com a frente, e quem rolava a lista lia a resposta antes de tentar lembrar. Agora as listas começam só com a frente, com "· tocar para ver"; o toque (ou Enter) revela aquele cartão, como no Anki. O botão "mostrar respostas / esconder respostas" muda a lista inteira, e a escolha fica salva no `localStorage` deste navegador, aplicada já no `<head>` para a resposta não aparecer por um instante. Sem JavaScript, tudo aparece como antes. A revisão (flashcards) continua igual.
+Na aba Cartões do item e na página Cartões, a resposta aparecia junto com a frente, e quem rolava a lista lia a resposta antes de tentar lembrar. Agora as listas começam só com a frente, com um "›" discreto; o toque (ou Enter) revela aquele cartão, como no Anki. O botão "mostrar respostas / esconder respostas" muda a lista inteira, e a escolha fica salva no `localStorage` deste navegador, aplicada já no `<head>` para a resposta não aparecer por um instante. Sem JavaScript, tudo aparece como antes. A revisão (flashcards) continua igual.
 
 ## Adendo: muitos cartões (2026-12-02)
 
