@@ -302,8 +302,20 @@ def test_topicos_ja_usados_aparecem_para_escolher(client, logado, criar_usuario)
     servicos.atualizar_registro(bia, c.id, topicos=["segredo da bia"])
     assert servicos.topicos_em_uso(ana) == ["inglês", "gramática", "vocabulário"]
     html = client.get(reverse("editar_registro", args=[b.id])).content.decode()
-    assert 'data-topico="gramática"' in html and "segredo da bia" not in html
-    assert 'data-topico="vocabulário"' in client.get(reverse("cartoes")).content.decode()
+    assert '"gram\\u00e1tica"' in html and "segredo da bia" not in html
+    assert '"vocabul\\u00e1rio"' in client.get(reverse("cartoes")).content.decode()
+    # contexto: os do próprio item e dos cartões dele vêm antes dos mais usados
+    d, _ = servicos.adicionar(ana, "https://d.org", titulo="D")
+    cartoes.guardar(ana, "look up", "procurar", registro_id=d.id, topicos=["phrasal verbs"])
+    assert servicos.topicos_sugeridos(ana, d.id)[0] == "phrasal verbs"
+    # e os de itens da mesma coleção
+    from tracker import colecoes
+    from tracker.models import TipoColecao
+    col = colecoes.criar_colecao(ana, "Inglês", TipoColecao.TRILHA)
+    colecoes.adicionar_a_colecao(ana, col.id, a.id)
+    colecoes.adicionar_a_colecao(ana, col.id, d.id)
+    sug = servicos.topicos_sugeridos(ana, d.id)
+    assert sug[:3] == ["phrasal verbs", "gramática", "inglês"] and "vocabulário" in sug
 
 
 def test_titulo_do_programa_vem_da_pagina():

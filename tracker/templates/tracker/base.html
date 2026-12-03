@@ -410,8 +410,8 @@
     /* Tópicos: fichas dos já usados (toque põe/tira) */
     .fichas-topicos { display: flex; flex-wrap: wrap; gap: .4rem; margin: -.3rem 0 .8rem; }
     .fichas-topicos .ficha { min-height: 2.2rem; padding: .25rem .75rem; border-radius: 999px; border: 1px solid var(--linha); background: var(--cartao); color: var(--tinta); font-size: .9rem; }
-    .fichas-topicos .ficha[aria-pressed="true"] { background: var(--acento-claro); border-color: var(--acento); color: var(--acento); font-weight: 600; }
-    .fichas-topicos .ficha[aria-pressed="true"]::before { content: "✓ "; }
+    .fichas-topicos .ficha.criar { border-style: dashed; color: var(--acento); }
+    .fichas-topicos:empty { display: none; }
     details.ajuste-progresso > summary { cursor: pointer; }
     details.ajuste-progresso form { margin-top: .5rem; }
     details.meta-habito > summary { cursor: pointer; }
@@ -793,27 +793,38 @@ window.addEventListener("pageshow", () => {
       if (f && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); revelar(f); }
     });
   })();
-  // Tópicos: as fichas dos já usados refletem o texto e um toque põe ou tira o tópico.
-  document.querySelectorAll(".fichas-topicos").forEach(grupo => {
-    const campo = grupo.closest(".campo-topicos")?.querySelector("input");
-    if (!campo) return;
-    const lista = () => campo.value.split(",").map(t => t.trim()).filter(Boolean);
-    const chave = t => t.toLowerCase();
-    const pintar = () => {
-      const tem = new Set(lista().map(chave));
-      grupo.querySelectorAll(".ficha").forEach(b =>
-        b.setAttribute("aria-pressed", tem.has(chave(b.dataset.topico)) ? "true" : "false"));
+  // Tópicos: até 6 sugestões que acompanham o que se digita (ADR 0006).
+  document.querySelectorAll(".campo-topicos").forEach(bloco => {
+    const campo = bloco.querySelector("input"), grupo = bloco.querySelector(".fichas-topicos");
+    const dados = bloco.querySelector("script[type='application/json']");
+    if (!campo || !grupo || !dados) return;
+    const todos = JSON.parse(dados.textContent);
+    const norm = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    const partes = () => campo.value.split(",");
+    const escolhidos = () => new Set(partes().slice(0, -1).map(norm).filter(Boolean));
+    const ficha = (rotulo, acao, classe) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ficha" + (classe ? " " + classe : "");
+      b.textContent = rotulo; b.addEventListener("click", acao); return b;
     };
-    grupo.addEventListener("click", e => {
-      const b = e.target.closest(".ficha"); if (!b) return;
-      const t = b.dataset.topico, atuais = lista();
-      const resto = atuais.filter(x => chave(x) !== chave(t));
-      campo.value = (resto.length === atuais.length ? [...atuais, t] : resto).join(", ");
-      campo.dispatchEvent(new Event("input", { bubbles: true }));  // dispara o salvamento automático
+    const aplicar = nome => {
+      const p = partes(); p[p.length - 1] = " " + nome;
+      campo.value = p.map(x => x.trim()).filter(Boolean).join(", ") + ", ";
+      campo.dispatchEvent(new Event("input", { bubbles: true }));
       campo.dispatchEvent(new Event("change", { bubbles: true }));
-      pintar();
-    });
+      campo.focus(); pintar();
+    };
+    const pintar = () => {
+      const digitando = norm(partes().at(-1) || ""), ja = escolhidos();
+      const livres = todos.filter(t => !ja.has(norm(t)));
+      const achados = digitando ? livres.filter(t => norm(t).includes(digitando)) : livres;
+      grupo.replaceChildren(...achados.slice(0, 6).map(t => ficha(t, () => aplicar(t))));
+      const original = (partes().at(-1) || "").trim();
+      if (digitando && !todos.some(t => norm(t) === digitando) && !ja.has(digitando))
+        grupo.append(ficha(`+ criar “${original}”`, () => aplicar(original), "criar"));
+    };
     campo.addEventListener("input", pintar);
+    campo.setAttribute("autocomplete", "off");
     pintar();
   });
 </script>

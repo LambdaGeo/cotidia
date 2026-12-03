@@ -246,7 +246,7 @@ def definir_topicos(registro: Registro, nomes: list[str]) -> None:
     registro.topicos.set([Topico.objects.get_or_create(nome=n)[0] for n in limpos])
 
 
-def topicos_em_uso(usuario, limite: int = 40) -> list[str]:
+def topicos_em_uso(usuario, limite: int = 200) -> list[str]:
     """Tópicos que a pessoa já usa (em itens e cartões), os mais usados primeiro."""
     from django.db.models import Count, Q
 
@@ -257,6 +257,38 @@ def topicos_em_uso(usuario, limite: int = 40) -> list[str]:
                     n_cart=Count("cartoes", filter=Q(cartoes__usuario=usuario), distinct=True))
           .distinct())
     return [t.nome for t in sorted(qs, key=lambda t: (-(t.n_reg + t.n_cart), t.nome))[:limite]]
+
+
+def topicos_do_contexto(usuario, registro_id: int | None) -> list[str]:
+    """Os tópicos mais prováveis para um item: os dele, os dos cartões dele e os dos
+    itens que estão nas mesmas coleções. Os mais frequentes primeiro."""
+    if not registro_id:
+        return []
+    from collections import Counter
+
+    from .models import Cartao, Entrada
+
+    contagem: Counter = Counter()
+    for nome in Topico.objects.filter(registros__id=registro_id,
+                                      registros__usuario=usuario).values_list("nome", flat=True):
+        contagem[nome] += 3
+    for nome in Topico.objects.filter(cartoes__in=Cartao.objects.filter(
+            usuario=usuario, registro_id=registro_id)).values_list("nome", flat=True):
+        contagem[nome] += 2
+    colecoes = Entrada.objects.filter(registro_id=registro_id,
+                                      registro__usuario=usuario).values("colecao_id")
+    vizinhos = Entrada.objects.filter(colecao_id__in=colecoes).values("registro_id")
+    for nome in Topico.objects.filter(registros__id__in=vizinhos,
+                                      registros__usuario=usuario).values_list("nome", flat=True):
+        contagem[nome] += 1
+    return [n for n, _ in sorted(contagem.items(), key=lambda x: (-x[1], x[0]))]
+
+
+def topicos_sugeridos(usuario, registro_id: int | None = None) -> list[str]:
+    """Para o campo de tópicos: primeiro os do contexto do item, depois os mais usados."""
+    ctx = topicos_do_contexto(usuario, registro_id)
+    vistos = set(ctx)
+    return ctx + [n for n in topicos_em_uso(usuario) if n not in vistos]
 
 
 def topicos_de_texto(texto: str) -> list[str]:

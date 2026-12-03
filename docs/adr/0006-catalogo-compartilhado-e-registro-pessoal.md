@@ -27,3 +27,12 @@ Separar o **Item** (catálogo: título, autores, ano, tipo, DOI, URL), compartil
 O campo de tópicos era só texto ("separados por vírgula"), e isso criava quase-duplicatas, como "inglês" e "english". Agora, abaixo do campo (no item e nos cartões), aparecem como fichas os tópicos que a própria pessoa já usa em itens e cartões, os mais usados primeiro (até 40). Um toque põe ou tira o tópico do texto, e a ficha mostra ✓ quando ele já está no item. Para criar um tópico novo, basta escrever no campo. Tópicos de outras pessoas não aparecem. Sem JavaScript, fica só o texto.
 
 O formulário de cartão ganhou ids próprios (`cartao_*`), porque na página do item ele convive com o formulário do registro e os dois tinham `id_topicos_texto`.
+
+Revisão (mesmo dia): as fichas não escalavam, porque com o tempo virariam dezenas na tela. Agora aparecem **no máximo 6 sugestões**:
+
+- **Com o campo vazio:** primeiro as do contexto do item (os tópicos dele, os dos cartões dele e os dos itens das mesmas coleções), depois as mais usadas.
+- **Ao digitar:** só as que combinam com o trecho depois da última vírgula, ignorando acentos.
+- **Quando nada é igual:** aparece **"+ criar …"**.
+- **Ao tocar numa sugestão:** ela entra no texto. As já escolhidas saem da lista.
+
+A lista completa (até 200) vai no HTML como JSON, e o filtro roda no navegador, sem idas ao servidor. Funciona igual com 10 ou 300 tópicos.
