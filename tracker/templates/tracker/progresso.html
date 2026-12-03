@@ -50,16 +50,6 @@
   <div class="barra" style="margin-top:.5rem"><span style="width:{{ m.percentual }}%"></span></div>
 </div>
 {% endfor %}
-<details{% if not metas_ano and eh_ano_atual %} open{% endif %} style="margin:.4rem 0 .8rem">
-  <summary class="meta" style="cursor:pointer">{% if metas_ano %}outra meta para {{ ano.ano }}{% else %}definir uma meta para {{ ano.ano }}{% endif %}</summary>
-  <form class="inline" method="post" action="{% url 'meta_anual' %}" style="margin-top:.5rem">
-    {% csrf_token %}<input type="hidden" name="ano" value="{{ ano.ano }}">
-    <label class="meta" for="id_quantidade" style="margin:0">Concluir</label>
-    <input type="number" name="quantidade" id="id_quantidade" min="1" max="1000" value="12" style="flex:0 1 5.5rem" required>
-    <select name="tipo" aria-label="Tipo">{% for v, n in meta_anual_form.fields.tipo.choices %}<option value="{{ v }}"{% if v == "livro" %} selected{% endif %}>{{ n }}</option>{% endfor %}</select>
-    <button class="secundario" type="submit">Salvar meta</button>
-  </form>
-</details>
 <div class="numeros">
   <div><strong>{{ ano.minutos|horas }}</strong><span>de estudo</span></div>
   <div><strong>{{ ano.dias_com_estudo }}</strong><span>dia{{ ano.dias_com_estudo|pluralize }} com estudo</span></div>
@@ -72,6 +62,16 @@
   </tbody></table>
 </details>
 {% endif %}
+{% if eh_ano_atual %}<details style="margin:.2rem 0 .8rem">
+  <summary class="meta" style="cursor:pointer">{% if metas_ano %}+ outra meta para {{ ano.ano }}{% else %}+ meta para {{ ano.ano }} (ex.: concluir 12 livros){% endif %}</summary>
+  <form class="inline" method="post" action="{% url 'meta_anual' %}" style="margin-top:.5rem">
+    {% csrf_token %}<input type="hidden" name="ano" value="{{ ano.ano }}">
+    <label class="meta" for="id_quantidade" style="margin:0">Concluir</label>
+    <input type="number" name="quantidade" id="id_quantidade" min="1" max="1000" value="12" style="flex:0 1 5.5rem" required>
+    <select name="tipo" aria-label="Tipo">{% for v, n in meta_anual_form.fields.tipo.choices %}<option value="{{ v }}"{% if v == "livro" %} selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+    <button class="secundario" type="submit">Salvar meta</button>
+  </form>
+</details>{% endif %}
 {% if ano.topicos %}<p class="meta">Tópicos com mais tempo: {% for nome, t in ano.topicos %}<strong>{{ nome }}</strong> ({{ t|horas }}){% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
 
 <h2>Minutos por semana</h2>
