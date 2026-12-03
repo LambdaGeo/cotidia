@@ -11,10 +11,10 @@ from django.templatetags.static import static
 from django.urls import reverse
 from django.views.decorators.cache import cache_control
 
-VERSAO_CACHE = "at-v1"
+VERSAO_CACHE = "cotidia-v1"  # trocar quando mudar o que fica guardado (ex.: página sem conexão)
 
 
-@cache_control(max_age=3600)
+@cache_control(no_cache=True)  # nome e atalhos mudam; o navegador sempre confere (ADR 0042)
 def manifesto(request):
     icones = [
         {"src": static("tracker/icones/icone-192.png"), "sizes": "192x192", "type": "image/png"},

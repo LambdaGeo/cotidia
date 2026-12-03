@@ -51,3 +51,7 @@ O nome passa a ser **Cotidia**, do latim *quotidie*, "todo dia". A frase de apoi
 
 - Quem já tem o app instalado no celular continua vendo o nome antigo sob o ícone até o Android atualizar o manifesto, ou até reinstalar.
 - Antes de lançar publicamente, falta conferir a marca no INPI (busca por radical `cotid`, classes 9, 41 e 42) e o domínio.
+
+## Adendo: cache do manifesto (2026-12-03)
+
+Depois da troca, o "Instalar app" ainda mostrava "Academic Tracker", porque o manifesto era servido com `max-age=3600`. Agora ele vai com `no-cache`: o navegador pode guardar a cópia, mas confere com o servidor antes de usar. O cache do service worker passou para `cotidia-v1`, e a troca de versão apaga o antigo, que guardava a página "sem conexão" com o nome velho.
