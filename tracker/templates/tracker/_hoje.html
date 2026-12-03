@@ -1,17 +1,17 @@
 {% load tracker_extras %}{% comment %}
-Lista do dia: os itens com meta do hábito, feitos ou não hoje. Variável: do_dia (estudo.do_dia).
+Lista do dia: os itens com meta do hábito (ADR 0037, 0041). Mostra o que falta; os feitos
+viram uma linha que abre. Variável: do_dia (estudo.do_dia).
 "✓ feito" registra uma sessão de hoje sem cronômetro (pergunta só os minutos).
 {% endcomment %}
 {% with feitos=do_dia|feitos_hoje %}
 <section class="hoje" aria-label="Hábitos de hoje">
   <h2 class="titulo-faixa">Hoje <span class="meta">{% if feitos == do_dia|length %}✓ tudo feito{% else %}{{ feitos }} de {{ do_dia|length }}{% endif %}</span></h2>
   <ul class="lista-hoje">
-  {% for d in do_dia %}
-    <li class="{% if d.feito %}feito{% endif %}">
-      <span class="marca" aria-hidden="true">{% if d.feito %}✓{% else %}○{% endif %}</span>
+  {% for d in do_dia %}{% if not d.feito %}
+    <li>
+      <span class="marca" aria-hidden="true">○</span>
       <a href="{% url 'editar_registro' d.registro.id %}" class="titulo">{{ d.registro.item.titulo|truncatechars:40 }}</a>
-      <span class="meta detalhe">{% if d.feito %}{{ d.minutos_hoje|horas }}{% else %}falta{% endif %} · {{ d.semana.feitos }}/{{ d.semana.meta }} na semana{% if d.semana.cumprida %} ✓{% endif %}</span>
-      {% if not d.feito %}
+      <span class="meta detalhe">{{ d.semana.feitos }}/{{ d.semana.meta }} na semana{% if d.semana.cumprida %} ✓{% endif %}</span>
       <span class="acoes">
         {% if cronometro.registro_id == d.registro.id %}<span class="pilula status-estudando">rodando</span>
         {% else %}<form method="post" action="{% url 'iniciar_cronometro' d.registro.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
@@ -24,9 +24,18 @@ Lista do dia: os itens com meta do hábito, feitos ou não hoje. Variável: do_d
           </form>
         </details>
       </span>
-      {% endif %}
     </li>
-  {% endfor %}
+  {% endif %}{% endfor %}
+  {% if feitos %}
+    <li class="feitos">
+      <details>
+        <summary><span class="marca" aria-hidden="true">✓</span> {% if feitos == do_dia|length %}{{ feitos }} hábito{{ feitos|pluralize }} feito{{ feitos|pluralize }}{% else %}+ {{ feitos }} feito{{ feitos|pluralize }}{% endif %}</summary>
+        <ul>
+        {% for d in do_dia %}{% if d.feito %}<li><a href="{% url 'editar_registro' d.registro.id %}">{{ d.registro.item.titulo|truncatechars:40 }}</a> <span class="meta">{{ d.minutos_hoje|horas }} · {{ d.semana.feitos }}/{{ d.semana.meta }} na semana{% if d.semana.cumprida %} ✓{% endif %}</span></li>{% endif %}{% endfor %}
+        </ul>
+      </details>
+    </li>
+  {% endif %}
   </ul>
 </section>
 {% endwith %}

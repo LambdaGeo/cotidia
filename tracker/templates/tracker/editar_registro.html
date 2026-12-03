@@ -1,7 +1,7 @@
 {% extends "tracker/base.html" %}{% load tracker_extras %}
 {% block titulo %}{{ registro.item.titulo }} · Academic Tracker{% endblock %}
 {% block conteudo %}
-<p class="meta"><a href="{% url 'meus_itens' %}">← Meus itens</a></p>
+<p class="meta"><a href="{% url 'meus_itens' %}">← Biblioteca</a></p>
 <div class="titulo-com-acao topo-item">
   <h1>{{ registro.item.titulo }}</h1>
   <details class="menu-acoes">
@@ -59,7 +59,7 @@
       </select>
       <button class="secundario" type="submit">Salvar</button>
     </form>
-    <p class="ajuda" style="margin:.4rem 0 0">Conta os dias com sessão, mesmo curta. Itens com meta aparecem na lista <strong>Hoje</strong>, no topo de Itens.</p>
+    <p class="ajuda" style="margin:.4rem 0 0">Conta os dias com sessão, mesmo curta. Itens com meta aparecem na lista <strong>Hoje</strong>, no Início.</p>
   </details>
   {% if forca %}
   <div class="forca" title="Força do hábito: sobe quando você cumpre a meta do hábito na semana e cai aos poucos quando não cumpre.">

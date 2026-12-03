@@ -186,9 +186,9 @@ def test_continuar_lista_os_estudados_por_ultimo(client, logado):
     estudo.registrar_sessao(ana, c.id, 50, data=hoje)
     titulos = [x.registro.item.titulo for x in estudo.para_continuar(ana)]
     assert titulos == ["Busuu", "Gemini", "Novo"]
-    pagina = client.get(reverse("meus_itens")).content.decode()
+    pagina = client.get(reverse("inicio")).content.decode()
     assert "Continuar" in pagina and "Começar agora: Busuu" in pagina
-    assert "Continuar estudando" not in client.get(reverse("colecoes")).content.decode()
+    assert "Continuar estudando" not in client.get(reverse("meus_itens")).content.decode()
 
 
 def test_meta_semanal_de_pratica(client, logado):
@@ -203,9 +203,9 @@ def test_meta_semanal_de_pratica(client, logado):
     s = estudo.semanas([servicos.meu_registro(ana, g.id)], hoje)[g.id]
     assert s.feitos == 1 and s.meta == 3 and not s.cumprida
     # aparece na lista Hoje (e não no Continuar)
-    html = client.get(reverse("meus_itens") + "?f=1").content.decode()
+    html = client.get(reverse("inicio")).content.decode()
     assert "Hábitos de hoje" in html and "1/3 na semana" in html
-    assert "Continuar estudando" not in html
+    assert "Continuar estudando" not in html  # com meta, fica só no Hoje
     item = client.get(reverse("editar_registro", args=[g.id])).content.decode()
     assert 'name="meta_semanal"' in item and "3× por semana" in item
     with pytest.raises(servicos.Invalido):
@@ -369,14 +369,16 @@ def test_lista_de_hoje_e_feito_sem_cronometro(client, logado, criar_usuario):
     assert [(d.registro.item.titulo, d.feito) for d in lista] == [("Busuu", False),
                                                                   ("Duolingo", True)]
     assert lista[0].ultimos_minutos == 12  # sugere o tempo da última vez
-    html = client.get(reverse("meus_itens")).content.decode()
-    assert "1 de 2" in html and "✓ feito" in html and "Livro sem meta" not in html.split(
-        "Hábitos de hoje")[1].split("</section>")[0]
+    html = client.get(reverse("inicio")).content.decode()
+    hoje_html = html.split("Hábitos de hoje")[1].split("</section>")[0]
+    assert "1 de 2" in html and "✓ feito" in hoje_html and "Livro sem meta" not in hoje_html
+    assert "+ 1 feito" in hoje_html  # os feitos viram uma linha
     r = client.post(reverse("feito_hoje", args=[busuu.id]),
                     {"minutos": "12", "next": "https://mal.example/"})
     assert r.url == reverse("meus_itens")
     assert all(d.feito for d in estudo.do_dia(ana))
-    assert "✓ tudo feito" in client.get(reverse("meus_itens")).content.decode()
+    html = client.get(reverse("inicio")).content.decode()
+    assert "✓ tudo feito" in html and "2 hábitos feitos" in html
     # de outra pessoa: 404
     alheio, _ = servicos.adicionar(criar_usuario("bia"), "https://b.org", titulo="B")
     assert client.post(reverse("feito_hoje", args=[alheio.id]),

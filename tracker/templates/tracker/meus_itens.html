@@ -1,15 +1,13 @@
 {% extends "tracker/base.html" %}{% load tracker_extras %}
-{% block titulo %}Meus itens · Academic Tracker{% endblock %}
+{% block titulo %}Biblioteca · Academic Tracker{% endblock %}
 {% block conteudo %}
 <div class="titulo-com-acao">
-  <h1>{% if arquivados %}Itens arquivados{% else %}Meus itens{% endif %}</h1>
+  <h1>{% if arquivados %}Itens arquivados{% else %}Biblioteca{% endif %}</h1>
   {% if not arquivados %}<a class="botao novo-topo so-com-js" href="#novo" onclick="setTimeout(abrirAlvo)">+ Novo item</a>{% endif %}
 </div>
-{% if arquivados %}<p class="meta"><a href="{% url 'meus_itens' %}">← Meus itens</a> · Fora da lista, mas continuam nas coleções e no histórico. Abra um item para desarquivar.</p>{% endif %}
+{% if not arquivados %}{% include "tracker/_abas_biblioteca.html" with aba="itens" %}{% endif %}
+{% if arquivados %}<p class="meta"><a href="{% url 'meus_itens' %}">← Biblioteca</a> · Fora da lista, mas continuam nas coleções e no histórico. Abra um item para desarquivar.</p>{% endif %}
 
-{% if passos %}{% include "tracker/_passos.html" %}{% endif %}
-{% if do_dia %}{% include "tracker/_hoje.html" %}{% endif %}
-{% if continuar %}{% include "tracker/_continuar.html" %}{% endif %}
 
 {% if not arquivados %}
 <details class="cartao adicionar via-fab" id="novo" {% if total == 0 %}open{% endif %}>
@@ -48,6 +46,7 @@
   <button class="secundario" type="submit">Filtrar</button>
   {% if texto or topico_atual %}<a href="{% com q='' topico='' f='1' %}">limpar</a>{% endif %}
 </form>
+<div class="visao-no-painel"><span class="meta">Ver como</span>{% include "tracker/_alternar_visao.html" with com_estante=True %}</div>
 </details>
 {% if colecao_atual %}<a class="etiqueta-filtro" href="{% com colecao='' f='1' %}" title="Tirar o filtro de coleção">📁 {{ colecao_atual.1|truncatechars:22 }} <span aria-hidden="true">✕</span></a>{% endif %}
 {% include "tracker/_alternar_visao.html" with com_estante=True %}

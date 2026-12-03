@@ -8,10 +8,11 @@ Versão 0.6: Django, com páginas web, coleções, tempo de estudo, ofensiva e c
 
 | Interface | Endereço | Para quê |
 |---|---|---|
-| Meus itens | `/meus/` | a página inicial: sua biblioteca, com abas por tipo, filtro por status, tópico, coleção ou texto, e visão de estante; "+" adiciona livro, e-book, prática, artigo ou outro item |
+| Início | `/` | o que fazer hoje: hábitos que faltam (▶ e ✓ feito), cartões para revisar, continuar e a semana numa linha |
+| Biblioteca → Itens | `/meus/` | seus itens, com abas por tipo, filtro por status, tópico, coleção ou texto, e visões estante, cards, tabela e kanban; "+" adiciona livro, e-book, prática, artigo ou outro item |
 | Item (seu) | `/meus/<id>/` | abas **Estudo** (cronômetro, sessões, hábito), **Anotações** (Markdown, status, tópicos, diário de leitura) e **Cartões** |
 | Cartões | `/cartoes/` | o que você aprendeu, com revisão espaçada em rodadas e exportação para o Anki |
-| Coleções | `/colecoes/` | trilhas de estudo (em ordem, com progresso) e projetos: recursos de um artigo, TCC, software ou disciplina, com situação (em avaliação, em uso, descartada), nota de uso e exportação BibTeX |
+| Biblioteca → Coleções | `/colecoes/` | trilhas de estudo (em ordem, com progresso) e projetos: recursos de um artigo, TCC, software ou disciplina, com situação (em avaliação, em uso, descartada), nota de uso e exportação BibTeX |
 | Progresso | `/progresso/` | aba **Resumo** (ofensiva, meta semanal, minutos por semana, tempo por coleção, tópico e item) e aba **Sessões** (`/progresso/sessoes/`: o que você estudou, dia a dia, com exportação CSV e .ics) |
 | Feed | `/feed/` | registros públicos de quem você segue |
 | Pessoas | `/pessoas/` | buscar por nome ou @username e seguir; lista quem tem itens públicos |
@@ -44,7 +45,7 @@ Versão 0.6: Django, com páginas web, coleções, tempo de estudo, ofensiva e c
 
 **Tempo de estudo:** na página de um item, "Começar agora" liga um cronômetro (fica visível no topo de todas as páginas até você parar), ou lance os minutos à mão. A **ofensiva** conta semanas seguidas cumprindo a meta (padrão: 4 dias por semana; dá para trocar por minutos semanais). A semana atual só entra na conta quando a meta é batida, mas também não quebra a sequência antes de domingo. Sessões e metas são sempre privadas.
 
-**Durante a sessão:** o cronômetro pode ser pausado, tem modo foco (blocos de 25 minutos) e um 📝 para anotar enquanto estuda, com atalhos para ❝ trecho (com a página), 💡 ideia e ❓ dúvida. Ao parar, dá para corrigir os minutos, dizer onde parou, salvar, descartar ou continuar. Cada item pode ter uma meta de dias por semana (aba Estudo), com calendário e força do hábito. Os itens com meta formam a lista **Hoje**, no topo de Itens: o que falta e o que já foi feito, com ▶ para começar e **✓ feito** para registrar sem cronômetro.
+**Durante a sessão:** o cronômetro pode ser pausado, tem modo foco (blocos de 25 minutos) e um 📝 para anotar enquanto estuda, com atalhos para ❝ trecho (com a página), 💡 ideia e ❓ dúvida. Ao parar, dá para corrigir os minutos, dizer onde parou, salvar, descartar ou continuar. Cada item pode ter uma meta de dias por semana (aba Estudo), com calendário e força do hábito. Os itens com meta formam a lista **Hoje**, no Início: o que falta e o que já foi feito, com ▶ para começar e **✓ feito** para registrar sem cronômetro.
 
 **Sessões e diário:** a aba Sessões de Progresso lista o que você estudou, agrupado por dia, com horário, item e começo da anotação; um toque abre a sessão para corrigir. O **Diário de leitura** de um item junta as anotações de todas as sessões, separando trechos, ideias e dúvidas, e baixa em `.md`. As sessões saem em CSV (colunas no formato do Toggl) e em `.ics`, para abrir num calendário.
 

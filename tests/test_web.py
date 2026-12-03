@@ -105,7 +105,8 @@ def test_titulos_das_paginas_sao_curtos(client, logado):
 def test_menu_principal_marca_a_pagina_atual_e_conta_fica_no_menu(client, logado):
     logado("ana")
     html = client.get("/colecoes/").content.decode()
-    assert 'href="/colecoes/" aria-current="page"' in html
+    assert 'href="/meus/" aria-current="page"' in html  # Coleções é aba da Biblioteca
+    assert 'href="/colecoes/" aria-current="true"' in html
     assert 'class="menu-conta"' in html and "Conectar IA" in html
 
 
@@ -146,13 +147,22 @@ def test_arquivar_tira_da_lista_mas_nao_da_colecao(client, logado):
 
 
 def test_inicio_e_a_biblioteca(client, logado):
-    from tracker import colecoes
+    from tracker import cartoes, colecoes
     from tracker.models import TipoColecao
 
     ana = logado("ana")
-    assert client.get(reverse("inicio")).url == reverse("meus_itens")
+    html = client.get(reverse("inicio")).content.decode()  # ADR 0041: início é o dia
+    assert 'href="/" aria-current="page"' in html
     colecoes.criar_colecao(ana, "Inglês", TipoColecao.TRILHA)
-    assert client.get(reverse("inicio")).url == reverse("meus_itens")  # ADR 0036
+    r, _ = servicos.adicionar(ana, "https://x.org", titulo="Livro", status="estudando")
+    cartoes.guardar(ana, "break the ice", "quebrar o gelo")
+    html = client.get(reverse("inicio")).content.decode()
+    assert "1 cartão</strong> para revisar hoje" in html and "Começar agora: Livro" in html
+    assert "Nada estudado esta semana" in html
+    biblioteca = client.get(reverse("meus_itens")).content.decode()
+    assert "<h1>Biblioteca</h1>" in biblioteca and 'href="/colecoes/">Coleções</a>' in biblioteca
+    client.logout()
+    assert client.get(reverse("inicio")).url == reverse("entrar")
 
 
 def test_arquivar_item_alheio_e_404(client, logado, criar_usuario):

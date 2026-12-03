@@ -1,6 +1,6 @@
 # 0036: Início pela biblioteca (Itens)
 
-- Status: aceito (substitui a parte "página inicial" do ADR 0029)
+- Status: substituído pelo ADR 0041 (antes: substituía a parte "página inicial" do ADR 0029)
 - Data: 2026-12-01
 
 ## Contexto

@@ -41,8 +41,9 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0033 | [Ajustes da segunda avaliação de usabilidade](0033-segunda-avaliacao-de-usabilidade.md) | Aceita |
 | 0034 | ["+ Novo" por atalhos de tipo](0034-novo-por-atalhos.md) | Aceita |
 | 0035 | [Itens como biblioteca: tipo, filtro lembrado e estante](0035-biblioteca-tipos-e-estante.md) | Aceita |
-| 0036 | [Início pela biblioteca (Itens)](0036-inicio-pela-biblioteca.md) | Aceita |
+| 0036 | [Início pela biblioteca (Itens)](0036-inicio-pela-biblioteca.md) | Substituída por 0041 |
 | 0037 | [Meta semanal por item (hábito), força do hábito e calendário](0037-meta-semanal-por-pratica.md) | Aceita |
 | 0038 | [Exportar sessões para time trackers (CSV) e calendário (.ics)](0038-exportar-sessoes-csv-e-ics.md) | Aceita |
 | 0039 | [Ajustes da terceira avaliação de usabilidade](0039-terceira-avaliacao-de-usabilidade.md) | Aceita |
 | 0040 | [Sem o status "Abandonado"](0040-sem-status-abandonado.md) | Aceita |
+| 0041 | [Início é o dia; Biblioteca junta Itens e Coleções](0041-inicio-do-dia-e-biblioteca.md) | Aceita |

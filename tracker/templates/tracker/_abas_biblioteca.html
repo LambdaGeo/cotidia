@@ -1,0 +1,5 @@
+{# Biblioteca: Itens · Coleções (ADR 0041). Variável: aba ("itens" ou "colecoes") #}
+<nav class="abas-item abas-biblioteca" aria-label="Biblioteca">
+  <a href="{% url 'meus_itens' %}"{% if aba == "itens" %} aria-current="true"{% endif %}>Itens</a>
+  <a href="{% url 'colecoes' %}"{% if aba == "colecoes" %} aria-current="true"{% endif %}>Coleções</a>
+</nav>

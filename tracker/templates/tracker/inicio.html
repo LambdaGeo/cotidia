@@ -1,0 +1,26 @@
+{% extends "tracker/base.html" %}{% load tracker_extras %}
+{% block titulo %}Início · Academic Tracker{% endblock %}
+{% block conteudo %}
+{% comment %}Início (ADR 0041): o que fazer hoje, numa tela. A biblioteca fica em Itens · Coleções.{% endcomment %}
+<p class="resumo-semana meta">
+  {% if minutos_semana %}<strong>{{ minutos_semana|horas }}</strong> esta semana{% else %}Nada estudado esta semana ainda{% endif %}{% if ofensiva.semanas %} · 🔥 ofensiva de {{ ofensiva.semanas }} semana{{ ofensiva.semanas|pluralize }}{% endif %}
+  · <a href="{% url 'progresso' %}">progresso</a>
+</p>
+
+{% if passos %}{% include "tracker/_passos.html" %}{% endif %}
+{% if do_dia %}{% include "tracker/_hoje.html" %}{% endif %}
+
+{% if cartoes_hoje %}
+<a class="cartao revisar-hoje" href="{% url 'revisar_cartoes' %}">
+  <span><strong>{{ cartoes_hoje }} cart{{ cartoes_hoje|pluralize:"ão,ões" }}</strong> para revisar hoje</span>
+  <span class="botao">Revisar</span>
+</a>
+{% endif %}
+
+{% if continuar %}{% include "tracker/_continuar.html" %}{% endif %}
+
+{% if not do_dia and not continuar and n_registros %}
+<p class="vazio">Nada em andamento. Escolha algo na <a href="{% url 'meus_itens' %}">Biblioteca</a>{% if not do_dia %}, ou defina a meta de um hábito (aba Estudo de um item) para ele aparecer aqui todo dia{% endif %}.</p>
+{% endif %}
+<p class="meta" style="margin-top:1.2rem"><a href="{% url 'meus_itens' %}#novo">+ Novo item</a> · <a href="{% url 'meus_itens' %}">Biblioteca →</a></p>
+{% endblock %}

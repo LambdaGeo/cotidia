@@ -37,7 +37,7 @@ def test_boas_vindas_sem_item(client, db):
     client.post(reverse("boas_vindas"), {"interesses": "", "dias_por_semana": "2",
                                          "publico": "nao"})
     assert not Registro.objects.exists()
-    html = client.get(reverse("meus_itens")).content.decode()
+    html = client.get(reverse("inicio")).content.decode()
     assert "Primeiros passos" in html
 
 

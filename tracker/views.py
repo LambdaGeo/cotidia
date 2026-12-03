@@ -61,8 +61,22 @@ from .recursos import requer_recurso
 
 
 def inicio(request):
-    """Logado, começa pela biblioteca (Itens), que reabre no último filtro (ADR 0036)."""
-    return redirect("meus_itens" if request.user.is_authenticated else "entrar")
+    """Início: o que fazer hoje (ADR 0041). Hábitos que faltam, continuar, cartões que
+    vencem e a semana numa linha. A biblioteca (Itens · Coleções) fica em outra página."""
+    if not request.user.is_authenticated:
+        return redirect("entrar")
+    from . import cartoes
+
+    of = estudo.ofensiva(request.user)
+    return render(request, "tracker/inicio.html", {
+        "passos": servicos.cartao_de_passos(request.user),
+        "do_dia": estudo.do_dia(request.user),
+        "continuar": estudo.para_continuar(request.user),
+        "cartoes_hoje": cartoes.para_hoje(request.user).count(),
+        "ofensiva": of,
+        "minutos_semana": of.semana_atual.minutos,
+        "n_registros": Registro.objects.filter(usuario=request.user).count(),
+    })
 
 
 @requer_recurso("cadastro")
@@ -179,9 +193,6 @@ def meus_itens(request):
             "texto": texto or "",
             "topicos": topicos,
             "tempos": estudo.minutos_por_registro(request.user),
-            "passos": None if arquivados else servicos.cartao_de_passos(request.user),
-            "continuar": None if arquivados else estudo.para_continuar(request.user),
-            "do_dia": None if arquivados else estudo.do_dia(request.user),
             "atalhos": servicos.atalhos_novo(request.user),
             "arquivados": arquivados,
             "n_arquivados": Registro.objects.filter(usuario=request.user, arquivado=True).count(),
@@ -547,7 +558,7 @@ def lista_colecoes(request):
         for c in colecoes.minhas_colecoes(request.user)
     ]
     return render(request, "tracker/colecoes.html", {
-        "lista": lista, "form": form, "passos": servicos.cartao_de_passos(request.user)})
+        "lista": lista, "form": form})
 
 
 def detalhe_colecao(request, colecao_id):
