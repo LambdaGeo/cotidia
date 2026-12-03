@@ -57,7 +57,7 @@
     {% if colecao %}<input type="hidden" name="colecao_id" value="{{ colecao.id }}">{% endif %}
     <p>{{ form.doi_ou_url.label_tag }}</p>
     <div class="campo-buscar">{{ form.doi_ou_url }}<button type="submit">Buscar</button></div>
-    <p class="ajuda">Com DOI ou ISBN, os dados vêm sozinhos: é só tocar em Buscar. Com outro link, ou sem link, preencha o título abaixo.</p>
+    <p class="ajuda">Com DOI, ISBN ou link do YouTube ou de um podcast do Spotify, os dados vêm sozinhos: é só tocar em Buscar. Com outro link, ou sem link, preencha o título abaixo.</p>
     <p>{{ form.titulo.label_tag }}{{ form.titulo }}<span class="ajuda">{{ form.titulo.help_text }}</span></p>
     <div class="dupla">
       <p>{{ form.tipo.label_tag }}{{ form.tipo }}</p>

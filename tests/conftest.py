@@ -31,6 +31,8 @@ def isbn_falso(codigo: str):
 def youtube_falso(url: str):
     if "youtu" in url:
         return oembed.Video("Aula de RDF", "Canal LambdaGeo")
+    if oembed.eh_podcast_spotify(url):
+        return oembed.Video("Inglês do Zero", "", "podcast")
     return None
 
 

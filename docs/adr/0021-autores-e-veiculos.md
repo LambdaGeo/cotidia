@@ -31,3 +31,9 @@ Autores eram um texto livre separado por vírgulas, e o "onde foi publicado" (pe
 - **Campos por tipo (periódico, editora, plataforma, instituição separados):** mais colunas, mesma informação; um campo "onde" com rótulo por tipo é mais simples.
 - **Edição colaborativa das tabelas:** exigiria histórico e moderação.
 - **Autores com página pública sem filtro:** vazaria registros privados.
+
+## Adendo: podcasts do Spotify pelo link (2026-12-03)
+
+O oEmbed público passou a valer também para o Spotify (`open.spotify.com/oembed`, sem chave). Ao colar o link de um programa (`/show/`) ou episódio (`/episode/`), o título vem sozinho, o tipo vira **Podcast** e a plataforma vira Spotify. O oEmbed do Spotify não traz o autor. Músicas e playlists não contam como podcast.
+
+O tipo também passa a ser reconhecido **só pelo endereço** (`oembed.tipo_por_url`), mesmo sem rede ou quando a pessoa digita o título: YouTube é Vídeo; Spotify (programa ou episódio), Apple Podcasts e Google Podcasts são Podcast. Antes, com o título digitado, esses links viravam "Outro".

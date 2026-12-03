@@ -269,3 +269,20 @@ def test_link_do_item_em_botao_com_o_site(client, logado):
                                 titulo="Geographic Data Science with Python", tipo="livro")
     html = client.get(reverse("editar_registro", args=[reg.id])).content.decode()
     assert "↗ Abrir geographicdata.science" in html and 'target="_blank"' in html
+
+
+def test_link_de_podcast_do_spotify_vira_podcast(client, logado):
+    from tracker import oembed
+
+    ana = logado("ana")
+    url = "https://open.spotify.com/show/3RihSOXq9XSPdaX1Ob4IF3?si=abc"
+    r, _ = servicos.adicionar(ana, url)
+    assert (r.item.titulo, r.item.tipo, r.item.onde.nome) == ("Inglês do Zero", "podcast",
+                                                              "Spotify")
+    # com título digitado (sem buscar na rede), o tipo vem do endereço
+    r2, _ = servicos.adicionar(ana, "https://open.spotify.com/episode/xyz", titulo="Ep. 12")
+    assert r2.item.tipo == "podcast"
+    assert oembed.tipo_por_url("https://open.spotify.com/intl-pt/show/abc") == "podcast"
+    assert oembed.tipo_por_url("https://open.spotify.com/track/abc") is None
+    assert oembed.tipo_por_url("https://podcasts.apple.com/br/podcast/x/id1") == "podcast"
+    assert oembed.tipo_por_url("https://youtu.be/abc") == "video"

@@ -114,7 +114,8 @@ def obter_ou_criar_item(
             raise Invalido(f"Não encontrei o DOI {doi} no Crossref (DOI errado ou sem "
                            "conexão). Confira o DOI ou informe o título à mão.")
         raise Invalido("informe o título (não foi possível obtê-lo pelo link)")
-    tipo_final = tipo or (meta.tipo if meta else (TipoItem.VIDEO if video else TipoItem.OUTRO))
+    tipo_final = tipo or (meta.tipo if meta else (
+        (video.tipo if video else None) or oembed.tipo_por_url(url) or TipoItem.OUTRO))
     item = Item(
         titulo=titulo_final, tipo=tipo_final, ano=meta.ano if meta else None,
         doi=doi, url=url, criado_por=usuario,
