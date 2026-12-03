@@ -202,9 +202,10 @@ def test_meta_semanal_de_pratica(client, logado):
     estudo.registrar_sessao(ana, g.id, 10, data=segunda)  # mesmo dia conta uma vez
     s = estudo.semanas([servicos.meu_registro(ana, g.id)], hoje)[g.id]
     assert s.feitos == 1 and s.meta == 3 and not s.cumprida
-    # aparece no Continuar com as bolinhas, mesmo sem ser dos mais recentes
+    # aparece na lista Hoje (e não no Continuar)
     html = client.get(reverse("meus_itens") + "?f=1").content.decode()
-    assert "semana-habito" in html and "1/3" in html
+    assert "Hábitos de hoje" in html and "1/3 na semana" in html
+    assert "Continuar estudando" not in html
     item = client.get(reverse("editar_registro", args=[g.id])).content.decode()
     assert 'name="meta_semanal"' in item and "3× por semana" in item
     with pytest.raises(servicos.Invalido):
@@ -333,19 +334,53 @@ def test_modo_foco(client, logado):
     assert s.minutos == 26
 
 
-def test_meta_do_habito_em_qualquer_tipo(client, logado):
+def test_meta_do_habito_fica_na_aba_estudo(client, logado):
     ana = logado("ana")
     duo, _ = servicos.adicionar(ana, "https://duolingo.com", titulo="Duolingo", tipo="curso",
                                 status="estudando")
     url = reverse("editar_registro", args=[duo.id])
     html = client.get(url).content.decode()
-    assert "Mais detalhes: acompanhar páginas, aulas ou %, hábito" in html
-    assert html.count('name="meta_semanal"') == 1
-    servicos.atualizar_registro(ana, duo.id, meta_semanal=7, total=40, posicao=12)
+    assert "definir meta do hábito" in html and html.count('name="meta_semanal"') == 1
+    client.post(reverse("meta_do_habito", args=[duo.id]), {"meta_semanal": "7"})
+    assert servicos.meu_registro(ana, duo.id).meta_semanal == 7
+    # salvar as anotações (formulário grande) não apaga a meta
+    client.post(url, {"status": "estudando", "visibilidade": "privado", "notas": "oi",
+                      "medida": "paginas"})
+    assert servicos.meu_registro(ana, duo.id).meta_semanal == 7
     estudo.registrar_sessao(ana, duo.id, 5)
     html = client.get(url).content.decode()
-    assert "semana-habito" in html and "Força do hábito" in html and "12 de 40" in html
-    assert html.count('name="meta_semanal"') == 1  # agora em destaque, fora de "Mais detalhes"
+    assert "Meta: <strong>todo dia</strong>" in html and "Força do hábito" in html
+    client.post(reverse("meta_do_habito", args=[duo.id]), {"meta_semanal": ""})
+    assert servicos.meu_registro(ana, duo.id).meta_semanal is None
+    client.post(reverse("meta_do_habito", args=[duo.id]), {"meta_semanal": "9"})
+    assert servicos.meu_registro(ana, duo.id).meta_semanal is None
+
+
+def test_lista_de_hoje_e_feito_sem_cronometro(client, logado, criar_usuario):
+    ana = logado("ana")
+    busuu, _ = servicos.adicionar(ana, "https://busuu.com", titulo="Busuu", tipo="pratica")
+    duo, _ = servicos.adicionar(ana, "https://duolingo.com", titulo="Duolingo", tipo="pratica")
+    servicos.adicionar(ana, "https://l.org", titulo="Livro sem meta")
+    for r in (busuu, duo):
+        servicos.atualizar_registro(ana, r.id, meta_semanal=7)
+    estudo.registrar_sessao(ana, duo.id, 8)
+    estudo.registrar_sessao(ana, busuu.id, 12, data=timezone.localdate() - timedelta(days=1))
+    lista = estudo.do_dia(ana)
+    assert [(d.registro.item.titulo, d.feito) for d in lista] == [("Busuu", False),
+                                                                  ("Duolingo", True)]
+    assert lista[0].ultimos_minutos == 12  # sugere o tempo da última vez
+    html = client.get(reverse("meus_itens")).content.decode()
+    assert "1 de 2" in html and "✓ feito" in html and "Livro sem meta" not in html.split(
+        "Hábitos de hoje")[1].split("</section>")[0]
+    r = client.post(reverse("feito_hoje", args=[busuu.id]),
+                    {"minutos": "12", "next": "https://mal.example/"})
+    assert r.url == reverse("meus_itens")
+    assert all(d.feito for d in estudo.do_dia(ana))
+    assert "✓ tudo feito" in client.get(reverse("meus_itens")).content.decode()
+    # de outra pessoa: 404
+    alheio, _ = servicos.adicionar(criar_usuario("bia"), "https://b.org", titulo="B")
+    assert client.post(reverse("feito_hoje", args=[alheio.id]),
+                       {"minutos": "5"}).status_code == 404
 
 
 def test_anotacoes_da_sessao_em_markdown_e_diario(client, logado):

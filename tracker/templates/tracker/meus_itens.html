@@ -8,6 +8,7 @@
 {% if arquivados %}<p class="meta"><a href="{% url 'meus_itens' %}">← Meus itens</a> · Fora da lista, mas continuam nas coleções e no histórico. Abra um item para desarquivar.</p>{% endif %}
 
 {% if passos %}{% include "tracker/_passos.html" %}{% endif %}
+{% if do_dia %}{% include "tracker/_hoje.html" %}{% endif %}
 {% if continuar %}{% include "tracker/_continuar.html" %}{% endif %}
 
 {% if not arquivados %}

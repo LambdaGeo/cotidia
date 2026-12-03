@@ -112,7 +112,7 @@ class RegistroForm(forms.ModelForm):
     class Meta:
         model = Registro
         fields = ["status", "avaliacao", "visibilidade", "notas", "posicao", "total", "medida",
-                  "iniciado_em", "concluido_em", "meta_semanal"]
+                  "iniciado_em", "concluido_em"]
         widgets = {
             "notas": forms.Textarea(attrs={"rows": 4}),
             "posicao": forms.NumberInput(attrs={"min": 0, "placeholder": "ex.: 120"}),
@@ -123,8 +123,6 @@ class RegistroForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["meta_semanal"].choices = [("", "sem meta")] + [
-            c for c in self.fields["meta_semanal"].choices if c[0] != ""]
         if self.instance.pk:
             unidade = self.instance.unidade
             self.fields["posicao"].label = f"Onde parei ({unidade})"

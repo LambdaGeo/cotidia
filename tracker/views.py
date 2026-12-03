@@ -181,6 +181,7 @@ def meus_itens(request):
             "tempos": estudo.minutos_por_registro(request.user),
             "passos": None if arquivados else servicos.cartao_de_passos(request.user),
             "continuar": None if arquivados else estudo.para_continuar(request.user),
+            "do_dia": None if arquivados else estudo.do_dia(request.user),
             "atalhos": servicos.atalhos_novo(request.user),
             "arquivados": arquivados,
             "n_arquivados": Registro.objects.filter(usuario=request.user, arquivado=True).count(),
@@ -289,7 +290,6 @@ def _salvar_registro(request, registro, d) -> None:
         topicos=servicos.topicos_de_texto(d["topicos_texto"]),
         posicao=d["posicao"], total=d["total"], medida=d["medida"],
         iniciado_em=d["iniciado_em"], concluido_em=d["concluido_em"],
-        meta_semanal=d.get("meta_semanal"),
     )
 
 
@@ -729,6 +729,42 @@ def exportar_sessoes_ics(request):
                             content_type="text/calendar; charset=utf-8")
     resposta["Content-Disposition"] = content_disposition_header(True, "estudo.ics")
     return resposta
+
+
+@login_required
+@require_POST
+def meta_do_habito(request, registro_id):
+    """Define ou tira a meta do hábito (dias por semana), na aba Estudo do item."""
+    _meu_registro_ou_404(request, registro_id)
+    valor = request.POST.get("meta_semanal") or ""
+    try:
+        meta = int(valor) if valor else None
+        servicos.atualizar_registro(request.user, registro_id, meta_semanal=meta)
+    except (ValueError, servicos.Invalido):
+        messages.error(request, "Escolha de 1 a 7 dias por semana.")
+    else:
+        messages.success(request, f"Meta: {meta}× por semana." if meta
+                         else "Meta do hábito removida.")
+    return redirect("editar_registro", registro_id)
+
+
+@login_required
+@require_POST
+def feito_hoje(request, registro_id):
+    """"✓ feito": registra uma sessão de hoje sem cronômetro (lista Hoje, em Itens)."""
+    try:
+        minutos = int(request.POST.get("minutos") or 0)
+        estudo.registrar_sessao(request.user, registro_id, minutos)
+    except servicos.NaoEncontrado:
+        raise Http404 from None
+    except (ValueError, servicos.Invalido):
+        messages.error(request, "Informe os minutos (1 a 720).")
+    else:
+        messages.success(request, f"✓ {estudo.horas(minutos)} registrados hoje.")
+    destino = request.POST.get("next") or ""
+    if not url_has_allowed_host_and_scheme(destino, {request.get_host()}):
+        destino = reverse("meus_itens")
+    return redirect(destino)
 
 
 @login_required

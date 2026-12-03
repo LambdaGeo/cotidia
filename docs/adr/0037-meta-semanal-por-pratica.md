@@ -36,3 +36,11 @@ Um curso que se pratica todo dia, como o Duolingo, tem progresso (seções, unid
 Bolinhas, força, calendário aberto e presença no Continuar seguem a meta, não o tipo.
 
 Também foi cogitado tirar "Concluído" das práticas, mas a ideia foi descartada: o ganho seria só de rótulo, e status diferentes por tipo complicariam o Kanban, os filtros e a IA. Para encerrar uma prática, o caminho é Pausado + Arquivar.
+
+## Adendo: lista Hoje e meta na aba Estudo (2026-12-02)
+
+Dois problemas apareceram no uso. A meta do hábito ficava na aba Anotações, onde ninguém a procura, e não havia como saber rapidamente "já fiz o Busuu hoje?".
+
+- **Meta na aba Estudo.** A meta aparece junto da semana, da força do hábito e do calendário, como "🎯 definir meta do hábito" ou "Meta: todo dia · alterar". Ela tem um formulário próprio (`POST meus/<id>/meta/`) e saiu do formulário grande do item, de modo que salvar as anotações não a toca.
+- **Lista Hoje, no topo de Itens.** Mostra só os itens com meta, primeiro os que faltam (○) e depois os feitos (✓, com os minutos), mais o andamento da semana ("2/3 na semana") e um contador ("1 de 3"; "✓ tudo feito" quando acabou). Os que faltam têm ▶ para começar o cronômetro e **✓ feito**, que registra uma sessão de hoje sem cronômetro (`POST meus/<id>/feito/`) e só pergunta os minutos, sugerindo os da última sessão. Isso é para quem fez a prática no app do Busuu e esqueceu de ligar o cronômetro.
+- **Continuar sem hábitos.** Itens com meta saem do Continuar, para não aparecerem duas vezes. O Continuar fica com o que está em andamento sem meta.

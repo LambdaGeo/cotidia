@@ -186,10 +186,11 @@ class ParaContinuar:
 
 def para_continuar(usuario, n: int = 3, hoje: date | None = None) -> list[ParaContinuar]:
     """Os itens em andamento estudados por último (um toque para retomar). Completa com
-    itens "Estudando" ainda sem sessão. Fora: arquivados e concluídos."""
+    itens "Estudando" ainda sem sessão. Fora: arquivados, concluídos e os hábitos com
+    meta, que têm a lista própria do dia (do_dia)."""
     hoje = hoje or timezone.localdate()
     segunda = hoje - timedelta(days=hoje.weekday())
-    vivos = (Registro.objects.filter(usuario=usuario, arquivado=False)
+    vivos = (Registro.objects.filter(usuario=usuario, arquivado=False, meta_semanal__isnull=True)
              .exclude(status=Status.CONCLUIDO))
     recentes = list(
         vivos.annotate(
@@ -200,17 +201,40 @@ def para_continuar(usuario, n: int = 3, hoje: date | None = None) -> list[ParaCo
     if len(recentes) < n:
         recentes += list(vivos.filter(status=Status.ESTUDANDO, sessoes__isnull=True)
                          .select_related("item").order_by("-atualizado_em")[:n - len(recentes)])
-    # Hábitos com meta entram sempre (até 5 no total), mesmo sem sessão recente.
-    ja = {r.id for r in recentes}
-    for r in (vivos.filter(meta_semanal__isnull=False).exclude(id__in=ja)
-              .annotate(ultima=Max("sessoes__data"),
-                        semana=Sum("sessoes__minutos", filter=Q(sessoes__data__gte=segunda)))
-              .select_related("item").order_by("-ultima")[:max(0, 5 - len(recentes))]):
-        recentes.append(r)
-    sem = semanas([r for r in recentes if r.meta_semanal], hoje)
-    return [ParaContinuar(r, getattr(r, "ultima", None), getattr(r, "semana", None) or 0,
-                          sem.get(r.id))
+    return [ParaContinuar(r, getattr(r, "ultima", None), getattr(r, "semana", None) or 0, None)
             for r in recentes]
+
+
+@dataclass
+class DoDia:
+    """Um hábito na lista de hoje: feito ou não, e como vai a semana."""
+    registro: Registro
+    minutos_hoje: int
+    semana: SemanaDoHabito
+    ultimos_minutos: int  # sugestão para "✓ feito"
+
+    @property
+    def feito(self) -> bool:
+        return self.minutos_hoje > 0
+
+
+def do_dia(usuario, hoje: date | None = None) -> list[DoDia]:
+    """Os itens com meta do hábito: primeiro os que faltam hoje, depois os feitos."""
+    hoje = hoje or timezone.localdate()
+    regs = list(Registro.objects.filter(usuario=usuario, arquivado=False,
+                                        meta_semanal__isnull=False)
+                .exclude(status=Status.CONCLUIDO).select_related("item")
+                .annotate(hoje_min=Sum("sessoes__minutos", filter=Q(sessoes__data=hoje)))
+                .order_by("item__titulo"))
+    if not regs:
+        return []
+    sem = semanas(regs, hoje)
+    ultimos = {}
+    for rid, m in (Sessao.objects.filter(registro__in=regs).order_by("registro_id", "-data", "-id")
+                   .values_list("registro_id", "minutos")):
+        ultimos.setdefault(rid, m)
+    itens = [DoDia(r, r.hoje_min or 0, sem[r.id], ultimos.get(r.id, 10)) for r in regs]
+    return sorted(itens, key=lambda d: d.feito)
 
 
 # --- Cronômetro -------------------------------------------------------------

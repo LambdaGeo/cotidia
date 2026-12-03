@@ -174,3 +174,9 @@ def fim_sessao(sessao):
     from django.utils import timezone
 
     return timezone.localtime(sessao.inicio) + timedelta(minutes=sessao.minutos)
+
+
+@register.filter
+def feitos_hoje(do_dia):
+    """Quantos hábitos da lista de hoje já foram feitos."""
+    return sum(1 for d in do_dia if d.feito)

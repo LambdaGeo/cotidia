@@ -48,6 +48,19 @@
   {% if registro.item.url %}
   <a class="botao secundario abrir-link" href="{{ registro.item.url }}" rel="noopener nofollow" target="_blank">↗ Abrir {{ registro.item.url|dominio }}</a>
   {% endif %}
+  {% comment %}Meta do hábito: aqui, junto da semana e da força (antes ficava em Anotações).{% endcomment %}
+  <details class="meta-habito">
+    <summary class="meta">{% if registro.meta_semanal %}Meta: <strong>{% if registro.meta_semanal == 7 %}todo dia{% else %}{{ registro.meta_semanal }}× por semana{% endif %}</strong> · alterar{% else %}🎯 definir meta do hábito (ex.: todo dia){% endif %}</summary>
+    <form class="inline" method="post" action="{% url 'meta_do_habito' registro.id %}">
+      {% csrf_token %}
+      <select name="meta_semanal" aria-label="Dias por semana">
+        <option value=""{% if not registro.meta_semanal %} selected{% endif %}>sem meta</option>
+        {% for n in "1234567" %}<option value="{{ n }}"{% if registro.meta_semanal|stringformat:"s" == n %} selected{% endif %}>{% if n == "7" %}todo dia (7×){% else %}{{ n }}× por semana{% endif %}</option>{% endfor %}
+      </select>
+      <button class="secundario" type="submit">Salvar</button>
+    </form>
+    <p class="ajuda" style="margin:.4rem 0 0">Conta os dias com sessão, mesmo curta. Itens com meta aparecem na lista <strong>Hoje</strong>, no topo de Itens.</p>
+  </details>
   {% if forca %}
   <div class="forca" title="Força do hábito: sobe quando você cumpre a meta do hábito na semana e cai aos poucos quando não cumpre.">
     <span>Hábito</span>
@@ -113,14 +126,11 @@
     <p>{{ form.status.label_tag }}{{ form.status }}</p>
     <p>{{ form.avaliacao.label_tag }}{{ form.avaliacao }}</p>
   </div>
-  {# Meta do hábito: em destaque nas práticas e em quem já usa; nos demais, em "Mais detalhes" #}
-  {% if registro.eh_pratica or registro.meta_semanal %}<p>{{ form.meta_semanal.label_tag }}{{ form.meta_semanal }}<span class="ajuda">Quantos dias por semana praticar este item. Conta os dias com sessão.</span></p>{% endif %}
   <div class="campo-nota">{{ form.notas.label_tag }}{% include "tracker/_editor_markdown.html" with campo=form.notas %}{{ form.notas.errors }}</div>
   <p>{{ form.topicos_texto.label_tag }}{{ form.topicos_texto }}</p>
   <details class="recolhivel"{% if erros_detalhes or form.iniciado_em.errors or form.concluido_em.errors %} open{% endif %}>
-    <summary>Mais detalhes{% if registro.eh_pratica %}: datas{% elif not registro.total %}: acompanhar páginas, aulas ou %{% else %}: progresso, datas{% endif %}{% if not registro.eh_pratica and not registro.meta_semanal %}, hábito{% endif %}{% if recursos.social %}, visibilidade{% endif %}</summary>
+    <summary>Mais detalhes{% if registro.eh_pratica %}: datas{% elif not registro.total %}: acompanhar páginas, aulas ou %{% else %}: progresso, datas{% endif %}{% if recursos.social %}, visibilidade{% endif %}</summary>
     <div class="grade" style="margin-top:.6rem">
-      {% if not registro.eh_pratica and not registro.meta_semanal %}<p>{{ form.meta_semanal.label_tag }}{{ form.meta_semanal }}<span class="ajuda">Para estudar este item com frequência (ex.: Duolingo como curso, todo dia).</span></p>{% endif %}
       {% if registro.eh_pratica %}{# prática não tem fim nem páginas: só tempo e constância #}
       {{ form.medida.as_hidden }}{{ form.posicao.as_hidden }}{{ form.total.as_hidden }}
       {% else %}

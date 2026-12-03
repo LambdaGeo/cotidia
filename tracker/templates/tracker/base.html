@@ -375,6 +375,27 @@
     .cont-item form { margin: 0 0 0 auto; }
     .cont-item button { width: 2.6rem; height: 2.6rem; padding: 0; border-radius: 50%; font-size: 1.1rem; }
     section.continuar { margin: .25rem 0 1rem; }
+    /* Lista do dia (hábitos com meta) */
+    section.hoje { margin: .25rem 0 1rem; }
+    .lista-hoje { list-style: none; margin: 0; padding: 0; background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; }
+    .lista-hoje li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; padding: .55rem .8rem; border-top: 1px solid var(--linha); }
+    .lista-hoje li:first-child { border-top: 0; }
+    .lista-hoje .marca { width: 1.2rem; text-align: center; color: var(--suave); font-weight: 700; }
+    .lista-hoje li.feito .marca { color: var(--ok, #2e7d32); }
+    .lista-hoje .titulo { font-weight: 600; color: var(--tinta); }
+    .lista-hoje li.feito .titulo { font-weight: 500; }
+    .lista-hoje .detalhe { flex: 1 1 auto; }
+    .lista-hoje .acoes { display: flex; gap: .4rem; align-items: flex-start; margin-left: auto; }
+    .lista-hoje .acoes form { margin: 0; }
+    .lista-hoje .acoes button, .lista-hoje summary.botao { min-height: 2.4rem; padding: .3rem .8rem; }
+    details.meta-habito { margin-top: .75rem; }
+    details.meta-habito > summary { cursor: pointer; }
+    details.meta-habito form { margin-top: .5rem; }
+    details.feito-agora > summary { list-style: none; cursor: pointer; }
+    details.feito-agora > summary::-webkit-details-marker { display: none; }
+    details.feito-agora[open] > summary { display: none; }
+    details.feito-agora form { display: flex; align-items: center; gap: .4rem; }
+    details.feito-agora input[type=number] { width: 4.5rem; }
     /* Botão flutuante "+" (novo item / nova coleção) */
     .fab { position: fixed; right: 1.1rem; bottom: 1.25rem; z-index: 24; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--acento); color: #fff; font-size: 2rem; line-height: 1; display: grid; place-items: center; text-decoration: none; box-shadow: 0 6px 16px rgb(0 0 0 / .22); }
     .fab:hover { text-decoration: none; filter: brightness(1.07); }
