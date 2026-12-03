@@ -6,7 +6,9 @@ Documento no modelo [arc42](https://arc42.org) (versão enxuta), com diagramas n
 
 ## 1. Introdução e objetivos
 
-O Cotidia (antes Academic Tracker, ADR 0042) organiza o que uma pessoa estuda (artigos, livros, cursos, vídeos, documentação, repositórios), acompanha o ritmo de estudo e, se a pessoa quiser, compartilha esses estudos com quem estuda com ela. É uma alternativa estruturada e social a montar um tracker à mão no Notion. A ideia vem do TCC de Carlos Eduardo Ferreira Silva e Daniel Tavares de Souza (BICT/UFMA, 2022).
+O Cotidia (antes Academic Tracker, ADR 0042) é um diário e um hábito de estudo pessoal. Ele organiza o que uma pessoa estuda (livros, artigos, cursos, vídeos, documentação, práticas), mede o tempo e a constância, guarda anotações e o que foi aprendido (cartões com revisão espaçada) e mostra, a cada dia, o que fazer. A parte social é opcional (ADR 0043): serve para descobrir coisas interessantes e ver o que outras pessoas estudam, e o app é completo sem ela.
+
+A ideia nasceu no TCC de Carlos Eduardo Ferreira Silva e Daniel Tavares de Souza (BICT/UFMA, 2022), como uma rede social de estudantes, uma vitrine para quem ainda não tinha currículo no LinkedIn ou no ResearchGate. O foco mudou: a vitrine profissional fica no LinkedIn, e o Cotidia cuida do estudo em si.
 
 **Requisitos principais**
 
