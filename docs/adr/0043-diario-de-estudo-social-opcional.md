@@ -15,10 +15,13 @@ O Cotidia é um **diário e um hábito de estudo pessoal**.
 
 - **O núcleo funciona sozinho**, sem rede: biblioteca, sessões e cronômetro, hábito e lista Hoje, anotações e diário, cartões e revisão, progresso e exportações.
 - **O social é opcional e tem papel limitado**: descobrir coisas interessantes para estudar e ver o que outras pessoas estão estudando. Não é vitrine nem currículo, e o app não deve empurrar a pessoa a publicar.
-- **O que já existia continua**: o social fica atrás do recurso `social` (`AT_SOCIAL`, ADR 0030), tudo nasce privado e publicar é sempre escolha de cada item ou coleção. Num servidor de uso pessoal, `AT_SOCIAL=0` some com feed, perfis e "seguir".
+- **Lançado, ele é um serviço único e social**: cada pessoa tem sua conta, e o social vem ligado. Mesmo assim, uma conta com a biblioteca toda privada é um uso completo e esperado, não um modo reduzido. Tudo nasce privado, e publicar é sempre escolha de cada item ou coleção.
+- **Valor para uma pessoa só primeiro, rede depois.** A ideia do TCC dependia de muita gente para ter valor: uma rede social vazia não atrai ninguém, o problema da partida a frio (*cold start*). Aqui a pessoa entra pela ferramenta, e o social ganha valor conforme a rede cresce (*come for the tool, stay for the network*, o caminho de Goodreads, Strava e Letterboxd).
+- **O recurso `social` (`AT_SOCIAL`, ADR 0030) continua existindo**, para instalações de uso pessoal ou de teste, como a VM atual. Não é o modo de lançamento.
 
 ## Consequências
 
 - Novas funções são julgadas primeiro por servirem ao estudo diário de uma pessoa. Funções sociais só entram se ajudarem a descobrir o que estudar.
 - O README e a arquitetura passam a descrever o produto assim. O TCC fica registrado como origem da ideia.
-- Fica em aberto se `AT_SOCIAL` deve vir **desligado por padrão**. Hoje vem ligado, por compatibilidade com o servidor de demonstração.
+- `AT_SOCIAL` continua ligado por padrão, porque é o modo do lançamento.
+- Para medir a saúde do produto, importa mais quantas pessoas usam sozinhas e voltam todo dia (a lista Hoje, as revisões) do que quantas se seguem.

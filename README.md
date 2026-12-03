@@ -4,7 +4,7 @@
 
 Um diário e um hábito de estudo pessoal. Você guarda o que está estudando (livros, artigos, cursos, práticas como Duolingo ou conversação com IA), estuda com o cronômetro, anota enquanto lê e revisa o que aprendeu em cartões. O Início mostra o que fazer hoje.
 
-Tudo funciona sem a parte social. Ela é opcional e serve para descobrir coisas boas e ver o que outras pessoas estão estudando, não para montar vitrine ou currículo, que já têm lugar próprio (LinkedIn, Lattes, ResearchGate). Veja o [ADR 0043](docs/adr/0043-diario-de-estudo-social-opcional.md).
+Tudo funciona sem a parte social: dá para ter uma conta com a biblioteca toda privada. O social é opcional e serve para descobrir coisas boas e ver o que outras pessoas estão estudando, não para montar vitrine ou currículo, que já têm lugar próprio (LinkedIn, Lattes, ResearchGate). Veja o [ADR 0043](docs/adr/0043-diario-de-estudo-social-opcional.md).
 
 Versão 0.6: Django, com páginas web, coleções, tempo de estudo, ofensiva e calendário de constância, progresso dentro do item, metas anuais, livros pelo ISBN, admin, servidor MCP e app desktop com sincronização por pasta.
 
