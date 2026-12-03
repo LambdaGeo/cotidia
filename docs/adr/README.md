@@ -47,3 +47,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0039 | [Ajustes da terceira avaliação de usabilidade](0039-terceira-avaliacao-de-usabilidade.md) | Aceita |
 | 0040 | [Sem o status "Abandonado"](0040-sem-status-abandonado.md) | Aceita |
 | 0041 | [Início é o dia; Biblioteca junta Itens e Coleções](0041-inicio-do-dia-e-biblioteca.md) | Aceita |
+| 0042 | [O app passa a se chamar Cotidia](0042-nome-cotidia.md) | Aceita |

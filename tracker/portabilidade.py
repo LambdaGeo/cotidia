@@ -36,7 +36,7 @@ from .models import (
 )
 from .servicos import ErroDominio, definir_topicos, perfil_de
 
-FORMATO = "academic-tracker"
+FORMATO = "academic-tracker"  # identificador do formato; fica assim por compatibilidade (ADR 0042)
 VERSAO = 1
 TAMANHO_MAXIMO = 5 * 1024 * 1024  # 5 MB
 LIMITE_ITENS = 20_000
@@ -216,7 +216,7 @@ def ler(conteudo: bytes | str) -> dict:
     except (ValueError, UnicodeDecodeError):
         raise ArquivoInvalido("não é um arquivo JSON válido") from None
     if not isinstance(dados, dict) or dados.get("formato") != FORMATO:
-        raise ArquivoInvalido("não é uma exportação do Academic Tracker")
+        raise ArquivoInvalido("não é uma exportação do Cotidia")
     if dados.get("versao") != VERSAO:
         raise ArquivoInvalido(f"versão {dados.get('versao')!r} não suportada")
     return dados

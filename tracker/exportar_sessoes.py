@@ -75,7 +75,7 @@ def csv_toggl(usuario) -> str:
     w.writerow(CABECALHO)
     nome = usuario.get_full_name() or usuario.username
     for li in linhas(usuario):
-        w.writerow([nome, usuario.email, "Academic Tracker", li.projeto, "", li.descricao, "No",
+        w.writerow([nome, usuario.email, "Cotidia", li.projeto, "", li.descricao, "No",
                     li.inicio.strftime("%Y-%m-%d"), li.inicio.strftime("%H:%M:%S"),
                     li.fim.strftime("%Y-%m-%d"), li.fim.strftime("%H:%M:%S"),
                     _duracao(li.sessao.minutos), ", ".join(li.tags)])
@@ -108,8 +108,8 @@ def ics(usuario) -> str:
         return d.astimezone(timezone.UTC).strftime("%Y%m%dT%H%M%SZ")
 
     agora = utc(timezone.now())
-    eventos = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//LambdaGeo//Academic Tracker//PT",
-               "CALSCALE:GREGORIAN", "X-WR-CALNAME:Estudo (Academic Tracker)"]
+    eventos = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//LambdaGeo//Cotidia//PT",
+               "CALSCALE:GREGORIAN", "X-WR-CALNAME:Estudo (Cotidia)"]
     for li in linhas(usuario):
         s = li.sessao
         eventos += [

@@ -23,8 +23,8 @@ def manifesto(request):
          "type": "image/png", "purpose": "maskable"},
     ]
     dados = {
-        "name": "Academic Tracker",
-        "short_name": "Academic Tracker",
+        "name": "Cotidia",
+        "short_name": "Cotidia",
         "description": "Acompanhe o que você estuda: itens, coleções, sessões e progresso.",
         "lang": "pt-BR",
         "id": "/",
@@ -53,7 +53,7 @@ def manifesto(request):
 def service_worker(request):
     offline = reverse("offline")
     guardar = [offline, static("tracker/icones/icone-192.png")]
-    codigo = f"""// Academic Tracker: service worker (ADR 0026)
+    codigo = f"""// Cotidia: service worker (ADR 0026)
 const CACHE = "{VERSAO_CACHE}";
 const OFFLINE = "{offline}";
 self.addEventListener("install", e => {{

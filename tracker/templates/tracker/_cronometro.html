@@ -95,7 +95,7 @@ concluído · pausa do foco. Tudo funciona sem JavaScript; o JS só conta o temp
       var tickR = function () {
         var s = Math.max(0, Math.round((fim - Date.now()) / 1000));
         el.textContent = mmss(s);
-        document.title = "⏱ " + mmss(s) + " · Academic Tracker";
+        document.title = "⏱ " + mmss(s) + " · Cotidia";
         if (s === 0) { clearInterval(iv); sinal(); setTimeout(function () { location.reload(); }, 1500); }
       };
       var iv = setInterval(tickR, 1000); tickR();

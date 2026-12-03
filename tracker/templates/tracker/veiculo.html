@@ -1,5 +1,5 @@
 {% extends "tracker/base.html" %}
-{% block titulo %}{{ veiculo.nome }} · Academic Tracker{% endblock %}
+{% block titulo %}{{ veiculo.nome }} · Cotidia{% endblock %}
 {% block conteudo %}
 <h1>{{ veiculo.nome }}</h1>
 <p class="meta">{{ veiculo.get_categoria_display }}{% if veiculo.site %} · <a href="{{ veiculo.site }}" rel="noopener nofollow">site</a>{% endif %}</p>

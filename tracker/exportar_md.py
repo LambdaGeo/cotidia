@@ -95,7 +95,7 @@ def colecao_markdown(colecao: Colecao, leitor) -> str:
         if descartadas.exists():
             linhas += ["## Descartados", ""]
             linhas += ["\n\n".join(_linha(e, True, dono) for e in descartadas), ""]
-    linhas += ["---", "", f"*Exportado do Academic Tracker · @{colecao.usuario.username}*", ""]
+    linhas += ["---", "", f"*Exportado do Cotidia · @{colecao.usuario.username}*", ""]
     return "\n".join(linhas)
 
 

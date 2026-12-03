@@ -94,7 +94,7 @@ def buscar_open_library(isbn: str) -> Livro | None:
     try:
         r = httpx.get("https://openlibrary.org/api/books",
                       params={"bibkeys": f"ISBN:{isbn}", "format": "json", "jscmd": "data"},
-                      timeout=6.0, headers={"User-Agent": "AcademicTracker (UFMA)"})
+                      timeout=6.0, headers={"User-Agent": "Cotidia (UFMA)"})
         r.raise_for_status()
         dados = r.json().get(f"ISBN:{isbn}") or {}
     except (httpx.HTTPError, ValueError, AttributeError):

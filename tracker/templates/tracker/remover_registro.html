@@ -1,5 +1,5 @@
 {% extends "tracker/base.html" %}{% load tracker_extras %}
-{% block titulo %}Remover · Academic Tracker{% endblock %}
+{% block titulo %}Remover · Cotidia{% endblock %}
 {% block conteudo %}
 <p class="meta"><a href="{% url 'editar_registro' registro.id %}#anotacoes">← {{ registro.item.titulo|truncatechars:60 }}</a></p>
 <h1>Remover “{{ registro.item.titulo|truncatechars:80 }}”?</h1>

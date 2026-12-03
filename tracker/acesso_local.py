@@ -18,8 +18,8 @@ from django.shortcuts import redirect
 CAMINHO_ENTRAR = "/desktop/entrar/"
 
 _RECUSA = (
-    "<!doctype html><meta charset=utf-8><title>Academic Tracker</title>"
-    "<p style='font-family:sans-serif;margin:2rem'>Abra pelo aplicativo Academic Tracker.</p>"
+    "<!doctype html><meta charset=utf-8><title>Cotidia</title>"
+    "<p style='font-family:sans-serif;margin:2rem'>Abra pelo aplicativo Cotidia.</p>"
 )
 
 

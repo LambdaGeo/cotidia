@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block titulo %}Academic Tracker{% endblock %}</title>
+  <title>{% block titulo %}Cotidia{% endblock %}</title>
   {% load static tracker_extras %}
   <link rel="icon" type="image/png" href="{% static 'tracker/icones/favicon-32.png' %}">
   {% if not recursos.desktop %}
@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="{% static 'tracker/icones/apple-touch-icon.png' %}">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Academic Tracker">
+  <meta name="apple-mobile-web-app-title" content="Cotidia">
   {% endif %}
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1a1f26" media="(prefers-color-scheme: dark)">
@@ -540,7 +540,7 @@
 <body{% if user.is_authenticated %} class="com-abas"{% endif %}>
   {% with n=request.resolver_match.url_name %}
   <header class="topo"><div class="dentro">
-    <a class="marca" href="{% url 'inicio' %}" aria-label="Academic Tracker, início"><svg class="logo" viewBox="12 12 76 76" aria-hidden="true"><rect x="18" y="18" width="18" height="18" rx="4" style="fill:var(--marca-azul)" fill-opacity="1"/><rect x="41" y="18" width="18" height="18" rx="4" style="fill:var(--marca-azul)" fill-opacity="0.45"/><rect x="64" y="18" width="18" height="18" rx="4" style="fill:var(--marca-ciano)" fill-opacity="1"/><rect x="18" y="41" width="18" height="18" rx="4" style="fill:var(--marca-azul)" fill-opacity="0.45"/><rect x="41" y="41" width="18" height="18" rx="4" style="fill:var(--marca-ciano)" fill-opacity="1"/><rect x="64" y="41" width="18" height="18" rx="4" style="fill:var(--marca-verde)" fill-opacity="0.45"/><rect x="18" y="64" width="18" height="18" rx="4" style="fill:var(--marca-ciano)" fill-opacity="1"/><rect x="41" y="64" width="18" height="18" rx="4" style="fill:var(--marca-verde)" fill-opacity="0.45"/><rect x="64" y="64" width="18" height="18" rx="4" style="fill:var(--marca-verde)" fill-opacity="1"/></svg><span class="nome-marca"><span class="a">Academic</span><span class="t">Tracker</span></span></a>
+    <a class="marca" href="{% url 'inicio' %}" aria-label="Cotidia, início"><svg class="logo" viewBox="12 12 76 76" aria-hidden="true"><rect x="18" y="18" width="18" height="18" rx="4" style="fill:var(--marca-azul)" fill-opacity="1"/><rect x="41" y="18" width="18" height="18" rx="4" style="fill:var(--marca-azul)" fill-opacity="0.45"/><rect x="64" y="18" width="18" height="18" rx="4" style="fill:var(--marca-ciano)" fill-opacity="1"/><rect x="18" y="41" width="18" height="18" rx="4" style="fill:var(--marca-azul)" fill-opacity="0.45"/><rect x="41" y="41" width="18" height="18" rx="4" style="fill:var(--marca-ciano)" fill-opacity="1"/><rect x="64" y="41" width="18" height="18" rx="4" style="fill:var(--marca-verde)" fill-opacity="0.45"/><rect x="18" y="64" width="18" height="18" rx="4" style="fill:var(--marca-ciano)" fill-opacity="1"/><rect x="41" y="64" width="18" height="18" rx="4" style="fill:var(--marca-verde)" fill-opacity="0.45"/><rect x="64" y="64" width="18" height="18" rx="4" style="fill:var(--marca-verde)" fill-opacity="1"/></svg><span class="nome-marca"><span class="a">Coti</span><span class="t">dia</span></span></a>
     {% if user.is_authenticated %}
     <nav class="principal" aria-label="Principal">
       <a href="{% url 'inicio' %}"{% if n == 'inicio' or n == 'boas_vindas' %} aria-current="page"{% endif %}>

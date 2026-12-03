@@ -28,7 +28,7 @@ from .models import (
 )
 
 INSTRUCOES = (
-    "Academic Tracker guarda o que o usuário estuda (artigos, livros, cursos, vídeos) "
+    "Cotidia guarda o que o usuário estuda (artigos, livros, cursos, vídeos) "
     "com status (quero_estudar, estudando, pausado, concluido; \"abandonei\" = pausado e "
     "arquivado), notas, "
     "avaliação de 0 a 5 e tópicos. Registros são privados por padrão. "
@@ -134,7 +134,7 @@ def _descrever_colecao(c: Colecao, leitor) -> dict[str, Any]:
 
 
 def criar_servidor_mcp() -> MCPServer:
-    mcp = MCPServer("Academic Tracker", instructions=INSTRUCOES)
+    mcp = MCPServer("Cotidia", instructions=INSTRUCOES)
 
     @mcp.tool()
     def adicionar_item(

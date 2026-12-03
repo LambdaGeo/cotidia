@@ -728,7 +728,7 @@ def exportar_sessoes_csv(request):
     """Sessões no formato do Toggl Track (também aceito por Clockify e Kimai)."""
     resposta = HttpResponse(exportar_sessoes.csv_toggl(request.user),
                             content_type="text/csv; charset=utf-8")
-    nome = f"sessoes-academic-tracker-{timezone.localdate():%Y-%m-%d}.csv"
+    nome = f"sessoes-cotidia-{timezone.localdate():%Y-%m-%d}.csv"
     resposta["Content-Disposition"] = content_disposition_header(True, nome)
     return resposta
 
@@ -1098,7 +1098,7 @@ def exportar(request):
     if formato == "json":
         ids = None if tudo else [c.id for c in escolhidas]
         return _baixar(portabilidade.exportar_texto(request.user, ids),
-                       f"academic-tracker-{request.user.username}-{hoje}.json",
+                       f"cotidia-{request.user.username}-{hoje}.json",
                        "application/json; charset=utf-8")
     if len(escolhidas) == 1:
         c = escolhidas[0]

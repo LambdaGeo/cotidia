@@ -137,7 +137,7 @@ def test_fluxo_web(client, dados_da_ana, criar_usuario):
     ana, _ = dados_da_ana
     client.force_login(ana)
     resposta = client.get(reverse("exportar") + "?escopo=tudo&formato=json")
-    assert 'filename="academic-tracker-ana' in resposta["Content-Disposition"]
+    assert 'filename="cotidia-ana' in resposta["Content-Disposition"]
     conteudo = resposta.content
     caio = criar_usuario("caio")
     client.force_login(caio)

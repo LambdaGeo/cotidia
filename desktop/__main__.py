@@ -1,4 +1,4 @@
-"""Lançador do Academic Tracker desktop (ADRs 0022 e 0023).
+"""Lançador do Cotidia desktop (ADRs 0022 e 0023).
 
     python -m desktop            abre o app (janela própria ou navegador)
     python -m desktop --verificar  sobe, confere que responde e sai (usado no CI)
@@ -52,7 +52,7 @@ def porta_livre(preferida: int) -> int:
 
 def perguntar_trava(outra: desktop.OutraMaquina, com_janela: bool) -> bool:
     """True se a pessoa quer abrir mesmo assim."""
-    msg = (f"O Academic Tracker parece estar aberto em “{outra.maquina}” "
+    msg = (f"O Cotidia parece estar aberto em “{outra.maquina}” "
            f"(desde {outra.desde[:16].replace('T', ' ')} UTC).\n\n"
            "Abrir aqui ao mesmo tempo pode gerar versões em conflito. Feche lá primeiro. "
            "Se aquele computador travou ou foi desligado sem fechar o app, "
@@ -77,7 +77,7 @@ def perguntar_trava(outra: desktop.OutraMaquina, com_janela: bool) -> bool:
                 + msg.replace("<", "&lt;") +
                 "</p><button onclick='pywebview.api.sair()'>Sair</button> "
                 "<button onclick='pywebview.api.abrir()'>Abrir mesmo assim</button></body>")
-            janela = webview.create_window("Academic Tracker", html=html, js_api=Api(),
+            janela = webview.create_window("Cotidia", html=html, js_api=Api(),
                                            width=560, height=380)
             webview.start()
             return resposta["abrir"]
@@ -200,7 +200,7 @@ def main(argv: list[str] | None = None) -> int:
                     escolha = janela.create_file_dialog(webview.FOLDER_DIALOG)
                     return escolha[0] if escolha else ""
 
-            janela = webview.create_window("Academic Tracker", url, js_api=Api(),
+            janela = webview.create_window("Cotidia", url, js_api=Api(),
                                            width=1180, height=820, min_size=(420, 500))
             threading.Thread(target=lambda: (fechado.wait(), janela.destroy()),
                              daemon=True).start()
@@ -211,7 +211,7 @@ def main(argv: list[str] | None = None) -> int:
                 com_janela = False
         if not com_janela and not args.verificar:
             webbrowser.open(url)
-            print(f"Academic Tracker aberto no navegador (porta {porta}).\n"
+            print(f"Cotidia aberto no navegador (porta {porta}).\n"
                   f"Se o navegador não abriu, acesse:\n  {url}\n"
                   "Para fechar, use “Encerrar” no menu ou Ctrl+C aqui.", flush=True)
             fechado.wait()

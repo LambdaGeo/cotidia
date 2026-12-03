@@ -1,9 +1,9 @@
 {% extends "tracker/base.html" %}
-{% block titulo %}Boas-vindas · Academic Tracker{% endblock %}
+{% block titulo %}Boas-vindas · Cotidia{% endblock %}
 {% block conteudo %}
 <div style="max-width:34rem;margin:0 auto">
 <h1>Bem-vindo{% if user.first_name %}, {{ user.first_name }}{% endif %}!</h1>
-<p>O Academic Tracker organiza o que você estuda (artigos, livros, cursos, vídeos), acompanha seu ritmo e, se você quiser, mostra seus estudos para quem estuda com você. Quatro perguntas rápidas e você começa.</p>
+<p>O Cotidia organiza o que você estuda (artigos, livros, cursos, vídeos), acompanha seu ritmo e, se você quiser, mostra seus estudos para quem estuda com você. Quatro perguntas rápidas e você começa.</p>
 
 <form class="campos" method="post" data-buscando>
   {% csrf_token %}

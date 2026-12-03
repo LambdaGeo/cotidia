@@ -1,4 +1,4 @@
-# Arquitetura do Academic Tracker
+# Arquitetura do Cotidia
 
 Documento no modelo [arc42](https://arc42.org) (versão enxuta), com diagramas no estilo [C4](https://c4model.com) em Mermaid. As decisões que justificam cada escolha estão nos [ADRs](adr/README.md); este documento descreve o sistema como ele é e aponta para elas.
 
@@ -6,7 +6,7 @@ Documento no modelo [arc42](https://arc42.org) (versão enxuta), com diagramas n
 
 ## 1. Introdução e objetivos
 
-O Academic Tracker organiza o que uma pessoa estuda (artigos, livros, cursos, vídeos, documentação, repositórios), acompanha o ritmo de estudo e, se a pessoa quiser, compartilha esses estudos com quem estuda com ela. É uma alternativa estruturada e social a montar um tracker à mão no Notion. A ideia vem do TCC de Carlos Eduardo Ferreira Silva e Daniel Tavares de Souza (BICT/UFMA, 2022).
+O Cotidia (antes Academic Tracker, ADR 0042) organiza o que uma pessoa estuda (artigos, livros, cursos, vídeos, documentação, repositórios), acompanha o ritmo de estudo e, se a pessoa quiser, compartilha esses estudos com quem estuda com ela. É uma alternativa estruturada e social a montar um tracker à mão no Notion. A ideia vem do TCC de Carlos Eduardo Ferreira Silva e Daniel Tavares de Souza (BICT/UFMA, 2022).
 
 **Requisitos principais**
 
@@ -41,7 +41,7 @@ flowchart LR
     pessoa["Pessoa que estuda<br/>(navegador)"]
     visitante["Visitante<br/>(perfil e coleções públicas)"]
     ia["Assistente de IA<br/>(Claude, ChatGPT, Copilot)"]
-    sistema["Academic Tracker"]
+    sistema["Cotidia"]
     crossref["Crossref<br/>(metadados por DOI)"]
 
     pessoa -- "HTTPS, sessão" --> sistema

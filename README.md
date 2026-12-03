@@ -1,4 +1,6 @@
-# Academic Tracker
+# Cotidia
+
+*Estudo de todo dia.* (Até dezembro de 2026, chamava-se Academic Tracker; veja o [ADR 0042](docs/adr/0042-nome-cotidia.md).)
 
 Organize o que você estuda (artigos, livros, cursos, vídeos) e compartilhe com quem estuda com você. É um Goodreads para estudos acadêmicos: estrutura pronta, em vez de uma página em branco, e uma camada social.
 
@@ -33,7 +35,7 @@ Versão 0.6: Django, com páginas web, coleções, tempo de estudo, ofensiva e c
 
 **Livros pelo ISBN:** cole o ISBN (com ou sem hífens) onde se cola o DOI; título, autores, editora, ano e número de páginas vêm da Open Library ou do Google Books, e o progresso já começa com o total de páginas.
 
-**Cartões:** guarde o que aprendeu (uma expressão em inglês, um termo, um trecho com a página), com significado, exemplo, tópicos e o item de onde veio. Ficam na página *Cartões* e na aba Cartões de cada item; pelo MCP, basta pedir à IA "guarda essa expressão". Nas listas aparece só a frente, e um toque revela a resposta. Para guardar de outro app, selecione o texto e use *Compartilhar → Academic Tracker* (Android, com o app instalado), ou o favorito "＋ Cartão" no computador. A lista mostra 50 por vez.
+**Cartões:** guarde o que aprendeu (uma expressão em inglês, um termo, um trecho com a página), com significado, exemplo, tópicos e o item de onde veio. Ficam na página *Cartões* e na aba Cartões de cada item; pelo MCP, basta pedir à IA "guarda essa expressão". Nas listas aparece só a frente, e um toque revela a resposta. Para guardar de outro app, selecione o texto e use *Compartilhar → Cotidia* (Android, com o app instalado), ou o favorito "＋ Cartão" no computador. A lista mostra 50 por vez.
 
 **Revisão espaçada:** *Revisar* mostra um cartão por vez em rodadas de até 20, com os que vencem hoje: primeiro os atrasados, depois os novos. A agenda segue as caixas de Leitner: "Sabia" faz o cartão voltar em 1, 3, 7, 16, 35 e depois 60 dias; "Não sabia" faz ele voltar hoje. Quando nada vence, a página mostra "Em dia ✓". Para o algoritmo do Anki, exporte (*Arquivo → Importar* no Anki).
 
@@ -114,7 +116,7 @@ Atrás de HTTPS (num servidor com domínio), use `AT_HTTPS=1` e `AT_ORIGENS_CONF
 
 ## No celular (app instalável)
 
-O Academic Tracker é um PWA: aberto por HTTPS no celular, o menu do navegador oferece **Instalar app** (Android) ou **Adicionar à Tela de Início** (iPhone), e ele passa a abrir em tela cheia, com ícone próprio. Nenhuma página com dados fica guardada no aparelho; sem conexão, aparece um aviso.
+O Cotidia é um PWA: aberto por HTTPS no celular, o menu do navegador oferece **Instalar app** (Android) ou **Adicionar à Tela de Início** (iPhone), e ele passa a abrir em tela cheia, com ícone próprio. Nenhuma página com dados fica guardada no aparelho; sem conexão, aparece um aviso.
 
 - **Testar pelo Wi-Fi de casa, com o Docker no computador:** ponha o IP do computador em `AT_HOSTS` (veja `hostname -I`), `AT_HTTPS=0`, `docker compose up -d` e abra `http://IP:8000` no celular. Para poder instalar sem HTTPS, no Chrome do Android abra `chrome://flags`, ative **Insecure origins treated as secure** com `http://IP:8000` e reinicie o Chrome.
 - **De qualquer lugar:** use o Tailscale (abaixo), que dá HTTPS válido.
