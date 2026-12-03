@@ -46,10 +46,19 @@
   <button class="secundario" type="submit">Filtrar</button>
   {% if texto or topico_atual %}<a href="{% com q='' topico='' f='1' %}">limpar</a>{% endif %}
 </form>
-<div class="visao-no-painel"><span class="meta">Ver como</span>{% include "tracker/_alternar_visao.html" with com_estante=True %}</div>
 </details>
 {% if colecao_atual %}<a class="etiqueta-filtro" href="{% com colecao='' f='1' %}" title="Tirar o filtro de coleção">📁 {{ colecao_atual.1|truncatechars:22 }} <span aria-hidden="true">✕</span></a>{% endif %}
 {% include "tracker/_alternar_visao.html" with com_estante=True %}
+{# No celular, a troca de visão vira um menu compacto na mesma linha da lupa (ADR 0041) #}
+<details class="menu-acoes menu-visao">
+  <summary aria-label="Ver como">{% if visao == "estante" %}📚 Estante{% elif visao == "tabela" %}☷ Tabela{% elif visao == "kanban" %}▥ Kanban{% else %}▤ Cards{% endif %} <span aria-hidden="true">▾</span></summary>
+  <div class="painel">
+    <a href="{% com visao='estante' ordem='' %}"{% if visao == 'estante' %} aria-current="true"{% endif %}>📚 Estante</a>
+    <a href="{% com visao='cards' ordem='' %}"{% if visao == 'cards' %} aria-current="true"{% endif %}>▤ Cards</a>
+    <a href="{% com visao='tabela' %}"{% if visao == 'tabela' %} aria-current="true"{% endif %}>☷ Tabela</a>
+    <a href="{% com visao='kanban' ordem='' status='' %}"{% if visao == 'kanban' %} aria-current="true"{% endif %}>▥ Kanban</a>
+  </div>
+</details>
 </div>
 
 {% if visao == "kanban" %}

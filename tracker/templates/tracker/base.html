@@ -386,11 +386,12 @@
     .lista-hoje li.feitos .marca { color: var(--ok); }
     .lista-hoje li.feitos ul { list-style: none; margin: .4rem 0 0; padding: 0 0 0 1.8rem; display: grid; gap: .3rem; }
     .abas-biblioteca { margin-bottom: .6rem; }
-    .visao-no-painel { display: none; align-items: center; gap: .6rem; margin: .2rem 0 .6rem; }
+    .barra-lista > .menu-visao { display: none; margin-left: auto; order: 1; }
+    details.menu-acoes.menu-visao > summary { font-size: .95rem; padding: 0 1rem; gap: .35rem; display: flex !important; align-items: center; }
+    .menu-visao .painel a[aria-current] { color: var(--acento); font-weight: 600; background: var(--acento-claro); }
     @media (max-width: 40rem) {
       .barra-lista > .alternar { display: none; }
-      .visao-no-painel { display: flex; }
-      .visao-no-painel .alternar { margin: 0; }
+      .barra-lista > .menu-visao { display: block; }
     }
     /* Lista do dia (hábitos com meta) */
     section.hoje { margin: .25rem 0 1rem; }

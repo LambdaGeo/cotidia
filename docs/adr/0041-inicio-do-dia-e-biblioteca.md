@@ -20,7 +20,7 @@ A navegação passa a ser **Início · Biblioteca · Cartões · Progresso**.
 - **Biblioteca: abas Itens · Coleções.**
   - Itens (`/meus/`) e Coleções (`/colecoes/`) continuam com as mesmas URLs, agora como abas da mesma página. A barra de navegação marca Biblioteca nas duas, na página do item e na da coleção.
   - Itens fica só com a biblioteca: tipos, status, 🔍 e visões.
-  - No celular, a troca de visão (Estante, Cards, Tabela, Kanban) entra no painel do 🔍, porque é uma escolha que se faz uma vez e fica lembrada. No computador, continua na barra.
+  - No celular, a troca de visão (Estante, Cards, Tabela, Kanban) vira um menu compacto ("Kanban ▾") na mesma linha da 🔍, porque é uma escolha que se faz uma vez e fica lembrada. No computador, continua na barra. (Primeiro ela foi para dentro da 🔍, mas a lupa sugere busca, e ninguém procurava a visão ali.)
   - O "+" segue a aba: novo item ou nova coleção.
 - Cartões e Progresso ficam como estavam.
 
