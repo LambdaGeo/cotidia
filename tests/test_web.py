@@ -304,3 +304,15 @@ def test_topicos_ja_usados_aparecem_para_escolher(client, logado, criar_usuario)
     html = client.get(reverse("editar_registro", args=[b.id])).content.decode()
     assert 'data-topico="gramática"' in html and "segredo da bia" not in html
     assert 'data-topico="vocabulário"' in client.get(reverse("cartoes")).content.decode()
+
+
+def test_titulo_do_programa_vem_da_pagina():
+    from tracker import oembed
+
+    pagina = ('<html><head><meta property="og:type" content="music.radio_station">'
+              '<meta property="og:title" content="English with Thiago &amp; Friends">'
+              '</head></html>')
+    assert oembed.titulo_og(pagina) == "English with Thiago & Friends"
+    invertido = '<meta content="Outro nome" property="og:title" />'
+    assert oembed.titulo_og(invertido) == "Outro nome"
+    assert oembed.titulo_og("<html></html>") == ""

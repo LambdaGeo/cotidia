@@ -1,13 +1,16 @@
 """Título (e canal) de vídeos e podcasts pelo oEmbed público, sem chave de API.
 
 - YouTube: título e canal; o item vira Vídeo.
-- Spotify: programa (/show/) ou episódio (/episode/); o item vira Podcast. O oEmbed do
-  Spotify não traz o autor.
+- Spotify: programa (/show/) ou episódio (/episode/); o item vira Podcast. Para programa, o
+  título vem da própria página (og:title), porque o oEmbed devolve o último episódio.
+  O Spotify não informa o autor.
 
 O tipo também é reconhecido só pelo endereço (tipo_por_url), mesmo sem rede ou quando a
 pessoa já digitou o título.
 """
 
+import html
+import re
 from dataclasses import dataclass
 from urllib.parse import urlparse
 
@@ -66,6 +69,35 @@ def _oembed(endpoint: str, url: str) -> dict | None:
         return None
 
 
+def _secao_spotify(url: str) -> str:
+    partes = [p for p in urlparse(url).path.split("/") if p]
+    if partes and partes[0].startswith("intl-"):
+        partes = partes[1:]
+    return partes[0] if partes else ""
+
+
+_OG_TITLE = re.compile(
+    r"""<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']"""
+    r"""|<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:title["']""", re.I)
+
+
+def titulo_og(pagina: str) -> str:
+    """O og:title de uma página HTML (o nome que aparece na pré-visualização do link)."""
+    m = _OG_TITLE.search(pagina)
+    return html.unescape((m.group(1) or m.group(2)).strip()) if m else ""
+
+
+def _titulo_da_pagina(url: str) -> str:
+    try:
+        r = httpx.get(url, timeout=5.0, follow_redirects=True,
+                      headers={"User-Agent": "Mozilla/5.0 (Cotidia)",
+                               "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8"})
+        r.raise_for_status()
+    except httpx.HTTPError:
+        return ""
+    return titulo_og(r.text[:200_000])
+
+
 def buscar_midia(url: str) -> Video | None:
     """Nunca levanta exceção: sem resposta, o item é salvo com o que foi informado."""
     if eh_youtube(url):
@@ -74,9 +106,13 @@ def buscar_midia(url: str) -> Video | None:
         dados, tipo = _oembed("https://open.spotify.com/oembed", url), "podcast"
     else:
         return None
-    if not dados:
+    titulo = ""
+    if tipo == "podcast" and _secao_spotify(url) == "show":
+        titulo = _titulo_da_pagina(url)  # nome do programa, não do último episódio
+    if not dados and not titulo:
         return None
-    titulo = (dados.get("title") or "").strip()
+    dados = dados or {}
+    titulo = titulo or (dados.get("title") or "").strip()
     canal = (dados.get("author_name") or "").strip()
     return Video(titulo, canal, tipo) if titulo else None
 

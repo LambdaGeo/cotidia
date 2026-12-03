@@ -37,3 +37,5 @@ Autores eram um texto livre separado por vírgulas, e o "onde foi publicado" (pe
 O oEmbed público passou a valer também para o Spotify (`open.spotify.com/oembed`, sem chave). Ao colar o link de um programa (`/show/`) ou episódio (`/episode/`), o título vem sozinho, o tipo vira **Podcast** e a plataforma vira Spotify. O oEmbed do Spotify não traz o autor. Músicas e playlists não contam como podcast.
 
 O tipo também passa a ser reconhecido **só pelo endereço** (`oembed.tipo_por_url`), mesmo sem rede ou quando a pessoa digita o título: YouTube é Vídeo; Spotify (programa ou episódio), Apple Podcasts e Google Podcasts são Podcast. Antes, com o título digitado, esses links viravam "Outro".
+
+Correção (mesmo dia): para link de **programa** (`/show/`), o oEmbed do Spotify devolve o título do último episódio. Nesse caso, o título passa a vir do `og:title` da própria página do programa (o nome usado na pré-visualização de links). O oEmbed fica como reserva. Episódios continuam usando o oEmbed.
