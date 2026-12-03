@@ -20,7 +20,7 @@
 </form>
 <script>
   // Cursor onde falta escrever: na frente, se vazia; senão, no significado.
-  (() => { const f = document.getElementById("id_frente"), v = document.getElementById("id_verso");
+  (() => { const f = document.getElementById("cartao_frente"), v = document.getElementById("cartao_verso");
     (f && !f.value ? f : v)?.focus(); })();
 </script>
 {% endif %}

@@ -5,5 +5,5 @@
 <div class="grade">
   {% if not esconder_origem %}<p>{{ form.registro.label_tag }}{{ form.registro }}</p>{% endif %}
   <p>{{ form.referencia.label_tag }}{{ form.referencia }}</p>
-  <p>{{ form.topicos_texto.label_tag }}{{ form.topicos_texto }}</p>
+  {% include "tracker/_campo_topicos.html" with campo=form.topicos_texto %}
 </div>

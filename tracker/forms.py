@@ -260,6 +260,8 @@ class CartaoForm(forms.Form):
                                     widget=forms.TextInput(attrs={"placeholder": "ex.: inglês"}))
 
     def __init__(self, *args, usuario=None, **kwargs):
+        # ids próprios: na página do item, este formulário convive com o do registro
+        kwargs.setdefault("auto_id", "cartao_%s")
         super().__init__(*args, **kwargs)
         opcoes = [("", "—")]
         if usuario is not None:

@@ -286,3 +286,21 @@ def test_link_de_podcast_do_spotify_vira_podcast(client, logado):
     assert oembed.tipo_por_url("https://open.spotify.com/track/abc") is None
     assert oembed.tipo_por_url("https://podcasts.apple.com/br/podcast/x/id1") == "podcast"
     assert oembed.tipo_por_url("https://youtu.be/abc") == "video"
+
+
+def test_topicos_ja_usados_aparecem_para_escolher(client, logado, criar_usuario):
+    from tracker import cartoes
+
+    ana = logado("ana")
+    a, _ = servicos.adicionar(ana, "https://a.org", titulo="A")
+    b, _ = servicos.adicionar(ana, "https://b.org", titulo="B")
+    servicos.atualizar_registro(ana, a.id, topicos=["inglês", "gramática"])
+    servicos.atualizar_registro(ana, b.id, topicos=["inglês"])
+    cartoes.guardar(ana, "break the ice", "quebrar o gelo", topicos=["vocabulário"])
+    bia = criar_usuario("bia")
+    c, _ = servicos.adicionar(bia, "https://c.org", titulo="C")
+    servicos.atualizar_registro(bia, c.id, topicos=["segredo da bia"])
+    assert servicos.topicos_em_uso(ana) == ["inglês", "gramática", "vocabulário"]
+    html = client.get(reverse("editar_registro", args=[b.id])).content.decode()
+    assert 'data-topico="gramática"' in html and "segredo da bia" not in html
+    assert 'data-topico="vocabulário"' in client.get(reverse("cartoes")).content.decode()

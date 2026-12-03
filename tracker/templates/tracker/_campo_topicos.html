@@ -1,0 +1,10 @@
+{% load tracker_extras %}{% comment %}
+Campo de tópicos: texto livre (separados por vírgula) para criar novos, mais os tópicos já
+usados como fichas: um toque põe ou tira. Sem JavaScript, fica só o texto. Variável: campo.
+{% endcomment %}{% topicos_em_uso as usados %}
+<div class="campo-topicos">
+  <p>{{ campo.label_tag }}{{ campo }}<span class="ajuda">Escreva um novo, separado por vírgula{% if usados %}, ou toque nos que você já usa{% endif %}.</span></p>
+  {% if usados %}<div class="fichas-topicos so-com-js" role="group" aria-label="Tópicos já usados">
+    {% for t in usados %}<button type="button" class="ficha" data-topico="{{ t }}" aria-pressed="false">{{ t }}</button>{% endfor %}
+  </div>{% endif %}
+</div>

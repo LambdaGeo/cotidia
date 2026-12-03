@@ -21,3 +21,9 @@ Separar o **Item** (catálogo: título, autores, ano, tipo, DOI, URL), compartil
 
 - **Cópia por pessoa:** mais simples, mas perde a dimensão social.
 - **Edição colaborativa do catálogo (estilo wiki):** exigiria moderação e histórico de versões.
+
+## Adendo: escolher tópicos já usados (2026-12-03)
+
+O campo de tópicos era só texto ("separados por vírgula"), e isso criava quase-duplicatas, como "inglês" e "english". Agora, abaixo do campo (no item e nos cartões), aparecem como fichas os tópicos que a própria pessoa já usa em itens e cartões, os mais usados primeiro (até 40). Um toque põe ou tira o tópico do texto, e a ficha mostra ✓ quando ele já está no item. Para criar um tópico novo, basta escrever no campo. Tópicos de outras pessoas não aparecem. Sem JavaScript, fica só o texto.
+
+O formulário de cartão ganhou ids próprios (`cartao_*`), porque na página do item ele convive com o formulário do registro e os dois tinham `id_topicos_texto`.

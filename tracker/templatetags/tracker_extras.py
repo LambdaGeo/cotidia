@@ -180,3 +180,14 @@ def fim_sessao(sessao):
 def feitos_hoje(do_dia):
     """Quantos hábitos da lista de hoje já foram feitos."""
     return sum(1 for d in do_dia if d.feito)
+
+
+@register.simple_tag(takes_context=True)
+def topicos_em_uso(context):
+    """Tópicos já usados pela pessoa logada, para escolher com um toque."""
+    from tracker import servicos
+
+    usuario = getattr(context.get("request"), "user", None)
+    if not usuario or not usuario.is_authenticated:
+        return []
+    return servicos.topicos_em_uso(usuario)

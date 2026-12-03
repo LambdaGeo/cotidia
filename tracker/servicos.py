@@ -246,6 +246,19 @@ def definir_topicos(registro: Registro, nomes: list[str]) -> None:
     registro.topicos.set([Topico.objects.get_or_create(nome=n)[0] for n in limpos])
 
 
+def topicos_em_uso(usuario, limite: int = 40) -> list[str]:
+    """Tópicos que a pessoa já usa (em itens e cartões), os mais usados primeiro."""
+    from django.db.models import Count, Q
+
+    qs = (Topico.objects
+          .filter(Q(registros__usuario=usuario) | Q(cartoes__usuario=usuario))
+          .annotate(n_reg=Count("registros", filter=Q(registros__usuario=usuario),
+                                distinct=True),
+                    n_cart=Count("cartoes", filter=Q(cartoes__usuario=usuario), distinct=True))
+          .distinct())
+    return [t.nome for t in sorted(qs, key=lambda t: (-(t.n_reg + t.n_cart), t.nome))[:limite]]
+
+
 def topicos_de_texto(texto: str) -> list[str]:
     return [t for t in texto.split(",") if t.strip()]
 

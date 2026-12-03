@@ -152,7 +152,7 @@
     <p>{{ form.avaliacao.label_tag }}{{ form.avaliacao }}</p>
   </div>
   <div class="campo-nota">{{ form.notas.label_tag }}{% include "tracker/_editor_markdown.html" with campo=form.notas %}{{ form.notas.errors }}</div>
-  <p>{{ form.topicos_texto.label_tag }}{{ form.topicos_texto }}</p>
+  {% include "tracker/_campo_topicos.html" with campo=form.topicos_texto %}
   <details class="recolhivel"{% if form.iniciado_em.errors or form.concluido_em.errors %} open{% endif %}>
     <summary>Mais detalhes: datas{% if recursos.social %}, visibilidade{% endif %}</summary>
     <div class="grade" style="margin-top:.6rem">

@@ -407,6 +407,11 @@
     .lista-hoje .acoes form { margin: 0; }
     .lista-hoje .acoes button, .lista-hoje summary.botao { min-height: 2.4rem; padding: .3rem .8rem; }
     details.meta-habito, details.ajuste-progresso { margin-top: .75rem; }
+    /* Tópicos: fichas dos já usados (toque põe/tira) */
+    .fichas-topicos { display: flex; flex-wrap: wrap; gap: .4rem; margin: -.3rem 0 .8rem; }
+    .fichas-topicos .ficha { min-height: 2.2rem; padding: .25rem .75rem; border-radius: 999px; border: 1px solid var(--linha); background: var(--cartao); color: var(--tinta); font-size: .9rem; }
+    .fichas-topicos .ficha[aria-pressed="true"] { background: var(--acento-claro); border-color: var(--acento); color: var(--acento); font-weight: 600; }
+    .fichas-topicos .ficha[aria-pressed="true"]::before { content: "✓ "; }
     details.ajuste-progresso > summary { cursor: pointer; }
     details.ajuste-progresso form { margin-top: .5rem; }
     details.meta-habito > summary { cursor: pointer; }
@@ -788,6 +793,29 @@ window.addEventListener("pageshow", () => {
       if (f && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); revelar(f); }
     });
   })();
+  // Tópicos: as fichas dos já usados refletem o texto e um toque põe ou tira o tópico.
+  document.querySelectorAll(".fichas-topicos").forEach(grupo => {
+    const campo = grupo.closest(".campo-topicos")?.querySelector("input");
+    if (!campo) return;
+    const lista = () => campo.value.split(",").map(t => t.trim()).filter(Boolean);
+    const chave = t => t.toLowerCase();
+    const pintar = () => {
+      const tem = new Set(lista().map(chave));
+      grupo.querySelectorAll(".ficha").forEach(b =>
+        b.setAttribute("aria-pressed", tem.has(chave(b.dataset.topico)) ? "true" : "false"));
+    };
+    grupo.addEventListener("click", e => {
+      const b = e.target.closest(".ficha"); if (!b) return;
+      const t = b.dataset.topico, atuais = lista();
+      const resto = atuais.filter(x => chave(x) !== chave(t));
+      campo.value = (resto.length === atuais.length ? [...atuais, t] : resto).join(", ");
+      campo.dispatchEvent(new Event("input", { bubbles: true }));  // dispara o salvamento automático
+      campo.dispatchEvent(new Event("change", { bubbles: true }));
+      pintar();
+    });
+    campo.addEventListener("input", pintar);
+    pintar();
+  });
 </script>
 </body>
 </html>
