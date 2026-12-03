@@ -31,3 +31,7 @@ Para testar e usar o Academic Tracker no dia a dia, instalar Docker ou Python é
 - **Detectar o modo automaticamente:** frágil e difícil de testar.
 - **Electron/Tauri:** exigiria reescrever a interface ou manter dois empacotamentos; o PyInstaller reaproveita o Django.
 - **Login normal também no desktop:** atrito sem ganho para uma pessoa só; o segredo por execução fecha o acesso de outros programas.
+
+## Adendo: build desktop só quando pedido (2026-12-03)
+
+O workflow Desktop rodava a cada push no `main` e guardava os três executáveis (~125 MB) por 14 dias. Num dia com dezenas de pushes, isso acumulou 233 artefatos (~10 GB) e levou a conta a 90% do armazenamento do Actions incluído no plano (0,5 GB/mês, cobrado pela média). Agora ele roda só em **tag `v*`**, que publica a release, ou **à mão** ("Run workflow" na aba Actions). Os artefatos ficam 3 dias, e os de versão continuam nas Releases. Os artefatos antigos foram apagados. O CI de testes não guarda artefatos e segue rodando a cada push.
