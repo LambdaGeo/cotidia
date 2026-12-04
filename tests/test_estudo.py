@@ -204,7 +204,7 @@ def test_meta_semanal_de_pratica(client, logado):
     assert s.feitos == 1 and s.meta == 3 and not s.cumprida
     # aparece na lista Hoje (e não no Continuar)
     html = client.get(reverse("inicio")).content.decode()
-    assert "Hábitos de hoje" in html and "1/3 na semana" in html
+    assert "Hábitos de hoje" in html and "1 de 3 na semana" in html
     assert "Continuar estudando" not in html  # com meta, fica só no Hoje
     item = client.get(reverse("editar_registro", args=[g.id])).content.decode()
     assert 'name="meta_semanal"' in item and "3× por semana" in item
@@ -371,7 +371,7 @@ def test_lista_de_hoje_e_feito_sem_cronometro(client, logado, criar_usuario):
     assert lista[0].ultimos_minutos == 12  # sugere o tempo da última vez
     html = client.get(reverse("inicio")).content.decode()
     hoje_html = html.split("Hábitos de hoje")[1].split("</section>")[0]
-    assert "1 de 2" in html and "✓ feito" in hoje_html and "Livro sem meta" not in hoje_html
+    assert "1 de 2" in html and "Já fiz hoje" in hoje_html and "Livro sem meta" not in hoje_html
     assert "+ 1 feito" in hoje_html  # os feitos viram uma linha
     r = client.post(reverse("feito_hoje", args=[busuu.id]),
                     {"minutos": "12", "next": "https://mal.example/"})

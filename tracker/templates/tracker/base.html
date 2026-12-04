@@ -446,9 +446,33 @@
     .barra-lista > .menu-visao { display: none; margin-left: auto; order: 1; }
     details.menu-acoes.menu-visao > summary { font-size: .95rem; padding: 0 1rem; gap: .35rem; display: flex !important; align-items: center; }
     .menu-visao .painel a[aria-current] { color: var(--acento); font-weight: 600; background: var(--acento-claro); }
+    /* Filtro único no celular (ADR 0048) */
+    .barra-lista > .menu-filtro { display: none; order: 0; }
+    details.menu-acoes.menu-filtro > summary { font-size: .95rem; padding: 0 1rem; gap: .35rem; display: flex !important; align-items: center; font-weight: 600; max-width: 13rem; }
+    .menu-filtro summary .ativo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--acento); }
+    .menu-filtro .painel-filtro { left: 0; right: auto; width: min(22rem, calc(100vw - 2rem)); padding: .6rem .8rem .8rem; }
+    .painel-filtro p.meta { margin: .3rem 0 .35rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+    .painel-filtro .fichas { display: flex; flex-wrap: wrap; gap: .4rem; }
+    details.menu-filtro .painel-filtro .fichas a { display: inline-flex; align-items: center; gap: .3rem; min-height: 2.4rem; padding: .3rem .8rem; border: 1px solid var(--linha); border-radius: 999px; color: var(--tinta); text-decoration: none; font-size: .92rem; }
+    .painel-filtro .fichas a span { color: var(--suave); font-size: .8rem; }
+    details.menu-filtro .painel-filtro .fichas a.ativa { background: var(--acento); border-color: var(--acento); color: #fff; }
+    .painel-filtro .fichas a.ativa span { color: rgb(255 255 255 / .8); }
+    .menu-visao .painel button.link { display: block; width: 100%; text-align: left; padding: .6rem .9rem; border-top: 1px solid var(--linha); }
     @media (max-width: 40rem) {
       .barra-lista > .alternar { display: none; }
       .barra-lista > .menu-visao { display: block; }
+      .barra-lista > .menu-filtro { display: block; }
+      .faixa-tipos, .faixa-desktop, .selecionar-varios { display: none !important; }
+      /* Estante mais densa: 3 colunas (ADR 0048) */
+      .estante { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem .6rem; }
+      .estante .capa { padding: .6rem .45rem .5rem .7rem; }
+      .estante .capa-titulo { font-size: .8rem; margin-top: .7rem; -webkit-line-clamp: 5; }
+      .estante .capa-autor { font-size: .62rem; }
+      .estante .capa-tipo { font-size: .75rem; top: .3rem; right: .35rem; }
+      .estante .capa::after { left: .7rem; right: .45rem; bottom: 1.9rem; }
+      .estante .capa-status { font-size: .68rem; padding: 0 .4rem; }
+      /* espaço para o botão + não cobrir o fim da lista */
+      body.com-abas main:has(.fab) { padding-bottom: 10rem; }
     }
     /* Lista do dia (hábitos com meta) */
     section.hoje { margin: .25rem 0 1rem; }
@@ -457,12 +481,14 @@
     .lista-hoje li:first-child { border-top: 0; }
     .lista-hoje .marca { width: 1.2rem; text-align: center; color: var(--suave); font-weight: 700; }
     .lista-hoje li.feito .marca { color: var(--ok, #2e7d32); }
-    .lista-hoje .titulo { font-weight: 600; color: var(--tinta); }
+    .lista-hoje .titulo { font-weight: 600; color: var(--tinta); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lista-hoje .texto { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
     .lista-hoje li.feito .titulo { font-weight: 500; }
-    .lista-hoje .detalhe { flex: 1 1 auto; }
+    .lista-hoje .detalhe { font-size: .85rem; }
     .lista-hoje .acoes { display: flex; gap: .4rem; align-items: flex-start; margin-left: auto; }
     .lista-hoje .acoes form { margin: 0; }
-    .lista-hoje .acoes button, .lista-hoje summary.botao { min-height: 2.4rem; padding: .3rem .8rem; }
+    .lista-hoje .acoes button, .lista-hoje summary.botao { min-height: 2.6rem; min-width: 2.6rem; padding: .3rem .6rem; display: inline-grid; place-items: center; }
+    .lista-hoje .acoes details[open] { flex-basis: 100%; }
     details.meta-habito, details.ajuste-progresso { margin-top: .75rem; }
     /* Tópicos: fichas dos já usados (toque põe/tira) */
     .fichas-topicos { display: flex; flex-wrap: wrap; gap: .4rem; margin: -.3rem 0 .8rem; }
@@ -916,7 +942,8 @@ window.addEventListener("pageshow", () => {
       if (!doHistorico && history.state && history.state.selecao) history.back();
     };
     window.addEventListener("popstate", () => sair(true));
-    document.querySelector("[data-entrar-selecao]")?.addEventListener("click", () => entrar(null));
+    document.querySelectorAll("[data-entrar-selecao]").forEach(b => b.addEventListener("click", () => {
+      b.closest("details")?.removeAttribute("open"); entrar(null); }));
     barra.querySelector("[data-sair-selecao]").addEventListener("click", () => sair(false));
     // Segurar ~0,5 s entra na seleção (e cancela o toque que abriria o item).
     let timer = null, origem = null, acabouDeSegurar = false;

@@ -162,8 +162,11 @@ def test_ano_em_numeros_e_meta_anual(criar_usuario):
 def test_paginas_de_meta_anual(client, logado, criar_usuario):
     u = logado("ana")
     client.post(reverse("meta_anual"), {"ano": HOJE.year, "quantidade": 12, "tipo": "livro"})
-    html = client.get(reverse("progresso")).content.decode()
+    r = client.post(reverse("meta_anual"), {"ano": HOJE.year, "quantidade": 12, "tipo": "livro"})
+    assert "aba=ano" in r.url
+    html = client.get(r.url).content.decode()
     assert "Meta: 12 livros" in html and "em números" in html and "<svg" in html
+    assert "Meta: 12 livros" not in client.get(reverse("progresso")).content.decode()
     meta = u.metas_anuais.get()
     outra = criar_usuario("bia")
     client.force_login(outra)

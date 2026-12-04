@@ -10,14 +10,16 @@ viram uma linha que abre. Variável: do_dia (estudo.do_dia).
   {% for d in do_dia %}{% if not d.feito %}
     <li>
       <span class="marca" aria-hidden="true">○</span>
-      <a href="{% url 'editar_registro' d.registro.id %}" class="titulo">{{ d.registro.item.titulo|truncatechars:40 }}</a>
-      <span class="meta detalhe">{{ d.semana.feitos }}/{{ d.semana.meta }} na semana{% if d.semana.cumprida %} ✓{% endif %}</span>
+      <span class="texto">
+        <a href="{% url 'editar_registro' d.registro.id %}" class="titulo">{{ d.registro.item.titulo|truncatechars:40 }}</a>
+        <span class="meta detalhe">{{ d.semana.feitos }} de {{ d.semana.meta }} na semana{% if d.semana.cumprida %} ✓{% endif %}</span>
+      </span>
       <span class="acoes">
         {% if cronometro.registro_id == d.registro.id %}<span class="pilula status-estudando">rodando</span>
         {% else %}<form method="post" action="{% url 'iniciar_cronometro' d.registro.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
           <button type="submit" class="secundario" title="Começar agora" aria-label="Começar agora: {{ d.registro.item.titulo }}">▶</button></form>{% endif %}
         <details class="feito-agora">
-          <summary class="botao secundario" aria-label="Já fiz hoje: {{ d.registro.item.titulo }}">✓ feito</summary>
+          <summary class="botao secundario" title="Já fiz hoje" aria-label="Já fiz hoje: {{ d.registro.item.titulo }}">✓</summary>
           <form method="post" action="{% url 'feito_hoje' d.registro.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
             <input type="number" name="minutos" min="1" max="720" value="{{ d.ultimos_minutos }}" aria-label="Minutos" required> min
             <button type="submit">Registrar</button>

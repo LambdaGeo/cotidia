@@ -1150,7 +1150,10 @@ def progresso(request):
     ver = request.GET.get("ver", "")
     semanas, rotulo_ver, filtrado, com_meta = estudo.semanas_do_grafico(request.user, ver, hoje)
     maior = max([s.minutos for s in semanas] + [1])
+    # Abas Semana · Ano · Sessões (ADR 0048); "?ano=" sozinho abre a de Ano.
+    aba = request.GET.get("aba") or ("ano" if "ano" in request.GET else "semana")
     return render(request, "tracker/progresso.html", {
+        "aba": "ano" if aba == "ano" else "semana",
         "ver": ver if filtrado else "",
         "com_meta": com_meta,
         "rotulo_ver": rotulo_ver,
@@ -1198,7 +1201,7 @@ def meta_anual(request):
             messages.success(request, "Meta do ano salva.")
         except servicos.Invalido as e:
             messages.error(request, str(e))
-        return redirect(f"{reverse('progresso')}?ano={d['ano']}#ano")
+        return redirect(f"{reverse('progresso')}?aba=ano&ano={d['ano']}")
     messages.error(request, "Informe o ano e uma quantidade entre 1 e 1000.")
     return redirect("progresso")
 
@@ -1207,7 +1210,7 @@ def meta_anual(request):
 @require_POST
 def remover_meta_anual(request, meta_id):
     _404(estudo.remover_meta_anual, request.user, meta_id)
-    return redirect(f"{reverse('progresso')}#ano")
+    return redirect(f"{reverse('progresso')}?aba=ano")
 
 
 # --- Kanban: mover cartões ----------------------------------------------------

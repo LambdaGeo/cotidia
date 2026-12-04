@@ -3,7 +3,7 @@
 {% block conteudo %}
 {% comment %}Início (ADR 0041): o que fazer hoje, numa tela. A biblioteca fica em Itens · Coleções.{% endcomment %}
 <p class="resumo-semana meta">
-  {% if minutos_semana %}<strong>{{ minutos_semana|horas }}</strong> esta semana{% else %}Nada estudado esta semana ainda{% endif %}{% if ofensiva.semanas %} · 🔥 ofensiva de {{ ofensiva.semanas }} semana{{ ofensiva.semanas|pluralize }}{% endif %}
+  {% if minutos_semana %}<strong>{{ minutos_semana|horas }}</strong> esta semana{% else %}Nada estudado esta semana ainda{% endif %}{% if ofensiva.semanas %} · 🔥 {{ ofensiva.semanas }} semana{{ ofensiva.semanas|pluralize }} seguida{{ ofensiva.semanas|pluralize }}{% endif %}
   · <a href="{% url 'progresso' %}">progresso</a>
 </p>
 

@@ -10,5 +10,5 @@
   </div>
   {% endif %}
   {% if r.total %}<div class="barra fina"><span style="width:{{ r.percentual }}%"></span></div>{% endif %}
-  <span class="capa-status pilula status-{{ r.status }}">{{ r.get_status_display }}</span>
+  {% if not sem_status %}<span class="capa-status pilula status-{{ r.status }}">{{ r.get_status_display }}</span>{% endif %}
 </a>{% endwith %}

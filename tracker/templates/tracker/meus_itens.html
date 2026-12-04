@@ -16,17 +16,29 @@
 </details>
 {% endif %}
 
-<nav class="faixa" aria-label="Filtrar por tipo">
+<nav class="faixa faixa-tipos" aria-label="Filtrar por tipo">
   <a href="{% com tipo='' f='1' %}" class="{% if not tipo_atual %}ativa{% endif %}">Tudo <span>{{ total_geral }}</span></a>
   {% for valor, rotulo, n in tipos %}<a href="{% com tipo=valor f='1' %}" class="{% if tipo_atual == valor %}ativa{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endfor %}
 </nav>
 {% if visao != "kanban" %}
-<nav class="faixa faixa-status" aria-label="Filtrar por status">
+<nav class="faixa faixa-status faixa-desktop" aria-label="Filtrar por status">
   <a href="{% com status='' f='1' %}" class="{% if not status_atual %}ativa{% endif %}">Todos <span>{{ total }}</span></a>
   {% for valor, rotulo, n in abas %}{% if n or status_atual == valor %}<a href="{% com status=valor f='1' %}" class="status-{{ valor }}{% if status_atual == valor %} ativa{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endif %}{% endfor %}
 </nav>
 {% endif %}
 <div class="barra-lista">
+{# No celular, tipo e status viram um botão só, "Filtrar ▾" (ADR 0048) #}
+<details class="menu-acoes menu-filtro">
+  <summary aria-label="Filtrar por tipo e status">{% if tipo_atual or status_atual %}<span class="ativo">{% for v, rotulo, n in tipos %}{% if v == tipo_atual %}{{ rotulo }}{% endif %}{% endfor %}{% if tipo_atual and status_atual %} · {% endif %}{% for v, rotulo, n in abas %}{% if v == status_atual %}{{ rotulo }}{% endif %}{% endfor %}</span>{% else %}Tudo <span class="meta">{{ total }}</span>{% endif %} <span aria-hidden="true">▾</span></summary>
+  <div class="painel painel-filtro">
+    <p class="meta">Tipo</p>
+    <div class="fichas"><a href="{% com tipo='' f='1' %}" class="{% if not tipo_atual %}ativa{% endif %}">Tudo <span>{{ total_geral }}</span></a>
+    {% for valor, rotulo, n in tipos %}<a href="{% com tipo=valor f='1' %}" class="{% if tipo_atual == valor %}ativa{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endfor %}</div>
+    {% if visao != "kanban" %}<p class="meta">Status</p>
+    <div class="fichas"><a href="{% com status='' f='1' %}" class="{% if not status_atual %}ativa{% endif %}">Todos <span>{{ total }}</span></a>
+    {% for valor, rotulo, n in abas %}{% if n or status_atual == valor %}<a href="{% com status=valor f='1' %}" class="{% if status_atual == valor %}ativa{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endif %}{% endfor %}</div>{% endif %}
+  </div>
+</details>
 <details class="painel-filtros busca" data-ativos="{% if texto or topico_atual %}1{% else %}0{% endif %}"{% if texto or topico_atual %} open{% endif %}>
   <summary aria-label="Buscar e filtrar por tópico">🔍{% if texto or topico_atual %} <span class="ativo">{{ texto|default:topico_atual|truncatechars:18 }}</span>{% endif %}</summary>
 <form class="filtros" method="get">
@@ -57,6 +69,7 @@
     <a href="{% com visao='cards' ordem='' %}"{% if visao == 'cards' %} aria-current="true"{% endif %}>▤ Cards</a>
     <a href="{% com visao='tabela' %}"{% if visao == 'tabela' %} aria-current="true"{% endif %}>☷ Tabela</a>
     <a href="{% com visao='kanban' ordem='' status='' %}"{% if visao == 'kanban' %} aria-current="true"{% endif %}>▥ Kanban</a>
+    {% if visao != "tabela" and visao != "kanban" and registros %}<button type="button" class="link so-com-js" data-entrar-selecao>☑ Selecionar vários</button>{% endif %}
   </div>
 </details>
 </div>
@@ -89,7 +102,7 @@
 {% include "tracker/_kanban.html" with colunas=colunas modo="registro" editavel=True %}
 {% elif visao == "estante" %}
 <div class="estante">
-  {% for r in registros %}{% include "tracker/_capa.html" %}{% empty %}<p class="vazio">Nada por aqui com esses filtros.</p>{% endfor %}
+  {% for r in registros %}{% include "tracker/_capa.html" with sem_status=status_atual %}{% empty %}<p class="vazio">Nada por aqui com esses filtros.</p>{% endfor %}
 </div>
 {% elif visao == "tabela" %}
 <div class="tabela-rolagem">

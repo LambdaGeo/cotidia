@@ -1,4 +1,5 @@
 <nav class="abas-item" aria-label="Progresso">
-  <a href="{% url 'progresso' %}"{% if aba == "resumo" %} aria-current="true"{% endif %}>Resumo</a>
+  <a href="{% url 'progresso' %}"{% if aba == "semana" %} aria-current="true"{% endif %}>Semana</a>
+  <a href="{% url 'progresso' %}?aba=ano"{% if aba == "ano" %} aria-current="true"{% endif %}>Ano</a>
   <a href="{% url 'sessoes' %}"{% if aba == "sessoes" %} aria-current="true"{% endif %}>Sessões</a>
 </nav>

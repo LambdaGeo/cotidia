@@ -88,8 +88,9 @@ def quando(dia):
     return dia.strftime("%d/%m")
 
 
-# Capas geradas (estante): tons da paleta LambdaGeo — azuis, cianos, verdes.
-_MATIZES = (210, 200, 188, 175, 160, 140, 125, 222)
+# Capas geradas (estante): azuis, cianos e verdes da paleta LambdaGeo, mais alguns tons
+# quentes e roxos para as capas não ficarem todas parecidas (ADR 0048).
+_MATIZES = (210, 188, 160, 130, 222, 262, 290, 345, 18, 35, 95, 175)
 _LUZES = (26, 31, 36)
 
 

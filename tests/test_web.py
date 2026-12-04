@@ -401,7 +401,8 @@ def test_progresso_semanas_no_topo_com_filtro(client, logado, criar_usuario):
     url = reverse("progresso")
 
     pagina = client.get(url).content.decode()
-    assert pagina.index("Esta semana") < pagina.index("Constância")
+    assert "Esta semana" in pagina and "Constância" not in pagina  # fica na aba Ano
+    assert "Constância" in client.get(url, {"aba": "ano"}).content.decode()
     assert "1h05" in pagina and "Práticas" in pagina and "Inglês" in pagina
     assert ">3<" in pagina  # sessões da semana
 

@@ -2,7 +2,8 @@
 {% block titulo %}Progresso · Cotidia{% endblock %}
 {% block conteudo %}
 <h1>Progresso</h1>
-{% include "tracker/_abas_progresso.html" with aba="resumo" %}
+{% include "tracker/_abas_progresso.html" %}
+{% if aba == "semana" %}
 {% comment %}Esta semana + últimas 12 semanas, com filtro (ADR 0046).{% endcomment %}
 <section class="cartao semana-topo" id="semanas">
   <div class="linha" style="margin-top:0;align-items:center">
@@ -82,7 +83,8 @@
 </div>
 {% endwith %}
 
-<h2>Constância</h2>
+{% else %}
+<h2 style="margin-top:.5rem">Constância</h2>
 {% with c=calendario %}
 <div class="calendario">
   <p class="meta">Últimos 12 meses · {{ c.dias_com_estudo }} dia{{ c.dias_com_estudo|pluralize }} com estudo · {{ c.total_minutos|horas }}</p>
@@ -92,7 +94,7 @@
 {% endwith %}
 
 <h2 id="ano">{{ ano.ano }} em números</h2>
-{% if ano.anos|length > 1 %}<nav class="abas" aria-label="Escolher o ano">{% for a in ano.anos %}<a href="?ano={{ a }}#ano"{% if a == ano.ano %} class="ativa" aria-current="page"{% endif %}>{{ a }}</a>{% endfor %}</nav>{% endif %}
+{% if ano.anos|length > 1 %}<nav class="abas" aria-label="Escolher o ano">{% for a in ano.anos %}<a href="?aba=ano&ano={{ a }}"{% if a == ano.ano %} class="ativa" aria-current="page"{% endif %}>{{ a }}</a>{% endfor %}</nav>{% endif %}
 {% for m in metas_ano %}
 <div class="cartao" style="padding:.8rem 1rem">
   <div class="linha" style="margin-top:0"><strong>Meta: {{ m.meta.quantidade }} {{ m.rotulo }}</strong>
@@ -128,7 +130,7 @@
 </details>{% endif %}
 {% if ano.topicos %}<p class="meta">Tópicos com mais tempo: {% for nome, t in ano.topicos %}<strong>{{ nome }}</strong> ({{ t|horas }}){% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
 
-<h2>Onde foi o seu tempo</h2>
+<h2>Onde foi o seu tempo <span class="meta" style="font-weight:400;font-size:.85rem">desde o início · {{ p.total_minutos|horas }}</span></h2>
 {% if p.por_item %}
 <table class="ranking"><tbody>
 {% for titulo, rid, t in p.por_item|slice:":5" %}<tr><td><a href="{% url 'editar_registro' rid %}">{{ titulo|truncatechars:60 }}</a></td><td class="barra-cel"><div class="mini" style="width:{% widthratio t maior_item 100 %}%"></div></td><td class="tempo">{{ t|horas }}</td></tr>{% endfor %}
@@ -158,5 +160,6 @@
 <p style="margin-top:1rem"><a href="{% url 'sessoes' %}">Ver todas as sessões, dia a dia →</a></p>
 {% else %}
 <p class="vazio">Nenhuma sessão ainda. Abra um item na <a href="{% url 'meus_itens' %}">Biblioteca</a> e clique em “Começar agora”, ou lance o tempo à mão.</p>
+{% endif %}
 {% endif %}
 {% endblock %}
