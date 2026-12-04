@@ -188,3 +188,15 @@ def test_json_leva_progresso_e_datas(criar_usuario):
     assert (copia.posicao, copia.total, copia.iniciado_em) == (120, 300, HOJE)
     assert Sessao.objects.get(usuario=bia).posicao == 120
 
+
+
+def test_pratica_pode_ter_etapas(client, logado):
+    u = logado("ana")
+    r, _ = servicos.adicionar(u, "https://duolingo.com", titulo="Duolingo", tipo="pratica")
+    html = client.get(reverse("editar_registro", args=[r.id])).content.decode()
+    assert "acompanhar etapas" in html
+    client.post(reverse("progresso_do_item", args=[r.id]),
+                {"medida": "unidades", "posicao": "3", "total": "8"})
+    r.refresh_from_db()
+    assert r.progresso_texto == "3 de 8 unidades"
+    assert "3 de 8 unidades" in client.get(reverse("editar_registro", args=[r.id])).content.decode()

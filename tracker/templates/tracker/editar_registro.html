@@ -75,9 +75,9 @@
   {% if previsao %}<p class="meta" style="margin:.35rem 0 0">Faltam {{ previsao.restante|quantidade:registro }}{% if previsao.minutos %} · ~{{ previsao.minutos|horas }} de estudo{% endif %}{% if previsao.dias %} · no seu ritmo, termina em ~{{ previsao.dias }} dia{{ previsao.dias|pluralize }} ({{ previsao.termino|date:"d/m" }}){% endif %}</p>{% endif %}
   {% endif %}
   {% comment %}Progresso na aba Estudo, junto da barra (antes ficava em Anotações → Mais detalhes).{% endcomment %}
-  {% if not registro.eh_pratica %}
+  {% comment %}Prática também pode ter etapas: "seção 3 de 8" no Duolingo (ADR 0053).{% endcomment %}
   <details class="ajuste-progresso">
-    <summary class="meta">{% if registro.total %}alterar progresso{% else %}📏 acompanhar o progresso (páginas, %, capítulos…){% endif %}</summary>
+    <summary class="meta">{% if registro.total %}alterar progresso{% elif registro.eh_pratica %}📏 acompanhar etapas (ex.: seção 3 de 8){% else %}📏 acompanhar o progresso (páginas, %, capítulos…){% endif %}</summary>
     <form class="campos" method="post" action="{% url 'progresso_do_item' registro.id %}">
       {% csrf_token %}
       <div class="grade">
@@ -85,7 +85,7 @@
           <select name="medida" id="medida-{{ registro.id }}" data-medida>
             {% for valor, rotulo in medidas %}<option value="{{ valor }}"{% if registro.medida == valor %} selected{% endif %}>{% if not valor %}{{ registro.unidade }} (conforme o tipo){% else %}{{ rotulo }}{% endif %}</option>{% endfor %}
           </select>
-          <span class="ajuda">E-book no Kindle ou no Play Livros: porcentagem.</span></p>
+          <span class="ajuda">{% if registro.eh_pratica %}Duolingo, Busuu: seções ou unidades do curso.{% else %}E-book no Kindle ou no Play Livros: porcentagem.{% endif %}</span></p>
         <p><label for="posicao-{{ registro.id }}">Onde estou</label>
           <input type="number" name="posicao" id="posicao-{{ registro.id }}" min="0" value="{{ registro.posicao|default_if_none:'' }}" placeholder="ex.: 120"></p>
         <p data-total{% if registro.medida == "percentual" %} hidden{% endif %}><label for="total-{{ registro.id }}">Total</label>
@@ -99,14 +99,13 @@
         m.addEventListener("change", () => { t.hidden = m.value === "percentual"; }); })();
     </script>
   </details>
-  {% endif %}
   <details class="recolhivel">
     <summary>Lançar uma sessão feita</summary>
     <form class="inline" method="post" action="{% url 'lancar_sessao' registro.id %}" style="margin-top:.6rem">
       {% csrf_token %}
       <input type="number" name="minutos" min="1" max="720" placeholder="minutos" aria-label="Minutos" style="flex:0 1 7rem" required>
       <input type="date" name="data" aria-label="Data" style="flex:0 1 10rem">
-      {% if not registro.eh_pratica %}<input type="number" name="posicao" min="0"{% if registro.total %} max="{{ registro.total }}"{% endif %} placeholder="parei em ({{ registro.unidade }})" aria-label="Onde parei ({{ registro.unidade }})" style="flex:0 1 11rem">{% endif %}
+      {% if not registro.eh_pratica or registro.total %}<input type="number" name="posicao" min="0"{% if registro.total %} max="{{ registro.total }}"{% endif %} placeholder="parei em ({{ registro.unidade }})" aria-label="Onde parei ({{ registro.unidade }})" style="flex:0 1 11rem">{% endif %}
       <input type="text" name="nota" placeholder="o que estudou (opcional)" aria-label="Nota">
       <button class="secundario" type="submit">Lançar</button>
     </form>

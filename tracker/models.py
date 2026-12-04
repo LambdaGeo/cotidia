@@ -234,6 +234,7 @@ UNIDADE_POR_TIPO = {
     TipoItem.CURSO: "aulas",
     TipoItem.VIDEO: "minutos", TipoItem.PALESTRA: "minutos", TipoItem.PODCAST: "minutos",
     TipoItem.DOCUMENTACAO: "seções",
+    TipoItem.PRATICA: "seções",  # Duolingo, Busuu: seções e unidades (ADR 0053)
 }
 
 
@@ -248,12 +249,13 @@ class Medida(models.TextChoices):
     AULAS = "aulas", "aulas"
     MINUTOS = "minutos", "minutos"
     SECOES = "secoes", "seções"
+    UNIDADES = "unidades", "unidades"
 
 
 ROTULO_MEDIDA = {
     Medida.PERCENTUAL: "%", Medida.POSICOES: "posições", Medida.PAGINAS: "páginas",
     Medida.CAPITULOS: "capítulos", Medida.AULAS: "aulas", Medida.MINUTOS: "minutos",
-    Medida.SECOES: "seções",
+    Medida.SECOES: "seções", Medida.UNIDADES: "unidades",
 }
 
 
