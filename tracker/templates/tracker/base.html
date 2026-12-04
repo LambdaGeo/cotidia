@@ -283,6 +283,17 @@
     .outros-apps a.favorito { display: inline-block; padding: .1rem .55rem; border: 1px dashed var(--acento); border-radius: 6px; font-weight: 600; white-space: nowrap; }
     @media (pointer: coarse) { .outros-apps .so-mouse { display: none; } }
     @media (pointer: fine) { .outros-apps .so-toque { display: none; } }
+    /* Capas com imagem (ADR 0044) */
+    .capa.capa-foto { padding: 0; overflow: hidden; background: var(--linha); }
+    .capa.capa-foto::before, .capa.capa-foto::after { display: none; }
+    .capa.capa-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .trocar-capa { display: grid; grid-template-columns: minmax(8rem, 11rem) 1fr; gap: 1.2rem; align-items: start; }
+    .previa-capa { display: block; }
+    .opcoes-capa { display: grid; gap: .8rem; }
+    .opcoes-capa form { margin: 0; }
+    .opcoes-capa label.botao { display: inline-block; cursor: pointer; }
+    .js .opcoes-capa input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    @media (max-width: 30rem) { .trocar-capa { grid-template-columns: 9rem 1fr; gap: .9rem; } }
     .mais-cartoes { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; justify-content: space-between; margin: .8rem 0; }
     html:not(.so-frente) .rotulo-esconder-mostrar::before { content: "esconder respostas"; }
     html.so-frente .rotulo-esconder-mostrar::before { content: "mostrar respostas"; }

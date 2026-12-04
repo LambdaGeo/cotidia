@@ -49,3 +49,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0041 | [Início é o dia; Biblioteca junta Itens e Coleções](0041-inicio-do-dia-e-biblioteca.md) | Aceita |
 | 0042 | [O app passa a se chamar Cotidia](0042-nome-cotidia.md) | Aceita |
 | 0043 | [Diário e hábito de estudo; social opcional](0043-diario-de-estudo-social-opcional.md) | Aceita |
+| 0044 | [Capas: gerada por padrão, oficial pelo ISBN, pessoal por foto](0044-capas.md) | Aceita |

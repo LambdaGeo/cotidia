@@ -117,6 +117,9 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# Imagens enviadas (capas, ADR 0044): ao lado do banco, para irem junto no volume /data.
+MEDIA_ROOT = Path(os.environ.get("AT_MIDIA") or Path(DATABASES["default"]["NAME"]).parent / "midia")
+MEDIA_URL = "/midia/"  # não é servido direto: cada imagem passa por uma view que confere o dono
 # No desktop não há collectstatic: o WhiteNoise acha os arquivos nos apps.
 WHITENOISE_USE_FINDERS = DEBUG or _DESKTOP
 

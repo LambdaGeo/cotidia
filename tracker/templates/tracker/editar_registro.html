@@ -13,6 +13,7 @@
       </form>
       {% if outras_colecoes %}<a href="#por-em-colecao" onclick="this.closest('details').open = false">📁 Pôr em uma coleção…</a>
       {% else %}<a href="{% url 'colecoes' %}#nova">📁 Criar uma coleção…</a>{% endif %}
+      <a href="{% url 'trocar_capa' registro.id %}">🖼️ Trocar capa</a>
       <a href="{% url 'remover_registro' registro.id %}" style="color:var(--erro)">🗑️ Remover da minha lista…</a>
     </div>
   </details>

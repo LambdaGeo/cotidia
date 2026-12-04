@@ -326,6 +326,10 @@ def adicionar(
     )
     if criado and topicos:
         definir_topicos(registro, topicos)
+    if item.isbn and not item.capa:
+        from . import capas
+
+        capas.buscar_capa_oficial(item)  # Open Library; sem capa, fica a gerada
     return registro, criado
 
 

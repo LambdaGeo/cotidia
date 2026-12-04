@@ -770,6 +770,66 @@ def progresso_do_item(request, registro_id):
 
 
 @login_required
+def trocar_capa(request, registro_id):
+    """Trocar a capa (ADR 0044): foto ou galeria, capa oficial pelo ISBN, ou voltar à gerada."""
+    from . import capas
+
+    registro = _meu_registro_ou_404(request, registro_id)
+    if request.method == "POST":
+        acao = request.POST.get("acao")
+        try:
+            if acao == "enviar" and request.FILES.get("imagem"):
+                capas.definir_capa_propria(request.user, registro_id,
+                                           request.FILES["imagem"].read(capas.MAX_BYTES + 1))
+                messages.success(request, "Capa trocada.")
+            elif acao == "oficial":
+                if capas.buscar_capa_oficial(registro.item):
+                    capas.remover_capa_propria(request.user, registro_id)
+                    messages.success(request, "Capa oficial aplicada.")
+                else:
+                    messages.info(request, "Não achamos capa oficial para este ISBN.")
+            elif acao == "remover":
+                capas.remover_capa_propria(request.user, registro_id)
+                messages.success(request, "Capa pessoal removida.")
+            else:
+                messages.error(request, "Escolha uma imagem.")
+        except servicos.Invalido as e:
+            messages.error(request, f"Capa não trocada: {e}.")
+        return redirect("trocar_capa", registro_id)
+    registro.refresh_from_db()
+    return render(request, "tracker/trocar_capa.html", {"r": registro})
+
+
+def _servir_capa(arquivo):
+    from django.http import FileResponse
+
+    try:
+        resp = FileResponse(arquivo.open("rb"), content_type="image/webp")
+    except (FileNotFoundError, ValueError):
+        raise Http404 from None
+    resp["Cache-Control"] = "private, max-age=31536000, immutable"  # o nome muda com a imagem
+    return resp
+
+
+@login_required
+def capa_registro(request, registro_id):
+    """Capa pessoal: só o dono vê."""
+    registro = _meu_registro_ou_404(request, registro_id)
+    if not registro.capa:
+        raise Http404
+    return _servir_capa(registro.capa)
+
+
+@login_required
+def capa_item(request, item_id):
+    """Capa oficial do catálogo: qualquer pessoa logada."""
+    item = get_object_or_404(Item, id=item_id)
+    if not item.capa:
+        raise Http404
+    return _servir_capa(item.capa)
+
+
+@login_required
 @require_POST
 def meta_do_habito(request, registro_id):
     """Define ou tira a meta do hábito (dias por semana), na aba Estudo do item."""

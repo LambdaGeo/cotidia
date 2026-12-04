@@ -10,3 +10,6 @@ __pycache__/
 staticfiles/
 build/
 dist/
+
+# Capas enviadas em desenvolvimento (ADR 0044)
+midia/

@@ -8,6 +8,7 @@ O usuário é o User padrão do Django.
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.dispatch import receiver
 
 Usuario = settings.AUTH_USER_MODEL
 
@@ -182,6 +183,8 @@ class Item(models.Model):
     edicao = models.CharField("edição", max_length=30, blank=True)
     criado_por = models.ForeignKey(Usuario, on_delete=models.PROTECT, related_name="itens_criados")
     criado_em = models.DateTimeField(auto_now_add=True)
+    # Capa oficial do catálogo (Open Library, pelo ISBN), igual para todos (ADR 0044).
+    capa = models.FileField(upload_to="capas/catalogo", blank=True, editable=False)
 
     class Meta:
         verbose_name = "item"
@@ -279,6 +282,8 @@ class Registro(models.Model):
         choices=[(n, "todo dia" if n == 7 else f"{n}× por semana") for n in range(1, 8)])
     # Fora da lista de itens (sem mudar o status nem o histórico); continua nas coleções.
     arquivado = models.BooleanField(default=False, db_index=True)
+    # Capa escolhida pela pessoa (foto ou galeria); só ela vê (ADR 0044).
+    capa = models.FileField(upload_to="capas/pessoais", blank=True, editable=False)
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
 
@@ -312,6 +317,19 @@ class Registro(models.Model):
     def quantidade(self, n) -> str:
         """'212 páginas', '40%'."""
         return f"{n}%" if self.medida == Medida.PERCENTUAL else f"{n} {self.unidade}"
+
+    @property
+    def capa_url(self) -> str:
+        """A imagem da capa: a da pessoa, senão a oficial; vazio = capa gerada."""
+        from django.urls import reverse
+
+        if self.capa:
+            versao = self.capa.name.rsplit("/", 1)[-1]
+            return f"{reverse('capa_registro', args=[self.id])}?v={versao}"
+        if self.item.capa:
+            versao = self.item.capa.name.rsplit("/", 1)[-1]
+            return f"{reverse('capa_item', args=[self.item_id])}?v={versao}"
+        return ""
 
     @property
     def eh_pratica(self) -> bool:
@@ -622,3 +640,16 @@ class Perfil(models.Model):
 
     class Meta:
         verbose_name = "perfil"
+
+
+@receiver(models.signals.post_delete, sender=Registro)
+def _apagar_capa_do_registro(sender, instance, **kwargs):
+    """Ao remover o registro, a capa pessoal sai junto do disco (ADR 0044)."""
+    if instance.capa:
+        instance.capa.storage.delete(instance.capa.name)
+
+
+@receiver(models.signals.post_delete, sender=Item)
+def _apagar_capa_do_item(sender, instance, **kwargs):
+    if instance.capa:
+        instance.capa.storage.delete(instance.capa.name)

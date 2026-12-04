@@ -38,9 +38,18 @@ def youtube_falso(url: str):
 
 @pytest.fixture(autouse=True)
 def sem_rede(monkeypatch):
+    from tracker import capas
+
     monkeypatch.setattr(crossref, "buscar_metadados", crossref_falso)
     monkeypatch.setattr(oembed, "buscar_video", youtube_falso)
     monkeypatch.setattr(isbn, "buscar_isbn", isbn_falso)
+    monkeypatch.setattr(capas, "baixar_openlibrary", lambda isbn: None)
+
+
+@pytest.fixture(autouse=True)
+def midia_temporaria(settings, tmp_path):
+    """Capas enviadas nos testes vão para uma pasta temporária."""
+    settings.MEDIA_ROOT = tmp_path / "midia"
 
 
 @pytest.fixture
