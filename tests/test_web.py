@@ -482,3 +482,12 @@ def test_metas_por_tipo_e_colecao(client, logado, criar_usuario):
     client.post(reverse("remover_meta_recorte", args=[m.id]))
     assert not MetaRecorte.objects.filter(id=m.id).exists()
     assert client.post(reverse("remover_meta_recorte", args=[m.id])).status_code == 404
+
+
+def test_media_semanal_conta_desde_a_primeira_semana_com_estudo():
+    from types import SimpleNamespace as S
+
+    from tracker.views import _media_semanal
+
+    assert _media_semanal([S(minutos=0)] * 5) is None
+    assert _media_semanal([S(minutos=0), S(minutos=0), S(minutos=60), S(minutos=0)]) == 30

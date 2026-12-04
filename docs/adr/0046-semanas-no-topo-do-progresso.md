@@ -28,3 +28,10 @@ seletor de esporte. A pergunta de quem estuda é parecida: "quanto inglês fiz p
 - `estudo._semanas` ganhou um filtro opcional e a contagem de sessões; a sequência
   continua usando o total.
 - Uma versão menor no Início fica para depois, se fizer falta.
+
+## Adendo (2026-12-04)
+
+- A **ofensiva** (com a lista de metas) sobe para o topo da aba Semana; "Esta semana" e o
+  gráfico vêm logo depois. A ofensiva é o que motiva; o gráfico é o detalhe.
+- A **média** conta a partir da primeira semana com estudo: quem começou há pouco não vê
+  "média 0 min por semana". Sem semana anterior com estudo, a média não aparece.

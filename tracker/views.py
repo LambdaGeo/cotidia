@@ -1159,7 +1159,7 @@ def progresso(request):
         "rotulo_ver": rotulo_ver,
         "opcoes_ver": estudo.opcoes_do_grafico(request.user, hoje),
         "esta_semana": semanas[-1],
-        "media_semanas": round(sum(s.minutos for s in semanas[:-1]) / max(len(semanas) - 1, 1)),
+        "media_semanas": _media_semanal(semanas[:-1]),
         "p": p,
         "meta": meta,
         "metas": estudo.metas_da_semana(request.user, hoje),
@@ -1177,6 +1177,16 @@ def progresso(request):
         "maior_topico": max([t for _, t in p.por_topico] + [1]),
     })
 
+
+
+def _media_semanal(anteriores) -> int | None:
+    """Média das semanas anteriores, a contar da primeira com estudo: quem começou há duas
+    semanas não vê "média 0 min" por causa das semanas antes de começar."""
+    for i, s in enumerate(anteriores):
+        if s.minutos:
+            resto = anteriores[i:]
+            return round(sum(x.minutos for x in resto) / len(resto))
+    return None
 
 
 @login_required
