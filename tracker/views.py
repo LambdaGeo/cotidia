@@ -670,6 +670,8 @@ def detalhe_colecao(request, colecao_id):
             numero += 1
             e.numero = numero  # numeração contínua da trilha, atravessando as seções
             e.form = EntradaForm(instance=e, prefix=f"e{e.id}") if eh_dono else None
+            e.form_topicos = (TopicosForm(registro=e.registro, auto_id=f"tp{e.id}_%s")
+                              if eh_dono else None)
     pedida = request.GET.get("visao")
     if eh_dono:
         visao = servicos.visao(leitor, f"colecao:{c.id}", pedida)

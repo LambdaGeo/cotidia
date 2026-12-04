@@ -17,3 +17,10 @@ Quem abria o item para arrumá-lo não achava onde.
 - O ⋯ do item ganha **🏷️ Tópicos**, que abre o mesmo campo.
 - O campo sai da aba Anotações. O salvamento automático das anotações só mexe nos tópicos
   se o campo vier no envio; sem ele, os tópicos ficam como estão.
+
+## Adendo: tópicos também na coleção
+
+- Na coleção, cada item mostra seus tópicos (só para o dono), como pílulas que levam à
+  Biblioteca filtrada.
+- O ⋯ de cada item ganha o campo de tópicos com sugestões e "Salvar tópicos"; ao salvar,
+  volta para o mesmo item na coleção (`next` com `#entrada-<id>`).

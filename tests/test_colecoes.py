@@ -269,3 +269,17 @@ def test_pratica_nao_conta_no_progresso_e_colecao_mostra_atividade(client, logad
     item = client.get(reverse("editar_registro", args=[pratica.id])).content.decode()
     assert "Mais detalhes: datas" in item and "acompanhar etapas" in item
     assert "acompanhar o progresso" not in item
+
+
+def test_topicos_pela_colecao(client, logado):
+    ana = logado("ana")
+    c = colecoes.criar_colecao(ana, "Escritas", TipoColecao.TRILHA)
+    r, _ = servicos.adicionar(ana, "https://a.org", titulo="Artigo LUCC", tipo="pratica")
+    e = colecoes.adicionar_a_colecao(ana, c.id, r.id)
+    url = reverse("colecao", args=[c.id])
+    html = client.get(url).content.decode()
+    assert f'id="tp{e.id}_topicos_texto"' in html
+    resp = client.post(reverse("topicos_do_registro", args=[r.id]),
+                       {"topicos_texto": "lucc, dissmodel", "next": f"{url}#entrada-{e.id}"})
+    assert resp.url == f"{url}#entrada-{e.id}"
+    assert "?topico=lucc" in client.get(url).content.decode()

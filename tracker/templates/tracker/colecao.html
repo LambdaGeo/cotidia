@@ -94,6 +94,7 @@
         <span class="pilula status-{{ e.registro.status }}">{{ e.registro.get_status_display }}</span>
         {% if colecao.eh_projeto %}<span class="pilula sit-{{ e.situacao }}">{{ e.get_situacao_display }}</span>{% endif %}{% if eh_dono and e.registro.arquivado %} <span class="pilula">arquivado</span>{% endif %}
         {% if eh_dono and recursos.social and e.registro.publico %}<span class="pilula publico">público</span>{% endif %}
+        {% if eh_dono %}{% for t in e.registro.topicos.all %}<a class="pilula topico" href="{% url 'meus_itens' %}?topico={{ t.nome|urlencode }}">{{ t.nome }}</a>{% endfor %}{% endif %}
       </div>
       {% if e.nota %}<div class="contexto md">{{ e.nota|markdown }}</div>{% endif %}
       {% if eh_dono %}
@@ -111,6 +112,13 @@
             {% if colecao.eh_projeto %}<p>{{ e.form.situacao.label_tag }}{{ e.form.situacao }}</p>{% else %}<input type="hidden" name="{{ e.form.situacao.html_name }}" value="{{ e.situacao }}">{% endif %}
             <div class="campo-nota">{{ e.form.nota.label_tag }}{% include "tracker/_editor_markdown.html" with campo=e.form.nota %}</div>
             <button class="secundario" type="submit">Salvar</button>
+          </form>
+          {# Tópicos do item, sem sair da coleção (ADR 0056) #}
+          <form class="campos" method="post" action="{% url 'topicos_do_registro' e.registro.id %}" style="margin-top:.75rem">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}#entrada-{{ e.id }}">
+            {% include "tracker/_campo_topicos.html" with campo=e.form_topicos.topicos_texto registro=e.registro %}
+            <button class="secundario" type="submit">Salvar tópicos</button>
           </form>
           <form method="post" action="{% url 'remover_entrada' e.id %}" style="margin-top:.75rem">{% csrf_token %}<button class="perigo" type="submit">Tirar da coleção</button></form>
         </details>
