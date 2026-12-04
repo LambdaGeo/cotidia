@@ -32,7 +32,7 @@
       <span class="origem" id="texto-origem"></span>
     </span>
   </button>
-  <p class="meta" id="dica" style="text-align:center;margin:.4rem 0 0">Toque no cartão (ou espaço) para virar.</p>
+  <p class="meta" id="dica" style="text-align:center;margin:.4rem 0 0">Toque no cartão para virar<span class="so-mouse"> (ou tecle espaço)</span>.</p>
 
   <div class="respostas" id="respostas" hidden>
     <button type="button" class="secundario" id="nao-sabia">Não sabia</button>
@@ -92,7 +92,14 @@
     virado = !virado;
     $("cartao").classList.toggle("virado", virado);
     $("lado-verso").hidden = !virado;
-    if (virado) $("respostas").hidden = false;
+    if (virado) {
+      $("respostas").hidden = false;
+      // Em tela baixa, os botões podem ficar sob a barra de abas: traz para a vista.
+      const r = $("respostas").getBoundingClientRect();
+      const topoNav = document.querySelector("nav.principal")?.getBoundingClientRect().top ?? innerHeight;
+      const limite = topoNav > innerHeight / 2 ? topoNav : innerHeight;
+      if (r.bottom > limite) scrollBy({ top: r.bottom - limite + 12, behavior: "smooth" });
+    }
   }
   // Grava a primeira resposta de cada cartão: "sabia" adia, "não sabia" faz voltar hoje.
   // Repetir os errados na mesma rodada é treino e não muda o agendamento.

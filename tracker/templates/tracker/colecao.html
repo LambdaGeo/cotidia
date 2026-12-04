@@ -23,7 +23,7 @@
   <p class="meta">{{ progresso.concluidos }} de {{ progresso.total }} concluídos ({{ progresso.percentual }}%)</p>
 {% endif %}
 
-{% include "tracker/_alternar_visao.html" %}
+<div class="barra-lista">{% include "tracker/_alternar_visao.html" %}{% include "tracker/_menu_visao.html" %}</div>
 {% if visao == "kanban" %}
 {% include "tracker/_kanban.html" with colunas=colunas modo="entrada" editavel=eh_dono %}
 {% if eh_dono %}<p class="meta">{% if colecao.eh_projeto %}Colunas pela situação de cada recurso neste projeto.{% else %}Colunas pelo estado de estudo de cada item.{% endif %} Para editar seção, nota ou ordem, use a visão <a href="{% com visao='cards' %}">Cards</a>.</p>{% endif %}
@@ -64,7 +64,7 @@
       {% if colecao.tipo == "trilha" and g.progresso.total %}<span class="meta">{{ g.progresso.concluidos }}/{{ g.progresso.total }}</span>{% endif %}
       {% if eh_dono %}
       <details class="acoes-secao">
-        <summary class="meta">seção</summary>
+        <summary aria-label="Opções da seção {{ g.secao.nome }}" title="Opções da seção">⋯</summary>
         <form class="inline" method="post" action="{% url 'editar_secao' g.secao.id %}">
           {% csrf_token %}
           <input type="text" name="nome" value="{{ g.secao.nome }}" aria-label="Nome da seção">
@@ -81,7 +81,7 @@
     </div>
     {% if colecao.tipo == "trilha" and g.progresso.total %}<div class="barra fina"><span style="width:{{ g.progresso.percentual }}%"></span></div>{% endif %}
   {% elif tem_secoes %}
-  <section class="secao"><h2 class="meta" style="margin-bottom:.5rem">Sem seção</h2>
+  <section class="secao"><h2 class="meta" style="margin-bottom:.5rem">Fora das seções</h2>
   {% else %}<section>{% endif %}
 
   {% for e in g.entradas %}
@@ -118,7 +118,7 @@
     </div>
   </article>
   {% empty %}
-    <p class="meta">Seção vazia. Mova itens para cá pelo ⋯ de cada item, ou adicione abaixo.</p>
+    <p class="meta">Vazia. Use o ⋯ de um item para trazê-lo para cá.</p>
   {% endfor %}
   </section>
 {% empty %}

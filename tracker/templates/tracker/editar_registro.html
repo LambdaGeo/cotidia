@@ -14,6 +14,7 @@
       {% if outras_colecoes %}<a href="#por-em-colecao" onclick="this.closest('details').open = false">📁 Pôr em uma coleção…</a>
       {% else %}<a href="{% url 'colecoes' %}#nova">📁 Criar uma coleção…</a>{% endif %}
       <a href="{% url 'trocar_capa' registro.id %}">🖼️ Trocar capa</a>
+      {% if registro.item.criado_por_id == user.id %}<a href="{% url 'editar_item' registro.item.id %}?next={{ request.path|urlencode }}">✏️ Editar dados do item</a>{% endif %}
       <a href="{% url 'remover_registro' registro.id %}" style="color:var(--erro)">🗑️ Remover da minha lista…</a>
     </div>
   </details>
@@ -22,7 +23,6 @@
 <p class="meta">
   {{ registro.item.get_tipo_display }}{% if registro.item.autores %} · {{ registro.item.autores }}{% endif %}{% if registro.item.ano %} · {{ registro.item.ano }}{% endif %}
 
-  {% if registro.item.criado_por_id == user.id %} · <a href="{% url 'editar_item' registro.item.id %}?next={{ request.path|urlencode }}">atualizar dados</a>{% endif %}
   {% if recursos.social %} · <a href="{% url 'item' registro.item.id %}">quem mais estuda</a>{% endif %}
 </p>
 
@@ -34,8 +34,7 @@
 <section data-secao="estudo" aria-label="Estudo">
 <div class="cartao">
   <div class="linha" style="margin-top:0">
-    <strong>Estudo</strong>
-    <span class="meta">{% if tempo_total %}{{ tempo_total|horas }} no total{% else %}nenhuma sessão ainda{% endif %}</span>
+    <span class="meta">⏱ {% if tempo_total %}<strong class="tinta">{{ tempo_total|horas }}</strong> no total{% else %}nenhuma sessão ainda{% endif %}</span>
     {% if semana %}<span style="margin-left:auto">{% include "tracker/_semana.html" with letras=True %}</span>{% endif %}
   </div>
   {% if cronometro.registro_id != registro.id %}
@@ -50,7 +49,7 @@
   {% endif %}
   {% comment %}Meta do hábito: aqui, junto da semana e da força (antes ficava em Anotações).{% endcomment %}
   <details class="meta-habito">
-    <summary class="meta">{% if registro.meta_semanal %}Meta: <strong>{% if registro.meta_semanal == 7 %}todo dia{% else %}{{ registro.meta_semanal }}× por semana{% endif %}</strong> · alterar{% else %}🎯 definir meta do hábito (ex.: todo dia){% endif %}</summary>
+    <summary class="meta">{% if registro.meta_semanal %}Meta: <strong>{% if registro.meta_semanal == 7 %}todo dia{% else %}{{ registro.meta_semanal }}× por semana{% endif %}</strong> · <span class="link-falso">alterar</span>{% else %}🎯 definir meta do hábito (ex.: todo dia){% endif %}</summary>
     <form class="inline" method="post" action="{% url 'meta_do_habito' registro.id %}">
       {% csrf_token %}
       <select name="meta_semanal" aria-label="Dias por semana">

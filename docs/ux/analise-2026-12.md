@@ -18,13 +18,26 @@ problemas estavam mais na densidade e na consistência do que na estrutura.
 5. **Progresso tinha quase 3 telas**: virou abas **Semana · Ano · Sessões**.
 6. Vocabulário: o termo é **ofensiva**, no Início e no Progresso ("18 semanas de ofensiva").
 
+## Segunda rodada (ADR 0050)
+
+Melhorou: a Biblioteca começa com uma linha de filtros; a Estante mostra ~9 capas; a aba
+Semana do Progresso cabe em pouco mais de uma tela; os Cartões cabem numa tela.
+
+Feito:
+
+1. Coleção com o mesmo menu de visão da Biblioteca, "Fora das seções" no fim e ⋯ nas seções.
+2. Cartão da ofensiva com texto direto.
+3. Item sem o título "Estudo" repetido; "Editar dados do item" no ⋯.
+4. Alvos de toque maiores (cabeçalhos da Tabela, resumos do item).
+5. Revisar com cartão mais alto e dica sem "espaço" no celular.
+
 ## Pendente
 
-- **Cartões**: lista de 35 linhas iguais; agrupar por fonte (Duolingo, Tomlin…), recolhida.
-- **Vocabulário**: "Tudo" e "Todos" convivendo; "Estudo" duas vezes no item (aba e título
-  do cartão).
-- **Alvos de toque**: links de texto pequenos ("progresso", "mostrar respostas",
-  "exportar para o Anki", "ver como tabela") ficam abaixo dos 44 px.
+- **Vocabulário**: "Tudo" e "Todos" convivendo.
+- **Alvos de toque**: ainda há links de texto pequenos ("progresso", "mostrar respostas",
+  "exportar para o Anki", "ver como tabela").
+- **Computador**: o Início usa só a coluna central; daria para pôr o resumo da semana ao lado.
 - **Ícones**: emoji (🎯 📏 ⏱ 🍅) ao lado dos ícones de linha da navegação.
 - **Contraste**: o cinza do texto secundário sobre o fundo cinza-claro está no limite.
 - **Criar item**: três entradas (+ flutuante, "+ Novo item" e a página de adicionar).
+- (Cartões agrupados por tópico ou fonte: feito na ADR 0049.)

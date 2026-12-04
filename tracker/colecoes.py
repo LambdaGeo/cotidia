@@ -282,16 +282,17 @@ class Grupo:
 
 
 def agrupar(colecao: Colecao, entradas: QuerySet[Entrada], incluir_vazias: bool) -> list[Grupo]:
-    """Itens sem seção primeiro, depois cada seção na ordem. Seções vazias só para o dono."""
+    """Cada seção na ordem, e os itens sem seção no fim (ADR 0050). Seções vazias só para
+    o dono."""
     lista = list(entradas)
     grupos = []
-    soltas = [e for e in lista if e.secao_id is None]
-    if soltas:
-        grupos.append(Grupo(None, soltas))
     for s in colecao.secoes.all():
         dela = [e for e in lista if e.secao_id == s.id]
         if dela or incluir_vazias:
             grupos.append(Grupo(s, dela))
+    soltas = [e for e in lista if e.secao_id is None]
+    if soltas:
+        grupos.append(Grupo(None, soltas))
     return grupos
 
 

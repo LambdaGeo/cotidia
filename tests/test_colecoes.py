@@ -148,8 +148,8 @@ def test_secoes_agrupam_e_ordenam(ana_com_itens):
     colecoes.adicionar_a_colecao(ana, c.id, r3.id)  # sem seção
     grupos = colecoes.agrupar(c, colecoes.entradas_visiveis(c, ana), incluir_vazias=True)
     assert [(g.secao.nome if g.secao else None, [e.registro_id for e in g.entradas])
-            for g in grupos] == [(None, [r3.id]), ("RDF", [r2.id]), ("OWL", [r1.id])]
-    assert grupos[2].progresso.concluidos == 1  # r1 está concluído
+            for g in grupos] == [("RDF", [r2.id]), ("OWL", [r1.id]), (None, [r3.id])]
+    assert grupos[1].progresso.concluidos == 1  # r1 está concluído
     colecoes.mover_secao(ana, owl.id, -1)
     assert [s.nome for s in c.secoes.all()] == ["OWL", "RDF"]
 
