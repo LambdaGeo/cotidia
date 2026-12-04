@@ -253,8 +253,11 @@
     .progresso-item .meta { white-space: nowrap; font-size: .85rem; }
     /* Calendário de constância: um tom de azul, do claro ao escuro (ADR 0024) */
     .calendario { --c0: #ebedf0; --c1: #c8dcf4; --c2: #90bbea; --c3: #4a8fdb; --c4: #1565C0; }
-    .calendario .rolagem { overflow-x: auto; padding-bottom: .3rem; }
-    .calendario svg { display: block; }
+    /* Começa pelo fim (meses mais recentes) sem depender de JS: num contêiner rtl, a
+       rolagem horizontal nasce encostada à direita; o conteúdo volta a ser ltr. */
+    .calendario .rolagem { overflow-x: auto; padding-bottom: .3rem; direction: rtl; }
+    .calendario .rolagem > svg { direction: ltr; }
+    .calendario svg { display: block; margin-left: auto; }
     .calendario rect { rx: 2px; }
     .calendario .n0 { fill: var(--c0); } .calendario .n1 { fill: var(--c1); } .calendario .n2 { fill: var(--c2); }
     .calendario .n3 { fill: var(--c3); } .calendario .n4 { fill: var(--c4); }
@@ -773,6 +776,8 @@ window.addEventListener("pageshow", () => {
   // Calendários no celular começam mostrando os meses mais recentes (também ao abrir um <details>).
   const rolarFim = () => document.querySelectorAll("[data-rolar-fim]").forEach(el => { el.scrollLeft = el.scrollWidth; });
   rolarFim(); document.addEventListener("toggle", rolarFim, true);
+  // Também depois de carregar tudo e ao voltar para a página (cache de navegação).
+  window.addEventListener("load", rolarFim); window.addEventListener("pageshow", rolarFim);
 </script>
 <script>
   // Atalhos das anotações: abrem uma linha nova depois da linha atual (sem quebrar o que já
