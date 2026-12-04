@@ -11,8 +11,9 @@ em inglês.
 
 ## Decisão
 
-- Rótulos: **Quero fazer · Em andamento · Pausado · Concluído**.
-- Em inglês, se um dia houver: **To do · In progress · Paused · Done**.
+- Rótulos: **Quero fazer · Em andamento · Em espera · Concluído**. "Em espera" e não
+  "Pausado", para não confundir com pausar o cronômetro.
+- Em inglês, se um dia houver: **To do · In progress · On hold · Done**.
 - Os **códigos** no banco não mudam (`quero_estudar`, `estudando`, `pausado`,
   `concluido`): nada migra, a API, o MCP e as exportações continuam com os mesmos valores.
   O MCP passa a dizer qual rótulo cada código tem.
@@ -21,4 +22,5 @@ em inglês.
 
 ## Consequências
 
-- A migração `rotulos_de_status` só muda os `choices` (sem alterar dados).
+- As migrações `rotulos_de_status` e `rotulo_em_espera` só mudam os `choices` (sem
+  alterar dados).

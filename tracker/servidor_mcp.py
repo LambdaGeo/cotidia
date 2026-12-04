@@ -29,7 +29,7 @@ from .models import (
 
 INSTRUCOES = (
     "Cotidia guarda o que o usuário estuda (artigos, livros, cursos, vídeos) "
-    "com status (quero_estudar = Quero fazer, estudando = Em andamento, pausado, "
+    "com status (quero_estudar = Quero fazer, estudando = Em andamento, pausado = Em espera, "
     "concluido; \"abandonei\" = pausado e arquivado), notas, "
     "avaliação de 0 a 5 e tópicos. Registros são privados por padrão. "
     "Ao atualizar um item, se houver mais de uma opção, pergunte ao usuário qual é."

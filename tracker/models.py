@@ -35,7 +35,7 @@ class Status(models.TextChoices):
     # no banco continuam os mesmos.
     QUERO_ESTUDAR = "quero_estudar", "Quero fazer"
     ESTUDANDO = "estudando", "Em andamento"
-    PAUSADO = "pausado", "Pausado"
+    PAUSADO = "pausado", "Em espera"  # não confundir com pausar o cronômetro
     CONCLUIDO = "concluido", "Concluído"
 
 
