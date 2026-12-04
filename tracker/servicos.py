@@ -345,7 +345,7 @@ def _datas_iniciais(status: str) -> dict:
 
 def registrar_item(usuario, item_id: int, *, status: str = Status.QUERO_ESTUDAR,
                    visibilidade: str | None = None) -> tuple[Registro, bool]:
-    """Põe na lista um item que já está no catálogo (ex.: botão "Quero estudar")."""
+    """Põe na lista um item que já está no catálogo (ex.: botão "Quero fazer")."""
     try:
         item = Item.objects.get(id=item_id)
     except Item.DoesNotExist:
@@ -486,7 +486,7 @@ _MANTER = object()  # "não mexer neste campo" (None significa apagar)
 
 
 def aplicar_datas(r: Registro, status_anterior: str, hoje: date | None = None) -> None:
-    """Datas automáticas (ADR 0024): início ao sair de "Quero estudar", conclusão ao
+    """Datas automáticas (ADR 0024): início ao sair de "Quero fazer", conclusão ao
     concluir (e a posição vai ao total); reabrir um concluído apaga a conclusão."""
     hoje = hoje or timezone.localdate()
     if r.status != Status.QUERO_ESTUDAR and r.iniciado_em is None:

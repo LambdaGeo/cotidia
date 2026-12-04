@@ -107,7 +107,7 @@ def boas_vindas(request):
             form.add_error("titulo", str(e))
         else:
             if r:
-                messages.success(request, f"“{r.item.titulo}” está na sua lista, como Estudando.")
+                messages.success(request, f"“{r.item.titulo}” está na sua lista, em andamento.")
             return redirect("meus_itens")
     return render(request, "tracker/boas_vindas.html",
                   {"form": form, "sugestoes": SUGESTOES_INTERESSES})
@@ -134,7 +134,7 @@ FILTROS_ITENS = ("tipo", "status", "topico", "q", "colecao")
 @login_required
 def meus_itens(request):
     arquivados = request.GET.get("arquivados") == "1"
-    # Lembra o último filtro (ex.: Livros · Estudando): voltar a Itens reabre nele.
+    # Lembra o último filtro (ex.: Livros · Em andamento): voltar a Itens reabre nele.
     if not arquivados:
         if "f" in request.GET or any(k in request.GET for k in FILTROS_ITENS):
             request.session["filtro_itens"] = {

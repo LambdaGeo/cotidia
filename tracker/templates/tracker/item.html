@@ -26,7 +26,7 @@
 {% elif user.is_authenticated %}
   <form method="post" action="{% url 'quero_estudar' item.id %}">
     {% csrf_token %}
-    <button type="submit">Quero estudar</button>
+    <button type="submit">Quero fazer</button>
   </form>
 {% endif %}
 

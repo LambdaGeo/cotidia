@@ -189,7 +189,7 @@ class ParaContinuar:
 
 def para_continuar(usuario, n: int = 3, hoje: date | None = None) -> list[ParaContinuar]:
     """Os itens em andamento estudados por último (um toque para retomar). Completa com
-    itens "Estudando" ainda sem sessão. Fora: arquivados, concluídos e os hábitos com
+    itens "Em andamento" ainda sem sessão. Fora: arquivados, concluídos e os hábitos com
     meta, que têm a lista própria do dia (do_dia)."""
     hoje = hoje or timezone.localdate()
     segunda = hoje - timedelta(days=hoje.weekday())

@@ -31,8 +31,10 @@ class TipoItem(models.TextChoices):
 
 
 class Status(models.TextChoices):
-    QUERO_ESTUDAR = "quero_estudar", "Quero estudar"
-    ESTUDANDO = "estudando", "Estudando"
+    # Rótulos neutros (ADR 0054): servem para estudar e para produzir. Os códigos guardados
+    # no banco continuam os mesmos.
+    QUERO_ESTUDAR = "quero_estudar", "Quero fazer"
+    ESTUDANDO = "estudando", "Em andamento"
     PAUSADO = "pausado", "Pausado"
     CONCLUIDO = "concluido", "Concluído"
 
