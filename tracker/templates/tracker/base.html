@@ -540,6 +540,13 @@
     details.ajuste-progresso form { margin-top: .5rem; }
     details.meta-habito > summary, details.ajuste-progresso > summary { cursor: pointer; padding: .65rem 0; }
     .link-falso { color: var(--acento); }
+    /* Tópicos no topo do item (ADR 0056) */
+    .topicos-do-item { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: -.2rem 0 .7rem; }
+    .topicos-do-item .pilula { text-decoration: none; min-height: 2.2rem; display: inline-flex; align-items: center; }
+    .editar-topicos > summary { cursor: pointer; list-style: none; color: var(--acento); font-size: .9rem; padding: .35rem .6rem; min-height: 2.2rem; display: inline-flex; align-items: center; border-radius: 999px; border: 1px dashed var(--linha); }
+    .editar-topicos > summary::-webkit-details-marker { display: none; }
+    .editar-topicos[open] { flex-basis: 100%; }
+    .editar-topicos form { margin-top: .4rem; }
     .tinta { color: var(--tinta); }
     details.meta-habito form { margin-top: .5rem; }
     details.feito-agora > summary { list-style: none; cursor: pointer; }

@@ -128,6 +128,20 @@ class RegistroForm(forms.ModelForm):
             )
 
 
+class TopicosForm(forms.Form):
+    """Só os tópicos, no topo da página do item (ADR 0056)."""
+    topicos_texto = forms.CharField(
+        label="Tópicos", required=False,
+        widget=forms.TextInput(attrs={"placeholder": "separados por vírgula"}))
+
+    def __init__(self, *args, registro=None, **kwargs):
+        kwargs.setdefault("auto_id", "tp_%s")
+        super().__init__(*args, **kwargs)
+        if registro is not None:
+            self.fields["topicos_texto"].initial = ", ".join(
+                t.nome for t in registro.topicos.all())
+
+
 class TokenForm(forms.Form):
     nome = forms.CharField(
         label="Nome do token",

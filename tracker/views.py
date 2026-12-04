@@ -41,6 +41,7 @@ from .forms import (
     RegistroForm,
     SessaoForm,
     TokenForm,
+    TopicosForm,
 )
 from .markdown import renderizar as renderizar_markdown
 from .models import (
@@ -298,9 +299,21 @@ def _salvar_registro(request, registro, d) -> None:
         limpar_avaliacao=d["avaliacao"] is None,
         notas=d["notas"],
         visibilidade=d["visibilidade"],
-        topicos=servicos.topicos_de_texto(d["topicos_texto"]),
+        # Os tópicos ficam no topo da página (ADR 0056); só mudam se vierem no envio.
+        topicos=(servicos.topicos_de_texto(d["topicos_texto"])
+                 if "topicos_texto" in request.POST else None),
         iniciado_em=d["iniciado_em"], concluido_em=d["concluido_em"],
     )
+
+
+@login_required
+@require_POST
+def topicos_do_registro(request, registro_id):
+    registro = _meu_registro_ou_404(request, registro_id)
+    servicos.atualizar_registro(request.user, registro.id, topicos=servicos.topicos_de_texto(
+        request.POST.get("topicos_texto", "")))
+    messages.success(request, "Tópicos salvos.")
+    return redirect(_voltar_para(request, reverse("editar_registro", args=[registro.id])))
 
 
 @login_required
@@ -330,6 +343,7 @@ def editar_registro(request, registro_id):
         "tracker/editar_registro.html",
         {
             "form": form,
+            "form_topicos": TopicosForm(registro=registro),
             "registro": registro,
             "nas_colecoes": registro.colecoes.all(),
             "outras_colecoes": colecoes.minhas_colecoes(request.user).exclude(

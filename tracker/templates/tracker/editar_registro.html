@@ -13,6 +13,7 @@
       </form>
       {% if outras_colecoes %}<a href="#por-em-colecao" onclick="this.closest('details').open = false">📁 Pôr em uma coleção…</a>
       {% else %}<a href="{% url 'colecoes' %}#nova">📁 Criar uma coleção…</a>{% endif %}
+      <a href="#topicos" onclick="this.closest('details').open = false; document.querySelector('.editar-topicos').open = true">🏷️ Tópicos</a>
       <a href="{% url 'trocar_capa' registro.id %}">🖼️ Trocar capa</a>
       {% if registro.item.criado_por_id == user.id %}<a href="{% url 'editar_item' registro.item.id %}?next={{ request.path|urlencode }}">✏️ Editar dados do item</a>{% endif %}
       <a href="{% url 'remover_registro' registro.id %}" style="color:var(--erro)">🗑️ Remover da minha lista…</a>
@@ -25,6 +26,20 @@
 
   {% if recursos.social %} · <a href="{% url 'item' registro.item.id %}">quem mais estuda</a>{% endif %}
 </p>
+{% comment %}Tópicos no topo, visíveis em todas as abas (ADR 0056).{% endcomment %}
+{% with topicos=registro.topicos.all %}
+<div class="topicos-do-item" id="topicos">
+  {% for t in topicos %}<a class="pilula" href="{% url 'meus_itens' %}?topico={{ t.nome|urlencode }}" title="Ver itens com este tópico">{{ t.nome }}</a>{% endfor %}
+  <details class="editar-topicos">
+    <summary aria-label="Editar tópicos">{% if topicos %}✎{% else %}+ tópicos{% endif %}</summary>
+    <form method="post" action="{% url 'topicos_do_registro' registro.id %}" class="cartao">
+      {% csrf_token %}
+      {% include "tracker/_campo_topicos.html" with campo=form_topicos.topicos_texto registro=registro %}
+      <button type="submit" class="secundario">Salvar tópicos</button>
+    </form>
+  </details>
+</div>
+{% endwith %}
 
 <nav class="abas-item" aria-label="Seções do item" data-abas{% if form.errors %} data-inicial="anotacoes"{% endif %} hidden>
   <button type="button" data-aba="estudo">Estudo</button>
@@ -151,7 +166,6 @@
     <p>{{ form.avaliacao.label_tag }}{{ form.avaliacao }}</p>
   </div>
   <div class="campo-nota">{{ form.notas.label_tag }}{% include "tracker/_editor_markdown.html" with campo=form.notas %}{{ form.notas.errors }}</div>
-  {% include "tracker/_campo_topicos.html" with campo=form.topicos_texto registro=registro %}
   <details class="recolhivel"{% if form.iniciado_em.errors or form.concluido_em.errors %} open{% endif %}>
     <summary>Mais detalhes: datas{% if recursos.social %}, visibilidade{% endif %}</summary>
     <div class="grade" style="margin-top:.6rem">

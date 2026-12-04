@@ -513,3 +513,18 @@ def test_apagar_varias_sessoes(client, logado, criar_usuario):
     assert Sessao.objects.count() == 4
     client.post(url, {"r": [s1.id, s2.id, alheia.id], "confirmar": "1"})
     assert set(Sessao.objects.values_list("id", flat=True)) == {s3.id, alheia.id}
+
+
+def test_topicos_no_topo_do_item(client, logado):
+    ana = logado("ana")
+    r, _ = servicos.adicionar(ana, "https://a.org", titulo="A", tipo="livro")
+    url = reverse("editar_registro", args=[r.id])
+    assert "+ tópicos" in client.get(url).content.decode()
+    client.post(reverse("topicos_do_registro", args=[r.id]), {"topicos_texto": "gis, python"})
+    assert {t.nome for t in r.topicos.all()} == {"gis", "python"}
+    html = client.get(url).content.decode()
+    assert "?topico=gis" in html and 'id="tp_topicos_texto"' in html
+    assert 'id="id_topicos_texto"' not in html  # saiu das Anotações
+    # salvar as anotações (sem o campo) não apaga os tópicos
+    client.post(url, {"status": "estudando", "visibilidade": "privado", "notas": "oi"})
+    assert {t.nome for t in r.topicos.all()} == {"gis", "python"}
