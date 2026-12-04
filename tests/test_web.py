@@ -449,6 +449,14 @@ def test_metas_por_tipo_e_colecao(client, logado, criar_usuario):
     assert linhas["Livros"].semana.minutos == 80 and not linhas["Livros"].semana.cumprida
     assert linhas["Inglês"].semana.dias == 1
     assert "1h20 de 2h30" in r.content.decode()
+    # metas de item não entram na lista: viram a linha "Hábitos"
+    busuu.meta_semanal = 7
+    busuu.save()
+    r = client.get(url)
+    assert {lin.rotulo for lin in r.context["metas"]} == {"Tudo", "Livros", "Inglês"}
+    h = r.context["habitos"]
+    assert h.total == 1 and h.cumpridos == 0
+    assert "Hábitos" in r.content.decode()
     # com filtro e meta própria, o gráfico mostra o ✓
     assert client.get(url, {"ver": "t:livro"}).context["com_meta"]
     assert not client.get(url, {"ver": "t:pratica"}).context["com_meta"]

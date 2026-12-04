@@ -1160,6 +1160,7 @@ def progresso(request):
         "p": p,
         "meta": meta,
         "metas": estudo.metas_da_semana(request.user, hoje),
+        "habitos": estudo.resumo_dos_habitos(request.user, hoje),
         "recortes_meta": estudo.recortes_para_meta(request.user),
         "max_metas": estudo.MAX_METAS_RECORTE,
         "calendario": estudo.calendario(request.user, hoje),

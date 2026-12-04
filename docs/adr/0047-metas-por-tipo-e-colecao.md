@@ -16,8 +16,13 @@ A meta da semana era uma só, do estudo todo ("3 dias"). Itens podiam ter a sua
   minutos, como a meta de Tudo).
 - A meta de **Tudo** continua em `MetaEstudo`, e a de **item** continua em
   `Registro.meta_semanal`; nada migra.
-- No Progresso, o cartão da 🔥 lista todas: Tudo, as dos recortes e as dos itens, cada
-  uma com "feito de meta", ✓ e barra. A de recorte tem ⋯ → Remover; a de item leva ao item.
+- No Progresso, o cartão da 🔥 lista a de Tudo e as dos recortes, cada uma com
+  "feito de meta", ✓ e barra; a de recorte tem ⋯ → Remover.
+- As metas de **item** (hábitos) não entram na lista: com muitos hábitos, ela viraria
+  uma parede de barras, e o Início já os mostra dia a dia. No Progresso viram uma linha:
+  "Hábitos: N de M no ritmo esta semana · Início ›". "No ritmo" = cumprido ou ainda
+  possível até domingo (dias feitos + dias que restam, contando hoje se ainda não houve
+  sessão). Início responde "o que falta hoje?"; Progresso, "como foi a semana?".
 - Um formulário numa linha: `[n] [dias|horas] de [Tudo | tipo | coleção] [Salvar]`.
   Salvar de novo no mesmo recorte troca a meta.
 - No máximo **5** metas além da de Tudo, para não virar cobrança.

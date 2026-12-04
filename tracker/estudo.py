@@ -522,6 +522,26 @@ def semanas_do_grafico(usuario, valor: str = "", hoje: date | None = None, quant
     return semanas, rotulo, filtro is not None, filtro is None or meta is not None
 
 
+@dataclass
+class ResumoHabitos:
+    total: int
+    no_ritmo: int  # cumpridos ou que ainda dá para cumprir até domingo
+    cumpridos: int
+
+
+def resumo_dos_habitos(usuario, hoje: date | None = None) -> ResumoHabitos:
+    """Itens com meta semanal (hábitos), em uma linha para o Progresso (ADR 0047)."""
+    hoje = hoje or timezone.localdate()
+    registros = list(Registro.objects.filter(usuario=usuario, meta_semanal__gt=0,
+                                             arquivado=False))
+    no_ritmo = cumpridos = 0
+    for sem in semanas(registros, hoje).values():
+        possivel = sem.feitos + sum(1 for d, f in sem.dias if d >= hoje and not f)
+        cumpridos += sem.cumprida
+        no_ritmo += possivel >= (sem.meta or 0)
+    return ResumoHabitos(len(registros), no_ritmo, cumpridos)
+
+
 # --- Metas da semana por recorte (ADR 0047) ------------------------------------
 
 MAX_METAS_RECORTE = 5
@@ -567,11 +587,11 @@ class LinhaDeMeta:
     semana: Semana
     ver: str  # valor do filtro do gráfico ("" = tudo)
     meta_id: int | None = None  # MetaRecorte (pode remover aqui)
-    registro_id: int | None = None  # meta de item (muda no item)
 
 
 def metas_da_semana(usuario, hoje: date | None = None) -> list[LinhaDeMeta]:
-    """A principal, as dos recortes e as dos itens, com o andamento desta semana."""
+    """A principal e as dos recortes, com o andamento desta semana. As metas de item
+    ficam no Início; aqui viram uma linha só (`resumo_dos_habitos`)."""
     hoje = hoje or timezone.localdate()
     linhas = [LinhaDeMeta("Tudo", _semanas(usuario, hoje, 1)[0], "")]
     for m in MetaRecorte.objects.filter(usuario=usuario):
@@ -581,13 +601,6 @@ def metas_da_semana(usuario, hoje: date | None = None) -> list[LinhaDeMeta]:
             continue
         linhas.append(LinhaDeMeta(rotulo, _semanas(usuario, hoje, 1, filtro, m)[0],
                                   m.recorte, meta_id=m.id))
-    for r in (Registro.objects.filter(usuario=usuario, meta_semanal__isnull=False,
-                                      arquivado=False).exclude(meta_semanal=0)
-              .select_related("item").order_by("item__titulo")):
-        meta = MetaEstudo(tipo=TipoMeta.DIAS, valor=r.meta_semanal)
-        linhas.append(LinhaDeMeta(r.item.titulo, _semanas(usuario, hoje, 1, Q(registro_id=r.id),
-                                                          meta)[0],
-                                  f"i:{r.id}", registro_id=r.id))
     return linhas
 
 

@@ -58,6 +58,9 @@
       <div class="barra"><span style="width:{{ sm.percentual }}%"></span></div>
     </li>
   {% endwith %}{% endfor %}
+  {% if habitos.total %}<li class="linha-habitos"><a href="{% url 'inicio' %}">
+    <strong>Hábitos</strong> <span class="feito">{{ habitos.no_ritmo }} de {{ habitos.total }} no ritmo esta semana{% if habitos.cumpridos %} · {{ habitos.cumpridos }} cumprido{{ habitos.cumpridos|pluralize }}{% endif %}</span>
+    <span class="ver">Início ›</span></a></li>{% endif %}
   </ul>
   {% if not s.cumprida and o.semanas %}<p class="meta">A sequência segue a meta de <strong>Tudo</strong>: continua se você cumprir até domingo.</p>{% endif %}
   <details style="margin-top:.5rem">
@@ -74,7 +77,7 @@
       </select>
       <button class="secundario" type="submit">Salvar</button>
     </form>
-    <p class="meta" style="margin:.3rem 0 0">Por semana. Salvar de novo no mesmo tipo ou coleção troca a meta. Até {{ max_metas }} além da de Tudo; a de um item fica no próprio item.</p>
+    <p class="meta" style="margin:.3rem 0 0">Por semana. Salvar de novo no mesmo tipo ou coleção troca a meta. Até {{ max_metas }} além da de Tudo. A meta de um item (hábito) fica no próprio item e aparece no Início.</p>
   </details>
 </div>
 {% endwith %}
