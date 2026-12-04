@@ -328,3 +328,23 @@ def test_titulo_do_programa_vem_da_pagina():
     invertido = '<meta content="Outro nome" property="og:title" />'
     assert oembed.titulo_og(invertido) == "Outro nome"
     assert oembed.titulo_og("<html></html>") == ""
+
+
+def test_tabela_tem_coluna_adicionado_e_ordena_por_ela(client, logado):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from tracker.models import Registro
+
+    ana = logado("ana")
+    velho, _ = servicos.adicionar(ana, "https://a.org", titulo="Antigo")
+    novo, _ = servicos.adicionar(ana, "https://b.org", titulo="Recente")
+    Registro.objects.filter(id=velho.id).update(criado_em=timezone.now() - timedelta(days=30))
+    html = client.get(reverse("meus_itens") + "?f=1&visao=tabela").content.decode()
+    assert "Adicionado" in html and "ordem=-adicionado" in html  # datas: recentes primeiro
+    url = reverse("meus_itens") + "?f=1&visao=tabela&ordem="
+    html = client.get(url + "-adicionado").content.decode()
+    assert html.index("Recente") < html.index("Antigo") and 'aria-sort="descending"' in html
+    html = client.get(url + "adicionado").content.decode()
+    assert html.index("Antigo") < html.index("Recente")

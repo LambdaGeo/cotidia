@@ -1,1 +1,1 @@
-{% load tracker_extras %}<th scope="col"><a class="ordenar" href="{% com ordem=proxima %}">{{ rotulo }}{% if seta %} <span aria-hidden="true">{{ seta }}</span>{% endif %}</a></th>
+{% load tracker_extras %}<th scope="col"{% if aria %} aria-sort="{{ aria }}"{% endif %}><a class="ordenar{% if ativa %} ativa{% endif %}" href="{% com ordem=proxima %}" title="Ordenar por {{ rotulo|lower }}">{{ rotulo }} <span class="seta" aria-hidden="true">{{ seta }}</span></a></th>

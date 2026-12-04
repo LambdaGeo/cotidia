@@ -31,12 +31,22 @@ def com(context, **mudancas):
 
 
 @register.inclusion_tag("tracker/_cabecalho_ordem.html", takes_context=True)
-def coluna(context, campo, rotulo):
-    """Cabeçalho de tabela que alterna a ordenação asc/desc por `campo`."""
+def coluna(context, campo, rotulo, recentes_primeiro=False):
+    """Cabeçalho de tabela que alterna a ordenação asc/desc por `campo`. Datas começam
+    pelas mais recentes (recentes_primeiro). Sem ordenação ativa, mostra ↕ para indicar
+    que dá para tocar."""
     atual = context["request"].GET.get("ordem", "")
-    proxima = f"-{campo}" if atual == campo else campo
-    seta = "▲" if atual == campo else "▼" if atual == f"-{campo}" else ""
-    return {"request": context["request"], "proxima": proxima, "rotulo": rotulo, "seta": seta}
+    if atual == campo:
+        proxima = f"-{campo}"
+    elif atual == f"-{campo}":
+        proxima = campo
+    else:
+        proxima = f"-{campo}" if recentes_primeiro else campo
+    seta = "▲" if atual == campo else "▼" if atual == f"-{campo}" else "↕"
+    ordem_aria = ("ascending" if atual == campo else "descending" if atual == f"-{campo}"
+                  else "")
+    return {"request": context["request"], "proxima": proxima, "rotulo": rotulo, "seta": seta,
+            "ativa": bool(ordem_aria), "aria": ordem_aria}
 
 
 @register.filter

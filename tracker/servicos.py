@@ -380,6 +380,7 @@ ORDENACOES = {
     "avaliacao": "avaliacao",
     "tempo": "tempo",
     "atualizado": "atualizado_em",
+    "adicionado": "criado_em",
 }
 
 

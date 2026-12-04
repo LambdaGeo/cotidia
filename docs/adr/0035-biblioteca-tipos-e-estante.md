@@ -26,3 +26,7 @@ O seletor "todas as coleções" fica dentro do 🔍, para não somar uma terceir
 ## Adendo: "+ Novo" no computador (2026-12-02)
 
 O botão flutuante "+" fica no canto da janela, e numa tela larga isso é longe da coluna de conteúdo. No computador (mais de 40rem de largura) ele some e dá lugar a um botão "+ Novo item" (ou "+ Nova coleção") ao lado do título da página, que abre o mesmo painel. No celular continua o botão flutuante, porque o polegar alcança o canto de baixo.
+
+## Adendo: tabela com "Adicionado" e ordenação visível (2026-12-04)
+
+A visão Tabela ganhou a coluna **Adicionado** (`Registro.criado_em`, quando o item entrou na lista), ordenável como as outras. A ordenação por coluna já existia, mas não era percebida. Agora todo cabeçalho ordenável mostra ↕ esmaecido, e a coluna ativa fica em destaque com ▲ ou ▼ (e `aria-sort`, para leitores de tela). Nas colunas de data (Adicionado, Atualizado), o primeiro toque ordena da mais recente para a mais antiga.
