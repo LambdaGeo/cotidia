@@ -51,6 +51,9 @@ def guardar(usuario, frente: str, verso: str = "", exemplo: str = "", *,
     c = Cartao.objects.create(usuario=usuario, registro=registro, frente=frente,
                               verso=verso.strip()[:5000], exemplo=exemplo.strip()[:5000],
                               referencia=referencia.strip()[:100])
+    if not topicos and registro is not None:
+        # Sem tópico informado, herda os do item (ADR 0049): o cartão cai no grupo certo.
+        topicos = [t.nome for t in registro.topicos.all()]
     _topicos(c, topicos)
     return Resultado(c, True)
 
@@ -84,11 +87,56 @@ def listar(usuario, texto: str = "", registro_id: int | None = None,
     if texto.strip():
         t = texto.strip()
         qs = qs.filter(Q(frente__icontains=t) | Q(verso__icontains=t) | Q(exemplo__icontains=t))
-    if registro_id:
+    if registro_id == SEM:
+        qs = qs.filter(registro__isnull=True)
+    elif registro_id:
         qs = qs.filter(registro_id=registro_id)
-    if topico:
+    if topico == SEM_TOPICO:
+        qs = qs.filter(topicos__isnull=True)
+    elif topico:
         qs = qs.filter(topicos__nome=topico)
     return qs
+
+
+# Filtros especiais: cartões sem fonte (item) e sem tópico (ADR 0049).
+SEM = -1
+SEM_TOPICO = "-"
+
+
+@dataclass
+class Grupo:
+    rotulo: str
+    filtro: str  # querystring: "topico=inglês", "item=12", "topico=-"
+    total: int = 0
+    hoje: int = 0
+
+
+def grupos(usuario, por: str = "topico") -> list[Grupo]:
+    """Os cartões agrupados por tópico ou por fonte (item), com quantos vencem hoje.
+    Um cartão com dois tópicos conta nos dois grupos."""
+    from urllib.parse import urlencode
+
+    hoje = _hoje()
+    grupos: dict[str, Grupo] = {}
+    sem = None
+    for c in listar(usuario):
+        vence = c.proxima_revisao is None or c.proxima_revisao <= hoje
+        if por == "fonte":
+            chaves = ([(c.registro.item.titulo, urlencode({"item": c.registro_id}))]
+                      if c.registro_id else [])
+        else:
+            chaves = [(t.nome, urlencode({"topico": t.nome})) for t in c.topicos.all()]
+        if not chaves:
+            sem = sem or Grupo("sem fonte" if por == "fonte" else "sem tópico",
+                               f"item={SEM}" if por == "fonte" else f"topico={SEM_TOPICO}")
+            sem.total += 1
+            sem.hoje += vence
+        for rotulo, filtro in chaves:
+            g = grupos.setdefault(filtro, Grupo(rotulo, filtro))
+            g.total += 1
+            g.hoje += vence
+    ordem = sorted(grupos.values(), key=lambda g: (-g.total, g.rotulo.lower()))
+    return ordem + ([sem] if sem else [])
 
 
 RODADA = 20

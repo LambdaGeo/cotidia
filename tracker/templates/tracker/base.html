@@ -340,6 +340,18 @@
     .barra-lote .acoes-lote button { margin: 0; }
     .barra-lote .perigo-texto { color: var(--erro); }
     .selecionando main { padding-bottom: 9rem; }
+    /* Grupos de cartões (ADR 0049) */
+    .abas-agrupar { display: flex; align-items: center; gap: .3rem; margin: .6rem 0 .3rem; }
+    .abas-agrupar a { padding: .35rem .8rem; min-height: 2.3rem; display: inline-flex; align-items: center; border: 1px solid var(--linha); border-radius: 999px; color: var(--tinta); text-decoration: none; font-size: .92rem; }
+    .abas-agrupar a[aria-current] { background: var(--acento); border-color: var(--acento); color: #fff; }
+    .grupos-cartoes { list-style: none; margin: .4rem 0 .8rem; padding: 0; background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; }
+    .grupos-cartoes li { display: flex; align-items: center; gap: .6rem; padding: .35rem .5rem .35rem .9rem; border-top: 1px solid var(--linha); min-height: 3.2rem; }
+    .grupos-cartoes li:first-child { border-top: 0; }
+    .grupos-cartoes .nome { flex: 1 1 auto; min-width: 0; color: inherit; text-decoration: none; padding: .4rem 0; display: flex; flex-direction: column; }
+    .grupos-cartoes .nome strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .grupos-cartoes .nome .meta { font-size: .85rem; }
+    .grupos-cartoes .botao, .grupos-cartoes .em-dia { flex: 0 0 auto; }
+    .grupos-cartoes .botao { min-height: 2.4rem; padding: .3rem .8rem; }
     .mais-cartoes { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; justify-content: space-between; margin: .8rem 0; }
     html:not(.so-frente) .rotulo-esconder-mostrar::before { content: "esconder respostas"; }
     html.so-frente .rotulo-esconder-mostrar::before { content: "mostrar respostas"; }

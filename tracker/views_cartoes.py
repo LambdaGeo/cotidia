@@ -61,7 +61,24 @@ def lista(request):
     n_filtrados = filtrados.count()
     mais = request.GET.copy()
     mais["n"] = limite + POR_PAGINA
+    filtrado = bool(texto or registro_id or topico)
+    # Sem filtro, a página mostra os grupos (ADR 0049); "ver=todos" mostra a lista corrida.
+    por = "fonte" if request.GET.get("por") == "fonte" else "topico"
+    em_grupos = not filtrado and request.GET.get("ver") != "todos"
+    if topico == cartoes.SEM_TOPICO:
+        rotulo_filtro = "sem tópico"
+    elif registro_id == cartoes.SEM:
+        rotulo_filtro = "sem fonte"
+    elif registro_id:
+        r = request.user.registros.filter(id=registro_id).select_related("item").first()
+        rotulo_filtro = r.item.titulo if r else ""
+    else:
+        rotulo_filtro = topico
     return render(request, "tracker/cartoes.html", {
+        "em_grupos": em_grupos,
+        "por": por,
+        "grupos": cartoes.grupos(request.user, por) if em_grupos else [],
+        "rotulo_filtro": rotulo_filtro,
         "form": form,
         "cartoes": list(filtrados[:limite]),
         "n_filtrados": n_filtrados,
@@ -74,7 +91,7 @@ def lista(request):
         "itens": (request.user.registros.filter(cartoes__isnull=False).distinct()
                   .select_related("item").order_by("item__titulo")),
         "topicos": sorted({t.nome for c in todos for t in c.topicos.all()}),
-        "filtrado": bool(texto or registro_id or topico),
+        "filtrado": filtrado,
     })
 
 

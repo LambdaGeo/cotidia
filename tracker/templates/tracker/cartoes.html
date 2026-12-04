@@ -1,14 +1,5 @@
 {% extends "tracker/base.html" %}
-{% block titulo %}Cartões · Cotidia
-{# Configuração feita uma vez: fica no fim, e cada aparelho vê só o seu jeito. #}
-<details class="recolhivel outros-apps">
-  <summary>Guardar cartões a partir de outros apps</summary>
-  <div class="meta">
-    <p class="so-toque">Selecione um texto no Gemini (ou em outro app), toque em <em>Compartilhar</em> e escolha <strong>Cotidia</strong>. Precisa do app instalado: menu do Chrome → <em>Instalar app</em>. No Android.</p>
-    <p class="so-mouse">Arraste <a class="favorito" href="{{ favorito }}" onclick="event.preventDefault(); this.textContent = 'arraste-me para os favoritos'" title="Arraste para a barra de favoritos">＋ Cartão</a> para a barra de favoritos. Depois, em qualquer site, selecione um texto e clique no favorito.</p>
-  </div>
-</details>
-{% endblock %}
+{% block titulo %}Cartões · Cotidia{% endblock %}
 {% block conteudo %}
 <h1>Cartões</h1>
 {% if not total %}<p class="meta">O que você aprendeu: expressões, termos, trechos. Para revisar com repetição espaçada, exporte para o Anki.</p>{% endif %}
@@ -23,7 +14,7 @@
 </details>
 
 {% if total %}
-<details class="painel-filtros" data-ativos="{% if filtrado %}1{% else %}0{% endif %}" style="margin-top:.5rem">
+<details class="painel-filtros" data-ativos="{% if texto %}1{% else %}0{% endif %}" style="margin-top:.5rem">
 <summary>Buscar e filtrar{% if filtrado %} <span class="ativo">· ativos</span>{% endif %}</summary>
 <form class="linha-ferramentas" method="get" style="margin:.5rem 0 1rem">
   <input type="search" name="q" value="{{ texto }}" placeholder="Buscar nos cartões" aria-label="Buscar nos cartões" style="flex:1 1 12rem">
@@ -32,9 +23,31 @@
   <button class="secundario" type="submit">Filtrar</button>
 </form>
 </details>
+{% if em_grupos %}
+{% comment %}Grupos por tópico ou por fonte (ADR 0049): revisar só um assunto.{% endcomment %}
 <div class="linha-ferramentas" style="margin:.25rem 0 .5rem">
-  <a class="botao" href="{% url 'revisar_cartoes' %}?{{ request.GET.urlencode }}">{% if para_hoje %}Revisar ({{ para_hoje }} para hoje){% else %}Revisar · em dia ✓{% endif %}</a>
-  <span class="meta">{% if filtrado %}{{ n_filtrados }} de {{ total }} · <a href="{% url 'cartoes' %}">limpar filtros</a>{% else %}{{ total }} cartõ{{ total|pluralize:"ão,es" }}{% endif %}</span>
+  <a class="botao" href="{% url 'revisar_cartoes' %}">{% if para_hoje %}Revisar tudo ({{ para_hoje }}){% else %}Revisar · em dia ✓{% endif %}</a>
+  <span class="meta">{{ total }} cart{{ total|pluralize:"ão,ões" }}</span>
+</div>
+<nav class="abas-agrupar" aria-label="Agrupar cartões">
+  <span class="meta">Agrupar por</span>
+  <a href="?por=topico"{% if por == "topico" %} aria-current="true"{% endif %}>tópico</a>
+  <a href="?por=fonte"{% if por == "fonte" %} aria-current="true"{% endif %}>fonte</a>
+</nav>
+<ul class="grupos-cartoes">
+{% for g in grupos %}
+  <li>
+    <a class="nome" href="?{{ g.filtro }}&amp;por={{ por }}"><strong>{{ g.rotulo|truncatechars:40 }}</strong> <span class="meta">{{ g.total }} cart{{ g.total|pluralize:"ão,ões" }}</span></a>
+    {% if g.hoje %}<a class="botao secundario" href="{% url 'revisar_cartoes' %}?{{ g.filtro }}" aria-label="Revisar {{ g.hoje }} de {{ g.rotulo }}">Revisar {{ g.hoje }}</a>{% else %}<span class="meta em-dia">em dia ✓</span>{% endif %}
+  </li>
+{% endfor %}
+</ul>
+<p class="meta"><a href="?ver=todos">Ver todos os cartões em lista</a> · <a href="{% url 'cartoes_anki' %}" class="meta">exportar para o Anki</a></p>
+{% else %}
+{% if rotulo_filtro %}<p class="meta" style="margin:.4rem 0 0"><a href="{% url 'cartoes' %}?por={{ por }}">← grupos</a></p><h2 style="margin:.2rem 0 .4rem">{{ rotulo_filtro|truncatechars:60 }}</h2>{% elif not filtrado %}<p class="meta" style="margin:.4rem 0 0"><a href="{% url 'cartoes' %}">← grupos</a></p>{% endif %}
+<div class="linha-ferramentas" style="margin:.25rem 0 .5rem">
+  <a class="botao" href="{% url 'revisar_cartoes' %}?{{ request.GET.urlencode }}">{% if para_hoje %}Revisar ({{ para_hoje }}{% if not filtrado %} para hoje{% endif %}){% else %}Revisar · em dia ✓{% endif %}</a>
+  <span class="meta">{% if filtrado %}{{ n_filtrados }} de {{ total }}{% else %}{{ total }} cart{{ total|pluralize:"ão,ões" }}{% endif %}</span>
   <span style="margin-left:auto"><button type="button" class="link alternar-respostas so-com-js meta"><span class="rotulo-esconder-mostrar"></span></button> · <a href="{% url 'cartoes_anki' %}?{{ request.GET.urlencode }}" class="meta">exportar para o Anki</a></span>
 </div>
 <div id="lista-cartoes">
@@ -42,6 +55,7 @@
 </div>
 {% if url_mais %}<p class="mais-cartoes"><span class="meta">{{ mostrando }} de {{ n_filtrados }}, os mais recentes primeiro</span>
   <a class="botao secundario" href="?{{ url_mais }}{% with ultimo=cartoes|last %}#c{{ ultimo.id }}{% endwith %}">Mostrar mais</a></p>{% endif %}
+{% endif %}
 {% else %}
 <p class="vazio">Ainda não há cartões. Guarde o primeiro acima, pela página de um item ou pedindo à IA: “guarda a expressão <em>break the ice</em>”.</p>
 {% endif %}

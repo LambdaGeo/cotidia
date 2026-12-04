@@ -142,7 +142,7 @@ def test_lista_de_cartoes_tem_botao_de_esconder_respostas(client, logado):
     # A resposta continua no HTML (sem JS aparece tudo); com JS a lista começa só com a frente.
     u = logado("ana")
     cartoes.guardar(u, "look forward to", "esperar ansiosamente")
-    html = client.get(reverse("cartoes")).content.decode()
+    html = client.get(reverse("cartoes") + "?ver=todos").content.decode()
     assert "alternar-respostas" in html and "esperar ansiosamente" in html
     assert 'localStorage.getItem("at-respostas")' in html
 
@@ -196,10 +196,10 @@ def test_lista_de_cartoes_mostra_50_e_depois_mais(client, logado):
     u = logado("ana")
     for i in range(60):
         cartoes.guardar(u, f"frase {i}", "x")
-    html = client.get(reverse("cartoes")).content.decode()
+    html = client.get(reverse("cartoes") + "?ver=todos").content.decode()
     assert html.count('class="cartao cartao-aprendido') == 50
     assert "50 de 60" in html and "n=100" in html and "60 para hoje" in html
-    html = client.get(reverse("cartoes") + "?n=100").content.decode()
+    html = client.get(reverse("cartoes") + "?ver=todos&n=100").content.decode()
     assert html.count('class="cartao cartao-aprendido') == 60 and "Mostrar mais" not in html
 
 
@@ -241,3 +241,28 @@ def test_manifesto_aceita_compartilhar_e_pagina_tem_favorito(client, logado):
     assert m["share_target"]["action"] == reverse("novo_cartao")
     html = client.get(reverse("cartoes")).content.decode()
     assert "javascript:(()=&gt;" in html and "/cartoes/novo/?popup=1" in html
+
+
+def test_grupos_por_topico_e_por_fonte(client, logado):
+    u = logado("ana")
+    busuu, _ = servicos.adicionar(u, "https://busuu.com", titulo="Busuu", tipo="pratica")
+    servicos.atualizar_registro(u, busuu.id, topicos=["inglês"])
+    # sem tópico informado, herda os do item
+    c1 = cartoes.guardar(u, "look forward to", registro_id=busuu.id).cartao
+    assert [t.nome for t in c1.topicos.all()] == ["inglês"]
+    cartoes.guardar(u, "break the ice", topicos=["inglês", "expressões"])
+    cartoes.guardar(u, "map algebra")
+    g = {x.rotulo: (x.total, x.hoje) for x in cartoes.grupos(u)}
+    assert g == {"inglês": (2, 2), "expressões": (1, 1), "sem tópico": (1, 1)}
+    assert [x.rotulo for x in cartoes.grupos(u)][-1] == "sem tópico"
+    f = {x.rotulo: x.total for x in cartoes.grupos(u, "fonte")}
+    assert f == {"Busuu": 1, "sem fonte": 2}
+    html = client.get(reverse("cartoes")).content.decode()
+    assert "Revisar 2" in html and "Agrupar por" in html
+    # filtros especiais
+    assert [c.frente for c in cartoes.listar(u, topico=cartoes.SEM_TOPICO)] == ["map algebra"]
+    assert cartoes.listar(u, registro_id=cartoes.SEM).count() == 2
+    r = client.get(reverse("cartoes"), {"topico": "-"})
+    assert "sem tópico" in r.content.decode() and "map algebra" in r.content.decode()
+    r = client.get(reverse("revisar_cartoes"), {"topico": "inglês"})
+    assert r.context["total"] == 2
