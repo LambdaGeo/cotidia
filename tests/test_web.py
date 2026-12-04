@@ -348,3 +348,35 @@ def test_tabela_tem_coluna_adicionado_e_ordena_por_ela(client, logado):
     assert html.index("Recente") < html.index("Antigo") and 'aria-sort="descending"' in html
     html = client.get(url + "adicionado").content.decode()
     assert html.index("Antigo") < html.index("Recente")
+
+
+def test_acoes_em_lote_so_nos_proprios_itens(client, logado, criar_usuario):
+    from tracker import colecoes
+    from tracker.models import Registro, Sessao, TipoColecao
+
+    ana = logado("ana")
+    a, _ = servicos.adicionar(ana, "https://a.org", titulo="A")
+    b, _ = servicos.adicionar(ana, "https://b.org", titulo="B")
+    alheio, _ = servicos.adicionar(criar_usuario("bia"), "https://c.org", titulo="C")
+    url = reverse("acao_em_lote")
+    volta = reverse("meus_itens") + "?visao=estante"
+    r = client.post(url, {"r": [a.id, b.id, alheio.id], "acao": "arquivar", "next": volta})
+    assert r.url == volta
+    assert Registro.objects.filter(id__in=[a.id, b.id], arquivado=True).count() == 2
+    assert not Registro.objects.get(id=alheio.id).arquivado  # o de outra pessoa não muda
+    client.post(url, {"r": [a.id, b.id], "acao": "status", "valor": "pausado"})
+    assert set(Registro.objects.filter(id__in=[a.id, b.id]).values_list("status", flat=True)) \
+        == {"pausado"}
+    col = colecoes.criar_colecao(ana, "Inglês", TipoColecao.TRILHA)
+    client.post(url, {"r": [a.id, b.id], "acao": "colecao", "valor": str(col.id)})
+    assert col.entradas.count() == 2
+    # remover: passa pela confirmação, com o total
+    Sessao.objects.create(registro=a, usuario=ana, data="2026-12-01", minutos=30)
+    r = client.post(url, {"r": [a.id, b.id], "acao": "remover", "next": volta})
+    pagina = client.get(r.url).content.decode()
+    assert "Remover 2 itens?" in pagina and "1 sessão" in pagina and "30 min" in pagina
+    assert Registro.objects.filter(id__in=[a.id, b.id]).count() == 2
+    client.post(r.url, {"r": [a.id, b.id], "confirmar": "1", "next": volta})
+    assert not Registro.objects.filter(id__in=[a.id, b.id]).exists()
+    assert Registro.objects.filter(id=alheio.id).exists()
+    assert client.get(reverse("remover_em_lote") + f"?r={alheio.id}").status_code == 404

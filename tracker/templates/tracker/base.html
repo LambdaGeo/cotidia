@@ -304,6 +304,22 @@
     .opcoes-capa label.botao { display: inline-block; cursor: pointer; }
     .js .opcoes-capa input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
     @media (max-width: 30rem) { .trocar-capa { grid-template-columns: 9rem 1fr; gap: .9rem; } }
+    /* Seleção de vários na Biblioteca (ADR 0045) */
+    .selecionar-varios { display: flex; justify-content: flex-end; margin: .2rem 0 -.4rem; font-size: .9rem; }
+    [data-selecionavel] { -webkit-touch-callout: none; }
+    .selecionando [data-selecionavel] { user-select: none; -webkit-user-select: none; position: relative; cursor: pointer; }
+    .selecionando [data-selecionavel]::after { content: ""; position: absolute; top: .45rem; left: .45rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 2px solid #fff; background: rgba(0,0,0,.25); box-shadow: 0 1px 3px rgba(0,0,0,.3); z-index: 2; }
+    .selecionando [data-selecionavel].marcado::after { content: "✓"; background: var(--acento); color: #fff; font-weight: 700; font-size: .95rem; display: grid; place-items: center; }
+    .selecionando [data-selecionavel].marcado { outline: 3px solid var(--acento); outline-offset: 2px; border-radius: 10px; }
+    .selecionando .selecionar-varios, .selecionando .fab { display: none !important; }
+    .barra-lote { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; padding: .6rem max(.8rem, env(safe-area-inset-left)) calc(.6rem + env(safe-area-inset-bottom)); background: var(--cartao); border-top: 1px solid var(--linha); box-shadow: 0 -4px 14px rgba(0,0,0,.12); }
+    .barra-lote[hidden] { display: none; }
+    .barra-lote .sair { font-size: 1.2rem; padding: .2rem .5rem; }
+    .barra-lote .acoes-lote { display: flex; flex-wrap: wrap; gap: .4rem; margin-left: auto; align-items: center; }
+    .barra-lote select { width: auto !important; max-width: 8.5rem; min-height: 2.4rem; margin: 0; }
+    .barra-lote .acoes-lote button { margin: 0; }
+    .barra-lote .perigo-texto { color: var(--erro); }
+    .selecionando main { padding-bottom: 9rem; }
     .mais-cartoes { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; justify-content: space-between; margin: .8rem 0; }
     html:not(.so-frente) .rotulo-esconder-mostrar::before { content: "esconder respostas"; }
     html.so-frente .rotulo-esconder-mostrar::before { content: "mostrar respostas"; }
@@ -850,6 +866,75 @@ window.addEventListener("pageshow", () => {
     campo.setAttribute("autocomplete", "off");
     pintar();
   });
+  // Seleção de vários na Biblioteca (ADR 0045): segurar uma capa (ou "Selecionar vários")
+  // entra no modo; nele, cada toque marca ou desmarca; voltar ou ✕ sai.
+  (() => {
+    const barra = document.getElementById("barra-lote");
+    if (!barra) return;
+    const raiz = document.documentElement, marcados = new Set();
+    const contagem = barra.querySelector("[data-contagem]"), rotulo = barra.querySelector("[data-rotulo]");
+    const atualizar = () => {
+      contagem.textContent = marcados.size;
+      rotulo.textContent = marcados.size === 1 ? "selecionado" : "selecionados";
+      barra.querySelectorAll("[data-acao]").forEach(c => c.disabled = marcados.size === 0);
+    };
+    const alternar = el => {
+      const id = el.dataset.selecionavel;
+      marcados.has(id) ? marcados.delete(id) : marcados.add(id);
+      el.classList.toggle("marcado", marcados.has(id)); atualizar();
+    };
+    let ativo = false;
+    const entrar = el => {
+      if (!ativo) { ativo = true; raiz.classList.add("selecionando"); barra.hidden = false;
+        history.pushState({ selecao: true }, ""); }
+      if (el) alternar(el); else atualizar();
+    };
+    const sair = (doHistorico) => {
+      if (!ativo) return;
+      ativo = false; raiz.classList.remove("selecionando"); barra.hidden = true;
+      marcados.clear(); document.querySelectorAll("[data-selecionavel].marcado").forEach(e => e.classList.remove("marcado"));
+      if (!doHistorico && history.state && history.state.selecao) history.back();
+    };
+    window.addEventListener("popstate", () => sair(true));
+    document.querySelector("[data-entrar-selecao]")?.addEventListener("click", () => entrar(null));
+    barra.querySelector("[data-sair-selecao]").addEventListener("click", () => sair(false));
+    // Segurar ~0,5 s entra na seleção (e cancela o toque que abriria o item).
+    let timer = null, origem = null, acabouDeSegurar = false;
+    document.addEventListener("pointerdown", e => {
+      const el = e.target.closest("[data-selecionavel]");
+      if (!el || ativo || (e.pointerType === "mouse" && e.button !== 0)) return;
+      origem = { x: e.clientX, y: e.clientY };
+      timer = setTimeout(() => { timer = null; acabouDeSegurar = true; entrar(el);
+        if (navigator.vibrate) navigator.vibrate(15); }, 500);
+    });
+    const cancelar = () => { if (timer) { clearTimeout(timer); timer = null; } };
+    document.addEventListener("pointerup", cancelar);
+    document.addEventListener("pointercancel", cancelar);
+    document.addEventListener("pointermove", e => {
+      if (timer && origem && Math.hypot(e.clientX - origem.x, e.clientY - origem.y) > 10) cancelar();
+    });
+    document.addEventListener("contextmenu", e => {
+      if (e.target.closest("[data-selecionavel]") && (ativo || acabouDeSegurar)) e.preventDefault();
+    });
+    document.addEventListener("click", e => {
+      const el = e.target.closest("[data-selecionavel]");
+      if (!el) return;
+      if (acabouDeSegurar) { acabouDeSegurar = false; e.preventDefault(); return; }
+      if (ativo) { e.preventDefault(); alternar(el); }
+    }, true);
+    // Ações: preenchem o formulário e enviam.
+    const enviar = (acao, valor = "") => {
+      if (!marcados.size) return;
+      const ids = barra.querySelector("[data-ids]");
+      ids.replaceChildren(...[...marcados].map(id => Object.assign(document.createElement("input"),
+        { type: "hidden", name: "r", value: id })));
+      barra.elements.acao.value = acao; barra.elements.valor.value = valor;
+      if (history.state && history.state.selecao) history.replaceState(null, "");
+      barra.submit();
+    };
+    barra.querySelectorAll("button[data-acao]").forEach(b => b.addEventListener("click", () => enviar(b.dataset.acao)));
+    barra.querySelectorAll("select[data-acao]").forEach(s => s.addEventListener("change", () => s.value && enviar(s.dataset.acao, s.value)));
+  })();
 </script>
 </body>
 </html>

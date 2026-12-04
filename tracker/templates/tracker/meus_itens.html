@@ -61,6 +61,30 @@
 </details>
 </div>
 
+{% if visao == "estante" or visao == "cards" or not visao %}{% if registros %}
+{% comment %}Seleção de vários (ADR 0045): segurar uma capa ou tocar em "Selecionar".{% endcomment %}
+<div class="selecionar-varios so-com-js"><button type="button" class="link" data-entrar-selecao>☑ Selecionar vários</button></div>
+<form id="barra-lote" class="barra-lote" method="post" action="{% url 'acao_em_lote' %}" hidden>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <input type="hidden" name="acao" value=""><input type="hidden" name="valor" value="">
+  <div data-ids></div>
+  <button type="button" class="link sair" data-sair-selecao aria-label="Sair da seleção">✕</button>
+  <span class="contagem"><strong data-contagem>0</strong> <span data-rotulo>selecionado</span></span>
+  <span class="acoes-lote">
+    <button type="button" class="secundario" data-acao="arquivar">🗄️ Arquivar</button>
+    <select data-acao="status" aria-label="Mudar status">
+      <option value="">Status…</option>
+      {% for v, rotulo, n in abas %}<option value="{{ v }}">{{ rotulo }}</option>{% endfor %}
+    </select>
+    {% if colecoes_filtro %}<select data-acao="colecao" aria-label="Pôr em coleção">
+      <option value="">Coleção…</option>
+      {% for cid, nome in colecoes_filtro %}<option value="{{ cid }}">{{ nome|truncatechars:30 }}</option>{% endfor %}
+    </select>{% endif %}
+    <button type="button" class="link perigo-texto" data-acao="remover">Remover…</button>
+  </span>
+</form>
+{% endif %}{% endif %}
 {% if visao == "kanban" %}
 {% include "tracker/_kanban.html" with colunas=colunas modo="registro" editavel=True %}
 {% elif visao == "estante" %}
@@ -96,7 +120,7 @@
 {% else %}
 <div style="margin-top:1rem">
 {% for r in registros %}
-  {% include "tracker/_registro.html" with r=r editavel=True %}
+  {% include "tracker/_registro.html" with r=r editavel=True selecionavel=True %}
 {% empty %}
   <p class="vazio">{% if total %}Nada com esses filtros.{% else %}Sua lista está vazia. Comece adicionando um DOI ou link acima.{% endif %}</p>
 {% endfor %}

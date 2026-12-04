@@ -1,0 +1,29 @@
+{% extends "tracker/base.html" %}{% load tracker_extras %}
+{% block titulo %}Remover itens · Cotidia{% endblock %}
+{% block conteudo %}
+<p class="meta"><a href="{{ voltar }}">← Biblioteca</a></p>
+<h1>Remover {{ registros|length }} ite{{ registros|length|pluralize:"m,ns" }}?</h1>
+<div class="cartao">
+  <p style="margin-top:0">Isto apaga de vez, e não tem como desfazer:</p>
+  <ul>
+    <li>{% if n_sessoes %}<strong>{{ n_sessoes }} sess{{ n_sessoes|pluralize:"ão,ões" }}</strong>, {{ minutos|horas }} de estudo{% else %}nenhuma sessão registrada{% endif %};</li>
+    <li>as anotações, o status, a avaliação, os tópicos, a meta e a presença nas coleções de cada um.</li>
+  </ul>
+  <p class="meta">Os cartões continuam, só sem a ligação com o item.</p>
+  <details><summary class="meta">Ver os itens</summary>
+    <ul>{% for r in registros %}<li>{{ r.item.titulo|truncatechars:80 }}</li>{% endfor %}</ul>
+  </details>
+  <p><strong>Só quer tirar da frente?</strong> Arquivar tira da Biblioteca e guarda tudo.</p>
+  <div class="linha-ferramentas">
+    <form method="post" action="{% url 'acao_em_lote' %}">{% csrf_token %}
+      {% for r in registros %}<input type="hidden" name="r" value="{{ r.id }}">{% endfor %}
+      <input type="hidden" name="next" value="{{ voltar }}">
+      <button name="acao" value="arquivar" type="submit">Arquivar</button></form>
+    <form method="post">{% csrf_token %}
+      {% for r in registros %}<input type="hidden" name="r" value="{{ r.id }}">{% endfor %}
+      <input type="hidden" name="next" value="{{ voltar }}"><input type="hidden" name="confirmar" value="1">
+      <button type="submit" class="perigo">Remover de vez</button></form>
+    <a href="{{ voltar }}" style="margin-left:auto">Cancelar</a>
+  </div>
+</div>
+{% endblock %}

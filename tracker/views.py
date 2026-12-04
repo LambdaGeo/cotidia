@@ -352,6 +352,89 @@ def editar_registro(request, registro_id):
     )
 
 
+MAX_LOTE = 200
+
+
+def _ids_do_lote(request) -> list[int]:
+    valores = request.POST.getlist("r") or request.GET.getlist("r")
+    return [int(v) for v in valores if str(v).isdigit()][:MAX_LOTE]
+
+
+def _voltar_para(request):
+    destino = request.POST.get("next") or request.GET.get("next") or ""
+    if not url_has_allowed_host_and_scheme(destino, {request.get_host()}):
+        destino = reverse("meus_itens")
+    return destino
+
+
+@login_required
+@require_POST
+def acao_em_lote(request):
+    """Ação sobre vários itens selecionados na Biblioteca (ADR 0045). Cada id é conferido:
+    só registros da própria pessoa entram."""
+    from urllib.parse import urlencode
+
+    from . import colecoes
+
+    ids = list(Registro.objects.filter(usuario=request.user, id__in=_ids_do_lote(request))
+               .values_list("id", flat=True))
+    acao, valor = request.POST.get("acao", ""), request.POST.get("valor", "")
+    if not ids:
+        messages.error(request, "Nenhum item selecionado.")
+        return redirect(_voltar_para(request))
+    n = len(ids)
+    plural = "ns" if n > 1 else "m"
+    try:
+        if acao == "arquivar":
+            for i in ids:
+                servicos.arquivar(request.user, i, True)
+            messages.success(request, f"{n} ite{plural} arquivado{'s' if n > 1 else ''}.")
+        elif acao == "status" and valor in Status.values:
+            for i in ids:
+                servicos.atualizar_registro(request.user, i, status=valor)
+            messages.success(request, f"{n} ite{plural} em “{Status(valor).label}”.")
+        elif acao == "colecao" and valor.isdigit():
+            for i in ids:
+                colecoes.adicionar_a_colecao(request.user, int(valor), i)
+            nome = colecoes.minha_colecao(request.user, int(valor)).nome
+            messages.success(request, f"{n} ite{plural} em “{nome}”.")
+        elif acao == "remover":
+            consulta = urlencode([("r", i) for i in ids] + [("next", _voltar_para(request))])
+            return redirect(f"{reverse('remover_em_lote')}?{consulta}")
+        else:
+            messages.error(request, "Escolha uma ação.")
+    except servicos.NaoEncontrado:
+        raise Http404 from None
+    except servicos.Invalido as e:
+        messages.error(request, str(e))
+    return redirect(_voltar_para(request))
+
+
+@login_required
+def remover_em_lote(request):
+    """Confirmação antes de remover vários (não tem como desfazer), com o total que se perde."""
+    from django.db.models import Sum
+
+    registros = list(Registro.objects.filter(usuario=request.user, id__in=_ids_do_lote(request))
+                     .select_related("item").order_by("item__titulo"))
+    if not registros:
+        raise Http404
+    if request.method == "POST" and request.POST.get("confirmar") == "1":
+        for r in registros:
+            servicos.remover_registro(request.user, r.id)
+        n = len(registros)
+        messages.success(request, f"{n} ite{'ns' if n > 1 else 'm'} removido{'s' if n > 1 else ''} "
+                                  "da sua lista.")
+        return redirect(_voltar_para(request))
+    sessoes = Sessao.objects.filter(registro__in=registros)
+    return render(request, "tracker/remover_lote.html", {
+        "registros": registros,
+        "n_sessoes": sessoes.count(),
+        "minutos": sessoes.aggregate(t=Sum("minutos"))["t"] or 0,
+        "voltar": _voltar_para(request),
+    })
+
+
 @login_required
 def remover_registro(request, registro_id):
     """Pede confirmação, mostrando o que se perde, antes de apagar (não tem como desfazer)."""

@@ -1,5 +1,5 @@
 {% load tracker_extras %}{% with c=r.item.titulo|cor_capa %}
-<a class="capa-item" href="{% url 'editar_registro' r.id %}" title="{{ r.item.titulo }}">
+<a class="capa-item" href="{% url 'editar_registro' r.id %}" title="{{ r.item.titulo }}" data-selecionavel="{{ r.id }}">
   {% if r.capa_url %}
   <div class="capa capa-foto"><img src="{{ r.capa_url }}" alt="" loading="lazy" width="300" height="450"></div>
   {% else %}
