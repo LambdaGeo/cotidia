@@ -23,7 +23,7 @@ quase três telas.
 - **Botão +**: espaço reservado no fim da página onde ele aparece.
 - **Progresso**: abas **Semana** (gráfico e metas) · **Ano** (Constância, ano em números,
   onde foi o tempo) · **Sessões**. `?ano=` sozinho abre a aba Ano.
-- "ofensiva" vira "semanas seguidas" no Início.
+- O termo para as semanas seguidas cumprindo a meta é **ofensiva**, no Início e no Progresso.
 
 ## Consequências
 

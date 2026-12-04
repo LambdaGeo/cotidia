@@ -16,7 +16,7 @@ problemas estavam mais na densidade e na consistência do que na estrutura.
    está filtrada por status.
 4. **O botão + cobria a última capa**: há espaço reservado no fim da lista.
 5. **Progresso tinha quase 3 telas**: virou abas **Semana · Ano · Sessões**.
-6. Vocabulário: "ofensiva" no Início virou "semanas seguidas", como no Progresso.
+6. Vocabulário: o termo é **ofensiva**, no Início e no Progresso ("18 semanas de ofensiva").
 
 ## Pendente
 
