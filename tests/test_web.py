@@ -380,3 +380,37 @@ def test_acoes_em_lote_so_nos_proprios_itens(client, logado, criar_usuario):
     assert not Registro.objects.filter(id__in=[a.id, b.id]).exists()
     assert Registro.objects.filter(id=alheio.id).exists()
     assert client.get(reverse("remover_em_lote") + f"?r={alheio.id}").status_code == 404
+
+
+def test_progresso_semanas_no_topo_com_filtro(client, logado, criar_usuario):
+    from django.utils import timezone
+
+    from tracker import colecoes
+    from tracker.models import Sessao, TipoColecao
+
+    ana = logado("ana")
+    hoje = timezone.localdate()
+    livro, _ = servicos.adicionar(ana, "https://l.org", titulo="Um Livro", tipo="livro")
+    busuu, _ = servicos.adicionar(ana, "https://busuu.com", titulo="Busuu", tipo="pratica")
+    Sessao.objects.create(registro=livro, usuario=ana, data=hoje, minutos=40)
+    Sessao.objects.create(registro=busuu, usuario=ana, data=hoje, minutos=15)
+    Sessao.objects.create(registro=busuu, usuario=ana, data=hoje, minutos=10)
+    col = colecoes.criar_colecao(ana, "Inglês", TipoColecao.TRILHA)
+    colecoes.adicionar_a_colecao(ana, col.id, busuu.id)
+    alheio, _ = servicos.adicionar(criar_usuario("bia"), "https://x.org", titulo="X")
+    url = reverse("progresso")
+
+    pagina = client.get(url).content.decode()
+    assert pagina.index("Esta semana") < pagina.index("Constância")
+    assert "1h05" in pagina and "Práticas" in pagina and "Inglês" in pagina
+    assert ">3<" in pagina  # sessões da semana
+
+    def esta_semana(ver):
+        return client.get(url, {"ver": ver}).context["esta_semana"]
+
+    assert esta_semana("t:pratica").minutos == 25
+    assert esta_semana(f"c:{col.id}").sessoes == 2
+    assert esta_semana(f"i:{livro.id}").minutos == 40
+    # item de outra pessoa ou valor estranho: mostra tudo
+    assert esta_semana(f"i:{alheio.id}").minutos == 65
+    assert esta_semana("zzz").minutos == 65

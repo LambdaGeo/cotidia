@@ -17,7 +17,9 @@ from django.db.models import Max, Q, Sum
 from django.utils import timezone
 
 from .models import (
+    Colecao,
     Cronometro,
+    Entrada,
     MetaAnual,
     MetaEstudo,
     Registro,
@@ -26,7 +28,7 @@ from .models import (
     TipoItem,
     TipoMeta,
 )
-from .servicos import Invalido, NaoEncontrado, aplicar_datas, meu_registro
+from .servicos import PLURAL_TIPO, Invalido, NaoEncontrado, aplicar_datas, meu_registro
 
 MAX_MINUTOS = 720  # 12 h: acima disso, quase certamente esqueceram o cronômetro ligado
 
@@ -358,6 +360,7 @@ class Semana:
     dias: int
     minutos: int
     meta: MetaEstudo
+    sessoes: int = 0
 
     @property
     def fim(self) -> date:
@@ -376,20 +379,25 @@ class Semana:
         return min(100, round(100 * self.feito / self.meta.valor))
 
 
-def _semanas(usuario, ate: date, quantas: int) -> list[Semana]:
-    """As `quantas` semanas que terminam na semana de `ate`, da mais antiga à atual."""
+def _semanas(usuario, ate: date, quantas: int, filtro: Q | None = None) -> list[Semana]:
+    """As `quantas` semanas que terminam na semana de `ate`, da mais antiga à atual.
+
+    `filtro` restringe as sessões (um tipo, uma coleção, um item; ADR 0046)."""
     meta = meta_de(usuario)
     atual = inicio_da_semana(ate)
     primeira = atual - timedelta(weeks=quantas - 1)
-    dias, minutos = defaultdict(set), defaultdict(int)
-    for d, m in Sessao.objects.filter(usuario=usuario, data__gte=primeira,
-                                      data__lte=atual + timedelta(days=6)
-                                      ).values_list("data", "minutos"):
+    dias, minutos, sessoes = defaultdict(set), defaultdict(int), defaultdict(int)
+    qs = Sessao.objects.filter(usuario=usuario, data__gte=primeira,
+                               data__lte=atual + timedelta(days=6))
+    if filtro is not None:
+        qs = qs.filter(filtro)
+    for d, m in qs.values_list("data", "minutos"):
         s = inicio_da_semana(d)
         dias[s].add(d)
         minutos[s] += m
+        sessoes[s] += 1
     return [
-        Semana(s, len(dias[s]), minutos[s], meta)
+        Semana(s, len(dias[s]), minutos[s], meta, sessoes[s])
         for s in (primeira + timedelta(weeks=k) for k in range(quantas))
     ]
 
@@ -445,6 +453,61 @@ def painel(usuario, hoje: date | None = None, semanas: int = 12) -> Painel:
         por_colecao=[(x["registro__entradas__colecao__nome"],
                       x["registro__entradas__colecao_id"], x["t"]) for x in por_colecao],
     )
+
+
+# --- Gráfico das semanas com filtro (ADR 0046) ---------------------------------
+
+
+@dataclass
+class Opcao:
+    valor: str  # "t:livro", "c:3", "i:12"
+    rotulo: str
+    grupo: str  # "Tipo", "Coleção", "Item"
+
+
+def opcoes_do_grafico(usuario, hoje: date | None = None) -> list[Opcao]:
+    """O que dá para filtrar: tipos e coleções com sessões, e os itens mais estudados
+    nas últimas 12 semanas."""
+    hoje = hoje or timezone.localdate()
+    qs = Sessao.objects.filter(usuario=usuario)
+    rotulos = dict(TipoItem.choices)
+    tipos = sorted({t for t in qs.values_list("registro__item__tipo", flat=True)},
+                   key=lambda t: rotulos.get(t, t))
+    opcoes = [Opcao(f"t:{t}", PLURAL_TIPO.get(t, rotulos.get(t, t)), "Tipo") for t in tipos]
+    cols = (Colecao.objects.filter(usuario=usuario, entradas__registro__sessoes__isnull=False)
+            .distinct().order_by("nome").values_list("id", "nome"))
+    opcoes += [Opcao(f"c:{cid}", nome, "Coleção") for cid, nome in cols]
+    desde = inicio_da_semana(hoje) - timedelta(weeks=11)
+    itens = (qs.filter(data__gte=desde).values("registro_id", "registro__item__titulo")
+             .annotate(t=Sum("minutos")).order_by("-t")[:12])
+    opcoes += [Opcao(f"i:{x['registro_id']}", x["registro__item__titulo"], "Item")
+               for x in sorted(itens, key=lambda x: x["registro__item__titulo"].lower())]
+    return opcoes
+
+
+def filtro_do_grafico(usuario, valor: str) -> tuple[Q | None, str]:
+    """Traduz o valor escolhido num filtro de sessões e no rótulo; valor estranho = tudo."""
+    tipo, _, chave = (valor or "").partition(":")
+    if tipo == "t" and chave in TipoItem.values:
+        return Q(registro__item__tipo=chave), PLURAL_TIPO.get(chave, chave)
+    if tipo in ("c", "i") and chave.isdigit():
+        if tipo == "c":
+            col = Colecao.objects.filter(usuario=usuario, id=int(chave)).first()
+            if col:
+                ids = Entrada.objects.filter(colecao=col).values("registro_id")
+                return Q(registro_id__in=ids), col.nome
+        else:
+            r = (Registro.objects.filter(usuario=usuario, id=int(chave))
+                 .select_related("item").first())
+            if r:
+                return Q(registro_id=r.id), r.item.titulo
+    return None, ""
+
+
+def semanas_do_grafico(usuario, valor: str = "", hoje: date | None = None, quantas: int = 12):
+    filtro, rotulo = filtro_do_grafico(usuario, valor)
+    semanas = _semanas(usuario, hoje or timezone.localdate(), quantas, filtro)
+    return semanas, rotulo, filtro is not None
 
 
 def horas(minutos: int) -> str:

@@ -3,15 +3,49 @@
 {% block conteudo %}
 <h1>Progresso</h1>
 {% include "tracker/_abas_progresso.html" with aba="resumo" %}
+{% comment %}Esta semana + últimas 12 semanas, com filtro (ADR 0046).{% endcomment %}
+<section class="cartao semana-topo" id="semanas">
+  <div class="linha" style="margin-top:0;align-items:center">
+    <h2 style="margin:0">Esta semana</h2>
+    {% if opcoes_ver %}<form method="get" class="filtro-ver" style="margin-left:auto">
+      {% if request.GET.ano %}<input type="hidden" name="ano" value="{{ request.GET.ano }}">{% endif %}
+      <select name="ver" aria-label="Mostrar" onchange="this.form.submit()">
+        <option value="">Tudo</option>
+        {% regroup opcoes_ver by grupo as grupos %}
+        {% for g in grupos %}<optgroup label="{{ g.grouper }}">{% for o in g.list %}<option value="{{ o.valor }}"{% if o.valor == ver %} selected{% endif %}>{{ o.rotulo|truncatechars:34 }}</option>{% endfor %}</optgroup>{% endfor %}
+      </select>
+      <noscript><button type="submit" class="secundario">Ver</button></noscript>
+    </form>{% endif %}
+  </div>
+  {% with s=esta_semana %}
+  <div class="numeros-semana">
+    <div><span>Tempo</span><strong>{{ s.minutos|horas }}</strong></div>
+    <div><span>Sessões</span><strong>{{ s.sessoes }}</strong></div>
+    <div><span>Dias</span><strong>{{ s.dias }}<small> de 7</small></strong></div>
+  </div>
+  {% endwith %}
+  <p class="meta" style="margin:.4rem 0 0">Últimas 12 semanas{% if ver %} · só <strong>{{ rotulo_ver|truncatechars:40 }}</strong>{% endif %} · média {{ media_semanas|horas }} por semana{% if not ver %} · ✓ = meta cumprida{% endif %}</p>
+  <div class="meta" style="font-size:.75rem">máx. {{ maior_minutos|horas }}</div>
+  <div class="grafico" role="img" aria-label="Minutos estudados por semana nas últimas 12 semanas{% if ver %}, só {{ rotulo_ver }}{% endif %}">
+    {% for s, altura in barras %}
+      <div class="col" title="Semana de {{ s.inicio|date:'d/m' }}: {{ s.minutos|horas }}, {{ s.dias }} dia{{ s.dias|pluralize }}"><span class="{% if forloop.last %}atual{% endif %}" style="height:{{ altura }}%"></span></div>
+    {% endfor %}
+  </div>
+  <div class="eixo">{% for s, _ in barras %}<div><span class="data">{{ s.inicio|date:"d/m" }}</span>{% if s.cumprida and not ver %}<br>✓{% endif %}</div>{% endfor %}</div>
+  <details style="margin-top:.5rem"><summary class="meta" style="cursor:pointer">ver como tabela</summary>
+    <table><thead><tr><th>Semana</th><th>Dias</th><th>Sessões</th><th>Tempo</th>{% if not ver %}<th>Meta</th>{% endif %}</tr></thead><tbody>
+    {% for s, _ in barras reversed %}<tr><td>{{ s.inicio|date:"d/m" }} a {{ s.fim|date:"d/m" }}</td><td>{{ s.dias }}</td><td>{{ s.sessoes }}</td><td>{{ s.minutos|horas }}</td>{% if not ver %}<td>{% if s.cumprida %}✓{% endif %}</td>{% endif %}</tr>{% endfor %}
+    </tbody></table>
+  </details>
+</section>
 {% with o=p.ofensiva s=p.ofensiva.semana_atual %}
 <div class="cartao">
   <div class="heroi">
     <span class="numero">🔥 {{ o.semanas }}</span>
     <span>semana{{ o.semanas|pluralize }} seguida{{ o.semanas|pluralize }} cumprindo a <strong>meta da semana</strong></span>
   </div>
-  <p style="margin:.75rem 0 .2rem"><strong>Esta semana:</strong>
+  <p style="margin:.75rem 0 .2rem"><strong>Meta da semana:</strong>
     {% if form.instance.tipo == "dias" %}{{ s.dias }} de {{ form.instance.valor }} dias{% else %}{{ s.minutos|horas }} de {{ form.instance.valor|horas }}{% endif %}
-    · {{ s.minutos|horas }} estudados
     {% if s.cumprida %}<span class="pilula status-concluido">✓ meta cumprida</span>{% endif %}
   </p>
   <div class="barra"><span style="width:{{ s.percentual }}%"></span></div>
@@ -73,21 +107,6 @@
   </form>
 </details>{% endif %}
 {% if ano.topicos %}<p class="meta">Tópicos com mais tempo: {% for nome, t in ano.topicos %}<strong>{{ nome }}</strong> ({{ t|horas }}){% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
-
-<h2>Minutos por semana</h2>
-<p class="meta">Últimas 12 semanas · {{ p.total_minutos|horas }} no total desde o início · ✓ = meta cumprida</p>
-<div class="meta" style="font-size:.75rem">máx. {{ maior_minutos|horas }}</div>
-<div class="grafico" role="img" aria-label="Minutos estudados por semana nas últimas 12 semanas">
-  {% for s, altura in barras %}
-    <div class="col" title="Semana de {{ s.inicio|date:'d/m' }}: {{ s.minutos|horas }}, {{ s.dias }} dia{{ s.dias|pluralize }}"><span class="{% if forloop.last %}atual{% endif %}" style="height:{{ altura }}%"></span></div>
-  {% endfor %}
-</div>
-<div class="eixo">{% for s, _ in barras %}<div><span class="data">{{ s.inicio|date:"d/m" }}</span>{% if s.cumprida %}<br>✓{% endif %}</div>{% endfor %}</div>
-<details style="margin-top:.5rem"><summary class="meta" style="cursor:pointer">ver como tabela</summary>
-  <table><thead><tr><th>Semana</th><th>Dias</th><th>Tempo</th><th>Meta</th></tr></thead><tbody>
-  {% for s, _ in barras reversed %}<tr><td>{{ s.inicio|date:"d/m" }} a {{ s.fim|date:"d/m" }}</td><td>{{ s.dias }}</td><td>{{ s.minutos|horas }}</td><td>{% if s.cumprida %}✓{% endif %}</td></tr>{% endfor %}
-  </tbody></table>
-</details>
 
 <h2>Onde foi o seu tempo</h2>
 {% if p.por_item %}

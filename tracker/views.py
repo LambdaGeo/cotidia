@@ -1133,14 +1133,22 @@ def progresso(request):
         except servicos.Invalido as e:
             form.add_error("valor", str(e))
     p = estudo.painel(request.user)
-    maior = max([s.minutos for s in p.semanas] + [1])
     hoje = timezone.localdate()
     try:
         ano = int(request.GET.get("ano", hoje.year))
     except ValueError:
         ano = hoje.year
     ano = min(max(ano, 2000), hoje.year)
+    # Gráfico das semanas no topo, com filtro por tipo, coleção ou item (ADR 0046).
+    ver = request.GET.get("ver", "")
+    semanas, rotulo_ver, filtrado = estudo.semanas_do_grafico(request.user, ver, hoje)
+    maior = max([s.minutos for s in semanas] + [1])
     return render(request, "tracker/progresso.html", {
+        "ver": ver if filtrado else "",
+        "rotulo_ver": rotulo_ver,
+        "opcoes_ver": estudo.opcoes_do_grafico(request.user, hoje),
+        "esta_semana": semanas[-1],
+        "media_semanas": round(sum(s.minutos for s in semanas[:-1]) / max(len(semanas) - 1, 1)),
         "p": p,
         "form": form,
         "calendario": estudo.calendario(request.user, hoje),
@@ -1148,7 +1156,7 @@ def progresso(request):
         "metas_ano": estudo.metas_do_ano(request.user, ano),
         "meta_anual_form": MetaAnualForm(initial={"ano": ano, "quantidade": 12}),
         "eh_ano_atual": ano == hoje.year,
-        "barras": [(s, round(100 * s.minutos / maior)) for s in p.semanas],
+        "barras": [(s, round(100 * s.minutos / maior)) for s in semanas],
         "maior_minutos": maior,
         "maior_item": max([t for _, _, t in p.por_item] + [1]),
         "maior_topico": max([t for _, t in p.por_topico] + [1]),
