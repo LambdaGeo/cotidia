@@ -78,3 +78,42 @@ def test_capa_oficial_pelo_isbn_ao_cadastrar(client, logado, monkeypatch):
     client.post(url, {"acao": "oficial"})
     r.refresh_from_db()
     assert not r.capa and r.capa_url.startswith(reverse("capa_item", args=[item.id]))
+
+
+def test_capa_por_link_baixa_imagem_ou_og_image_e_bloqueia_rede_interna(client, logado,
+                                                                         monkeypatch):
+    respostas = {
+        "https://loja.example/livro": (200, {"content-type": "text/html"},
+                                       b'<meta property="og:image" content="/capa.jpg">'),
+        "https://loja.example/capa.jpg": (200, {"content-type": "image/jpeg"}, _imagem()),
+        "https://curto.example/x": (302, {"location": "https://loja.example/capa.jpg"}, b""),
+        "https://mal.example/x": (302, {"location": "http://169.254.169.254/latest"}, b""),
+        "https://texto.example/a.txt": (200, {"content-type": "text/plain"}, b"oi"),
+    }
+    monkeypatch.setattr(capas, "_requisitar", lambda url: respostas[url])
+    monkeypatch.setattr(capas, "endereco_publico",
+                        lambda host: host.endswith(".example"))
+    assert len(capas.baixar_imagem("https://loja.example/livro")) > 1000  # via og:image
+    assert len(capas.baixar_imagem("https://curto.example/x")) > 1000  # redirecionamento
+    for url, erro in [("https://mal.example/x", "não é permitido"),
+                      ("http://localhost:8000/admin", "não é permitido"),
+                      ("file:///etc/passwd", "http(s)"),
+                      ("https://texto.example/a.txt", "não é de uma imagem")]:
+        try:
+            capas.baixar_imagem(url)
+        except servicos.Invalido as e:
+            assert erro in str(e), (url, e)
+        else:
+            raise AssertionError(url)
+    ana = logado("ana")
+    r, _ = servicos.adicionar(ana, "https://livro.org", titulo="L", tipo="livro")
+    client.post(reverse("trocar_capa", args=[r.id]),
+                {"acao": "link", "url": "https://loja.example/livro"})
+    r.refresh_from_db()
+    assert r.capa
+
+
+def test_endereco_publico_recusa_rede_interna():
+    for host in ("localhost", "127.0.0.1", "10.0.0.5", "192.168.1.1", "169.254.169.254",
+                 "100.64.0.1", "::1", ""):
+        assert not capas.endereco_publico(host), host

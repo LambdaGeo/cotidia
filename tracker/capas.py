@@ -1,9 +1,14 @@
 """Capas (ADR 0044): a capa gerada continua o padrão; por cima dela pode haver a capa
 oficial do catálogo (Open Library, pelo ISBN) e a capa que a pessoa escolheu (foto ou
-galeria). Toda imagem é cortada em 2:3 e guardada pequena (WebP 300×450, ~30 KB)."""
+galeria, ou link da internet). Toda imagem é cortada em 2:3 e guardada pequena
+(WebP 300×450, ~30 KB)."""
 
 import hashlib
 import io
+import ipaddress
+import re
+import socket
+from urllib.parse import urljoin, urlparse
 
 import httpx
 from django.core.files.base import ContentFile
@@ -89,3 +94,79 @@ def buscar_capa_oficial(item: Item) -> bool:
         return False
     _trocar(item.capa, _nome(f"i{item.id}", webp), webp)
     return True
+
+
+# --- Capa por link da internet --------------------------------------------------------
+# O servidor baixa a imagem; por isso só endereços públicos (nada de localhost, rede
+# interna da VM ou metadados de nuvem), no máximo 3 redirecionamentos, cada um conferido.
+
+
+MAX_REDIRECIONAMENTOS = 3
+
+
+def endereco_publico(host: str) -> bool:
+    """True só se todos os IPs do host forem públicos."""
+    if not host:
+        return False
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except (socket.gaierror, UnicodeError):
+        return False
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0].split("%")[0])
+        if not ip.is_global or ip.is_multicast:
+            return False
+    return bool(infos)
+
+
+def _requisitar(url: str) -> tuple[int, dict, bytes]:
+    """GET sem seguir redirecionamentos, lendo no máximo MAX_BYTES + 1."""
+    with httpx.Client(timeout=8.0, follow_redirects=False,
+                      headers={"User-Agent": "Mozilla/5.0 (Cotidia)"}) as cliente:
+        with cliente.stream("GET", url) as resp:
+            corpo = b""
+            for parte in resp.iter_bytes():
+                corpo += parte
+                if len(corpo) > MAX_BYTES:
+                    break
+            return resp.status_code, dict(resp.headers), corpo
+
+
+def _og_image(pagina: str) -> str:
+    m = re.search(r"""<meta[^>]+property=["']og:image(?::url)?["'][^>]+content=["']([^"']+)["']"""
+                  r"""|<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']""",
+                  pagina, re.I)
+    return (m.group(1) or m.group(2)).strip() if m else ""
+
+
+def baixar_imagem(url: str, _pagina_ja_lida: bool = False) -> bytes:
+    """Baixa a imagem do link (ou a og:image, se o link for de uma página)."""
+    for _ in range(MAX_REDIRECIONAMENTOS + 1):
+        partes = urlparse(url)
+        if partes.scheme not in ("http", "https"):
+            raise Invalido("use um link http(s)")
+        if not endereco_publico(partes.hostname or ""):
+            raise Invalido("esse endereço não é permitido")
+        try:
+            status, cabecalhos, corpo = _requisitar(url)
+        except httpx.HTTPError as e:
+            raise Invalido("não foi possível baixar o link") from e
+        if status in (301, 302, 303, 307, 308) and cabecalhos.get("location"):
+            url = urljoin(url, cabecalhos["location"])
+            continue
+        if status != 200:
+            raise Invalido(f"o link respondeu {status}")
+        tipo = cabecalhos.get("content-type", "").lower()
+        if tipo.startswith("image/"):
+            return corpo
+        if "html" in tipo and not _pagina_ja_lida:
+            imagem = _og_image(corpo[:300_000].decode("utf-8", "replace"))
+            if imagem:
+                return baixar_imagem(urljoin(url, imagem), _pagina_ja_lida=True)
+            raise Invalido("a página não indica uma imagem; copie o link da própria imagem")
+        raise Invalido("o link não é de uma imagem")
+    raise Invalido("redirecionamentos demais")
+
+
+def capa_por_link(usuario, registro_id: int, url: str):
+    return definir_capa_propria(usuario, registro_id, baixar_imagem(url.strip()))

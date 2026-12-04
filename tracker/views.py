@@ -782,6 +782,9 @@ def trocar_capa(request, registro_id):
                 capas.definir_capa_propria(request.user, registro_id,
                                            request.FILES["imagem"].read(capas.MAX_BYTES + 1))
                 messages.success(request, "Capa trocada.")
+            elif acao == "link" and request.POST.get("url", "").strip():
+                capas.capa_por_link(request.user, registro_id, request.POST["url"])
+                messages.success(request, "Capa trocada pela imagem do link.")
             elif acao == "oficial":
                 if capas.buscar_capa_oficial(registro.item):
                     capas.remover_capa_propria(request.user, registro_id)

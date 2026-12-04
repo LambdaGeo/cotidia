@@ -23,10 +23,22 @@ Como as imagens são tratadas:
 
 ## Fica para depois
 
-- **Capa por link da internet**: exige baixar no servidor com proteção contra SSRF (recusar endereços internos), limite de tamanho e de tipo.
 - **Backup com imagens**: a exportação ainda é só o JSON. Restaurar volta às capas oficial ou gerada, e as pessoais se perdem até o backup virar um `.zip`.
 
 ## Consequências
 
 - Uma dependência nova: `pillow`.
 - Cadastrar um livro por ISBN faz mais uma consulta de rede, à Open Library (até 8 s). Se falhar, o item é criado igual, com a capa gerada.
+
+## Adendo: capa por link da internet (2026-12-04)
+
+Em Trocar capa, "🔗 Link de uma imagem ou página". O servidor baixa a imagem e a trata como as outras (corte 2:3, WebP), e o resultado vira a capa pessoal. Se o link for de uma **página** (Amazon, Goodreads, editora), o app usa a `og:image` dela, a imagem da pré-visualização do link.
+
+Como é o servidor quem faz a requisição, há proteção contra SSRF, para ninguém usar o recurso para alcançar a rede interna:
+
+- **Só http(s).**
+- **O host precisa resolver só para IPs públicos** (`ipaddress.is_global`). Ficam de fora localhost, redes privadas, link-local e metadados de nuvem (169.254.169.254), além da faixa 100.64/10, que é a do Tailscale.
+- **Redirecionamentos são seguidos à mão** (no máximo 3), e cada destino passa pela mesma checagem.
+- **Leitura limitada a 10 MB**, e o conteúdo precisa ser `image/*`, ou HTML com `og:image`.
+
+Risco que sobra: *DNS rebinding*, quando o nome resolve para um IP público na checagem e para um interno na conexão. Para um serviço pessoal atrás do Tailscale, aceitamos esse risco. Num lançamento público, a conexão deve ser feita ao IP já validado.
