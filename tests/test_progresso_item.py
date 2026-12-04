@@ -80,16 +80,23 @@ def test_cronometro_grava_onde_parei(criar_usuario):
 def test_previsao_de_termino(criar_usuario):
     u = criar_usuario("ana")
     r = _livro(u)
-    servicos.atualizar_registro(u, r.id, status="estudando", total=300, posicao=100,
-                                iniciado_em=HOJE - timedelta(days=10))
+    servicos.atualizar_registro(u, r.id, status="estudando", total=300, posicao=100)
     r.refresh_from_db()
-    p = estudo.previsao(r, minutos_estudados=200, hoje=HOJE)
+    # progresso digitado de uma vez não vira ritmo
+    p = estudo.previsao(r, hoje=HOJE)
+    assert (p.restante, p.minutos, p.dias) == (200, None, None)
+    # 3 sessões com "parei em" ao longo de 10 dias: de 0 a 100, com 200 min depois da 1ª
+    estudo.registrar_sessao(u, r.id, 30, HOJE - timedelta(days=10), posicao=0)
+    estudo.registrar_sessao(u, r.id, 100, HOJE - timedelta(days=5), posicao=50)
+    estudo.registrar_sessao(u, r.id, 100, HOJE - timedelta(days=1), posicao=100)
+    r.refresh_from_db()
+    p = estudo.previsao(r, hoje=HOJE)
     assert (p.restante, p.minutos, p.dias) == (200, 400, 20)  # 2 min/página; 10 páginas/dia
     assert p.termino == HOJE + timedelta(days=20)
-    r.iniciado_em = HOJE  # começou hoje: ritmo diário ainda não diz nada
-    assert estudo.previsao(r, 200, HOJE).dias is None
+    # pouco tempo de dados: sem estimativa
+    assert estudo.previsao(r, hoje=HOJE - timedelta(days=5)).dias is None
     r.total = None
-    assert estudo.previsao(r, 200, HOJE) is None
+    assert estudo.previsao(r, HOJE) is None
 
 
 def test_pagina_do_registro_mostra_progresso_e_previsao(client, logado):
@@ -106,7 +113,7 @@ def test_pagina_do_registro_mostra_progresso_e_previsao(client, logado):
     estudo.registrar_sessao(u, r.id, 240, HOJE - timedelta(days=1))
     html = client.get(url).content.decode()
     assert "<strong>120 de 300 páginas</strong> · 40%" in html
-    assert "Faltam 180 páginas · ~6h00 de estudo · no seu ritmo, termina em ~9 dias" in html
+    assert "Faltam 180 páginas</p>" in html  # sem sessões com "parei em": não estima
     erro = client.post(reverse("progresso_do_item", args=[r.id]),
                        {"medida": "", "posicao": "500", "total": "300"}, follow=True)
     assert "passa do total" in erro.content.decode()
@@ -199,4 +206,5 @@ def test_pratica_pode_ter_etapas(client, logado):
                 {"medida": "unidades", "posicao": "3", "total": "8"})
     r.refresh_from_db()
     assert r.progresso_texto == "3 de 8 unidades"
+    assert (estudo.previsao(r).minutos, estudo.previsao(r).dias) == (None, None)
     assert "3 de 8 unidades" in client.get(reverse("editar_registro", args=[r.id])).content.decode()

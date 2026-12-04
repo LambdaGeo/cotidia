@@ -31,3 +31,14 @@ Comparando com apps de leitura (Goodreads, StoryGraph, Bookly) e de hábitos (Lo
 - **Total no item (compartilhado):** evitaria redigitar, mas edições e recortes diferem; pode virar sugestão no futuro.
 - **Ofensiva diária no lugar da semanal:** rejeitada em 0012; o calendário mostra o diário sem punir.
 - **Notificações e lembretes:** dependem de servidor ou de integração com o sistema operacional.
+
+## Adendo (2026-12-04): previsão só com ritmo medido
+
+A previsão dividia o tempo total pela posição e a posição pelos dias desde o início. Isso
+erra quando o progresso é digitado de uma vez: no Duolingo, "seção 159 de 180" com 12 min
+registrados dava "~3 min de estudo, termina amanhã", quando cada seção leva dias.
+
+Agora o ritmo vem só do avanço **medido entre sessões com "parei em"**: da primeira delas
+(ponto de partida) até a posição atual, com os minutos das sessões depois dela. A
+estimativa só aparece com pelo menos **3 sessões assim ao longo de 7 dias ou mais**; antes
+disso, só "Faltam N". **Prática** nunca ganha estimativa de tempo (ADR 0053).

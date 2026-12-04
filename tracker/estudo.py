@@ -625,20 +625,37 @@ class Previsao:
         return timezone.localdate() + timedelta(days=self.dias) if self.dias else None
 
 
-def previsao(r: Registro, minutos_estudados: int, hoje: date | None = None) -> Previsao | None:
-    """Estimativa ingênua: o ritmo médio desde o início vale para o que falta."""
+MIN_SESSOES_RITMO = 3  # sessões com "parei em" (a 1ª é o ponto de partida)
+MIN_DIAS_RITMO = 7
+
+
+def previsao(r: Registro, hoje: date | None = None) -> Previsao | None:
+    """Quanto falta e, quando há dados para isso, uma estimativa de tempo (ADR 0053).
+
+    O ritmo vem só do avanço medido entre sessões que registraram "parei em": da primeira
+    delas (ponto de partida) até agora. Progresso digitado de uma vez (ex.: "estou na
+    seção 159") não vira ritmo. Precisa de 3 sessões assim, espalhadas por uma semana ou
+    mais. Prática (Duolingo, Busuu) não ganha estimativa: o ritmo varia demais."""
     if not r.total or r.posicao is None or r.posicao >= r.total or \
             r.status == Status.CONCLUIDO:
         return None
     hoje = hoje or timezone.localdate()
     restante = r.total - r.posicao
-    minutos = dias = None
-    if r.posicao > 0 and minutos_estudados:
-        minutos = round(minutos_estudados / r.posicao * restante)
-    if r.posicao > 0 and r.iniciado_em and (hoje - r.iniciado_em).days >= 2:
-        por_dia = r.posicao / (hoje - r.iniciado_em).days
-        dias = -(-restante // por_dia)  # teto
-        dias = int(dias)
+    if r.eh_pratica:
+        return Previsao(restante, None, None)
+    sessoes = list(Sessao.objects.filter(registro=r).order_by("data", "id")
+                   .values_list("id", "data", "minutos", "posicao"))
+    marcadas = [s for s in sessoes if s[3] is not None]
+    if len(marcadas) < MIN_SESSOES_RITMO:
+        return Previsao(restante, None, None)
+    inicio = marcadas[0]
+    avanco = r.posicao - inicio[3]
+    dias_corridos = (hoje - inicio[1]).days
+    if avanco <= 0 or dias_corridos < MIN_DIAS_RITMO:
+        return Previsao(restante, None, None)
+    depois = [m for (sid, d, m, _) in sessoes if (d, sid) > (inicio[1], inicio[0])]
+    minutos = round(sum(depois) / avanco * restante) if sum(depois) else None
+    dias = int(-(-restante // (avanco / dias_corridos)))  # teto
     return Previsao(restante, minutos, dias)
 
 

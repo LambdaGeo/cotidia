@@ -339,7 +339,7 @@ def editar_registro(request, registro_id):
             "sessoes": estudo.sessoes_do_registro(request.user, registro.id),
             "diario": registro.sessoes.exclude(nota="").order_by("-data", "-id"),
             "tempo_total": tempo_total,
-            "previsao": estudo.previsao(registro, tempo_total),
+            "previsao": estudo.previsao(registro),
             "semana": semana,
             "forca": estudo.forca_do_habito(registro),
             "calendario": estudo.calendario(request.user, dias=182, registro_id=registro.id)

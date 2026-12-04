@@ -410,8 +410,7 @@ def criar_servidor_mcp() -> MCPServer:
     def _progresso_do_item(r) -> dict[str, Any]:
         if not r.total:
             return {}
-        minutos = estudo.minutos_por_registro(r.usuario).get(r.id, 0)
-        p = estudo.previsao(r, minutos)
+        p = estudo.previsao(r)
         return {"item_progresso": {
             "onde_parei": r.posicao, "total": r.total, "unidade": r.unidade,
             "percentual": r.percentual,

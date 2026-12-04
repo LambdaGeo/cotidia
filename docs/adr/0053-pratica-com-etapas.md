@@ -20,5 +20,5 @@ A prática (ADR 0024) foi pensada sem fim: Duolingo, conversa com IA. Por isso n
 
 ## Consequências
 
-- A previsão ("termina em ~5 dias") também vale para a prática com etapas, no ritmo de
-  minutos por etapa.
+- Prática mostra só "Faltam N seções", sem estimativa de tempo: o ritmo varia demais
+  (uma seção do Duolingo pode levar uma semana). Ver o adendo da ADR 0024.
