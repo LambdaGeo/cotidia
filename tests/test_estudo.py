@@ -157,10 +157,10 @@ def test_botoes_de_pausa(client, logado):
     ana = logado("ana")
     r, _ = servicos.adicionar(ana, "https://x.org", titulo="Gemini")
     client.post(reverse("iniciar_cronometro", args=[r.id]))
-    assert "⏸ Pausar" in client.get(reverse("progresso")).content.decode()
+    assert 'aria-label="Pausar"' in client.get(reverse("progresso")).content.decode()
     client.post(reverse("pausar_cronometro"), {"acao": "pausar"})
     pagina = client.get(reverse("progresso")).content.decode()
-    assert "▶ Continuar" in pagina and "(pausado)" in pagina
+    assert 'aria-label="Continuar"' in pagina and "(pausado)" in pagina
     client.post(reverse("pausar_cronometro"), {"acao": "retomar"})
     assert not estudo.cronometro_ativo(ana).pausado
 
@@ -272,7 +272,7 @@ def test_parar_congela_e_pergunta(client, logado):
     assert c.pausado  # o tempo congelou
     html = client.get(reverse("meus_itens") + "?f=1").content.decode()
     assert 'name="minutos" min="0" max="720" value="25"' in html and "📝 2 linhas anotadas" in html
-    assert 'name="posicao"' in html and "▶ Continuar" in html and "⏸ Pausar" not in html
+    assert 'name="posicao"' in html and "▶ Continuar" in html and 'aria-label="Pausar"' not in html
     # desistir: volta a contar, sem painel
     client.post(reverse("pausar_cronometro"), {"acao": "retomar"})
     assert not estudo.cronometro_ativo(ana).pausado

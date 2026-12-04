@@ -16,16 +16,17 @@
 {% for dia, lista, minutos in grupos %}
 <section class="dia-sessoes">
   <h2><span>{% if dia == hoje %}Hoje{% elif dia|quando == "ontem" %}Ontem{% else %}{{ dia|date:"D, d/m"|capfirst }}{% endif %}</span> <span class="meta">{{ minutos|horas }}</span></h2>
+  <div class="lista-sessoes">
   {% for s in lista %}
   <a class="sessao-linha" href="{% url 'editar_sessao' s.id %}" title="Editar esta sessão">
-    <span class="horario">{% if s.inicio %}{{ s.inicio|time:"H:i" }}–{{ s|fim_sessao|time:"H:i" }}{% else %}<span class="meta">sem hora</span>{% endif %}</span>
     <span class="o-que">
       <strong>{{ s.registro.item.titulo|truncatechars:60 }}</strong>
-      <span class="meta">{{ s.minutos|horas }}{% if s.posicao is not None %} · até {{ s.posicao }} {{ s.registro.unidade }}{% endif %}</span>
+      <span class="meta">{{ s.minutos|horas }}{% if s.inicio %} · {{ s.inicio|time:"H:i" }}–{{ s|fim_sessao|time:"H:i" }}{% endif %}{% if s.posicao is not None %} · até {{ s.posicao }} {{ s.registro.unidade }}{% endif %}</span>
       {% if s.nota %}<span class="trecho-nota">{{ s.nota|resumo:110 }}</span>{% endif %}
     </span>
   </a>
   {% endfor %}
+  </div>
 </section>
 {% endfor %}
 {% else %}

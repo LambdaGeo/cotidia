@@ -79,7 +79,21 @@
     table { width: 100%; border-collapse: collapse; font-size: .92rem; }
     th, td { text-align: left; padding: .45rem .3rem; border-bottom: 1px solid var(--linha); }
     .filtros { display: flex; gap: .5rem; flex-wrap: wrap; }
-    .filtros input, .filtros select { width: auto; flex: 1 1 10rem; }
+    .filtros input, .filtros select { width: auto; flex: 1 1 9rem; min-width: 0; margin: 0; }
+    .filtros button { flex: 0 0 auto; margin: 0; }
+    /* Biblioteca no computador: status, lupa, seleção e visão numa linha (ADR 0051) */
+    .barra-lista > .faixa-status { order: -1; flex: 0 1 auto; min-width: 0; margin: 0; padding: .1rem 0; }
+    .barra-lista > .faixa-status a { padding: .3rem .65rem; font-size: .9rem; min-height: 2.4rem; }
+    /* Troca de visão: o menu compacto em qualquer tela, como no celular */
+    .barra-lista > .alternar { display: none !important; }
+    .barra-lista > .menu-visao { display: block !important; order: 1; }
+    @media (min-width: 40.01rem) {
+      .barra-lista > details.painel-filtros.busca:not([open]) { margin-left: auto; }
+      .barra-lista > .selecionar-varios { margin-left: 0; }
+      .barra-lista > .menu-visao { margin-left: 0; }
+    }
+    .barra-lista > .selecionar-varios button { min-height: 2.5rem; }
+    .barra-lista > .selecionar-varios { order: 1; margin: 0 0 0 auto; }
     .barra { height: 8px; background: var(--linha); border-radius: 999px; overflow: hidden; margin: .35rem 0; }
     .barra span { display: block; height: 100%; background: linear-gradient(90deg, var(--marca-azul), var(--marca-ciano), var(--marca-verde)); }
     .entrada { display: grid; grid-template-columns: 2rem 1fr; gap: .25rem .75rem; }
@@ -262,6 +276,10 @@
       details.painel-filtros > summary::-webkit-details-marker { display: none; }
       details.painel-filtros > summary .ativo { color: var(--acento); font-weight: 600; }
     }
+    /* A lupa da Biblioteca aparece em qualquer tela (ADR 0051) */
+    details.painel-filtros.busca > summary { display: flex; align-items: center; gap: .4rem; cursor: pointer; list-style: none; padding: .45rem .8rem; border: 1px solid var(--linha); border-radius: 999px; background: var(--cartao); width: fit-content; font-size: .92rem; }
+    details.painel-filtros.busca > summary::-webkit-details-marker { display: none; }
+    details.painel-filtros.busca > summary .ativo { color: var(--acento); font-weight: 600; }
     .barra-lista { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .5rem 0 .25rem; }
     .barra-lista > .alternar { margin: 0 0 0 auto; order: 1; }
     .barra-lista > details.painel-filtros { order: 0; }
@@ -478,6 +496,9 @@
       .barra-lista > .menu-visao { display: block; }
       .barra-lista > .menu-filtro { display: block; }
       .faixa-tipos, .faixa-desktop, .selecionar-varios { display: none !important; }
+      /* Kanban: uma coluna inteira por vez, encaixando ao rolar (ADR 0051) */
+      .kanban { scroll-snap-type: x mandatory; gap: .6rem; margin: 0 -1rem; padding: .5rem 1rem 1rem; scroll-padding: 0 1rem; }
+      .kanban .coluna, .kanban .coluna.recolhida { flex: 0 0 82%; max-width: none; }
       /* Estante mais densa: 3 colunas (ADR 0048) */
       .estante { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem .6rem; }
       .estante .capa { padding: .6rem .45rem .5rem .7rem; }
@@ -557,6 +578,17 @@
     .cronometro.compacta .form-pausa, .cronometro.compacta details.anotar:not([open]), .cronometro.compacta .aviso-esquecido { display: none; }
     .cronometro.compacta .dentro > span .meta, .cronometro.compacta .dentro > span .onde { display: none; }
     .cronometro.compacta form.form-parar { margin-left: auto; }
+    /* Celular: a barra numa linha só (ADR 0051) */
+    @media (max-width: 40rem) {
+      .cronometro .dentro { flex-wrap: nowrap; gap: .4rem; padding: .4rem .75rem; }
+      .cronometro .dentro:has(details.anotar[open], .encerrar, .aviso-esquecido) { flex-wrap: wrap; }
+      .cronometro .dentro > span:first-child { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .cronometro .rotulo-btn { display: none; }
+      .cronometro form, .cronometro form[action$="/pausa/"] { flex: 0 0 auto; margin: 0; }
+      .cronometro .dentro > form.form-pausa { margin-left: auto; }
+      .cronometro button, .cronometro summary.botao { min-width: 2.6rem; min-height: 2.6rem; padding: .25rem .55rem; }
+      .cronometro .encerrar button { padding: .4rem .9rem; }
+    }
     a.abrir-link { background: var(--cartao); color: var(--acento); display: flex; justify-content: center; align-items: center; width: 100%; margin-top: .5rem; min-height: 2.75rem; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     /* Campo de DOI/ISBN com o botão Buscar ao lado (deixa claro que não precisa de mais nada) */
     .campo-buscar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: stretch; }
@@ -588,6 +620,11 @@
     .dia-sessoes h2 { display: flex; justify-content: space-between; align-items: baseline; font-size: 1rem; margin: 1.3rem 0 .4rem; }
     .sessao-linha { display: flex; gap: .8rem; padding: .6rem .75rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; margin-bottom: .45rem; text-decoration: none; color: var(--tinta); }
     .sessao-linha:hover { border-color: var(--acento); text-decoration: none; }
+    /* Sessões do dia numa lista só, sem "sem hora" (ADR 0051) */
+    .lista-sessoes { background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; overflow: hidden; }
+    .lista-sessoes .sessao-linha { border: 0; border-top: 1px solid var(--linha); border-radius: 0; margin: 0; padding: .55rem .9rem; }
+    .lista-sessoes .sessao-linha:first-child { border-top: 0; }
+    .lista-sessoes .sessao-linha:hover { background: var(--acento-claro); }
     .sessao-linha .horario { flex: 0 0 5.6rem; font-variant-numeric: tabular-nums; font-size: .9rem; padding-top: .1rem; }
     .sessao-linha .o-que { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
     .sessao-linha .trecho-nota { font-size: .88rem; color: var(--suave); }
@@ -736,9 +773,11 @@ document.addEventListener("click", ev => {
 document.addEventListener("keydown", ev => {
   if (ev.key === "Escape") document.querySelectorAll("details.menu-conta[open], details.menu-acoes[open]").forEach(d => { d.open = false; d.querySelector("summary").focus(); });
 });
-// Filtros: abertos em telas largas ou quando há filtro ativo; recolhidos no celular.
+// Filtros: abertos quando há filtro ativo; os demais também em telas largas. A busca da
+// Biblioteca (lupa) fica recolhida até ser usada (ADR 0051).
 document.querySelectorAll("details.painel-filtros").forEach(d => {
-  if (window.matchMedia("(min-width: 40.01rem)").matches || d.dataset.ativos !== "0") d.open = true;
+  const largo = window.matchMedia("(min-width: 40.01rem)").matches && !d.classList.contains("busca");
+  if (largo || d.dataset.ativos !== "0") d.open = true;
 });
 </script>
 <script>

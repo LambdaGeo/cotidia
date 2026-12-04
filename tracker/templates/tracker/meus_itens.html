@@ -20,13 +20,13 @@
   <a href="{% com tipo='' f='1' %}" class="{% if not tipo_atual %}ativa{% endif %}">Tudo <span>{{ total_geral }}</span></a>
   {% for valor, rotulo, n in tipos %}<a href="{% com tipo=valor f='1' %}" class="{% if tipo_atual == valor %}ativa{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endfor %}
 </nav>
+<div class="barra-lista">
 {% if visao != "kanban" %}
 <nav class="faixa faixa-status faixa-desktop" aria-label="Filtrar por status">
   <a href="{% com status='' f='1' %}" class="{% if not status_atual %}ativa{% endif %}">Todos <span>{{ total }}</span></a>
   {% for valor, rotulo, n in abas %}{% if n or status_atual == valor %}<a href="{% com status=valor f='1' %}" class="status-{{ valor }}{% if status_atual == valor %} ativa{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endif %}{% endfor %}
 </nav>
 {% endif %}
-<div class="barra-lista">
 {# No celular, tipo e status viram um botão só, "Filtrar ▾" (ADR 0048) #}
 <details class="menu-acoes menu-filtro">
   <summary aria-label="Filtrar por tipo e status">{% if tipo_atual or status_atual %}<span class="ativo">{% for v, rotulo, n in tipos %}{% if v == tipo_atual %}{{ rotulo }}{% endif %}{% endfor %}{% if tipo_atual and status_atual %} · {% endif %}{% for v, rotulo, n in abas %}{% if v == status_atual %}{{ rotulo }}{% endif %}{% endfor %}</span>{% else %}Tudo <span class="meta">{{ total }}</span>{% endif %} <span aria-hidden="true">▾</span></summary>
@@ -60,6 +60,7 @@
 </form>
 </details>
 {% if colecao_atual %}<a class="etiqueta-filtro" href="{% com colecao='' f='1' %}" title="Tirar o filtro de coleção">📁 {{ colecao_atual.1|truncatechars:22 }} <span aria-hidden="true">✕</span></a>{% endif %}
+{% if visao != "tabela" and visao != "kanban" and registros %}<div class="selecionar-varios so-com-js"><button type="button" class="link" data-entrar-selecao title="Selecionar vários" aria-label="Selecionar vários">☑</button></div>{% endif %}
 {% include "tracker/_alternar_visao.html" with com_estante=True %}
 {# No celular, a troca de visão vira um menu compacto na mesma linha da lupa (ADR 0041) #}
 <details class="menu-acoes menu-visao">
@@ -76,7 +77,6 @@
 
 {% if visao == "estante" or visao == "cards" or not visao %}{% if registros %}
 {% comment %}Seleção de vários (ADR 0045): segurar uma capa ou tocar em "Selecionar".{% endcomment %}
-<div class="selecionar-varios so-com-js"><button type="button" class="link" data-entrar-selecao>☑ Selecionar vários</button></div>
 <form id="barra-lote" class="barra-lote" method="post" action="{% url 'acao_em_lote' %}" hidden>
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ request.get_full_path }}">

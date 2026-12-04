@@ -31,6 +31,18 @@ Feito:
 4. Alvos de toque maiores (cabeçalhos da Tabela, resumos do item).
 5. Revisar com cartão mais alto e dica sem "espaço" no celular.
 
+## Terceira rodada (ADR 0051)
+
+Olhou cronômetro rodando, Sessões, Conta, Kanban, modo escuro e computador. Modo escuro
+consistente. Contraste do texto secundário medido: 5,6:1 (passa no AA).
+
+Feito:
+
+1. Barra do cronômetro numa linha no celular.
+2. Biblioteca no computador com status, lupa, seleção e visão numa linha; busca recolhida.
+3. Kanban no celular com uma coluna inteira por vez.
+4. Sessões do dia numa lista, sem "sem hora".
+
 ## Pendente
 
 - **Vocabulário**: "Tudo" e "Todos" convivendo.
@@ -38,6 +50,7 @@ Feito:
   "exportar para o Anki", "ver como tabela").
 - **Computador**: o Início usa só a coluna central; daria para pôr o resumo da semana ao lado.
 - **Ícones**: emoji (🎯 📏 ⏱ 🍅) ao lado dos ícones de linha da navegação.
-- **Contraste**: o cinza do texto secundário sobre o fundo cinza-claro está no limite.
+- **Item no computador**: "↗ Abrir …" ocupa a largura toda.
+- **Conta**: "Conectar IA" solto; o "Choose File" segue o idioma do navegador.
 - **Criar item**: três entradas (+ flutuante, "+ Novo item" e a página de adicionar).
 - (Cartões agrupados por tópico ou fonte: feito na ADR 0049.)
