@@ -125,7 +125,7 @@ def test_modo_de_revisao(client, logado):
     assert all(d.pop("id") for d in dados)
     assert dados == [{"frente": "break the ice", "verso": "quebrar o gelo",
                       "exemplo": "He told a joke.", "origem": "Conversação com IA"}]
-    assert "mostrar o significado primeiro" in html
+    assert 'value="misturado"' in html
     vazio = client.get(reverse("revisar_cartoes") + "?q=nada-disso").content.decode()
     assert "Nenhum cartão para revisar" in vazio
     assert reverse("revisar_cartoes") in client.get(reverse("cartoes")).content.decode()
@@ -266,3 +266,10 @@ def test_grupos_por_topico_e_por_fonte(client, logado):
     assert "sem tópico" in r.content.decode() and "map algebra" in r.content.decode()
     r = client.get(reverse("revisar_cartoes"), {"topico": "inglês"})
     assert r.context["total"] == 2
+
+
+def test_revisar_escolhe_o_lado_de_cima(client, logado):
+    u = logado("ana")
+    cartoes.guardar(u, "take off", "decolar")
+    html = client.get(reverse("revisar_cartoes")).content.decode()
+    assert 'id="lado"' in html and 'value="misturado"' in html

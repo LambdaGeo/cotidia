@@ -16,7 +16,12 @@
 <div id="revisao" class="revisao">
   <div class="linha-ferramentas revisao-topo">
     <span class="meta" id="contador" aria-live="polite"></span>
-    <label class="meta" style="margin:0 0 0 auto;font-weight:400"><input type="checkbox" id="inverter"> mostrar o significado primeiro</label>
+    <label class="meta lado-primeiro">primeiro
+      <select id="lado" aria-label="Qual lado mostrar primeiro">
+        <option value="frente">a frente</option>
+        <option value="significado">o significado</option>
+        <option value="misturado">misturado</option>
+      </select></label>
   </div>
   <div class="barra fina"><span id="andamento" style="width:0%"></span></div>
 
@@ -66,13 +71,18 @@
     return a;
   }
   function comecar(lista) {
+    lista.forEach(c => delete c.invertido);
     fila = embaralhar(lista); pos = 0; errados = []; acertos = 0;
     $("fim").hidden = true; $("cartao").hidden = false; $("dica").hidden = false;
     mostrar();
   }
   function mostrar() {
     if (pos >= fila.length) return terminar();
-    const c = fila[pos], inv = $("inverter").checked && c.verso;
+    // Lado de cima (ADR 0052): frente, significado ou sorteado a cada cartão. O sorteio
+    // vale para o cartão inteiro da rodada; a agenda (caixa de Leitner) é a mesma.
+    const c = fila[pos], modo = $("lado").value;
+    if (modo === "misturado" && c.invertido === undefined) c.invertido = Math.random() < .5;
+    const inv = !!c.verso && (modo === "significado" || (modo === "misturado" && c.invertido));
     virado = false;
     $("cartao").classList.remove("virado");
     $("cartao").setAttribute("aria-label", "Cartão " + (pos + 1) + ": toque para virar");
@@ -130,7 +140,11 @@
   $("nao-sabia").addEventListener("click", () => responder(false));
   $("repetir-erros").addEventListener("click", () => comecar(errados));
   $("recomecar").addEventListener("click", () => comecar(todos));
-  $("inverter").addEventListener("change", mostrar);
+  try { const salvo = localStorage.getItem("at-lado"); if (salvo) $("lado").value = salvo; } catch (e) {}
+  $("lado").addEventListener("change", () => {
+    try { localStorage.setItem("at-lado", $("lado").value); } catch (e) {}
+    if (!virado) mostrar();
+  });
   document.addEventListener("keydown", ev => {
     if (ev.target.matches("input, textarea, select")) return;
     if (ev.key === " ") { ev.preventDefault(); virar(); }
