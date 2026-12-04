@@ -12,13 +12,24 @@
 {% if item %}<p style="margin:.6rem 0 0"><a class="etiqueta-filtro" href="?periodo={{ periodo }}" title="Ver todos os itens">{{ item.item.titulo|truncatechars:40 }} <span aria-hidden="true">✕</span></a></p>{% endif %}
 
 {% if grupos %}
+{% comment %}Apagar várias (ADR 0055): segurar uma sessão ou tocar em ☑.{% endcomment %}
+<div class="linha-ferramentas so-com-js" style="justify-content:flex-end;margin:.4rem 0 0"><button type="button" class="link" data-entrar-selecao>☑ Selecionar várias</button></div>
+<form id="barra-lote" class="barra-lote" method="post" action="{% url 'remover_sessoes_em_lote' %}" hidden>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <input type="hidden" name="acao" value=""><input type="hidden" name="valor" value="">
+  <div data-ids></div>
+  <button type="button" class="link sair" data-sair-selecao aria-label="Sair da seleção">✕</button>
+  <span class="contagem"><strong data-contagem>0</strong> <span data-rotulo data-um="selecionada" data-varios="selecionadas">selecionada</span></span>
+  <span class="acoes-lote"><button type="button" class="perigo" data-acao="remover">🗑 Apagar…</button></span>
+</form>
 <p class="meta" style="margin:.75rem 0 0">{{ total|horas }} no período</p>
 {% for dia, lista, minutos in grupos %}
 <section class="dia-sessoes">
   <h2><span>{% if dia == hoje %}Hoje{% elif dia|quando == "ontem" %}Ontem{% else %}{{ dia|date:"D, d/m"|capfirst }}{% endif %}</span> <span class="meta">{{ minutos|horas }}</span></h2>
   <div class="lista-sessoes">
   {% for s in lista %}
-  <a class="sessao-linha" href="{% url 'editar_sessao' s.id %}" title="Editar esta sessão">
+  <a class="sessao-linha" href="{% url 'editar_sessao' s.id %}" title="Editar esta sessão" data-selecionavel="{{ s.id }}">
     <span class="o-que">
       <strong>{{ s.registro.item.titulo|truncatechars:60 }}</strong>
       <span class="meta">{{ s.minutos|horas }}{% if s.inicio %} · {{ s.inicio|time:"H:i" }}–{{ s|fim_sessao|time:"H:i" }}{% endif %}{% if s.posicao is not None %} · até {{ s.posicao }} {{ s.registro.unidade }}{% endif %}</span>

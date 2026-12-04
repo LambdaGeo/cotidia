@@ -359,10 +359,10 @@ def _ids_do_lote(request) -> list[int]:
     return [int(v) for v in valores if str(v).isdigit()][:MAX_LOTE]
 
 
-def _voltar_para(request):
+def _voltar_para(request, padrao: str | None = None):
     destino = request.POST.get("next") or request.GET.get("next") or ""
     if not url_has_allowed_host_and_scheme(destino, {request.get_host()}):
-        destino = reverse("meus_itens")
+        destino = padrao or reverse("meus_itens")
     return destino
 
 
@@ -1187,6 +1187,26 @@ def _media_semanal(anteriores) -> int | None:
             resto = anteriores[i:]
             return round(sum(x.minutos for x in resto) / len(resto))
     return None
+
+
+@login_required
+@require_POST
+def remover_sessoes_em_lote(request):
+    """Apagar várias sessões (ADR 0055): primeiro mostra quais e o total; com
+    `confirmar=1`, apaga. Só as da própria pessoa."""
+    ids = [int(x) for x in request.POST.getlist("r")[:MAX_LOTE] if x.isdigit()]
+    lista = list(Sessao.objects.filter(usuario=request.user, id__in=ids)
+                 .select_related("registro__item").order_by("-data", "-id"))
+    voltar = _voltar_para(request, reverse("sessoes"))
+    if not lista:
+        return redirect(voltar)
+    if request.POST.get("confirmar") == "1":
+        Sessao.objects.filter(usuario=request.user, id__in=[s.id for s in lista]).delete()
+        n = len(lista)
+        messages.success(request, f"{n} sess{'ão apagada' if n == 1 else 'ões apagadas'}.")
+        return redirect(voltar)
+    return render(request, "tracker/remover_sessoes.html", {
+        "sessoes": lista, "minutos": sum(s.minutos for s in lista), "voltar": voltar})
 
 
 @login_required

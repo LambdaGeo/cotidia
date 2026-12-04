@@ -491,3 +491,25 @@ def test_media_semanal_conta_desde_a_primeira_semana_com_estudo():
 
     assert _media_semanal([S(minutos=0)] * 5) is None
     assert _media_semanal([S(minutos=0), S(minutos=0), S(minutos=60), S(minutos=0)]) == 30
+
+
+def test_apagar_varias_sessoes(client, logado, criar_usuario):
+    from tracker import estudo
+    from tracker.models import Sessao
+
+    ana = logado("ana")
+    r, _ = servicos.adicionar(ana, "https://busuu.com", titulo="Busuu", tipo="pratica")
+    s1 = estudo.registrar_sessao(ana, r.id, 3)
+    s2 = estudo.registrar_sessao(ana, r.id, 8)
+    s3 = estudo.registrar_sessao(ana, r.id, 5)
+    bia = criar_usuario("bia")
+    rb, _ = servicos.adicionar(bia, "https://x.org", titulo="X")
+    alheia = estudo.registrar_sessao(bia, rb.id, 10)
+    url = reverse("remover_sessoes_em_lote")
+    assert f'data-selecionavel="{s1.id}"' in client.get(reverse("sessoes")).content.decode()
+    r1 = client.post(url, {"r": [s1.id, s2.id, alheia.id]})
+    pagina = r1.content.decode()
+    assert "Apagar 2 sessões?" in pagina and "11 min" in pagina
+    assert Sessao.objects.count() == 4
+    client.post(url, {"r": [s1.id, s2.id, alheia.id], "confirmar": "1"})
+    assert set(Sessao.objects.values_list("id", flat=True)) == {s3.id, alheia.id}

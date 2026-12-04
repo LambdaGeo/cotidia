@@ -360,6 +360,9 @@
     .barra-lote .acoes-lote button { margin: 0; }
     .barra-lote .perigo-texto { color: var(--erro); }
     .selecionando main { padding-bottom: 9rem; }
+    .selecionando .lista-sessoes .sessao-linha { padding-left: 2.8rem; }
+    .selecionando .lista-sessoes .sessao-linha.marcado { outline: none; background: var(--acento-claro); }
+    .selecionando .lista-sessoes .sessao-linha::after { top: 50%; transform: translateY(-50%); left: .7rem; border-color: var(--linha); }
     /* Grupos de cartões (ADR 0049) */
     .abas-agrupar { display: flex; align-items: center; gap: .3rem; margin: .6rem 0 .3rem; }
     .abas-agrupar a { padding: .35rem .8rem; min-height: 2.3rem; display: inline-flex; align-items: center; border: 1px solid var(--linha); border-radius: 999px; color: var(--tinta); text-decoration: none; font-size: .92rem; }
@@ -979,7 +982,8 @@ window.addEventListener("pageshow", () => {
     const contagem = barra.querySelector("[data-contagem]"), rotulo = barra.querySelector("[data-rotulo]");
     const atualizar = () => {
       contagem.textContent = marcados.size;
-      rotulo.textContent = marcados.size === 1 ? "selecionado" : "selecionados";
+      rotulo.textContent = marcados.size === 1 ? (rotulo.dataset.um || "selecionado")
+        : (rotulo.dataset.varios || "selecionados");
       barra.querySelectorAll("[data-acao]").forEach(c => c.disabled = marcados.size === 0);
     };
     const alternar = el => {
