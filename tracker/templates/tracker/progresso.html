@@ -24,17 +24,17 @@
     <div><span>Dias</span><strong>{{ s.dias }}<small> de 7</small></strong></div>
   </div>
   {% endwith %}
-  <p class="meta" style="margin:.4rem 0 0">Últimas 12 semanas{% if ver %} · só <strong>{{ rotulo_ver|truncatechars:40 }}</strong>{% endif %} · média {{ media_semanas|horas }} por semana{% if not ver %} · ✓ = meta cumprida{% endif %}</p>
+  <p class="meta" style="margin:.4rem 0 0">Últimas 12 semanas{% if ver %} · só <strong>{{ rotulo_ver|truncatechars:40 }}</strong>{% endif %} · média {{ media_semanas|horas }} por semana{% if com_meta %} · ✓ = meta cumprida{% endif %}</p>
   <div class="meta" style="font-size:.75rem">máx. {{ maior_minutos|horas }}</div>
   <div class="grafico" role="img" aria-label="Minutos estudados por semana nas últimas 12 semanas{% if ver %}, só {{ rotulo_ver }}{% endif %}">
     {% for s, altura in barras %}
       <div class="col" title="Semana de {{ s.inicio|date:'d/m' }}: {{ s.minutos|horas }}, {{ s.dias }} dia{{ s.dias|pluralize }}"><span class="{% if forloop.last %}atual{% endif %}" style="height:{{ altura }}%"></span></div>
     {% endfor %}
   </div>
-  <div class="eixo">{% for s, _ in barras %}<div><span class="data">{{ s.inicio|date:"d/m" }}</span>{% if s.cumprida and not ver %}<br>✓{% endif %}</div>{% endfor %}</div>
+  <div class="eixo">{% for s, _ in barras %}<div><span class="data">{{ s.inicio|date:"d/m" }}</span>{% if s.cumprida and com_meta %}<br>✓{% endif %}</div>{% endfor %}</div>
   <details style="margin-top:.5rem"><summary class="meta" style="cursor:pointer">ver como tabela</summary>
-    <table><thead><tr><th>Semana</th><th>Dias</th><th>Sessões</th><th>Tempo</th>{% if not ver %}<th>Meta</th>{% endif %}</tr></thead><tbody>
-    {% for s, _ in barras reversed %}<tr><td>{{ s.inicio|date:"d/m" }} a {{ s.fim|date:"d/m" }}</td><td>{{ s.dias }}</td><td>{{ s.sessoes }}</td><td>{{ s.minutos|horas }}</td>{% if not ver %}<td>{% if s.cumprida %}✓{% endif %}</td>{% endif %}</tr>{% endfor %}
+    <table><thead><tr><th>Semana</th><th>Dias</th><th>Sessões</th><th>Tempo</th>{% if com_meta %}<th>Meta</th>{% endif %}</tr></thead><tbody>
+    {% for s, _ in barras reversed %}<tr><td>{{ s.inicio|date:"d/m" }} a {{ s.fim|date:"d/m" }}</td><td>{{ s.dias }}</td><td>{{ s.sessoes }}</td><td>{{ s.minutos|horas }}</td>{% if com_meta %}<td>{% if s.cumprida %}✓{% endif %}</td>{% endif %}</tr>{% endfor %}
     </tbody></table>
   </details>
 </section>
@@ -44,20 +44,37 @@
     <span class="numero">🔥 {{ o.semanas }}</span>
     <span>semana{{ o.semanas|pluralize }} seguida{{ o.semanas|pluralize }} cumprindo a <strong>meta da semana</strong></span>
   </div>
-  <p style="margin:.75rem 0 .2rem"><strong>Meta da semana:</strong>
-    {% if form.instance.tipo == "dias" %}{{ s.dias }} de {{ form.instance.valor }} dias{% else %}{{ s.minutos|horas }} de {{ form.instance.valor|horas }}{% endif %}
-    {% if s.cumprida %}<span class="pilula status-concluido">✓ meta cumprida</span>{% endif %}
-  </p>
-  <div class="barra"><span style="width:{{ s.percentual }}%"></span></div>
-  {% if not s.cumprida and o.semanas %}<p class="meta">A sequência continua se você cumprir a meta até domingo.</p>{% endif %}
+  <ul class="metas-semana" id="metas">
+  {% for l in metas %}{% with sm=l.semana %}
+    <li>
+      <div class="linha-meta">
+        <a href="?ver={{ l.ver|urlencode }}" class="rotulo">{{ l.rotulo|truncatechars:38 }}</a>
+        <span class="feito">{% if sm.meta.tipo == "dias" %}{{ sm.dias }} de {{ sm.meta.valor }} dia{{ sm.meta.valor|pluralize }}{% else %}{{ sm.minutos|horas }} de {{ sm.meta.valor|horas }}{% endif %}</span>
+        {% if sm.cumprida %}<span class="pilula status-concluido">✓</span>{% endif %}
+        {% if l.meta_id %}<details class="menu-acoes"><summary aria-label="Opções da meta de {{ l.rotulo }}" title="Opções">⋯</summary>
+          <div class="painel"><form method="post" action="{% url 'remover_meta_recorte' l.meta_id %}">{% csrf_token %}<button class="link" type="submit" style="color:var(--erro)">Remover esta meta</button></form></div>
+        </details>{% elif l.registro_id %}<a class="meta" href="{% url 'editar_registro' l.registro_id %}" title="A meta deste item muda no próprio item">item ›</a>{% endif %}
+      </div>
+      <div class="barra"><span style="width:{{ sm.percentual }}%"></span></div>
+    </li>
+  {% endwith %}{% endfor %}
+  </ul>
+  {% if not s.cumprida and o.semanas %}<p class="meta">A sequência segue a meta de <strong>Tudo</strong>: continua se você cumprir até domingo.</p>{% endif %}
   <details style="margin-top:.5rem">
-    <summary class="meta" style="cursor:pointer">mudar a meta da semana</summary>
-    <form class="inline" method="post" style="margin-top:.5rem">
+    <summary class="meta" style="cursor:pointer">+ meta de um tipo ou coleção · mudar uma meta</summary>
+    <form class="form-meta" method="post" style="margin-top:.5rem">
       {% csrf_token %}
-      {{ form.valor }}{{ form.tipo }}
+      <input type="number" name="valor" value="{% if meta.tipo == 'dias' %}{{ meta.valor }}{% else %}3{% endif %}" min="0.5" max="168" step="any" aria-label="Quantidade" required>
+      <select name="unidade" aria-label="Unidade"><option value="dias">dias</option><option value="horas">horas</option></select>
+      <span class="meta">de</span>
+      <select name="recorte" aria-label="De quê">
+        <option value="">Tudo</option>
+        {% regroup recortes_meta by grupo as grupos %}
+        {% for g in grupos %}<optgroup label="{{ g.grouper }}">{% for o in g.list %}<option value="{{ o.valor }}">{{ o.rotulo|truncatechars:30 }}</option>{% endfor %}</optgroup>{% endfor %}
+      </select>
       <button class="secundario" type="submit">Salvar</button>
-      {{ form.valor.errors }}
     </form>
+    <p class="meta" style="margin:.3rem 0 0">Por semana. Salvar de novo no mesmo tipo ou coleção troca a meta. Até {{ max_metas }} além da de Tudo; a de um item fica no próprio item.</p>
   </details>
 </div>
 {% endwith %}

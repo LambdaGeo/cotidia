@@ -23,6 +23,7 @@ from .models import (
     Item,
     Medida,
     MetaEstudo,
+    MetaRecorte,
     Registro,
     Secao,
     Seguir,
@@ -109,6 +110,7 @@ def exportar(usuario, colecao_ids: list[int] | None = None) -> dict:
                    "interesses": perfil.interesses,
                    "visibilidade_padrao": perfil.visibilidade_padrao} if completo else None,
         "meta": {"tipo": meta.tipo, "valor": meta.valor} if (meta and completo) else None,
+        "metas_recorte": _metas_recorte(usuario) if completo else [],
         "seguindo": sorted(Seguir.objects.filter(seguidor=usuario)
                            .values_list("seguido__username", flat=True)) if completo else [],
         "itens": itens,
@@ -463,6 +465,8 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
             usuario=usuario, tipo=_escolha(m, "tipo", TipoMeta, TipoMeta.DIAS, "meta"),
             valor=_inteiro(m, "valor", 1, 10080, "meta") or 4)
 
+    _importar_metas_recorte(usuario, dados)
+
     Usuario = get_user_model()
     for nome in _lista(dados, "seguindo", "arquivo")[:5000]:
         if not isinstance(nome, str) or nome == usuario.username:
@@ -484,3 +488,44 @@ def importar(usuario, dados: dict, *, manter_visibilidade: bool = False,
         if not confirmar:
             transaction.set_rollback(True)
     return resumo
+
+
+def _metas_recorte(usuario) -> list[dict]:
+    """Metas por tipo ou coleção (ADR 0047); a coleção vai pelo nome."""
+    nomes = dict(Colecao.objects.filter(usuario=usuario).values_list("id", "nome"))
+    saida = []
+    for m in MetaRecorte.objects.filter(usuario=usuario):
+        tipo, _, chave = m.recorte.partition(":")
+        if tipo == "t":
+            saida.append({"tipo_item": chave, "tipo": m.tipo, "valor": m.valor})
+        elif tipo == "c" and chave.isdigit() and int(chave) in nomes:
+            saida.append({"colecao": nomes[int(chave)], "tipo": m.tipo, "valor": m.valor})
+    return saida
+
+
+def _importar_metas_recorte(usuario, dados: dict) -> None:
+    """Só cria as que faltam; não troca metas que já existem aqui."""
+    lista = dados.get("metas_recorte")
+    if not isinstance(lista, list):
+        return
+    for n, d in enumerate(lista[:20], 1):
+        onde = f"meta {n}"
+        if not isinstance(d, dict):
+            continue
+        if d.get("tipo_item") in TipoItem.values:
+            recorte = f"t:{d['tipo_item']}"
+        elif isinstance(d.get("colecao"), str):
+            c = Colecao.objects.filter(usuario=usuario, nome__iexact=d["colecao"]).first()
+            if c is None:
+                continue
+            recorte = f"c:{c.id}"
+        else:
+            continue
+        if MetaRecorte.objects.filter(usuario=usuario).count() >= 5:
+            break
+        valor = _inteiro(d, "valor", 1, 10080, onde)
+        if valor:
+            MetaRecorte.objects.get_or_create(
+                usuario=usuario, recorte=recorte,
+                defaults={"tipo": _escolha(d, "tipo", TipoMeta, TipoMeta.DIAS, onde),
+                          "valor": valor})

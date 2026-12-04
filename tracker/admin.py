@@ -8,6 +8,7 @@ from .models import (
     Entrada,
     Item,
     MetaEstudo,
+    MetaRecorte,
     Perfil,
     Registro,
     Seguir,
@@ -114,6 +115,11 @@ class SessaoAdmin(admin.ModelAdmin):
 @admin.register(MetaEstudo)
 class MetaEstudoAdmin(admin.ModelAdmin):
     list_display = ["usuario", "tipo", "valor"]
+
+
+@admin.register(MetaRecorte)
+class MetaRecorteAdmin(admin.ModelAdmin):
+    list_display = ["usuario", "recorte", "tipo", "valor"]
 
 
 @admin.register(Perfil)

@@ -560,6 +560,28 @@ class MetaEstudo(models.Model):
         verbose_name_plural = "metas de estudo"
 
 
+class MetaRecorte(models.Model):
+    """Meta da semana de um recorte (ADR 0047): um tipo ("t:livro") ou uma coleção ("c:3").
+
+    A meta de "Tudo" continua em MetaEstudo; a de um item, em Registro.meta_semanal."""
+
+    usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="metas_recorte")
+    recorte = models.CharField(max_length=40)
+    tipo = models.CharField(max_length=10, choices=TipoMeta.choices, default=TipoMeta.DIAS)
+    valor = models.PositiveIntegerField(validators=[MinValueValidator(1), MaxValueValidator(10080)])
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "meta de um recorte"
+        verbose_name_plural = "metas de recortes"
+        ordering = ["criado_em", "id"]
+        constraints = [models.UniqueConstraint(fields=["usuario", "recorte"],
+                                               name="meta_recorte_unica")]
+
+    def __str__(self):
+        return f"{self.usuario} · {self.recorte}: {self.valor} {self.tipo}"
+
+
 class Cartao(models.Model):
     """O que se aprendeu: uma expressão, um trecho, um conceito (ADR 0027)."""
 

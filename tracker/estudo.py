@@ -22,6 +22,7 @@ from .models import (
     Entrada,
     MetaAnual,
     MetaEstudo,
+    MetaRecorte,
     Registro,
     Sessao,
     Status,
@@ -379,11 +380,13 @@ class Semana:
         return min(100, round(100 * self.feito / self.meta.valor))
 
 
-def _semanas(usuario, ate: date, quantas: int, filtro: Q | None = None) -> list[Semana]:
+def _semanas(usuario, ate: date, quantas: int, filtro: Q | None = None,
+             meta=None) -> list[Semana]:
     """As `quantas` semanas que terminam na semana de `ate`, da mais antiga à atual.
 
-    `filtro` restringe as sessões (um tipo, uma coleção, um item; ADR 0046)."""
-    meta = meta_de(usuario)
+    `filtro` restringe as sessões (um tipo, uma coleção, um item; ADR 0046) e `meta`
+    troca a meta de "Tudo" pela de um recorte (ADR 0047)."""
+    meta = meta or meta_de(usuario)
     atual = inicio_da_semana(ate)
     primeira = atual - timedelta(weeks=quantas - 1)
     dias, minutos, sessoes = defaultdict(set), defaultdict(int), defaultdict(int)
@@ -505,9 +508,87 @@ def filtro_do_grafico(usuario, valor: str) -> tuple[Q | None, str]:
 
 
 def semanas_do_grafico(usuario, valor: str = "", hoje: date | None = None, quantas: int = 12):
+    """(semanas, rótulo do filtro, filtrado?, tem meta?). Com filtro, o ✓ só aparece se o
+    recorte tiver meta própria (ADR 0047)."""
     filtro, rotulo = filtro_do_grafico(usuario, valor)
-    semanas = _semanas(usuario, hoje or timezone.localdate(), quantas, filtro)
-    return semanas, rotulo, filtro is not None
+    meta = None
+    if filtro is not None:
+        meta = MetaRecorte.objects.filter(usuario=usuario, recorte=valor).first()
+        if meta is None and valor.startswith("i:"):
+            r = Registro.objects.filter(usuario=usuario, id=int(valor[2:])).first()
+            if r and r.meta_semanal:
+                meta = MetaEstudo(tipo=TipoMeta.DIAS, valor=r.meta_semanal)
+    semanas = _semanas(usuario, hoje or timezone.localdate(), quantas, filtro, meta)
+    return semanas, rotulo, filtro is not None, filtro is None or meta is not None
+
+
+# --- Metas da semana por recorte (ADR 0047) ------------------------------------
+
+MAX_METAS_RECORTE = 5
+
+
+def recortes_para_meta(usuario) -> list[Opcao]:
+    """Tipos e coleções que podem ter meta (todos, não só os já estudados)."""
+    rotulos = dict(TipoItem.choices)
+    opcoes = [Opcao(f"t:{t}", PLURAL_TIPO.get(t, rotulos[t]), "Tipo")
+              for t in sorted(TipoItem.values, key=lambda t: PLURAL_TIPO.get(t, t))]
+    opcoes += [Opcao(f"c:{cid}", nome, "Coleção") for cid, nome in
+               Colecao.objects.filter(usuario=usuario).order_by("nome").values_list("id", "nome")]
+    return opcoes
+
+
+def definir_meta_recorte(usuario, recorte: str, tipo: str, valor: int) -> MetaRecorte | MetaEstudo:
+    """Cria ou troca a meta de um recorte; recorte vazio = a meta de "Tudo"."""
+    if not recorte:
+        return definir_meta(usuario, tipo, valor)
+    if not recorte.startswith(("t:", "c:")) or filtro_do_grafico(usuario, recorte)[0] is None:
+        raise Invalido("escolha um tipo ou uma coleção")
+    if tipo not in TipoMeta.values:
+        raise Invalido("tipo de meta inválido")
+    limite = 7 if tipo == TipoMeta.DIAS else 10080
+    if not 1 <= valor <= limite:
+        raise Invalido(f"a meta deve ficar entre 1 e {limite}")
+    existe = MetaRecorte.objects.filter(usuario=usuario, recorte=recorte).first()
+    if existe is None and MetaRecorte.objects.filter(usuario=usuario).count() >= MAX_METAS_RECORTE:
+        raise Invalido(f"no máximo {MAX_METAS_RECORTE} metas além da principal")
+    m, _ = MetaRecorte.objects.update_or_create(usuario=usuario, recorte=recorte,
+                                                defaults={"tipo": tipo, "valor": valor})
+    return m
+
+
+def remover_meta_recorte(usuario, meta_id: int) -> None:
+    if not MetaRecorte.objects.filter(usuario=usuario, id=meta_id).delete()[0]:
+        raise NaoEncontrado("meta não encontrada")
+
+
+@dataclass
+class LinhaDeMeta:
+    rotulo: str
+    semana: Semana
+    ver: str  # valor do filtro do gráfico ("" = tudo)
+    meta_id: int | None = None  # MetaRecorte (pode remover aqui)
+    registro_id: int | None = None  # meta de item (muda no item)
+
+
+def metas_da_semana(usuario, hoje: date | None = None) -> list[LinhaDeMeta]:
+    """A principal, as dos recortes e as dos itens, com o andamento desta semana."""
+    hoje = hoje or timezone.localdate()
+    linhas = [LinhaDeMeta("Tudo", _semanas(usuario, hoje, 1)[0], "")]
+    for m in MetaRecorte.objects.filter(usuario=usuario):
+        filtro, rotulo = filtro_do_grafico(usuario, m.recorte)
+        if filtro is None:  # a coleção foi apagada
+            m.delete()
+            continue
+        linhas.append(LinhaDeMeta(rotulo, _semanas(usuario, hoje, 1, filtro, m)[0],
+                                  m.recorte, meta_id=m.id))
+    for r in (Registro.objects.filter(usuario=usuario, meta_semanal__isnull=False,
+                                      arquivado=False).exclude(meta_semanal=0)
+              .select_related("item").order_by("item__titulo")):
+        meta = MetaEstudo(tipo=TipoMeta.DIAS, valor=r.meta_semanal)
+        linhas.append(LinhaDeMeta(r.item.titulo, _semanas(usuario, hoje, 1, Q(registro_id=r.id),
+                                                          meta)[0],
+                                  f"i:{r.id}", registro_id=r.id))
+    return linhas
 
 
 def horas(minutos: int) -> str:

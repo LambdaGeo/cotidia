@@ -414,3 +414,62 @@ def test_progresso_semanas_no_topo_com_filtro(client, logado, criar_usuario):
     # item de outra pessoa ou valor estranho: mostra tudo
     assert esta_semana(f"i:{alheio.id}").minutos == 65
     assert esta_semana("zzz").minutos == 65
+
+
+def test_metas_por_tipo_e_colecao(client, logado, criar_usuario):
+    from django.utils import timezone
+
+    from tracker import colecoes, portabilidade
+    from tracker.models import Colecao, MetaEstudo, MetaRecorte, Sessao, TipoColecao
+
+    ana = logado("ana")
+    hoje = timezone.localdate()
+    livro, _ = servicos.adicionar(ana, "https://l.org", titulo="Um Livro", tipo="livro")
+    busuu, _ = servicos.adicionar(ana, "https://busuu.com", titulo="Busuu", tipo="pratica")
+    Sessao.objects.create(registro=livro, usuario=ana, data=hoje, minutos=80)
+    Sessao.objects.create(registro=busuu, usuario=ana, data=hoje, minutos=15)
+    col = colecoes.criar_colecao(ana, "Inglês", TipoColecao.TRILHA)
+    colecoes.adicionar_a_colecao(ana, col.id, busuu.id)
+    url = reverse("progresso")
+
+    client.post(url, {"valor": "3", "unidade": "horas", "recorte": "t:livro"})
+    client.post(url, {"valor": "5", "unidade": "dias", "recorte": f"c:{col.id}"})
+    client.post(url, {"valor": "4", "unidade": "dias", "recorte": ""})  # a de Tudo
+    assert MetaEstudo.objects.get(usuario=ana).valor == 4
+    m = MetaRecorte.objects.get(usuario=ana, recorte="t:livro")
+    assert (m.tipo, m.valor) == ("minutos", 180)
+    # salvar de novo no mesmo recorte troca, não duplica
+    client.post(url, {"valor": "2,5", "unidade": "horas", "recorte": "t:livro"})
+    assert MetaRecorte.objects.filter(usuario=ana).count() == 2
+    assert MetaRecorte.objects.get(usuario=ana, recorte="t:livro").valor == 150
+
+    r = client.get(url)
+    linhas = {lin.rotulo: lin for lin in r.context["metas"]}
+    assert set(linhas) == {"Tudo", "Livros", "Inglês"}
+    assert linhas["Livros"].semana.minutos == 80 and not linhas["Livros"].semana.cumprida
+    assert linhas["Inglês"].semana.dias == 1
+    assert "1h20 de 2h30" in r.content.decode()
+    # com filtro e meta própria, o gráfico mostra o ✓
+    assert client.get(url, {"ver": "t:livro"}).context["com_meta"]
+    assert not client.get(url, {"ver": "t:pratica"}).context["com_meta"]
+
+    # coleção de outra pessoa não vale; o limite é 5
+    alheia = colecoes.criar_colecao(criar_usuario("bia"), "Dela", TipoColecao.TRILHA)
+    client.post(url, {"valor": "3", "unidade": "dias", "recorte": f"c:{alheia.id}"})
+    assert not MetaRecorte.objects.filter(recorte=f"c:{alheia.id}").exists()
+    for t in ["artigo", "curso", "video", "podcast"]:
+        client.post(url, {"valor": "1", "unidade": "dias", "recorte": f"t:{t}"})
+    assert MetaRecorte.objects.filter(usuario=ana).count() == 5
+
+    # vai e volta no arquivo
+    dados = portabilidade.exportar(ana)
+    assert {"colecao": "Inglês", "tipo": "dias", "valor": 5} in dados["metas_recorte"]
+    cris = criar_usuario("cris")
+    portabilidade.importar(cris, dados)
+    nova = Colecao.objects.get(usuario=cris, nome="Inglês")
+    assert MetaRecorte.objects.get(usuario=cris, recorte=f"c:{nova.id}").valor == 5
+
+    # remover
+    client.post(reverse("remover_meta_recorte", args=[m.id]))
+    assert not MetaRecorte.objects.filter(id=m.id).exists()
+    assert client.post(reverse("remover_meta_recorte", args=[m.id])).status_code == 404

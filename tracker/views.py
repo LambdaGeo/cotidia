@@ -38,7 +38,6 @@ from .forms import (
     EntradaForm,
     ItemForm,
     MetaAnualForm,
-    MetaForm,
     RegistroForm,
     SessaoForm,
     TokenForm,
@@ -1123,15 +1122,23 @@ def parar_cronometro(request):
 @login_required
 def progresso(request):
     meta = estudo.meta_de(request.user)
-    form = MetaForm(request.POST or None, instance=meta)
-    if request.method == "POST" and form.is_valid():
+    if request.method == "POST":
+        # Meta da semana de "Tudo", de um tipo ou de uma coleção (ADR 0047).
+        unidade = request.POST.get("unidade", "dias")
         try:
-            estudo.definir_meta(request.user, form.cleaned_data["tipo"],
-                                form.cleaned_data["valor"])
-            messages.success(request, "Meta atualizada.")
-            return redirect("progresso")
+            numero = float(request.POST.get("valor", "").replace(",", "."))
+            if unidade == "horas":
+                tipo, valor = "minutos", round(numero * 60)
+            else:
+                tipo, valor = "dias", round(numero)
+            estudo.definir_meta_recorte(request.user, request.POST.get("recorte", ""),
+                                        tipo, valor)
+            messages.success(request, "Meta salva.")
+        except ValueError:
+            messages.error(request, "Informe um número.")
         except servicos.Invalido as e:
-            form.add_error("valor", str(e))
+            messages.error(request, f"Meta não salva: {e}.")
+        return redirect(f"{reverse('progresso')}#metas")
     p = estudo.painel(request.user)
     hoje = timezone.localdate()
     try:
@@ -1141,16 +1148,20 @@ def progresso(request):
     ano = min(max(ano, 2000), hoje.year)
     # Gráfico das semanas no topo, com filtro por tipo, coleção ou item (ADR 0046).
     ver = request.GET.get("ver", "")
-    semanas, rotulo_ver, filtrado = estudo.semanas_do_grafico(request.user, ver, hoje)
+    semanas, rotulo_ver, filtrado, com_meta = estudo.semanas_do_grafico(request.user, ver, hoje)
     maior = max([s.minutos for s in semanas] + [1])
     return render(request, "tracker/progresso.html", {
         "ver": ver if filtrado else "",
+        "com_meta": com_meta,
         "rotulo_ver": rotulo_ver,
         "opcoes_ver": estudo.opcoes_do_grafico(request.user, hoje),
         "esta_semana": semanas[-1],
         "media_semanas": round(sum(s.minutos for s in semanas[:-1]) / max(len(semanas) - 1, 1)),
         "p": p,
-        "form": form,
+        "meta": meta,
+        "metas": estudo.metas_da_semana(request.user, hoje),
+        "recortes_meta": estudo.recortes_para_meta(request.user),
+        "max_metas": estudo.MAX_METAS_RECORTE,
         "calendario": estudo.calendario(request.user, hoje),
         "ano": estudo.ano_em_numeros(request.user, ano),
         "metas_ano": estudo.metas_do_ano(request.user, ano),
@@ -1162,6 +1173,17 @@ def progresso(request):
         "maior_topico": max([t for _, t in p.por_topico] + [1]),
     })
 
+
+
+@login_required
+@require_POST
+def remover_meta_recorte(request, meta_id):
+    try:
+        estudo.remover_meta_recorte(request.user, meta_id)
+    except servicos.NaoEncontrado:
+        raise Http404 from None
+    messages.success(request, "Meta removida.")
+    return redirect(f"{reverse('progresso')}#metas")
 
 
 @login_required
