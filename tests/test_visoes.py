@@ -64,7 +64,7 @@ def test_visao_invalida_nao_e_salva(client, itens):
 
 def test_tabela_da_colecao(client, itens, criar_usuario):
     ana, a, b, _ = itens
-    c = colecoes.criar_colecao(ana, "Artigo", "projeto", visibilidade="publico")
+    c = colecoes.criar_colecao(ana, "Artigo", visibilidade="publico")
     s = colecoes.criar_secao(ana, c.id, "Introdução")
     colecoes.adicionar_a_colecao(ana, c.id, a.id, "base teórica", secao_id=s.id)
     html = client.get(reverse("colecao", args=[c.id]) + "?visao=tabela").content.decode()
@@ -104,35 +104,28 @@ def test_mover_status_por_formulario_e_por_fetch(client, itens):
 
 def test_nao_move_cartao_alheio(client, itens, criar_usuario):
     ana, a, b, c = itens
-    col = colecoes.criar_colecao(ana, "P", "projeto")
-    e = colecoes.adicionar_a_colecao(ana, col.id, a.id)
+    col = colecoes.criar_colecao(ana, "P")
+    colecoes.adicionar_a_colecao(ana, col.id, a.id)
     client.force_login(criar_usuario("bia"))
     assert client.post(reverse("mudar_status", args=[b.id]),
                        {"status": "pausado"}).status_code == 404
-    assert client.post(reverse("mudar_situacao", args=[e.id]),
-                       {"situacao": "descartada"}).status_code == 404
     b.refresh_from_db()
-    e.refresh_from_db()
-    assert b.status == "estudando" and e.situacao == "avaliando"
+    assert b.status == "estudando"
 
 
-def test_kanban_do_projeto_por_situacao(client, itens):
+def test_kanban_da_colecao_por_status(client, itens):
     ana, a, b, _ = itens
-    col = colecoes.criar_colecao(ana, "Artigo", "projeto")
-    ea = colecoes.adicionar_a_colecao(ana, col.id, a.id)
+    col = colecoes.criar_colecao(ana, "Artigo")
+    colecoes.adicionar_a_colecao(ana, col.id, a.id)
     colecoes.adicionar_a_colecao(ana, col.id, b.id)
-    client.post(reverse("mudar_situacao", args=[ea.id]), {"situacao": "em_uso"},
-                HTTP_X_REQUESTED_WITH="fetch")
     html = client.get(reverse("colecao", args=[col.id]) + "?visao=kanban").content.decode()
-    assert 'data-valor="avaliando"' in html and 'data-valor="em_uso"' in html
-    em_uso = html.index('data-valor="em_uso"')
-    assert html.index("Banco de dados") < em_uso < html.index("Geographic")
+    assert 'data-valor="estudando"' in html and 'data-valor="em_uso"' not in html
 
 
 def test_kanban_publico_nao_tem_controles(client, itens):
     ana, a, *_ = itens
     servicos.atualizar_registro(ana, a.id, visibilidade="publico")
-    col = colecoes.criar_colecao(ana, "T", "trilha", visibilidade="publico")
+    col = colecoes.criar_colecao(ana, "T", visibilidade="publico")
     colecoes.adicionar_a_colecao(ana, col.id, a.id)
     client.logout()
     html = client.get(reverse("colecao", args=[col.id]) + "?visao=kanban").content.decode()

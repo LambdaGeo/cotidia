@@ -6,11 +6,8 @@
 <form class="cartao campos" method="post">
   {% csrf_token %}
   <p>{{ form.nome.label_tag }}{{ form.nome }}{{ form.nome.errors }}</p>
-  <div class="grade">
-    <p>{{ form.tipo.label_tag }}{{ form.tipo }}</p>
-    <p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}</p>
-  </div>
-  <p class="ajuda">{{ form.visibilidade.help_text }}</p>
+  {% if recursos.social %}<p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}</p>
+  <p class="ajuda">{{ form.visibilidade.help_text }}</p>{% else %}<input type="hidden" name="{{ form.visibilidade.html_name }}" value="{{ form.visibilidade.value }}">{% endif %}
   <p>{{ form.descricao.label_tag }}{{ form.descricao }}</p>
   <button type="submit">Salvar</button>
 </form>

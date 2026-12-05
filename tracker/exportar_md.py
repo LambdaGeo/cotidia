@@ -8,7 +8,7 @@ import re
 import zipfile
 
 from . import colecoes
-from .models import Colecao, Situacao, Status
+from .models import Colecao, Status
 
 _PROIBIDOS = re.compile(r'[\\/:*?"<>|#^\[\]]')
 
@@ -50,15 +50,12 @@ def _referencia(item) -> str:
     return "".join(partes)
 
 
-def _linha(entrada, eh_projeto: bool, dono: bool) -> str:
+def _linha(entrada, dono: bool) -> str:
     r = entrada.registro
-    if eh_projeto:
-        inicio = f"- {_referencia(r.item)} · {entrada.get_situacao_display()}"
-    else:
-        marca = "x" if r.status == Status.CONCLUIDO else " "
-        inicio = f"- [{marca}] {_referencia(r.item)}"
-        if r.total and r.status != Status.CONCLUIDO:
-            inicio += f" · {r.posicao or 0}/{r.total} {r.unidade}"
+    marca = "x" if r.status == Status.CONCLUIDO else " "
+    inicio = f"- [{marca}] {_referencia(r.item)}"
+    if r.total and r.status != Status.CONCLUIDO:
+        inicio += f" · {r.posicao or 0}/{r.total} {r.unidade}"
     blocos = [inicio]
     if entrada.nota.strip():
         blocos.append(_recuar(entrada.nota))
@@ -75,26 +72,20 @@ def _linha(entrada, eh_projeto: bool, dono: bool) -> str:
 def colecao_markdown(colecao: Colecao, leitor) -> str:
     """Visitantes de uma coleção pública veem só os itens públicos, sem notas pessoais."""
     dono = leitor == colecao.usuario
-    entradas = colecoes.entradas_visiveis(colecao, leitor)
+    entradas = colecoes.entradas_visiveis(colecao, leitor).filter(registro__arquivado=False)
     linhas = [f"# {colecao.nome}", ""]
     if colecao.descricao.strip():
         linhas += [colecao.descricao.strip(), ""]
-    if colecao.eh_projeto:
-        ativas = entradas.exclude(situacao=Situacao.DESCARTADA)
-        linhas += [f"*Projeto · {ativas.count()} recursos*", ""]
-    else:
-        ativas = entradas
-        p = colecoes.progresso(entradas)
-        linhas += [f"*Trilha · {p.concluidos} de {p.total} concluídos ({p.percentual}%)*", ""]
-    for g in colecoes.agrupar(colecao, ativas, incluir_vazias=False):
+    p = colecoes.progresso(entradas)
+    n = entradas.count()
+    resumo = f"{n} {'item' if n == 1 else 'itens'}"
+    if p.total:
+        resumo += f" · {p.concluidos} de {p.total} concluídos ({p.percentual}%)"
+    linhas += [f"*{resumo}*", ""]
+    for g in colecoes.agrupar(colecao, entradas, incluir_vazias=False):
         if g.secao:
             linhas += [f"## {g.secao.nome}", ""]
-        linhas += ["\n\n".join(_linha(e, colecao.eh_projeto, dono) for e in g.entradas), ""]
-    if colecao.eh_projeto:
-        descartadas = entradas.filter(situacao=Situacao.DESCARTADA)
-        if descartadas.exists():
-            linhas += ["## Descartados", ""]
-            linhas += ["\n\n".join(_linha(e, True, dono) for e in descartadas), ""]
+        linhas += ["\n\n".join(_linha(e, dono) for e in g.entradas), ""]
     linhas += ["---", "", f"*Exportado do Cotidia · @{colecao.usuario.username}*", ""]
     return "\n".join(linhas)
 
@@ -107,6 +98,8 @@ def colecoes_zip(lista: list[Colecao], leitor) -> bytes:
         for c in lista:
             arquivo = nome_de_arquivo(c.nome, usados)
             z.writestr(arquivo, colecao_markdown(c, leitor))
-            indice.append(f"- [{_escapar(c.nome)}]({_url(arquivo)}) · {c.get_tipo_display()}")
+            n = c.entradas.count()
+            indice.append(f"- [{_escapar(c.nome)}]({_url(arquivo)}) · "
+                          f"{n} {'item' if n == 1 else 'itens'}")
         z.writestr("index.md", "\n".join(indice) + "\n")
     return buffer.getvalue()

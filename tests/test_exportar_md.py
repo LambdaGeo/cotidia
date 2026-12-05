@@ -9,7 +9,7 @@ from tracker import colecoes, exportar_md, servicos
 
 
 def _trilha(usuario):
-    c = colecoes.criar_colecao(usuario, "Web Semântica: do RDF ao SPARQL", "trilha",
+    c = colecoes.criar_colecao(usuario, "Web Semântica: do RDF ao SPARQL",
                                descricao="Para a **disciplina**.", visibilidade="publico")
     s = colecoes.criar_secao(usuario, c.id, "Fundamentos")
     r1, _ = servicos.adicionar(usuario, "https://www.w3.org/TR/rdf11-primer/",
@@ -28,7 +28,7 @@ def test_trilha_vira_checklist_com_notas(criar_usuario):
     ana = criar_usuario("ana")
     md = exportar_md.colecao_markdown(_trilha(ana), ana)
     assert md.startswith("# Web Semântica: do RDF ao SPARQL\n\nPara a **disciplina**.")
-    assert "*Trilha · 1 de 2 concluídos (50%)*" in md
+    assert "*2 itens · 1 de 2 concluídos (50%)*" in md
     assert "## Fundamentos" in md
     assert ("- [x] **[RDF 1.1 \\[Primer\\]](https://www.w3.org/TR/rdf11-primer/)** — "
             "Guus Schreiber") in md
@@ -43,18 +43,18 @@ def test_visitante_ve_so_itens_publicos_sem_notas_pessoais(criar_usuario):
     assert "Comece por aqui" in md  # a nota da coleção faz parte da coleção pública
 
 
-def test_projeto_mostra_situacao_e_descartados_no_fim(criar_usuario):
+def test_arquivados_ficam_fora_do_markdown(criar_usuario):
+    from tracker.models import Registro
+
     ana = criar_usuario("ana")
-    c = colecoes.criar_colecao(ana, "Artigo DisSModel", "projeto")
+    c = colecoes.criar_colecao(ana, "Artigo DisSModel")
     r1, _ = servicos.adicionar(ana, "", titulo="Usado")
-    r2, _ = servicos.adicionar(ana, "", titulo="Descartado")
-    e1 = colecoes.adicionar_a_colecao(ana, c.id, r1.id)
-    e2 = colecoes.adicionar_a_colecao(ana, c.id, r2.id)
-    colecoes.atualizar_entrada(ana, e1.id, situacao="em_uso")
-    colecoes.atualizar_entrada(ana, e2.id, situacao="descartada")
+    r2, _ = servicos.adicionar(ana, "", titulo="Guardado")
+    colecoes.adicionar_a_colecao(ana, c.id, r1.id)
+    colecoes.adicionar_a_colecao(ana, c.id, r2.id)
+    Registro.objects.filter(id=r2.id).update(arquivado=True)
     md = exportar_md.colecao_markdown(c, ana)
-    assert "- **Usado** · Em uso" in md
-    assert md.index("## Descartados") < md.index("**Descartado**")
+    assert "**Usado**" in md and "Guardado" not in md and "*1 item ·" in md
 
 
 def test_nomes_de_arquivo_seguros_e_unicos():
@@ -67,7 +67,7 @@ def test_nomes_de_arquivo_seguros_e_unicos():
 def test_varias_colecoes_viram_zip_com_indice(client, logado):
     ana = logado("ana")
     a = _trilha(ana)
-    b = colecoes.criar_colecao(ana, "Projeto X", "projeto")
+    b = colecoes.criar_colecao(ana, "Projeto X")
     params = f"?escopo=colecoes&formato=md&colecao={a.id}&colecao={b.id}"
     r = client.get(reverse("exportar") + params)
     assert r["Content-Type"] == "application/zip"

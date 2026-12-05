@@ -17,3 +17,5 @@ tipo, com chaves ("tem ordem?", "é para um trabalho?").
   progresso não atrapalharam no uso. Se um dia atrapalharem, o caminho preferido é o das
   chaves, com "Trilha", "Projeto" e "Lista simples" como atalhos na criação.
 - Códigos no banco não mudam (`trilha`, `projeto`).
+
+> **Substituída em parte pela [ADR 0059](0059-colecao-sem-tipo.md):** a coleção não tem mais tipo nem situação.

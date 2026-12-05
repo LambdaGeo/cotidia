@@ -50,3 +50,18 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0042 | [O app passa a se chamar Cotidia](0042-nome-cotidia.md) | Aceita |
 | 0043 | [Diário e hábito de estudo; social opcional](0043-diario-de-estudo-social-opcional.md) | Aceita |
 | 0044 | [Capas: gerada por padrão, oficial pelo ISBN, pessoal por foto](0044-capas.md) | Aceita |
+| 0045 | [Seleção de vários itens na Biblioteca](0045-selecao-de-varios-na-biblioteca.md) | Aceita |
+| 0046 | ["Esta semana" e as 12 semanas no topo do Progresso, com filtro](0046-semanas-no-topo-do-progresso.md) | Aceita |
+| 0047 | [Metas da semana por tipo e por coleção](0047-metas-por-tipo-e-colecao.md) | Aceita |
+| 0048 | [Ajustes de usabilidade no celular](0048-ajustes-de-usabilidade-no-celular.md) | Aceita |
+| 0049 | [Cartões em grupos, por tópico ou por fonte](0049-cartoes-em-grupos.md) | Aceita |
+| 0050 | [Segunda rodada de usabilidade](0050-segunda-rodada-de-usabilidade.md) | Aceita |
+| 0051 | [Terceira rodada de usabilidade](0051-terceira-rodada-de-usabilidade.md) | Aceita |
+| 0052 | [Revisão com o lado de cima escolhido ou misturado](0052-revisao-com-lado-misturado.md) | Aceita |
+| 0053 | [Prática pode acompanhar etapas (seção 3 de 8)](0053-pratica-com-etapas.md) | Aceita |
+| 0054 | [Rótulos de status neutros](0054-rotulos-de-status-neutros.md) | Aceita |
+| 0055 | [Apagar várias sessões](0055-apagar-varias-sessoes.md) | Aceita |
+| 0056 | [Tópicos no topo da página do item](0056-topicos-no-topo-do-item.md) | Aceita |
+| 0057 | [Arquivados escondidos na coleção](0057-arquivados-escondidos-na-colecao.md) | Aceita |
+| 0058 | ["Trilha", sem "de estudo"](0058-trilha-sem-de-estudo.md) | Substituída em parte |
+| 0059 | [Coleção sem tipo](0059-colecao-sem-tipo.md) | Aceita |

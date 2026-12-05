@@ -105,13 +105,13 @@ def test_ver_perfil_mostra_so_publicos(chamar, token):
 
 def test_colecao_pelo_mcp(chamar, token):
     t = token("sergio")
-    chamar(t, "criar_colecao", nome="Artigo DisSModel", tipo="projeto")
+    chamar(t, "criar_colecao", nome="Artigo DisSModel")
     r = chamar(t, "adicionar_item", doi_ou_url=DOI_TOMLIN, colecao="dissmodel",
                nota_na_colecao="trabalhos relacionados")
     assert r["colecao"] == "Artigo DisSModel"
     c = chamar(t, "adicionar_a_colecao", colecao="dissmodel", item="cartographic",
-               situacao="em_uso")
-    assert c["itens"][0]["situacao"] == "em_uso"
+               secao="Usadas no artigo")
+    assert c["itens"][0]["secao"] == "Usadas no artigo"
     assert c["itens"][0]["nota_na_colecao"] == "trabalhos relacionados"
     assert [x["nome"] for x in chamar(t, "listar_colecoes")] == ["Artigo DisSModel"]
 

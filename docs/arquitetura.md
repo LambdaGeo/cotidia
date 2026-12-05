@@ -15,7 +15,7 @@ A ideia nasceu no TCC de Carlos Eduardo Ferreira Silva e Daniel Tavares de Souza
 | Requisito | Onde |
 |---|---|
 | Registrar itens por DOI, link ou só título, com estado, avaliação, notas e tópicos | Meus itens |
-| Organizar em coleções (trilhas e projetos), com seções e notas por contexto | Coleções |
+| Organizar em coleções (sem tipo; em ordem, com seções e notas por contexto) | Coleções |
 | Medir tempo de estudo e manter o ritmo com meta semanal e ofensiva | Progresso |
 | Perfil público, seguir pessoas, feed | Pessoas, Feed, Perfil |
 | Operar pelo assistente de IA (MCP) | `/mcp/` |
@@ -143,7 +143,7 @@ erDiagram
 - **Item** é o catálogo compartilhado; **Registro** é a relação pessoal com ele ([0006](adr/0006-catalogo-compartilhado-e-registro-pessoal.md)).
 - **Autor** e **Veiculo** (periódico, evento, editora, plataforma, instituição, organização) são tabelas compartilhadas; uma chave normalizada impede variações de grafia. Qualquer pessoa logada cria, só o admin edita e mescla; as páginas de autor e veículo mostram só itens com registro público, mais os do leitor ([0021](adr/0021-autores-e-veiculos.md)).
 - **Cartao** guarda o que se aprendeu, opcionalmente ligado ao registro de onde veio; `caixa` e `proxima_revisao` agendam a revisão espaçada ([0027](adr/0027-cartoes.md)).
-- **Entrada** liga um registro a uma coleção, com ordem, nota de contexto, situação e seção ([0010](adr/0010-colecoes-trilhas-e-projetos.md)).
+- **Entrada** liga um registro a uma coleção, com ordem, nota de contexto e seção ([0010](adr/0010-colecoes-trilhas-e-projetos.md), [0059](adr/0059-colecao-sem-tipo.md)).
 - Restrições no banco: um registro por pessoa e item; uma entrada por coleção e registro; ninguém segue a si mesmo; avaliação até 5.
 
 ## 6. Visão de execução
@@ -295,12 +295,11 @@ Ver o [índice de ADRs](adr/README.md).
 |---|---|
 | Item | Um recurso do catálogo compartilhado (artigo, livro, curso…) |
 | Registro | A relação de uma pessoa com um item: estado, avaliação, notas, tópicos, visibilidade |
-| Coleção | Conjunto de registros do dono: **trilha** (em ordem, com progresso) ou **projeto** (com situação) |
+| Coleção | Conjunto de registros do dono, em ordem, com seções, progresso e BibTeX; sem tipo (ADR 0059) |
 | Seção | Subtítulo que agrupa itens dentro de uma coleção |
 | Entrada | Um registro dentro de uma coleção, com ordem, nota de contexto, situação e seção |
 | Autor | Pessoa ou canal que assina itens; compartilhado e citado como "Sobrenome, Nome" |
 | Veículo | Onde o item saiu: periódico, evento, editora, plataforma, instituição ou organização |
-| Situação | Papel do recurso num projeto: em avaliação, em uso ou descartada |
 | Sessão | Um bloco de estudo num item, com data, hora de início, minutos, onde parou e anotação |
 | Cartão | Algo aprendido (expressão, termo, trecho), com frente, significado, exemplo e o item de onde veio |
 | Caixa (Leitner) | Acertos seguidos de um cartão; define quando ele volta na revisão (1, 3, 7, 16, 35, 60 dias) |

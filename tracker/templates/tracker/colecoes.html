@@ -14,12 +14,8 @@
   <form class="campos" method="post">
     {% csrf_token %}
     <p>{{ form.nome.label_tag }}{{ form.nome }}{{ form.nome.errors }}</p>
-    <div class="grade">
-      <p>{{ form.tipo.label_tag }}{{ form.tipo }}</p>
-      <p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}</p>
-    </div>
-    <p class="ajuda">{{ form.tipo.help_text }}</p>
-    <p>{{ form.descricao.label_tag }}{{ form.descricao }}</p>
+    {% if recursos.social %}<p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}</p>{% else %}<input type="hidden" name="{{ form.visibilidade.html_name }}" value="{{ form.visibilidade.value|default:'privado' }}">{% endif %}
+    <details class="meta"><summary>descrição (opcional)</summary><p>{{ form.descricao }}</p></details>
     <button type="submit">Criar</button>
   </form>
 </details>
@@ -27,15 +23,15 @@
 {% for c, p, a, n in lista %}
   <a class="cartao" href="{% url 'colecao' c.id %}" style="display:block;color:inherit;text-decoration:none">
     <strong style="color:var(--acento)">{{ c.nome }}</strong>
-    <div class="meta">{{ c.get_tipo_display }} · {{ n }} ite{{ n|pluralize:"m,ns" }}{% if recursos.social and c.publica %} · <span class="pilula publico">pública</span>{% endif %}</div>
-    {% if c.tipo == "trilha" and p.total >= 3 %}
+    <div class="meta">{{ n }} ite{{ n|pluralize:"m,ns" }}{% if recursos.social and c.publica %} · <span class="pilula publico">pública</span>{% endif %}</div>
+    {% if p.total >= 3 %}
       <div class="barra" title="{{ p.percentual }}%"><span style="width:{{ p.percentual }}%"></span></div>
       <div class="meta">{{ p.concluidos }} de {{ p.total }} concluídos</div>
     {% endif %}
     {% if a.ultima %}<div class="meta">⏱ {% if a.minutos_semana %}{{ a.minutos_semana|horas }} esta semana · {% endif %}última sessão {{ a.ultima|quando }}</div>{% endif %}
   </a>
 {% empty %}
-  <p class="vazio">Nenhuma coleção ainda. Crie uma <strong>trilha</strong> para organizar um assunto em etapas (com progresso), ou um <strong>projeto</strong> para juntar os recursos de um trabalho (artigo, TCC, software, disciplina), marcar o que está em uso e exportar o BibTeX.</p>
+  <p class="vazio">Nenhuma coleção ainda. Uma coleção junta itens com um propósito: um assunto em etapas (com progresso), os recursos de um trabalho (artigo, TCC, disciplina, com exportação BibTeX) ou uma área como "Inglês".</p>
 {% endfor %}
 
 <a class="fab so-com-js" href="#nova" aria-label="Nova coleção" title="Nova coleção" onclick="setTimeout(abrirAlvo)">+</a>

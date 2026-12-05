@@ -85,7 +85,7 @@ def test_bibtex_completo(criar_usuario):
     servicos.editar_item(u, evento.item_id, titulo="DisSModel", tipo="artigo",
                          onde="GeoInfo", onde_categoria="evento",
                          titulo_obra="Anais do GeoInfo 2025")
-    c = colecoes.criar_colecao(u, "Artigo", "projeto")
+    c = colecoes.criar_colecao(u, "Artigo")
     for r in (art, tese, evento):
         colecoes.adicionar_a_colecao(u, c.id, r.id)
     bib = colecoes.bibtex(c, u)

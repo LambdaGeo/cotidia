@@ -100,7 +100,7 @@ def test_nota_publica_formatada_no_perfil_e_resumida_no_feed(client, criar_usuar
 def test_nota_de_contexto_na_colecao(client, logado):
     ana = logado("ana")
     r, _ = servicos.adicionar(ana, DOI_TOMLIN)
-    c = colecoes.criar_colecao(ana, "Artigo", "projeto")
+    c = colecoes.criar_colecao(ana, "Artigo")
     colecoes.adicionar_a_colecao(ana, c.id, r.id, nota="usar na **seção 2**")
     html = client.get(reverse("colecao", args=[c.id]) + "?visao=cards").content.decode()
     assert "<strong>seção 2</strong>" in html

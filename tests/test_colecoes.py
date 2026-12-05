@@ -3,7 +3,7 @@ from conftest import DOI_TOMLIN
 from django.urls import reverse
 
 from tracker import colecoes, servicos
-from tracker.models import Entrada, Registro, Situacao, Status, TipoColecao, Visibilidade
+from tracker.models import Entrada, Registro, Status, Visibilidade
 
 
 @pytest.fixture
@@ -19,8 +19,8 @@ def ana_com_itens(criar_usuario):
 
 def test_item_em_varias_colecoes(ana_com_itens):
     ana, (r1, *_) = ana_com_itens
-    a = colecoes.criar_colecao(ana, "Web Semântica", TipoColecao.TRILHA)
-    b = colecoes.criar_colecao(ana, "Artigo DisSModel", TipoColecao.PROJETO)
+    a = colecoes.criar_colecao(ana, "Web Semântica")
+    b = colecoes.criar_colecao(ana, "Artigo DisSModel")
     colecoes.adicionar_a_colecao(ana, a.id, r1.id, "base")
     colecoes.adicionar_a_colecao(ana, b.id, r1.id, "trabalhos relacionados")
     assert set(r1.colecoes.values_list("nome", flat=True)) == {"Web Semântica",
@@ -31,7 +31,7 @@ def test_item_em_varias_colecoes(ana_com_itens):
 
 def test_adicionar_duas_vezes_nao_duplica(ana_com_itens):
     ana, (r1, *_) = ana_com_itens
-    c = colecoes.criar_colecao(ana, "T", TipoColecao.TRILHA)
+    c = colecoes.criar_colecao(ana, "T")
     colecoes.adicionar_a_colecao(ana, c.id, r1.id)
     colecoes.adicionar_a_colecao(ana, c.id, r1.id)
     assert c.entradas.count() == 1
@@ -39,7 +39,7 @@ def test_adicionar_duas_vezes_nao_duplica(ana_com_itens):
 
 def test_ordem_e_progresso(ana_com_itens):
     ana, (r1, r2, r3) = ana_com_itens
-    c = colecoes.criar_colecao(ana, "T", TipoColecao.TRILHA)
+    c = colecoes.criar_colecao(ana, "T")
     es = [colecoes.adicionar_a_colecao(ana, c.id, r.id) for r in (r1, r2, r3)]
     colecoes.mover_entrada(ana, es[2].id, -1)
     assert [e.registro_id for e in c.entradas.all()] == [r1.id, r3.id, r2.id]
@@ -52,17 +52,17 @@ def test_ordem_e_progresso(ana_com_itens):
 def test_nao_adiciona_registro_de_outra_pessoa(ana_com_itens, criar_usuario):
     ana, (r1, *_) = ana_com_itens
     bia = criar_usuario("bia")
-    c_bia = colecoes.criar_colecao(bia, "Minha", TipoColecao.TRILHA)
+    c_bia = colecoes.criar_colecao(bia, "Minha")
     with pytest.raises(servicos.NaoEncontrado):
         colecoes.adicionar_a_colecao(bia, c_bia.id, r1.id)
-    c_ana = colecoes.criar_colecao(ana, "Da Ana", TipoColecao.TRILHA)
+    c_ana = colecoes.criar_colecao(ana, "Da Ana")
     with pytest.raises(servicos.NaoEncontrado):
         colecoes.adicionar_a_colecao(bia, c_ana.id, r1.id)
 
 
 def test_colecao_privada_e_404_para_outros(client, ana_com_itens, criar_usuario):
     ana, _ = ana_com_itens
-    c = colecoes.criar_colecao(ana, "Privada", TipoColecao.TRILHA)
+    c = colecoes.criar_colecao(ana, "Privada")
     client.force_login(criar_usuario("bia"))
     assert client.get(reverse("colecao", args=[c.id])).status_code == 404
     assert client.get(reverse("bibtex", args=[c.id])).status_code == 404
@@ -72,7 +72,7 @@ def test_colecao_privada_e_404_para_outros(client, ana_com_itens, criar_usuario)
 
 def test_colecao_publica_esconde_registros_privados(client, ana_com_itens):
     ana, (r1, r2, r3) = ana_com_itens
-    c = colecoes.criar_colecao(ana, "Pública", TipoColecao.TRILHA, visibilidade="publico")
+    c = colecoes.criar_colecao(ana, "Pública", visibilidade="publico")
     for r in (r1, r2, r3):
         colecoes.adicionar_a_colecao(ana, c.id, r.id, nota=f"nota {r.item.titulo}")
     html = client.get(reverse("colecao", args=[c.id])).content.decode()  # visitante anônimo
@@ -83,7 +83,7 @@ def test_colecao_publica_esconde_registros_privados(client, ana_com_itens):
 
 def test_outra_pessoa_nao_mexe_nas_entradas(client, ana_com_itens, criar_usuario):
     ana, (r1, *_) = ana_com_itens
-    c = colecoes.criar_colecao(ana, "Pública", TipoColecao.TRILHA, visibilidade="publico")
+    c = colecoes.criar_colecao(ana, "Pública", visibilidade="publico")
     e = colecoes.adicionar_a_colecao(ana, c.id, r1.id, "original")
     client.force_login(criar_usuario("bia"))
     for nome in ["editar_entrada", "mover_entrada", "remover_entrada"]:
@@ -94,11 +94,10 @@ def test_outra_pessoa_nao_mexe_nas_entradas(client, ana_com_itens, criar_usuario
 
 def test_bibtex_do_projeto(ana_com_itens):
     ana, (r1, r2, r3) = ana_com_itens
-    c = colecoes.criar_colecao(ana, "Artigo", TipoColecao.PROJETO)
+    c = colecoes.criar_colecao(ana, "Artigo")
     for r in (r1, r2, r3):
         colecoes.adicionar_a_colecao(ana, c.id, r.id)
-    descartada = c.entradas.get(registro=r3)
-    colecoes.atualizar_entrada(ana, descartada.id, situacao=Situacao.DESCARTADA)
+    Registro.objects.filter(id=r3.id).update(arquivado=True)  # arquivado não entra
     bib = colecoes.bibtex(c, ana)
     assert "@book{tomlin1990geographic," in bib
     assert "doi = {10.5555/tomlin.1990}" in bib
@@ -108,16 +107,16 @@ def test_bibtex_do_projeto(ana_com_itens):
 def test_fluxo_web(client, ana_com_itens):
     ana, (r1, *_) = ana_com_itens
     client.force_login(ana)
-    r = client.post(reverse("colecoes"), {"nome": "Artigo", "tipo": "projeto",
+    r = client.post(reverse("colecoes"), {"nome": "Artigo",
                                           "visibilidade": "privado", "descricao": ""})
     c = ana.colecoes.get()
     assert r.url == reverse("colecao", args=[c.id])
     client.post(reverse("registro_para_colecao", args=[r1.id]), {"colecao_id": c.id})
     e = c.entradas.get()
     client.post(reverse("editar_entrada", args=[e.id]),
-                {f"e{e.id}-situacao": "em_uso", f"e{e.id}-nota": "seção 2"})
+                {f"e{e.id}-nota": "seção 2"})
     e.refresh_from_db()
-    assert (e.situacao, e.nota) == ("em_uso", "seção 2")
+    assert e.nota == "seção 2"
     bib = client.get(reverse("bibtex", args=[c.id]))
     assert bib["Content-Disposition"].startswith("attachment")
     client.post(reverse("remover_entrada", args=[e.id]))
@@ -130,7 +129,7 @@ def test_bibtex_tese_e_dissertacao(criar_usuario):
     d, _ = servicos.adicionar(ana, "https://x.org/d", titulo="Dissertação D", tipo="tese")
     d.item.grau = "mestrado"
     d.item.save()
-    c = colecoes.criar_colecao(ana, "Refs", TipoColecao.PROJETO)
+    c = colecoes.criar_colecao(ana, "Refs")
     for r in (t, d):
         colecoes.adicionar_a_colecao(ana, c.id, r.id)
     bib = colecoes.bibtex(c, ana)
@@ -139,7 +138,7 @@ def test_bibtex_tese_e_dissertacao(criar_usuario):
 
 def test_secoes_agrupam_e_ordenam(ana_com_itens):
     ana, (r1, r2, r3) = ana_com_itens
-    c = colecoes.criar_colecao(ana, "Web Semântica", TipoColecao.TRILHA)
+    c = colecoes.criar_colecao(ana, "Web Semântica")
     rdf = colecoes.criar_secao(ana, c.id, "RDF")
     owl = colecoes.criar_secao(ana, c.id, "OWL")
     assert colecoes.criar_secao(ana, c.id, "rdf").id == rdf.id  # mesmo nome: reaproveita
@@ -156,7 +155,7 @@ def test_secoes_agrupam_e_ordenam(ana_com_itens):
 
 def test_mover_entrada_fica_na_propria_secao(ana_com_itens):
     ana, (r1, r2, r3) = ana_com_itens
-    c = colecoes.criar_colecao(ana, "T", TipoColecao.TRILHA)
+    c = colecoes.criar_colecao(ana, "T")
     s = colecoes.criar_secao(ana, c.id, "Módulo 1")
     e1 = colecoes.adicionar_a_colecao(ana, c.id, r1.id, secao_id=s.id)
     e2 = colecoes.adicionar_a_colecao(ana, c.id, r2.id, secao_id=s.id)
@@ -170,7 +169,7 @@ def test_mover_entrada_fica_na_propria_secao(ana_com_itens):
 
 def test_excluir_secao_preserva_itens(ana_com_itens):
     ana, (r1, *_) = ana_com_itens
-    c = colecoes.criar_colecao(ana, "T", TipoColecao.TRILHA)
+    c = colecoes.criar_colecao(ana, "T")
     s = colecoes.criar_secao(ana, c.id, "Módulo")
     e = colecoes.adicionar_a_colecao(ana, c.id, r1.id, secao_id=s.id)
     colecoes.excluir_secao(ana, s.id)
@@ -180,8 +179,8 @@ def test_excluir_secao_preserva_itens(ana_com_itens):
 
 def test_secao_de_outra_colecao_ou_pessoa(ana_com_itens, criar_usuario):
     ana, (r1, *_) = ana_com_itens
-    a = colecoes.criar_colecao(ana, "A", TipoColecao.TRILHA)
-    b = colecoes.criar_colecao(ana, "B", TipoColecao.TRILHA)
+    a = colecoes.criar_colecao(ana, "A")
+    b = colecoes.criar_colecao(ana, "B")
     s_b = colecoes.criar_secao(ana, b.id, "Só da B")
     with pytest.raises(servicos.NaoEncontrado):
         colecoes.adicionar_a_colecao(ana, a.id, r1.id, secao_id=s_b.id)
@@ -197,7 +196,7 @@ def test_secao_de_outra_colecao_ou_pessoa(ana_com_itens, criar_usuario):
 
 def test_bibtex_separado_por_secao(ana_com_itens):
     ana, (r1, r2, _) = ana_com_itens
-    c = colecoes.criar_colecao(ana, "Artigo", TipoColecao.PROJETO)
+    c = colecoes.criar_colecao(ana, "Artigo")
     intro = colecoes.criar_secao(ana, c.id, "Introdução")
     colecoes.adicionar_a_colecao(ana, c.id, r1.id, secao_id=intro.id)
     colecoes.adicionar_a_colecao(ana, c.id, r2.id)
@@ -207,7 +206,7 @@ def test_bibtex_separado_por_secao(ana_com_itens):
 
 def test_secoes_pela_web(client, ana_com_itens, criar_usuario):
     ana, (r1, *_) = ana_com_itens
-    c = colecoes.criar_colecao(ana, "T", TipoColecao.TRILHA, visibilidade="publico")
+    c = colecoes.criar_colecao(ana, "T", visibilidade="publico")
     client.force_login(ana)
     client.post(reverse("criar_secao", args=[c.id]), {"nome": "RDF"})
     s = c.secoes.get()
@@ -226,7 +225,7 @@ def test_secoes_pela_web(client, ana_com_itens, criar_usuario):
 
 def test_criar_item_direto_na_colecao(client, logado):
     ana = logado("ana")
-    c = colecoes.criar_colecao(ana, "Inglês", TipoColecao.TRILHA)
+    c = colecoes.criar_colecao(ana, "Inglês")
     s = colecoes.criar_secao(ana, c.id, "Podcasts")
     r = client.post(reverse("adicionar"), {
         "doi_ou_url": "", "titulo": "6 Minute English", "tipo": "", "status": "estudando",
@@ -241,7 +240,7 @@ def test_criar_item_direto_na_colecao(client, logado):
 
 def test_criar_item_em_colecao_alheia_e_404(client, logado, criar_usuario):
     bia = criar_usuario("bia")
-    c = colecoes.criar_colecao(bia, "Dela", TipoColecao.TRILHA)
+    c = colecoes.criar_colecao(bia, "Dela")
     logado("ana")
     r = client.post(reverse("adicionar"), {
         "titulo": "X", "status": "estudando", "visibilidade": "privado", "colecao_id": c.id})
@@ -254,7 +253,7 @@ def test_pratica_nao_conta_no_progresso_e_colecao_mostra_atividade(client, logad
     from tracker import estudo
 
     ana = logado("ana")
-    c = colecoes.criar_colecao(ana, "Inglês", TipoColecao.TRILHA)
+    c = colecoes.criar_colecao(ana, "Inglês")
     pratica, _ = servicos.adicionar(ana, "https://gemini.google.com", titulo="Gemini",
                                     tipo="pratica", status="estudando")
     livro, _ = servicos.adicionar(ana, "https://x.org/l", titulo="Grammar in Use",
@@ -273,7 +272,7 @@ def test_pratica_nao_conta_no_progresso_e_colecao_mostra_atividade(client, logad
 
 def test_topicos_pela_colecao(client, logado):
     ana = logado("ana")
-    c = colecoes.criar_colecao(ana, "Escritas", TipoColecao.TRILHA)
+    c = colecoes.criar_colecao(ana, "Escritas")
     r, _ = servicos.adicionar(ana, "https://a.org", titulo="Artigo LUCC", tipo="pratica")
     e = colecoes.adicionar_a_colecao(ana, c.id, r.id)
     url = reverse("colecao", args=[c.id])
@@ -287,7 +286,7 @@ def test_topicos_pela_colecao(client, logado):
 
 def test_arquivados_escondidos_na_colecao(client, logado):
     ana = logado("ana")
-    c = colecoes.criar_colecao(ana, "Modelagem", TipoColecao.TRILHA)
+    c = colecoes.criar_colecao(ana, "Modelagem")
     a, _ = servicos.adicionar(ana, "https://a.org", titulo="Ativo", tipo="artigo")
     b, _ = servicos.adicionar(ana, "https://b.org", titulo="Guardado", tipo="artigo")
     for r in (a, b):

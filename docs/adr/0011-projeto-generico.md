@@ -21,3 +21,5 @@ Renomear o tipo para **Projeto** (artigo, TCC, dissertação, software, discipli
 
 - **Terceiro tipo "Projeto de software":** mais tipos, mesma estrutura.
 - **Mudar só os rótulos e manter os valores internos:** deixaria o código e a API do MCP com um vocabulário diferente da tela.
+
+> **Substituída em parte pela [ADR 0059](0059-colecao-sem-tipo.md):** a coleção não tem mais tipo nem situação.

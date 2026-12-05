@@ -20,9 +20,7 @@ from .models import (
     Colecao,
     Medida,
     Registro,
-    Situacao,
     Status,
-    TipoColecao,
     TipoItem,
     Visibilidade,
 )
@@ -120,14 +118,13 @@ def _descrever_colecao(c: Colecao, leitor) -> dict[str, Any]:
     return {
         "colecao_id": c.id,
         "nome": c.nome,
-        "tipo": c.tipo,
         "visibilidade": c.visibilidade,
         "descricao": c.descricao,
         "progresso": {"concluidos": p.concluidos, "total": p.total},
         "secoes": [s.nome for s in c.secoes.all()],
         "itens": [
             {"posicao": i + 1, "secao": e.secao.nome if e.secao else None,
-             "nota_na_colecao": e.nota, "situacao": e.situacao, **descrever(e.registro)}
+             "nota_na_colecao": e.nota, **descrever(e.registro)}
             for i, e in enumerate(entradas)
         ],
     }
@@ -327,11 +324,12 @@ def criar_servidor_mcp() -> MCPServer:
 
     @mcp.tool()
     def listar_colecoes(ctx: Context) -> list[dict[str, Any]]:
-        """Lista as coleções do usuário (trilhas de estudo e projetos)."""
+        """Lista as coleções do usuário (assuntos em etapas, recursos de um trabalho,
+        áreas como "Inglês"). Coleção não tem tipo: o nome diz para que serve."""
 
         def op(u):
             return [
-                {"colecao_id": c.id, "nome": c.nome, "tipo": c.tipo,
+                {"colecao_id": c.id, "nome": c.nome,
                  "visibilidade": c.visibilidade, "itens": c.entradas.count()}
                 for c in colecoes.minhas_colecoes(u)
             ]
@@ -341,7 +339,7 @@ def criar_servidor_mcp() -> MCPServer:
     @mcp.tool()
     def ver_colecao(colecao: str, ctx: Context) -> dict[str, Any]:
         """Mostra uma coleção do usuário (id ou trecho do nome) com seus itens em ordem,
-        notas de contexto, situação de cada recurso no projeto e progresso."""
+        notas de contexto, seções e progresso."""
 
         def op(u):
             c = _minha_colecao(u, colecao)
@@ -353,16 +351,14 @@ def criar_servidor_mcp() -> MCPServer:
     def criar_colecao(
         nome: str,
         ctx: Context,
-        tipo: TipoColecao = TipoColecao.TRILHA,
         descricao: str = "",
         publica: bool = False,
     ) -> dict[str, Any]:
-        """Cria uma coleção. tipo 'trilha' = plano de estudo em ordem;
-        'projeto' = recursos de um trabalho (artigo, TCC, dissertação, software,
-        disciplina), com situação avaliando, em_uso ou descartada."""
+        """Cria uma coleção: itens em ordem, com seções opcionais (módulos de um assunto,
+        partes de um trabalho, "Usadas no artigo"...) e progresso."""
 
         def op(u):
-            c = colecoes.criar_colecao(u, nome, tipo, descricao, _visibilidade(publica))
+            c = colecoes.criar_colecao(u, nome, descricao, _visibilidade(publica))
             return _descrever_colecao(c, u)
 
         return _com_usuario(ctx, op)
@@ -373,11 +369,10 @@ def criar_servidor_mcp() -> MCPServer:
         item: str,
         ctx: Context,
         nota: str = "",
-        situacao: Situacao | None = None,
         secao: str | None = None,
     ) -> dict[str, Any]:
-        """Põe um item que já está na lista do usuário numa coleção (ou atualiza a nota, a
-        situação e a seção, se já estiver lá). `item`: id, DOI ou trecho do título.
+        """Põe um item que já está na lista do usuário numa coleção (ou atualiza a nota e a
+        seção, se já estiver lá). `item`: id, DOI ou trecho do título.
         `secao`: nome da seção dentro da coleção (criada se não existir)."""
 
         def op(u):
@@ -391,7 +386,7 @@ def criar_servidor_mcp() -> MCPServer:
                     "opcoes": [{"item_id": r.item.id, "titulo": r.item.titulo} for r in regs],
                 }
             e = colecoes.adicionar_a_colecao(u, c.id, regs[0].id)
-            colecoes.atualizar_entrada(u, e.id, nota=nota or None, situacao=situacao)
+            colecoes.atualizar_entrada(u, e.id, nota=nota or None)
             if secao:
                 colecoes.mudar_secao(u, e.id, colecoes.criar_secao(u, c.id, secao).id)
             return _descrever_colecao(c, u)

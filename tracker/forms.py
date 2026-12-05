@@ -154,12 +154,9 @@ class TokenForm(forms.Form):
 class ColecaoForm(forms.ModelForm):
     class Meta:
         model = Colecao
-        fields = ["nome", "tipo", "visibilidade", "descricao"]
+        fields = ["nome", "visibilidade", "descricao"]
         widgets = {"descricao": forms.Textarea(attrs={"rows": 3})}
         help_texts = {
-            "tipo": "Trilha: itens em ordem, com progresso. Projeto: recursos de um trabalho "
-            "(artigo, TCC, software, disciplina), com situação (em avaliação, em uso, "
-            "descartada), nota de uso e exportação BibTeX.",
             "visibilidade": "Numa coleção pública, os outros só veem os itens que você "
             "registrou como públicos.",
         }
@@ -168,7 +165,7 @@ class ColecaoForm(forms.ModelForm):
 class EntradaForm(forms.ModelForm):
     class Meta:
         model = Entrada
-        fields = ["secao", "situacao", "nota"]
+        fields = ["secao", "nota"]
         widgets = {"nota": forms.Textarea(attrs={"rows": 2})}
 
     def __init__(self, *args, **kwargs):

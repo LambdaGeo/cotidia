@@ -6,7 +6,6 @@ from django.urls import reverse
 from django.utils import timezone
 
 from tracker import colecoes, estudo, exportar_sessoes, servicos
-from tracker.models import TipoColecao
 
 
 def _dados(logado):
@@ -15,7 +14,7 @@ def _dados(logado):
     ana.save()
     g, _ = servicos.adicionar(ana, "https://g.org", titulo="Gemini, conversa", tipo="pratica",
                               topicos=["inglês"])
-    c = colecoes.criar_colecao(ana, "Inglês", TipoColecao.TRILHA)
+    c = colecoes.criar_colecao(ana, "Inglês")
     colecoes.adicionar_a_colecao(ana, c.id, g.id)
     dia = timezone.localdate() - timedelta(days=1)
     estudo.registrar_sessao(ana, g.id, 30, data=dia, nota="phrasal verbs")

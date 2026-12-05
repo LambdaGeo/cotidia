@@ -59,7 +59,7 @@ def test_fontes_se_completam(monkeypatch):
 def test_bibtex_e_edicao_com_isbn(client, logado):
     u = logado("ana")
     r, _ = servicos.adicionar(u, PYTHON)
-    c = colecoes.criar_colecao(u, "Leituras", "projeto")
+    c = colecoes.criar_colecao(u, "Leituras")
     colecoes.adicionar_a_colecao(u, c.id, r.id)
     assert f"isbn = {{{PYTHON}}}" in colecoes.bibtex(c, u)
     url = reverse("editar_item", args=[r.item_id])

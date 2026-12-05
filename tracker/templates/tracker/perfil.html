@@ -18,7 +18,7 @@
 
 {% if colecoes %}
   <h2>Coleções</h2>
-  <div class="linha">{% for c in colecoes %}<a class="pilula" href="{% url 'colecao' c.id %}">{{ c.nome }} · {{ c.get_tipo_display|lower }}</a>{% endfor %}</div>
+  <div class="linha">{% for c in colecoes %}<a class="pilula" href="{% url 'colecao' c.id %}">{{ c.nome }}</a>{% endfor %}</div>
 {% endif %}
 
 {% for rotulo, registros in grupos %}

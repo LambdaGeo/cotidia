@@ -22,7 +22,7 @@ def dados_da_ana(criar_usuario):
                                 notas="**ótimo**", visibilidade="publico")
     r2, _ = servicos.adicionar(ana, "https://www.coursera.org/learn/rdf", titulo="RDF",
                                tipo="curso")
-    c = colecoes.criar_colecao(ana, "Mestrado", "projeto")
+    c = colecoes.criar_colecao(ana, "Mestrado")
     s = colecoes.criar_secao(ana, c.id, "Fundamentos")
     e = colecoes.adicionar_a_colecao(ana, c.id, r1.id, "base teórica")
     colecoes.mudar_secao(ana, e.id, s.id)
@@ -157,7 +157,7 @@ def test_exportar_exige_login(client, db):
 def test_exportar_so_colecoes_escolhidas(dados_da_ana, criar_usuario):
     ana, _ = dados_da_ana
     solto, _ = servicos.adicionar(ana, "", titulo="Fora de coleção")
-    outra = colecoes.criar_colecao(ana, "Outra", "trilha")
+    outra = colecoes.criar_colecao(ana, "Outra")
     colecoes.adicionar_a_colecao(ana, outra.id, solto.id)
     mestrado = Colecao.objects.get(usuario=ana, nome="Mestrado")
     dados = portabilidade.exportar(ana, [mestrado.id])
@@ -180,7 +180,7 @@ def test_pagina_de_exportacao(client, dados_da_ana):
 def test_nao_exporta_colecao_de_outra_pessoa(client, dados_da_ana, criar_usuario):
     ana, _ = dados_da_ana
     caio = criar_usuario("caio")
-    alheia = colecoes.criar_colecao(caio, "Segredo do Caio", "trilha")
+    alheia = colecoes.criar_colecao(caio, "Segredo do Caio")
     client.force_login(ana)
     r = client.get(reverse("exportar") + f"?escopo=colecoes&formato=json&colecao={alheia.id}")
     assert r.status_code == 302
@@ -197,3 +197,14 @@ def test_importar_abandonado_vira_pausado_e_arquivado(logado):
     portabilidade.importar(ana, dados)
     r = Registro.objects.get(usuario=ana)
     assert (r.status, r.arquivado) == ("pausado", True)
+
+
+def test_arquivo_antigo_com_tipo_e_situacao(dados_da_ana, criar_usuario):
+    _, dados = dados_da_ana
+    c = dados["colecoes"][0]
+    c["tipo"] = "projeto"  # campo de antes da ADR 0059: ignorado
+    c["entradas"][0]["situacao"] = "em_uso"
+    cris = criar_usuario("cris")
+    portabilidade.importar(cris, dados)
+    nova = Colecao.objects.get(usuario=cris, nome=c["nome"])
+    assert any(e.nota.startswith("Situação no projeto: Em uso.") for e in nova.entradas.all())

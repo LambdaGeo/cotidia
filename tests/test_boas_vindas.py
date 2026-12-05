@@ -54,7 +54,7 @@ def test_proximos_passos_somem_quando_feitos_ou_ocultos(client, logado, criar_us
     assert passos == {"item": False, "tempo": False, "colecao": False, "seguir": False}
     r, _ = servicos.adicionar(ana, DOI_TOMLIN)
     estudo.registrar_sessao(ana, r.id, 20)
-    colecoes.criar_colecao(ana, "T", "trilha")
+    colecoes.criar_colecao(ana, "T")
     criar_usuario("bia")
     servicos.seguir(ana, "bia")
     assert servicos.proximos_passos(ana) is None

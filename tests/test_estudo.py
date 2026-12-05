@@ -112,7 +112,7 @@ def test_painel_agrupa_por_topico_e_colecao(ana_reg):
 
     ana, r = ana_reg
     servicos.definir_topicos(r, ["gis", "map algebra"])
-    c = colecoes.criar_colecao(ana, "Artigo", "projeto")
+    c = colecoes.criar_colecao(ana, "Artigo")
     colecoes.adicionar_a_colecao(ana, c.id, r.id)
     _sessao(ana, r, SEG, 50)
     p = estudo.painel(ana, hoje=SEG)
@@ -387,7 +387,6 @@ def test_lista_de_hoje_e_feito_sem_cronometro(client, logado, criar_usuario):
 
 def test_anotacoes_da_sessao_em_markdown_e_diario(client, logado):
     from tracker import colecoes, exportar_md
-    from tracker.models import TipoColecao
 
     ana = logado("ana")
     r, _ = servicos.adicionar(ana, "https://l.org", titulo="Livro", tipo="livro")
@@ -400,7 +399,7 @@ def test_anotacoes_da_sessao_em_markdown_e_diario(client, logado):
     estudo.iniciar_cronometro(ana, r.id)
     html = client.get(reverse("editar_registro", args=[r.id])).content.decode()
     assert 'data-ref="cap. 42"' in html and "❝ Trecho" in html  # livro web: capítulos
-    c = colecoes.criar_colecao(ana, "Leituras", TipoColecao.TRILHA)
+    c = colecoes.criar_colecao(ana, "Leituras")
     colecoes.adicionar_a_colecao(ana, c.id, r.id)
     md = exportar_md.colecao_markdown(c, ana)
     assert "**Anotações das sessões**" in md and "> o mapa não é o território" in md

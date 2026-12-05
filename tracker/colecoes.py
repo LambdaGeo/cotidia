@@ -24,7 +24,6 @@ from .models import (
     Registro,
     Secao,
     Sessao,
-    Situacao,
     Status,
     TipoItem,
     Visibilidade,
@@ -40,13 +39,12 @@ def colecoes_publicas_de(usuario) -> QuerySet[Colecao]:
     return Colecao.objects.filter(usuario=usuario, visibilidade=Visibilidade.PUBLICO)
 
 
-def criar_colecao(usuario, nome: str, tipo: str, descricao: str = "",
+def criar_colecao(usuario, nome: str, descricao: str = "",
                   visibilidade: str = Visibilidade.PRIVADO) -> Colecao:
     if not nome.strip():
         raise Invalido("dê um nome à coleção")
     return Colecao.objects.create(
-        usuario=usuario, nome=nome.strip(), tipo=tipo, descricao=descricao,
-        visibilidade=visibilidade,
+        usuario=usuario, nome=nome.strip(), descricao=descricao, visibilidade=visibilidade,
     )
 
 
@@ -153,15 +151,10 @@ def _minha_entrada(usuario, entrada_id: int) -> Entrada:
         raise NaoEncontrado("entrada não encontrada") from None
 
 
-def atualizar_entrada(usuario, entrada_id: int, *, nota: str | None = None,
-                      situacao: str | None = None) -> Entrada:
+def atualizar_entrada(usuario, entrada_id: int, *, nota: str | None = None) -> Entrada:
     e = _minha_entrada(usuario, entrada_id)
-    if situacao is not None and situacao not in Situacao.values:
-        raise Invalido("situação inválida")
     if nota is not None:
         e.nota = nota
-    if situacao is not None:
-        e.situacao = situacao
     e.save()
     return e
 
@@ -381,11 +374,16 @@ def _entrada_bibtex(item) -> tuple[str, dict[str, str]]:
     return tipo, campos
 
 
+# Tipos que fazem sentido numa bibliografia: o BibTeX só aparece se houver algum.
+TIPOS_BIBTEX = (TipoItem.ARTIGO, TipoItem.LIVRO, TipoItem.CAPITULO, TipoItem.TESE,
+                TipoItem.DOCUMENTACAO, TipoItem.REPOSITORIO)
+
+
 def bibtex(colecao: Colecao, leitor) -> str:
-    """BibTeX das entradas visíveis ao leitor, sem as descartadas."""
+    """BibTeX das entradas visíveis ao leitor (sem arquivados)."""
     linhas, usadas = [], set()
     secao_atual = 0  # nenhuma ainda (None é "sem seção")
-    for e in entradas_visiveis(colecao, leitor).exclude(situacao=Situacao.DESCARTADA):
+    for e in entradas_visiveis(colecao, leitor).filter(registro__arquivado=False):
         if e.secao_id != secao_atual:
             secao_atual = e.secao_id
             if e.secao is not None:

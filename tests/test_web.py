@@ -130,11 +130,10 @@ def test_titulo_na_minha_lista_abre_o_meu_registro(client, logado):
 
 def test_arquivar_tira_da_lista_mas_nao_da_colecao(client, logado):
     from tracker import colecoes
-    from tracker.models import TipoColecao
 
     ana = logado("ana")
     reg, _ = servicos.adicionar(ana, "https://busuu.com", titulo="Busuu")
-    c = colecoes.criar_colecao(ana, "Inglês", TipoColecao.TRILHA)
+    c = colecoes.criar_colecao(ana, "Inglês")
     colecoes.adicionar_a_colecao(ana, c.id, reg.id)
     client.post(reverse("arquivar_registro", args=[reg.id]), {"acao": "arquivar"})
     lista = client.get(reverse("meus_itens")).content.decode()
@@ -151,12 +150,11 @@ def test_arquivar_tira_da_lista_mas_nao_da_colecao(client, logado):
 
 def test_inicio_e_a_biblioteca(client, logado):
     from tracker import cartoes, colecoes
-    from tracker.models import TipoColecao
 
     ana = logado("ana")
     html = client.get(reverse("inicio")).content.decode()  # ADR 0041: início é o dia
     assert 'href="/" aria-current="page"' in html
-    colecoes.criar_colecao(ana, "Inglês", TipoColecao.TRILHA)
+    colecoes.criar_colecao(ana, "Inglês")
     r, _ = servicos.adicionar(ana, "https://x.org", titulo="Livro", status="estudando")
     cartoes.guardar(ana, "break the ice", "quebrar o gelo")
     html = client.get(reverse("inicio")).content.decode()
@@ -250,10 +248,9 @@ def test_biblioteca_filtra_por_tipo_lembra_o_filtro_e_tem_estante(client, logado
 
 def test_filtro_por_colecao_na_biblioteca(client, logado, criar_usuario):
     from tracker import colecoes
-    from tracker.models import TipoColecao
 
     ana = logado("ana")
-    c = colecoes.criar_colecao(ana, "Inglês", TipoColecao.TRILHA)
+    c = colecoes.criar_colecao(ana, "Inglês")
     g, _ = servicos.adicionar(ana, "https://g.org", titulo="Gemini", tipo="pratica")
     servicos.adicionar(ana, "https://l.org", titulo="Livro de fora", tipo="livro")
     colecoes.adicionar_a_colecao(ana, c.id, g.id)
@@ -261,7 +258,7 @@ def test_filtro_por_colecao_na_biblioteca(client, logado, criar_usuario):
     assert ">Gemini<" in html and "Livro de fora" not in html and "📁 Inglês" in html
     # coleção de outra pessoa não filtra nada (e não vaza o nome)
     bia = criar_usuario("bia")
-    dela = colecoes.criar_colecao(bia, "Segredo", TipoColecao.TRILHA)
+    dela = colecoes.criar_colecao(bia, "Segredo")
     html = client.get(reverse("meus_itens") + f"?colecao={dela.id}&f=1").content.decode()
     assert "Segredo" not in html and "Livro de fora" in html
 
@@ -313,8 +310,7 @@ def test_topicos_ja_usados_aparecem_para_escolher(client, logado, criar_usuario)
     assert servicos.topicos_sugeridos(ana, d.id)[0] == "phrasal verbs"
     # e os de itens da mesma coleção
     from tracker import colecoes
-    from tracker.models import TipoColecao
-    col = colecoes.criar_colecao(ana, "Inglês", TipoColecao.TRILHA)
+    col = colecoes.criar_colecao(ana, "Inglês")
     colecoes.adicionar_a_colecao(ana, col.id, a.id)
     colecoes.adicionar_a_colecao(ana, col.id, d.id)
     sug = servicos.topicos_sugeridos(ana, d.id)
@@ -355,7 +351,7 @@ def test_tabela_tem_coluna_adicionado_e_ordena_por_ela(client, logado):
 
 def test_acoes_em_lote_so_nos_proprios_itens(client, logado, criar_usuario):
     from tracker import colecoes
-    from tracker.models import Registro, Sessao, TipoColecao
+    from tracker.models import Registro, Sessao
 
     ana = logado("ana")
     a, _ = servicos.adicionar(ana, "https://a.org", titulo="A")
@@ -370,7 +366,7 @@ def test_acoes_em_lote_so_nos_proprios_itens(client, logado, criar_usuario):
     client.post(url, {"r": [a.id, b.id], "acao": "status", "valor": "pausado"})
     assert set(Registro.objects.filter(id__in=[a.id, b.id]).values_list("status", flat=True)) \
         == {"pausado"}
-    col = colecoes.criar_colecao(ana, "Inglês", TipoColecao.TRILHA)
+    col = colecoes.criar_colecao(ana, "Inglês")
     client.post(url, {"r": [a.id, b.id], "acao": "colecao", "valor": str(col.id)})
     assert col.entradas.count() == 2
     # remover: passa pela confirmação, com o total
@@ -389,7 +385,7 @@ def test_progresso_semanas_no_topo_com_filtro(client, logado, criar_usuario):
     from django.utils import timezone
 
     from tracker import colecoes
-    from tracker.models import Sessao, TipoColecao
+    from tracker.models import Sessao
 
     ana = logado("ana")
     hoje = timezone.localdate()
@@ -398,7 +394,7 @@ def test_progresso_semanas_no_topo_com_filtro(client, logado, criar_usuario):
     Sessao.objects.create(registro=livro, usuario=ana, data=hoje, minutos=40)
     Sessao.objects.create(registro=busuu, usuario=ana, data=hoje, minutos=15)
     Sessao.objects.create(registro=busuu, usuario=ana, data=hoje, minutos=10)
-    col = colecoes.criar_colecao(ana, "Inglês", TipoColecao.TRILHA)
+    col = colecoes.criar_colecao(ana, "Inglês")
     colecoes.adicionar_a_colecao(ana, col.id, busuu.id)
     alheio, _ = servicos.adicionar(criar_usuario("bia"), "https://x.org", titulo="X")
     url = reverse("progresso")
@@ -424,7 +420,7 @@ def test_metas_por_tipo_e_colecao(client, logado, criar_usuario):
     from django.utils import timezone
 
     from tracker import colecoes, portabilidade
-    from tracker.models import Colecao, MetaEstudo, MetaRecorte, Sessao, TipoColecao
+    from tracker.models import Colecao, MetaEstudo, MetaRecorte, Sessao
 
     ana = logado("ana")
     hoje = timezone.localdate()
@@ -432,7 +428,7 @@ def test_metas_por_tipo_e_colecao(client, logado, criar_usuario):
     busuu, _ = servicos.adicionar(ana, "https://busuu.com", titulo="Busuu", tipo="pratica")
     Sessao.objects.create(registro=livro, usuario=ana, data=hoje, minutos=80)
     Sessao.objects.create(registro=busuu, usuario=ana, data=hoje, minutos=15)
-    col = colecoes.criar_colecao(ana, "Inglês", TipoColecao.TRILHA)
+    col = colecoes.criar_colecao(ana, "Inglês")
     colecoes.adicionar_a_colecao(ana, col.id, busuu.id)
     url = reverse("progresso")
 
@@ -466,7 +462,7 @@ def test_metas_por_tipo_e_colecao(client, logado, criar_usuario):
     assert not client.get(url, {"ver": "t:pratica"}).context["com_meta"]
 
     # coleção de outra pessoa não vale; o limite é 5
-    alheia = colecoes.criar_colecao(criar_usuario("bia"), "Dela", TipoColecao.TRILHA)
+    alheia = colecoes.criar_colecao(criar_usuario("bia"), "Dela")
     client.post(url, {"valor": "3", "unidade": "dias", "recorte": f"c:{alheia.id}"})
     assert not MetaRecorte.objects.filter(recorte=f"c:{alheia.id}").exists()
     for t in ["artigo", "curso", "video", "podcast"]:

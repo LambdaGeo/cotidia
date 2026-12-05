@@ -1,12 +1,12 @@
 from django.conf import settings
 
 from .estudo import cronometro_ativo
-from .models import Situacao, Status
+from .models import Status
 
 
 def cronometro(request):
     """Disponibiliza o cronômetro em andamento para a barra do topo de todas as páginas."""
-    base = {"opcoes_status": Status.choices, "opcoes_situacao": Situacao.choices}
+    base = {"opcoes_status": Status.choices}
     if request.user.is_authenticated:
         base["cronometro"] = cronometro_ativo(request.user)
     return base

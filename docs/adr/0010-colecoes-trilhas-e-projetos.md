@@ -22,3 +22,5 @@ Criar **Coleções** de dois tipos: **Trilha** (itens em ordem, com progresso pe
 
 - **Coleções aninhadas:** criariam ciclos e ambiguidade no progresso e na visibilidade; seções resolvem o caso de uso real.
 - **Um terceiro tipo para software:** ver 0011.
+
+> **Substituída em parte pela [ADR 0059](0059-colecao-sem-tipo.md):** a coleção não tem mais tipo nem situação.

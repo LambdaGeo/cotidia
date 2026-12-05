@@ -180,7 +180,7 @@ def test_backup_diario_guarda_30(criar_usuario, tmp_path):
 
 def test_espelho_no_obsidian(criar_usuario, tmp_path):
     u = criar_usuario("ana")
-    c = colecoes.criar_colecao(u, "Web Semântica", "trilha")
+    c = colecoes.criar_colecao(u, "Web Semântica")
     r, _ = servicos.adicionar(u, "", titulo="RDF Primer")
     colecoes.adicionar_a_colecao(u, c.id, r.id)
     pasta = tmp_path / desktop.PASTA_ESPELHO
@@ -199,7 +199,7 @@ def test_espelho_no_obsidian(criar_usuario, tmp_path):
 
 def test_tarefas_espelham_e_enviam(criar_usuario, tmp_path):
     u = criar_usuario("ana")
-    colecoes.criar_colecao(u, "Trilha", "trilha")
+    colecoes.criar_colecao(u, "Trilha")
     local, drive, cofre = tmp_path / "local", tmp_path / "drive", tmp_path / "cofre"
     for p in (local, drive, cofre):
         p.mkdir()
@@ -223,7 +223,7 @@ def test_sinais_marcam_mudanca(criar_usuario, tmp_path):
     desktop.ESTADO = estado
     try:
         u = criar_usuario("ana")
-        colecoes.criar_colecao(u, "Nova", "trilha")
+        colecoes.criar_colecao(u, "Nova")
         assert estado.sujo_espelho and estado.sujo_envio
     finally:
         desktop.ESTADO = None

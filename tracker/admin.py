@@ -98,8 +98,8 @@ class EntradaInline(admin.TabularInline):
 
 @admin.register(Colecao)
 class ColecaoAdmin(admin.ModelAdmin):
-    list_display = ["nome", "usuario", "tipo", "visibilidade", "atualizado_em"]
-    list_filter = ["tipo", "visibilidade"]
+    list_display = ["nome", "usuario", "visibilidade", "atualizado_em"]
+    list_filter = ["visibilidade"]
     search_fields = ["nome", "descricao"]
     inlines = [EntradaInline]
 

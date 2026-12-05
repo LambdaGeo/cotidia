@@ -13,7 +13,7 @@
     {% if colecoes %}
     <ul class="escolhas" id="lista-colecoes">
       {% for c in colecoes %}
-      <li><label><input type="checkbox" name="colecao" value="{{ c.id }}"> {{ c.nome }} <span class="meta">· {{ c.get_tipo_display }} · {{ c.entradas.count }} itens</span></label></li>
+      <li><label><input type="checkbox" name="colecao" value="{{ c.id }}"> {{ c.nome }} <span class="meta">· {{ c.entradas.count }} itens</span></label></li>
       {% endfor %}
     </ul>
     {% else %}<p class="meta">Você ainda não tem coleções.</p>{% endif %}
@@ -23,7 +23,7 @@
     <p><label><input type="radio" name="formato" value="json" checked> JSON</label>
       <span class="ajuda">Para guardar ou importar (aqui ou em outra conta).</span></p>
     <p><label><input type="radio" name="formato" value="md" id="formato-md"> Markdown</label>
-      <span class="ajuda">Para ler e publicar: GitHub, MkDocs, Obsidian. Trilha vira checklist; projeto, a lista de recursos com a situação. Uma coleção baixa um .md; várias (ou “tudo”), um .zip com um arquivo por coleção. Só exportação: para reimportar, use o JSON.</span></p>
+      <span class="ajuda">Para ler e publicar: GitHub, MkDocs, Obsidian. Cada coleção vira um checklist, com seções e notas. Uma coleção baixa um .md; várias (ou “tudo”), um .zip com um arquivo por coleção. Só exportação: para reimportar, use o JSON.</span></p>
   </fieldset>
   <button type="submit">Baixar</button>
 </form>

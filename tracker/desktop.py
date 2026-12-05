@@ -331,7 +331,8 @@ def espelhar(usuario, cofre: Path) -> int:
         gerados.add(nome)
         mudados += _gravar_se_mudou(destino / nome,
                                     f"{MARCA_ESPELHO}\n\n{colecao_markdown(c, usuario)}")
-        indice.append(f"- [{_escapar(c.nome)}]({_url(nome)}) · {c.get_tipo_display()}")
+        n = c.entradas.count()
+        indice.append(f"- [{_escapar(c.nome)}]({_url(nome)}) · {n} {'item' if n == 1 else 'itens'}")
     gerados.add("index.md")
     mudados += _gravar_se_mudou(destino / "index.md", "\n".join(indice) + "\n")
     for arquivo in destino.glob("*.md"):

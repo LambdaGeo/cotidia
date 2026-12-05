@@ -384,28 +384,13 @@ class TokenPessoal(models.Model):
         ordering = ["-criado_em"]
 
 
-class TipoColecao(models.TextChoices):
-    TRILHA = "trilha", "Trilha"  # ADR 0058: sem "de estudo"
-    PROJETO = "projeto", "Projeto"
-
-
-class Situacao(models.TextChoices):
-    """Papel de um recurso num projeto (artigo, TCC, software, disciplina...).
-    Independe do status de estudo: dá para usar algo que ainda não terminou de ler."""
-
-    AVALIANDO = "avaliando", "Em avaliação"
-    EM_USO = "em_uso", "Em uso"
-    DESCARTADA = "descartada", "Descartada"
-
-
 class Colecao(models.Model):
-    """Agrupa registros do dono: uma trilha (em ordem) ou as referências de um trabalho.
+    """Agrupa registros do dono, em ordem, com seções opcionais (ADR 0059: sem tipo).
     Um mesmo registro pode estar em várias coleções."""
 
     usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="colecoes")
     nome = models.CharField(max_length=200)
     descricao = models.TextField("descrição", blank=True)
-    tipo = models.CharField(max_length=10, choices=TipoColecao.choices, default=TipoColecao.TRILHA)
     visibilidade = models.CharField(
         max_length=10, choices=Visibilidade.choices, default=Visibilidade.PRIVADO
     )
@@ -426,10 +411,6 @@ class Colecao(models.Model):
     @property
     def publica(self) -> bool:
         return self.visibilidade == Visibilidade.PUBLICO
-
-    @property
-    def eh_projeto(self) -> bool:
-        return self.tipo == TipoColecao.PROJETO
 
 
 class Secao(models.Model):
@@ -460,9 +441,6 @@ class Entrada(models.Model):
     ordem = models.PositiveIntegerField(default=0)
     nota = models.TextField(
         "nota no contexto", blank=True, help_text="Ex.: usar na seção de trabalhos relacionados."
-    )
-    situacao = models.CharField(
-        "situação", max_length=12, choices=Situacao.choices, default=Situacao.AVALIANDO
     )
     adicionada_em = models.DateTimeField(auto_now_add=True)
 

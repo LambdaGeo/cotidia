@@ -28,9 +28,7 @@ from .models import (
     Secao,
     Seguir,
     Sessao,
-    Situacao,
     Status,
-    TipoColecao,
     TipoItem,
     TipoMeta,
     Visibilidade,
@@ -48,6 +46,10 @@ class ArquivoInvalido(ErroDominio):
 
 
 # --- Exportação -------------------------------------------------------------
+
+
+# Situação de recurso em projeto, que existia antes da ADR 0059 ("avaliando" era o padrão).
+SITUACOES_ANTIGAS = {"em_uso": "Em uso", "descartada": "Descartados"}
 
 
 def _veiculo(v):
@@ -93,12 +95,12 @@ def exportar(usuario, colecao_ids: list[int] | None = None) -> dict:
     for c in minhas.order_by("criado_em", "id"):
         entradas = c.entradas.select_related("secao", "registro").order_by("ordem", "id")
         colecoes.append({
-            "nome": c.nome, "descricao": c.descricao, "tipo": c.tipo,
+            "nome": c.nome, "descricao": c.descricao,
             "visibilidade": c.visibilidade,
             "secoes": [{"nome": s.nome, "ordem": s.ordem} for s in c.secoes.order_by("ordem")],
             "entradas": [{"item": ref[e.registro.item_id],
                           "secao": e.secao.nome if e.secao else None, "ordem": e.ordem,
-                          "nota": e.nota, "situacao": e.situacao}
+                          "nota": e.nota}
                          for e in entradas if e.registro.item_id in ref],
         })
     completo = colecao_ids is None
@@ -397,7 +399,6 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
         else:
             c = Colecao.objects.create(
                 usuario=usuario, nome=nome, descricao=_texto(d, "descricao", 20_000, onde),
-                tipo=_escolha(d, "tipo", TipoColecao, TipoColecao.TRILHA, onde),
                 visibilidade=_visibilidade(d, manter_visibilidade, onde))
             resumo.colecoes_novas += 1
         secoes = {s.nome.lower(): s for s in c.secoes.all()}
@@ -417,11 +418,14 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
                 continue
             nome_secao = e.get("secao")
             secao = secoes.get(nome_secao.lower()) if isinstance(nome_secao, str) else None
+            nota = _texto(e, "nota", 20_000, onde)
+            # Arquivos de antes da ADR 0059: a situação no projeto vira uma linha da nota.
+            antiga = SITUACOES_ANTIGAS.get(e.get("situacao"))
+            if antiga:
+                nota = f"Situação no projeto: {antiga}." + (f"\n\n{nota}" if nota else "")
             Entrada.objects.create(
                 colecao=c, registro=r, secao=secao,
-                ordem=_inteiro(e, "ordem", 0, 1_000_000, onde) or 0,
-                nota=_texto(e, "nota", 20_000, onde),
-                situacao=_escolha(e, "situacao", Situacao, Situacao.AVALIANDO, onde))
+                ordem=_inteiro(e, "ordem", 0, 1_000_000, onde) or 0, nota=nota)
             ja.add(r.id)
             resumo.entradas_novas += 1
 

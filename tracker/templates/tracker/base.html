@@ -120,8 +120,6 @@
     .abas-editor .dica { margin-left: auto; font-size: .78rem; }
     .previa { min-height: 6rem; border: 1px solid #c5ccd5; border-radius: 7px; padding: .6rem .75rem; background: #fff; }
     .campo-nota { margin: 0 0 .75rem; }
-    .pilula.sit-em_uso { background: #e6f4ec; border-color: #b9dcc7; color: var(--ok); }
-    .pilula.sit-descartada { text-decoration: line-through; }
     .inline { display: flex; gap: .5rem; flex-wrap: wrap; align-items: end; }
     .cronometro { background: #fff7d6; border-bottom: 1px solid #f0dc8c; }
     .cronometro .dentro { max-width: 52rem; margin: 0 auto; padding: .6rem 1rem; display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
@@ -223,7 +221,6 @@
     .acoes-secao form { margin: .5rem 0 0; }
     .barra.fina { height: 5px; margin-top: 0; margin-bottom: .6rem; }
     .inline select, .inline input { width: auto; flex: 1 1 12rem; min-width: 0; max-width: 100%; }
-    .entrada.sem-num { grid-template-columns: 1fr; }
     /* --- Cabeçalho, menu da conta e abas inferiores no celular --- */
     header.topo { position: sticky; top: 0; z-index: 20; }
     header.topo .dentro { max-width: 76rem; padding: .55rem 1rem; gap: 1.25rem; flex-wrap: nowrap; }
@@ -580,6 +577,9 @@
     .faixa:not(.faixa-status) a.ativa span { color: var(--suave); }
     .faixa-status { margin-top: .6rem; }
     /* ⋯ das entradas da coleção, no canto do card */
+    .titulo-com-menu { display: flex; align-items: flex-start; gap: .5rem; }
+    .titulo-com-menu h1 { flex: 1 1 auto; min-width: 0; }
+    .titulo-com-menu .menu-acoes { margin-top: .35rem; }
     article.entrada { position: relative; }
     article.entrada h3 { padding-right: 2.2rem; }
     details.opcoes-entrada > summary { position: absolute; top: .5rem; right: .5rem; list-style: none; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--suave); font-size: 1.3rem; }
@@ -677,7 +677,7 @@
       .abas a.ativa, .alternar a.ativa, .abas-editor button.ativa { color: var(--fundo); }
       .pilula.status-estudando { border-color: #2d4a6d; }
       .pilula.status-pausado { background: #33270f; border-color: #5c4718; color: #f0c069; }
-      .pilula.status-concluido, .pilula.sit-em_uso { background: #15301f; border-color: #24503a; }
+      .pilula.status-concluido { background: #15301f; border-color: #24503a; }
       .notas { color: #c3cad2; }
       .contexto, code.token { background: #2a2614; border-color: #4d4520; }
       .cronometro { background: #2a2614; border-bottom-color: #4d4520; }

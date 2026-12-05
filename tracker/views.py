@@ -52,7 +52,6 @@ from .models import (
     Medida,
     Registro,
     Sessao,
-    Situacao,
     Status,
     Topico,
     Veiculo,
@@ -685,18 +684,15 @@ def detalhe_colecao(request, colecao_id):
     colunas = None
     if visao == "kanban":
         todas = [e for g in grupos for e in g.entradas]
-        if c.eh_projeto:
-            colunas = [(v, r, [e for e in todas if e.situacao == v])
-                       for v, r in Situacao.choices]
-        else:
-            colunas = [(v, r, [e for e in todas if e.registro.status == v])
-                       for v, r in Status.choices]
+        colunas = [(v, r, [e for e in todas if e.registro.status == v])
+                   for v, r in Status.choices]
     contexto = {
         "visao": visao,
         "colunas": colunas,
         "colecao": c,
         "eh_dono": eh_dono,
         "progresso": colecoes.progresso(entradas),
+        "tem_referencias": entradas.filter(registro__item__tipo__in=colecoes.TIPOS_BIBTEX).exists(),
         "n_arquivados": n_arquivados,
         "com_arquivados": com_arquivados,
         "vazia": not entradas.exists(),
@@ -767,7 +763,7 @@ def editar_entrada(request, entrada_id):
     form = EntradaForm(request.POST, instance=e, prefix=f"e{e.id}")
     if form.is_valid():
         d = form.cleaned_data
-        colecoes.atualizar_entrada(request.user, e.id, nota=d["nota"], situacao=d["situacao"])
+        colecoes.atualizar_entrada(request.user, e.id, nota=d["nota"])
         colecoes.mudar_secao(request.user, e.id, d["secao"].id if d["secao"] else None)
         messages.success(request, "Entrada salva.")
     return redirect(reverse("colecao", args=[e.colecao_id]) + f"#entrada-{e.id}")
@@ -1284,16 +1280,6 @@ def mudar_status(request, registro_id):
         return HttpResponse("estado inválido", status=400)
     _404(servicos.atualizar_registro, request.user, registro_id, status=novo)
     return _resposta_movimento(request, reverse("meus_itens"))
-
-
-@login_required
-@require_POST
-def mudar_situacao(request, entrada_id):
-    nova = request.POST.get("situacao")
-    if nova not in Situacao.values:
-        return HttpResponse("situação inválida", status=400)
-    e = _404(colecoes.atualizar_entrada, request.user, entrada_id, situacao=nova)
-    return _resposta_movimento(request, reverse("colecao", args=[e.colecao_id]))
 
 
 
