@@ -385,7 +385,7 @@ class TokenPessoal(models.Model):
 
 
 class TipoColecao(models.TextChoices):
-    TRILHA = "trilha", "Trilha de estudo"
+    TRILHA = "trilha", "Trilha"  # ADR 0058: sem "de estudo"
     PROJETO = "projeto", "Projeto"
 
 
@@ -399,7 +399,7 @@ class Situacao(models.TextChoices):
 
 
 class Colecao(models.Model):
-    """Agrupa registros do dono: uma trilha de estudo ou as referências de um trabalho.
+    """Agrupa registros do dono: uma trilha (em ordem) ou as referências de um trabalho.
     Um mesmo registro pode estar em várias coleções."""
 
     usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="colecoes")
