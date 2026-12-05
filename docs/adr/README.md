@@ -67,3 +67,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0059 | [Coleção sem tipo](0059-colecao-sem-tipo.md) | Aceita |
 | 0060 | [Quarta rodada de usabilidade](0060-quarta-rodada-de-usabilidade.md) | Aceita |
 | 0061 | [Caderno: Diário e Cartões numa aba](0061-caderno.md) | Aceita |
+| 0062 | [Quinta rodada de usabilidade](0062-quinta-rodada-de-usabilidade.md) | Aceita |

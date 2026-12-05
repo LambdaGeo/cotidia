@@ -605,9 +605,11 @@ def metas_da_semana(usuario, hoje: date | None = None) -> list[LinhaDeMeta]:
 
 
 def horas(minutos: int) -> str:
-    """125 -> '2h05'; 40 -> '40 min'."""
+    """125 -> '2h05'; 180 -> '3h'; 40 -> '40 min'."""
     if minutos < 60:
         return f"{minutos} min"
+    if minutos % 60 == 0:
+        return f"{minutos // 60}h"
     return f"{minutos // 60}h{minutos % 60:02d}"
 
 

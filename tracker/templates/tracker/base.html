@@ -138,7 +138,7 @@
     .cronometro details.anotar > summary::-webkit-details-marker { display: none; }
     .cronometro details.anotar .ponto { position: absolute; top: .25rem; right: .3rem; width: .5rem; height: .5rem; border-radius: 50%; background: var(--marca-ciano); }
     .cronometro details.anotar[open] { flex: 1 1 100%; order: 5; }
-    .cronometro details.anotar[open] > summary { display: none; }
+    .cronometro details.anotar[open] > summary { display: none !important; }
     .cronometro details.anotar > form { margin: 0; }
     .cronometro details.anotar textarea { width: 100%; }
     .heroi { display: flex; gap: 1rem; align-items: baseline; }
@@ -347,6 +347,11 @@
     /* Ícones do cronômetro no mesmo traço e tamanho (ADR 0060) */
     /* Ícones do cronômetro em SVG: iguais em qualquer celular (as fontes trocavam ❚❚ por ■) */
     .cronometro svg.icone { width: 1.15rem; height: 1.15rem; fill: currentColor; flex: 0 0 auto; }
+    .cronometro svg.icone.em-linha { display: inline-block; width: .95rem; height: .95rem; vertical-align: -.12em; }
+    /* Com as anotações abertas, o ✎ some (o "fechar" fica embaixo) e o painel vem logo
+       abaixo da linha do tempo (ADR 0062) */
+    .cronometro details.anotar[open] > summary { display: none !important; }
+    .cronometro details.anotar[open] { flex-basis: 100%; order: 5; }
     .cronometro button:has(svg.icone), .cronometro summary.botao:has(svg.icone) { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; }
     /* Alvos de toque: links de texto e pílulas ganham área sem mudar o visual (ADR 0060) */
     :where(main) :where(a:not([class]), a.alvo, .meta > a) { padding-block: .6rem; }
@@ -663,6 +668,10 @@
     a.editar-nota { flex: 0 0 auto; width: 2.4rem; height: 2.4rem; margin: -.5rem -.4rem 0 0; display: grid; place-items: center; border-radius: 50%; color: var(--acento); text-decoration: none; font-size: 1.05rem; }
     a.editar-nota:hover { background: var(--acento-claro); }
     .sessao-diario { scroll-margin-top: 6rem; }
+    .bloco-com-acao { display: flex; align-items: flex-start; gap: .4rem; }
+    .bloco-com-acao > :first-child { flex: 1 1 auto; min-width: 0; }
+    a.mais-cartao { flex: 0 0 auto; font-size: .78rem; color: var(--suave); text-decoration: none; white-space: nowrap; padding: .35rem .1rem .35rem .4rem; margin-top: .1rem; opacity: .8; }
+    a.mais-cartao:hover { color: var(--acento); opacity: 1; }
     .virar-cartao { margin: -.2rem 0 .5rem; font-size: .82rem; text-align: right; }
     .virar-cartao a { color: var(--suave); }
     .sessao-linha:hover { border-color: var(--acento); text-decoration: none; }

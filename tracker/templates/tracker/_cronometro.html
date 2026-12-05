@@ -16,7 +16,7 @@ concluído · pausa do foco. Tudo funciona sem JavaScript; o JS só conta o temp
       <span class="meta">({{ c.minutos|horas }} de foco em <a href="{% url 'editar_registro' c.registro.id %}">{{ c.registro.item.titulo|truncatechars:40 }}</a>)</span></span>
     {% endwith %}
   {% else %}
-    <span>{% if c.pausado %}⏸{% else %}⏱{% endif %} <strong data-segundos="{{ c.segundos }}"{% if c.pausado %} data-pausado{% endif %} id="decorrido">…</strong>{% if c.pausado %} <span class="meta">(pausado)</span>{% endif %}<span class="onde"> em <a href="{% url 'editar_registro' c.registro.id %}">{{ c.registro.item.titulo|truncatechars:50 }}</a></span></span>
+    <span>{% if c.pausado %}<svg class="icone em-linha" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>{% else %}⏱{% endif %} <strong data-segundos="{{ c.segundos }}"{% if c.pausado %} data-pausado{% endif %} id="decorrido">…</strong>{% if c.pausado %} <span class="meta">(pausado)</span>{% endif %}<span class="onde"> em <a href="{% url 'editar_registro' c.registro.id %}">{{ c.registro.item.titulo|truncatechars:50 }}</a></span></span>
   {% endif %}
 
   {% if not encerrando or not c.pausado %}
@@ -49,8 +49,8 @@ concluído · pausa do foco. Tudo funciona sem JavaScript; o JS só conta o temp
   <div class="encerrar" role="group" aria-label="Encerrar a sessão">
     <form method="post" action="{% url 'parar_cronometro' %}" id="form-encerrar">
       {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
-      <p><label class="tempo-sessao"><strong>Sessão de</strong> <input type="number" name="minutos" min="0" max="720" value="{{ c.minutos }}" aria-label="Minutos da sessão (corrija se esqueceu o cronômetro ligado)"> <strong>min</strong></label>
-        · <span class="meta" data-resumo-nota>{% if c.nota %}📝 {{ c.nota|linhas }} linha{{ c.nota|linhas|pluralize }} anotada{{ c.nota|linhas|pluralize }}{% else %}sem anotações{% endif %}</span></p>
+      <p><label class="tempo-sessao"><strong>Sessão de</strong> <input type="number" name="minutos" min="1" max="720" value="{{ c.minutos|default:1 }}" aria-label="Minutos da sessão (corrija se esqueceu o cronômetro ligado)"> <strong>min</strong></label>
+        <span class="meta" data-resumo-nota>{% if c.nota %}📝 {{ c.nota|linhas }} linha{{ c.nota|linhas|pluralize }} anotada{{ c.nota|linhas|pluralize }}{% else %}sem anotações{% endif %}</span></p>
       {% if c.esquecido_ao_parar %}<p class="meta" style="margin-top:-.3rem">Ficou ligado bastante tempo: confira os minutos.</p>{% endif %}
       {% if c.registro.total %}<label class="parei">Parei em <input type="number" name="posicao" min="0" max="{{ c.registro.total }}" value="{{ c.registro.posicao|default_if_none:'' }}" aria-label="Onde parei ({{ c.registro.unidade }})"> {{ c.registro.unidade }}</label>{% endif %}
     </form>
@@ -74,7 +74,7 @@ concluído · pausa do foco. Tudo funciona sem JavaScript; o JS só conta o temp
 <script>
   (function () {
     var el = document.getElementById("decorrido");
-    var fmt = function (m) { return m < 1 ? "agora há pouco" : m < 60 ? m + " min" : Math.floor(m / 60) + "h" + String(m % 60).padStart(2, "0"); };
+    var fmt = function (m) { return m < 1 ? "agora há pouco" : m < 60 ? m + " min" : Math.floor(m / 60) + "h" + (m % 60 ? String(m % 60).padStart(2, "0") : ""); };
     var mmss = function (s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
     // Sinal no fim do bloco ou da pausa: vibração e três bipes (o navegador só toca som
     // depois de um toque na página; com a tela apagada, o aviso chega ao voltar).

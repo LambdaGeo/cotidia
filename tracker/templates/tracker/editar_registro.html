@@ -58,7 +58,7 @@
     <button type="submit" class="largo">⏱ Começar</button>
     <button type="submit" class="secundario foco" name="foco" value="1" title="Bloco de 25 minutos de foco, com pausa de 5 (Pomodoro)" aria-label="Modo foco: bloco de 25 minutos">🍅 Foco 25′</button>
   </form>
-  {% else %}<p class="meta" style="margin:.75rem 0 0">⏱ Sessão em andamento: pause ou pare na barra amarela, no topo.</p>{% endif %}
+  {% endif %}
   {% if registro.item.url %}
   <a class="botao secundario abrir-link" href="{{ registro.item.url }}" rel="noopener nofollow" target="_blank">↗ Abrir {{ registro.item.url|dominio }}</a>
   {% endif %}

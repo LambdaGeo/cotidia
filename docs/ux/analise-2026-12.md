@@ -50,6 +50,12 @@ seleção de vários nos Cartões (pôr tópico, apagar, "todos"); alvos de toqu
 mudar o visual; ícones do cronômetro no mesmo traço; meta do hábito no fim em livros; barra
 de progresso só com algo concluído; rótulos mais curtos.
 
+## Quinta rodada (ADR 0062)
+
+Seguiu o caminho de uma sessão (começar, anotar, parar) e olhou o Caderno. Feito: painel de
+anotar sem o ✎ solto; ao parar, ícone de pausado em SVG, mínimo de 1 min e sem "·" solto;
+"+ cartão" discreto na linha do bloco; "3h" em vez de "3h00"; sem frase repetida no item.
+
 ## Pendente
 
 - **Vocabulário**: "Tudo" e "Todos" convivendo.

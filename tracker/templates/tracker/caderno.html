@@ -42,10 +42,15 @@
       <a class="editar-nota" href="{% url 'editar_sessao' e.sessao.id %}?next={{ request.get_full_path|urlencode }}%23s{{ e.sessao.id }}" aria-label="Editar a anotação" title="Editar a anotação">✎</a>
     </div>
     {% for b in e.blocos %}
-      {% if b.tipo == "trecho" %}<blockquote class="md">{{ b.texto|markdown }}</blockquote>
-      {% elif b.tipo == "texto" %}<div class="md">{{ b.texto|markdown }}</div>
-      {% else %}<div class="md {{ b.tipo }}"><span class="icone" aria-hidden="true">{% if b.tipo == "ideia" %}💡{% else %}❓{% endif %}</span>{{ b.texto|markdown }}</div>{% endif %}
-      {% if b.tipo != "texto" %}<p class="meta virar-cartao"><a href="{% url 'novo_cartao' %}?text={{ b.texto|urlencode }}&amp;item={{ e.sessao.registro_id }}">→ cartão</a></p>{% endif %}
+      {% if b.tipo == "texto" %}<div class="md">{{ b.texto|markdown }}</div>
+      {% else %}
+      {# O "+ cartão" fica na mesma linha do bloco, discreto (ADR 0062) #}
+      <div class="bloco-com-acao">
+        {% if b.tipo == "trecho" %}<blockquote class="md">{{ b.texto|markdown }}</blockquote>
+        {% else %}<div class="md {{ b.tipo }}"><span class="icone" aria-hidden="true">{% if b.tipo == "ideia" %}💡{% else %}❓{% endif %}</span>{{ b.texto|markdown }}</div>{% endif %}
+        <a class="mais-cartao" href="{% url 'novo_cartao' %}?text={{ b.texto|urlencode }}&amp;item={{ e.sessao.registro_id }}" title="Fazer um cartão com isto" aria-label="Fazer um cartão com isto">+ cartão</a>
+      </div>
+      {% endif %}
     {% endfor %}
   </article>
   {% endfor %}

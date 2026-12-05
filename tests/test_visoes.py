@@ -46,7 +46,7 @@ def test_tempo_soma_sem_duplicar_com_filtro_de_topico(itens):
 def test_tabela_e_lembrada(client, itens):
     ana, *_ = itens
     html = client.get(reverse("meus_itens") + "?visao=tabela&ordem=-tempo").content.decode()
-    assert '<table class="dados">' in html and "2h00" in html
+    assert '<table class="dados">' in html and "2h" in html
     html = html[html.index('<table class="dados">'):]  # depois do bloco Continuar
     assert html.index("Banco de dados") < html.index("Compiladores")
     # sem parâmetro, a última escolha vale
