@@ -27,3 +27,10 @@ o diário em si estava escondido. Os cartões tinham uma aba principal só para 
 - **Sessões** continua no Progresso (é tempo). O Diário de leitura por item continua.
 - Atalho do app instalado: "Caderno".
 - Fica para depois: marcar uma dúvida como resolvida (e contar "dúvidas abertas").
+
+## Adendo: editar a anotação pelo Diário
+
+Cada anotação do Diário tem um **✎** no canto, que abre a sessão para editar (minutos, dia,
+"parei em" e a anotação). Ao salvar ou apagar, volta para o Diário, no mesmo ponto
+(`?next=` com `#s<id>`). A página de editar sessão passou a aceitar `next` em geral: vindo
+de Progresso → Sessões, volta para Sessões; sem `next`, volta para o item, como antes.

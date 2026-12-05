@@ -1055,6 +1055,8 @@ def editar_sessao(request, sessao_id):
     if not s:
         raise Http404
     erro = None
+    # Volta para onde veio (Caderno, Sessões); sem `next`, para o item (ADR 0061).
+    voltar = _voltar_para(request, reverse("editar_registro", args=[s.registro_id]))
     if request.method == "POST":
         try:
             dia = date.fromisoformat(request.POST.get("data", ""))
@@ -1067,8 +1069,8 @@ def editar_sessao(request, sessao_id):
             erro = str(e)
         else:
             messages.success(request, "Sessão atualizada.")
-            return redirect("editar_registro", s.registro_id)
-    return render(request, "tracker/editar_sessao.html", {"s": s, "erro": erro})
+            return redirect(voltar)
+    return render(request, "tracker/editar_sessao.html", {"s": s, "erro": erro, "voltar": voltar})
 
 
 @login_required

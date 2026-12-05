@@ -453,3 +453,20 @@ def test_caderno_diario_geral(client, logado):
     assert "Ontem você anotou em" in inicio and "Designing Data" in inicio
     md = client.get(reverse("caderno_md")).content.decode()
     assert md.startswith("# Diário") and "### Designing Data · 40 min" in md
+
+
+def test_editar_nota_pelo_caderno_volta_ao_caderno(client, logado):
+    u = logado("ana")
+    r, _ = servicos.adicionar(u, "https://a.org", titulo="A", tipo="livro")
+    s = estudo.registrar_sessao(u, r.id, 20, nota="primeira ideia")
+    html = client.get(reverse("caderno")).content.decode()
+    assert 'class="editar-nota"' in html and f"/sessoes/{s.id}/" in html
+    volta = reverse("caderno") + f"#s{s.id}"
+    pagina = client.get(reverse("editar_sessao", args=[s.id]), {"next": volta})
+    assert f'value="{volta}"' in pagina.content.decode()
+    resp = client.post(reverse("editar_sessao", args=[s.id]),
+                       {"minutos": "20", "data": s.data.isoformat(), "nota": "ideia revista",
+                        "next": volta})
+    assert resp.url == volta
+    s.refresh_from_db()
+    assert s.nota == "ideia revista"

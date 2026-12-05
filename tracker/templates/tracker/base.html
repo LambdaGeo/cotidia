@@ -657,6 +657,11 @@
     .sessao-linha { display: flex; gap: .8rem; padding: .6rem .75rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; margin-bottom: .45rem; text-decoration: none; color: var(--tinta); }
     a.ultima-nota { display: block; margin: -.2rem 0 1rem; padding: .55rem .2rem; color: var(--suave); text-decoration: none; font-size: .92rem; }
     a.ultima-nota strong { color: var(--tinta); font-weight: 600; }
+    .cabecalho-nota { display: flex; align-items: flex-start; gap: .4rem; }
+    .cabecalho-nota .quando { flex: 1 1 auto; min-width: 0; }
+    a.editar-nota { flex: 0 0 auto; width: 2.4rem; height: 2.4rem; margin: -.5rem -.4rem 0 0; display: grid; place-items: center; border-radius: 50%; color: var(--acento); text-decoration: none; font-size: 1.05rem; }
+    a.editar-nota:hover { background: var(--acento-claro); }
+    .sessao-diario { scroll-margin-top: 6rem; }
     .virar-cartao { margin: -.2rem 0 .5rem; font-size: .82rem; text-align: right; }
     .virar-cartao a { color: var(--suave); }
     .sessao-linha:hover { border-color: var(--acento); text-decoration: none; }

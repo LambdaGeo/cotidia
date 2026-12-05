@@ -26,7 +26,7 @@
   <article class="bloco-diario {{ b.tipo }}">
     {% if b.tipo == "trecho" %}<blockquote class="md">{{ b.texto|markdown }}</blockquote>
     {% else %}<div class="md"><span class="icone" aria-hidden="true">{% if b.tipo == "ideia" %}💡{% else %}❓{% endif %}</span>{{ b.texto|markdown }}</div>{% endif %}
-    <p class="meta"><a href="{% url 'editar_sessao' s.id %}">{{ s.data|date:"d/m/Y" }}</a> · <a href="{% url 'editar_registro' s.registro_id %}">{{ s.registro.item.titulo|truncatechars:40 }}</a>
+    <p class="meta"><a href="{% url 'editar_sessao' s.id %}?next={{ request.get_full_path|urlencode }}">✎ {{ s.data|date:"d/m/Y" }}</a> · <a href="{% url 'editar_registro' s.registro_id %}">{{ s.registro.item.titulo|truncatechars:40 }}</a>
       · <a href="{% url 'novo_cartao' %}?text={{ b.texto|urlencode }}&amp;item={{ s.registro_id }}">→ cartão</a></p>
   </article>
   {% endfor %}
@@ -36,8 +36,11 @@
   {% for dia, es in dias %}
   <h2 class="mes">{{ dia|date:"D, d/m"|capfirst }}{% if dia.year != hoje.year %} de {{ dia.year }}{% endif %}</h2>
   {% for e in es %}
-  <article class="sessao-diario">
-    <p class="meta quando"><a href="{% url 'editar_registro' e.sessao.registro_id %}"><strong>{{ e.sessao.registro.item.titulo|truncatechars:50 }}</strong></a> · <a href="{% url 'editar_sessao' e.sessao.id %}">{{ e.sessao.minutos|horas }}</a>{% if e.sessao.posicao is not None %} · até {{ e.sessao.posicao }} {{ e.sessao.registro.unidade }}{% endif %}</p>
+  <article class="sessao-diario" id="s{{ e.sessao.id }}">
+    <div class="cabecalho-nota">
+      <p class="meta quando"><a href="{% url 'editar_registro' e.sessao.registro_id %}"><strong>{{ e.sessao.registro.item.titulo|truncatechars:50 }}</strong></a> · {{ e.sessao.minutos|horas }}{% if e.sessao.posicao is not None %} · até {{ e.sessao.posicao }} {{ e.sessao.registro.unidade }}{% endif %}</p>
+      <a class="editar-nota" href="{% url 'editar_sessao' e.sessao.id %}?next={{ request.get_full_path|urlencode }}%23s{{ e.sessao.id }}" aria-label="Editar a anotação" title="Editar a anotação">✎</a>
+    </div>
     {% for b in e.blocos %}
       {% if b.tipo == "trecho" %}<blockquote class="md">{{ b.texto|markdown }}</blockquote>
       {% elif b.tipo == "texto" %}<div class="md">{{ b.texto|markdown }}</div>
