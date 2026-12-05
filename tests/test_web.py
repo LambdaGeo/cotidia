@@ -140,7 +140,10 @@ def test_arquivar_tira_da_lista_mas_nao_da_colecao(client, logado):
     lista = client.get(reverse("meus_itens")).content.decode()
     assert ">Busuu</a>" not in lista and "Arquivados (1)" in lista
     assert ">Busuu</a>" in client.get(reverse("meus_itens") + "?arquivados=1").content.decode()
+    # continua na coleção, mas escondido até pedir (ADR 0057)
     colecao = client.get(reverse("colecao", args=[c.id])).content.decode()
+    assert ">Busuu</a>" not in colecao and "Mostrar 1 arquivado" in colecao
+    colecao = client.get(reverse("colecao", args=[c.id]), {"arquivados": "1"}).content.decode()
     assert "Busuu" in colecao and "arquivado" in colecao
     client.post(reverse("arquivar_registro", args=[reg.id]), {"acao": "desarquivar"})
     assert ">Busuu</a>" in client.get(reverse("meus_itens")).content.decode()

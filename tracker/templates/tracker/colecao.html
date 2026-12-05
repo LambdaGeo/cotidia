@@ -134,6 +134,8 @@
 {% endfor %}
 {% endif %}
 
+{% if n_arquivados %}<p class="meta" style="text-align:center">{% if com_arquivados %}<a href="?visao={{ visao }}">Ocultar os arquivados</a>{% else %}<a href="?visao={{ visao }}&amp;arquivados=1">Mostrar {{ n_arquivados }} arquivado{{ n_arquivados|pluralize }}</a>{% endif %}</p>{% endif %}
+
 {% if eh_dono %}
   <div class="cartao" id="novo-item">
     <details class="recolhivel" id="novo" style="margin-top:0;border-top:0;padding-top:0"{% if vazia and not disponiveis %} open{% endif %}>

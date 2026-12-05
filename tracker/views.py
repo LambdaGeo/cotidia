@@ -663,6 +663,11 @@ def detalhe_colecao(request, colecao_id):
     c = _404(colecoes.colecao_visivel, leitor, colecao_id)
     entradas = colecoes.entradas_visiveis(c, leitor)
     eh_dono = leitor == c.usuario
+    # Arquivados ficam escondidos (ADR 0057); o dono pode mostrar com ?arquivados=1.
+    n_arquivados = entradas.filter(registro__arquivado=True).count() if eh_dono else 0
+    com_arquivados = eh_dono and request.GET.get("arquivados") == "1"
+    if not com_arquivados:
+        entradas = entradas.filter(registro__arquivado=False)
     grupos = colecoes.agrupar(c, entradas, incluir_vazias=eh_dono)
     numero = 0
     for g in grupos:
@@ -692,6 +697,8 @@ def detalhe_colecao(request, colecao_id):
         "colecao": c,
         "eh_dono": eh_dono,
         "progresso": colecoes.progresso(entradas),
+        "n_arquivados": n_arquivados,
+        "com_arquivados": com_arquivados,
         "vazia": not entradas.exists(),
         "grupos": grupos,
         "tem_secoes": c.secoes.exists(),

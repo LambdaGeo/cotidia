@@ -88,8 +88,10 @@ class Progresso:
 
 
 def progresso(entradas: QuerySet[Entrada]) -> Progresso:
-    """Concluídos sobre o total. Práticas não entram: não têm fim (Duolingo, conversa com IA)."""
-    conteudo = entradas.exclude(registro__item__tipo=TipoItem.PRATICA)
+    """Concluídos sobre o total. Práticas não entram: não têm fim (Duolingo, conversa com IA).
+    Arquivados também não: arquivar é tirar da frente (ADR 0057)."""
+    conteudo = entradas.exclude(registro__item__tipo=TipoItem.PRATICA).filter(
+        registro__arquivado=False)
     return Progresso(conteudo.filter(registro__status=Status.CONCLUIDO).count(), conteudo.count())
 
 
@@ -275,9 +277,10 @@ class Grupo:
 
     @property
     def progresso(self) -> Progresso:
+        ativos = [e for e in self.entradas if not e.registro.arquivado]
         return Progresso(
-            sum(1 for e in self.entradas if e.registro.status == Status.CONCLUIDO),
-            len(self.entradas),
+            sum(1 for e in ativos if e.registro.status == Status.CONCLUIDO),
+            len(ativos),
         )
 
 

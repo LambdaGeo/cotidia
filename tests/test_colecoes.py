@@ -283,3 +283,20 @@ def test_topicos_pela_colecao(client, logado):
                        {"topicos_texto": "lucc, dissmodel", "next": f"{url}#entrada-{e.id}"})
     assert resp.url == f"{url}#entrada-{e.id}"
     assert "?topico=lucc" in client.get(url).content.decode()
+
+
+def test_arquivados_escondidos_na_colecao(client, logado):
+    ana = logado("ana")
+    c = colecoes.criar_colecao(ana, "Modelagem", TipoColecao.TRILHA)
+    a, _ = servicos.adicionar(ana, "https://a.org", titulo="Ativo", tipo="artigo")
+    b, _ = servicos.adicionar(ana, "https://b.org", titulo="Guardado", tipo="artigo")
+    for r in (a, b):
+        colecoes.adicionar_a_colecao(ana, c.id, r.id)
+    servicos.atualizar_registro(ana, b.id, status="concluido")
+    Registro.objects.filter(id=b.id).update(arquivado=True)
+    url = reverse("colecao", args=[c.id])
+    html = client.get(url).content.decode()
+    assert "Ativo" in html and "Guardado" not in html and "Mostrar 1 arquivado" in html
+    p = colecoes.progresso(c.entradas.all())
+    assert (p.concluidos, p.total) == (0, 1)
+    assert "Guardado" in client.get(url, {"arquivados": "1"}).content.decode()
