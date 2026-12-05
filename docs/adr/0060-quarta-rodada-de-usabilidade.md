@@ -30,3 +30,12 @@ que sobrou é acabamento.
      quando há algo concluído; com 0, fica só o texto;
    - "+ meta de um tipo ou coleção · mudar uma meta" vira "+ meta · mudar";
    - no computador, "↗ Abrir …" deixa de ocupar a largura toda.
+
+## Adendo: painel do tópico em lote
+
+No uso, o campo de tópico com lista suspensa na barra foi ruim de escolher no celular, e
+"🏷️ Pôr" não parecia o botão que confirma. Agora a barra tem só **🏷️ Tópico** e
+**Apagar…**. "Tópico" abre um painel acima da barra: "Pôr um tópico nos 3 selecionados",
+as **fichas** dos tópicos que já existem (um toque escolhe), um campo "ou escreva um novo"
+e um **botão largo** que diz o que vai fazer: **Pôr "inglês"**. A contagem do painel
+acompanha a seleção.

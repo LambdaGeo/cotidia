@@ -62,11 +62,16 @@
   <span class="contagem"><strong data-contagem>0</strong> <span data-rotulo>selecionado</span></span>
   <button type="button" class="link" data-selecionar-todos>todos</button>
   <span class="acoes-lote">
-    <input type="text" id="topico-lote" list="topicos-cartoes" placeholder="tópico" aria-label="Tópico para pôr nos selecionados" style="width:7.5rem;margin:0">
-    <datalist id="topicos-cartoes">{% for t in topicos %}<option value="{{ t }}">{% endfor %}</datalist>
-    <button type="button" class="secundario" data-acao="topico" data-valor-de="topico-lote">🏷️ Pôr</button>
+    <button type="button" class="secundario" data-abrir-painel="painel-topico" aria-expanded="false">🏷️ Tópico</button>
     <button type="button" class="link perigo-texto" data-acao="remover">Apagar…</button>
   </span>
+  {# Escolher o tópico: fichas dos que já existem ou um novo; o botão grande confirma. #}
+  <div class="painel-lote" id="painel-topico" hidden>
+    <p class="titulo">Pôr um tópico nos <span data-contagem>0</span> selecionados</p>
+    {% if topicos %}<div class="fichas">{% for t in topicos %}<button type="button" class="ficha" data-topico="{{ t }}" aria-pressed="false">{{ t }}</button>{% endfor %}</div>{% endif %}
+    <input type="text" id="topico-lote" placeholder="{% if topicos %}ou escreva um novo{% else %}escreva o tópico{% endif %}" aria-label="Tópico" autocomplete="off">
+    <button type="button" class="confirmar" data-acao="topico" data-valor-de="topico-lote" data-rotulo-base="Pôr o tópico">Pôr o tópico</button>
+  </div>
 </form>
 {% endif %}
 <div id="lista-cartoes">
@@ -87,4 +92,31 @@
     <p class="so-mouse">Arraste <a class="favorito" href="{{ favorito }}" onclick="event.preventDefault(); this.textContent = 'arraste-me para os favoritos'" title="Arraste para a barra de favoritos">＋ Cartão</a> para a barra de favoritos. Depois, em qualquer site, selecione um texto e clique no favorito.</p>
   </div>
 </details>
+<script>
+  // Painel do tópico em lote: abre pelo botão; ficha escolhe; o botão grande diz o que fará.
+  (() => {
+    const painel = document.getElementById("painel-topico");
+    if (!painel) return;
+    const abrir = document.querySelector('[data-abrir-painel="painel-topico"]');
+    const campo = document.getElementById("topico-lote");
+    const confirmar = painel.querySelector(".confirmar");
+    const rotular = () => {
+      const t = campo.value.trim();
+      confirmar.textContent = t ? `Pôr “${t}”` : confirmar.dataset.rotuloBase;
+      painel.querySelectorAll(".ficha").forEach(f => f.setAttribute("aria-pressed", f.dataset.topico === t));
+    };
+    abrir.addEventListener("click", () => {
+      const aberto = painel.hidden;
+      painel.hidden = !aberto; abrir.setAttribute("aria-expanded", aberto);
+      if (aberto && !painel.querySelector(".ficha")) campo.focus();
+    });
+    painel.querySelectorAll(".ficha").forEach(f => f.addEventListener("click", () => {
+      campo.value = f.dataset.topico; rotular();
+    }));
+    campo.addEventListener("input", rotular);
+    document.querySelector("[data-sair-selecao]").addEventListener("click", () => {
+      painel.hidden = true; abrir.setAttribute("aria-expanded", "false");
+    });
+  })();
+</script>
 {% endblock %}

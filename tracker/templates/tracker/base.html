@@ -367,6 +367,16 @@
     .barra-lote select { width: auto !important; max-width: 8.5rem; min-height: 2.4rem; margin: 0; }
     .barra-lote .acoes-lote button { margin: 0; }
     .barra-lote .perigo-texto { color: var(--erro); }
+    /* Painel de uma ação em lote, acima da barra (ADR 0060, adendo) */
+    .painel-lote { order: -1; flex-basis: 100%; padding: .2rem 0 .6rem; border-bottom: 1px solid var(--linha); }
+    .painel-lote[hidden] { display: none; }
+    .painel-lote .titulo { font-weight: 600; margin: 0 0 .5rem; }
+    .painel-lote .fichas { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .6rem; max-height: 7.5rem; overflow-y: auto; }
+    .painel-lote .ficha { min-height: 2.4rem; padding: .3rem .85rem; border-radius: 999px; border: 1px solid var(--linha); background: var(--fundo); color: var(--tinta); margin: 0; font-weight: 500; }
+    .painel-lote .ficha[aria-pressed="true"] { background: var(--acento); border-color: var(--acento); color: #fff; }
+    .painel-lote input[type=text] { margin: 0 0 .6rem; }
+    .painel-lote .confirmar { width: 100%; margin: 0; min-height: 2.8rem; }
+    .barra-lote .acoes-lote button[aria-expanded="true"] { background: var(--acento-claro); }
     .selecionando main { padding-bottom: 9rem; }
     .selecionando .lista-sessoes .sessao-linha, .selecionando article.cartao-aprendido { padding-left: 2.8rem !important; }
     .selecionando article.cartao-aprendido::after { top: 50%; transform: translateY(-50%); left: .7rem; border-color: var(--linha); }
@@ -1002,7 +1012,7 @@ window.addEventListener("pageshow", () => {
     const raiz = document.documentElement, marcados = new Set();
     const contagem = barra.querySelector("[data-contagem]"), rotulo = barra.querySelector("[data-rotulo]");
     const atualizar = () => {
-      contagem.textContent = marcados.size;
+      barra.querySelectorAll("[data-contagem]").forEach(c => c.textContent = marcados.size);
       rotulo.textContent = marcados.size === 1 ? (rotulo.dataset.um || "selecionado")
         : (rotulo.dataset.varios || "selecionados");
       barra.querySelectorAll("[data-acao]").forEach(c => c.disabled = marcados.size === 0);
