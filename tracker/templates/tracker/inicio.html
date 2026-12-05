@@ -17,6 +17,10 @@
 </a>
 {% endif %}
 
+{% if ultima_nota %}
+<a class="ultima-nota" href="{% url 'caderno' %}">📖 {% if ultima_nota.data == hoje %}Hoje{% elif ultima_nota.data == ontem %}Ontem{% else %}Em {{ ultima_nota.data|date:"d/m" }}{% endif %} você anotou em <strong>{{ ultima_nota.registro.item.titulo|truncatechars:40 }}</strong> <span aria-hidden="true">›</span></a>
+{% endif %}
+
 {% if continuar %}{% include "tracker/_continuar.html" %}{% endif %}
 
 {% if not do_dia and not continuar and n_registros %}

@@ -420,3 +420,36 @@ def test_pagina_de_sessoes_dia_a_dia(client, logado, criar_usuario):
     assert "35 min" in client.get(f"{url}?periodo=mes&item={b.id}").content.decode()
     client.force_login(criar_usuario("bia"))
     assert client.get(f"{url}?item={a.id}").status_code == 404
+
+
+def test_caderno_diario_geral(client, logado):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from tracker import diario
+
+    u = logado("ana")
+    hoje = timezone.localdate()
+    a, _ = servicos.adicionar(u, "https://a.org", titulo="Designing Data", tipo="livro")
+    b, _ = servicos.adicionar(u, "https://b.org", titulo="Busuu", tipo="pratica")
+    estudo.registrar_sessao(u, a.id, 40, hoje - timedelta(days=1),
+                            nota="Replicação.\n💡 log de eventos\n❓ quorum com 2 réplicas?")
+    estudo.registrar_sessao(u, b.id, 10, hoje)  # sem nota: não entra
+    estudo.registrar_sessao(u, b.id, 5, hoje - timedelta(days=200), nota="antiga")
+    entradas = diario.do_usuario(u)
+    assert [e.sessao.registro.item.titulo for e in entradas] == ["Designing Data", "Busuu"]
+    html = client.get(reverse("caderno")).content.decode()
+    assert "Caderno" in html and "quorum com 2 réplicas?" in html and "→ cartão" in html
+    assert "antiga" in client.get(reverse("caderno"), {"periodo": ""}).content.decode()
+    assert "antiga" not in client.get(reverse("caderno"), {"periodo": "90"}).content.decode()
+    duvidas = client.get(reverse("caderno"), {"ver": "duvidas"}).content.decode()
+    assert "quorum" in duvidas and "log de eventos" not in duvidas
+    # → cartão já vem com a fonte
+    r = client.get(reverse("novo_cartao"), {"text": "quorum com 2 réplicas?", "item": a.id})
+    assert r.context["form"].initial["registro"] == a.id
+    # Início mostra a última anotação
+    inicio = client.get(reverse("inicio")).content.decode()
+    assert "Ontem você anotou em" in inicio and "Designing Data" in inicio
+    md = client.get(reverse("caderno_md")).content.decode()
+    assert md.startswith("# Diário") and "### Designing Data · 40 min" in md

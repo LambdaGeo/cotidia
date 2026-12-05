@@ -65,14 +65,18 @@ def inicio(request):
     vencem e a semana numa linha. A biblioteca (Itens · Coleções) fica em outra página."""
     if not request.user.is_authenticated:
         return redirect("entrar")
-    from . import cartoes
+    from . import cartoes, diario
 
     of = estudo.ofensiva(request.user)
+    hoje = timezone.localdate()
     return render(request, "tracker/inicio.html", {
+        "hoje": hoje, "ontem": hoje - timedelta(days=1),
         "passos": servicos.cartao_de_passos(request.user),
         "do_dia": estudo.do_dia(request.user),
         "continuar": estudo.para_continuar(request.user),
         "cartoes_hoje": cartoes.para_hoje(request.user).count(),
+        # Última anotação dos últimos 3 dias: o Caderno no Início (ADR 0061).
+        "ultima_nota": diario.ultima_anotacao(request.user, hoje - timedelta(days=2)),
         "ofensiva": of,
         "minutos_semana": of.semana_atual.minutos,
         "n_registros": Registro.objects.filter(usuario=request.user).count(),

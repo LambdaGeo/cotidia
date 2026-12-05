@@ -66,3 +66,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0058 | ["Trilha", sem "de estudo"](0058-trilha-sem-de-estudo.md) | Substituída em parte |
 | 0059 | [Coleção sem tipo](0059-colecao-sem-tipo.md) | Aceita |
 | 0060 | [Quarta rodada de usabilidade](0060-quarta-rodada-de-usabilidade.md) | Aceita |
+| 0061 | [Caderno: Diário e Cartões numa aba](0061-caderno.md) | Aceita |

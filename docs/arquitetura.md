@@ -103,6 +103,7 @@ Um único processo serve as páginas e o MCP. O roteador Starlette entrega `/mcp
 | `isbn.py` | Livros pelo ISBN: validação, Open Library e Google Books (substituível nos testes) |
 | `oembed.py` | Título e canal de vídeos do YouTube (substituível nos testes) |
 | `cartoes.py` | Cartões (o que se aprendeu): guardar sem duplicar, buscar, revisão espaçada (caixas de Leitner), exportar para o Anki |
+| `diario.py`, `views_caderno.py` | Diário: as anotações das sessões em trechos, ideias e dúvidas, por item e de todos os itens (aba Caderno, ADR 0061) |
 | `portabilidade.py` | Exportação (tudo ou coleções escolhidas) e importação em JSON versionado, com validação e prévia |
 | `exportar_md.py` | Coleções em Markdown portátil (GitHub, MkDocs, Obsidian) |
 | `markdown.py` | Notas em Markdown: renderização sanitizada e resumo em texto puro |

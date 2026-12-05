@@ -655,6 +655,10 @@
     /* Sessões (timesheet) */
     .dia-sessoes h2 { display: flex; justify-content: space-between; align-items: baseline; font-size: 1rem; margin: 1.3rem 0 .4rem; }
     .sessao-linha { display: flex; gap: .8rem; padding: .6rem .75rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; margin-bottom: .45rem; text-decoration: none; color: var(--tinta); }
+    a.ultima-nota { display: block; margin: -.2rem 0 1rem; padding: .55rem .2rem; color: var(--suave); text-decoration: none; font-size: .92rem; }
+    a.ultima-nota strong { color: var(--tinta); font-weight: 600; }
+    .virar-cartao { margin: -.2rem 0 .5rem; font-size: .82rem; text-align: right; }
+    .virar-cartao a { color: var(--suave); }
     .sessao-linha:hover { border-color: var(--acento); text-decoration: none; }
     /* Sessões do dia numa lista só, sem "sem hora" (ADR 0051) */
     .lista-sessoes { background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; overflow: hidden; }
@@ -727,8 +731,8 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg><span>Início</span></a>
       <a href="{% url 'meus_itens' %}"{% if n == 'meus_itens' or n == 'editar_registro' or n == 'item' or n == 'colecoes' or n == 'colecao' or n == 'editar_colecao' or n == 'nova_colecao' or n == 'remover_registro' or n == 'diario_do_item' %} aria-current="page"{% endif %}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3v16H5zM10 4h3v16h-3zM15.5 5.2l2.9-.8 3.6 15-2.9.8z"/></svg><span>Biblioteca</span></a>
-      <a href="{% url 'cartoes' %}"{% if n == 'cartoes' or n == 'editar_cartao' %} aria-current="page"{% endif %}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="14" height="12" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10"/></svg><span>Cartões</span></a>
+      <a href="{% url 'caderno' %}"{% if n == 'caderno' or n == 'cartoes' or n == 'editar_cartao' or n == 'novo_cartao' or n == 'revisar_cartoes' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3v18M9 8h7M9 12h7"/></svg><span>Caderno</span></a>
       <a href="{% url 'progresso' %}"{% if n == 'progresso' %} aria-current="page"{% endif %}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-6"/></svg><span>Progresso</span></a>
       {% if recursos.social %}

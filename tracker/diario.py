@@ -69,6 +69,37 @@ def do_registro(registro: Registro) -> list[Entrada]:
             for s in registro.sessoes.exclude(nota="").order_by("data", "id")]
 
 
+def do_usuario(usuario, desde=None, registro_id: int | None = None) -> list[Entrada]:
+    """Todas as sessões anotadas do usuário (o Diário do Caderno, ADR 0061), da mais
+    recente para a mais antiga: aqui se lê o que foi pensado por último."""
+    qs = (Sessao.objects.filter(usuario=usuario).exclude(nota="")
+          .select_related("registro__item").order_by("-data", "-id"))
+    if desde is not None:
+        qs = qs.filter(data__gte=desde)
+    if registro_id:
+        qs = qs.filter(registro_id=registro_id)
+    return [Entrada(s, blocos(s.nota)) for s in qs]
+
+
+def ultima_anotacao(usuario, desde) -> Sessao | None:
+    """A sessão anotada mais recente a partir de `desde` (para o Início)."""
+    return (Sessao.objects.filter(usuario=usuario, data__gte=desde).exclude(nota="")
+            .select_related("registro__item").order_by("-data", "-id").first())
+
+
+def markdown_geral(usuario, entradas: list[Entrada]) -> str:
+    """O Diário do Caderno num .md, por dia, com o item de cada anotação."""
+    linhas = ["# Diário", ""]
+    dia = None
+    for e in entradas:
+        s = e.sessao
+        if s.data != dia:
+            dia = s.data
+            linhas += [f"## {s.data:%d/%m/%Y}", ""]
+        linhas += [f"### {s.registro.item.titulo} · {s.minutos} min", "", s.nota.strip(), ""]
+    return "\n".join(linhas)
+
+
 def contagem(entradas: list[Entrada]) -> dict[str, int]:
     n = {"trecho": 0, "ideia": 0, "duvida": 0}
     for e in entradas:

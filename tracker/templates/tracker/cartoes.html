@@ -1,7 +1,7 @@
 {% extends "tracker/base.html" %}
 {% block titulo %}Cartões · Cotidia{% endblock %}
 {% block conteudo %}
-<h1>Cartões</h1>
+{% include "tracker/_abas_caderno.html" with aba="cartoes" %}
 {% if not total %}<p class="meta">O que você aprendeu: expressões, termos, trechos. Para revisar com repetição espaçada, exporte para o Anki.</p>{% endif %}
 
 <details class="cartao"{% if not total or form.errors %} open{% endif %}>
@@ -25,12 +25,8 @@
 </details>
 {% if em_grupos %}
 {% comment %}Grupos por tópico ou por fonte (ADR 0049): revisar só um assunto.{% endcomment %}
-<div class="linha-ferramentas" style="margin:.25rem 0 .5rem">
-  <a class="botao" href="{% url 'revisar_cartoes' %}">{% if para_hoje %}Revisar tudo ({{ para_hoje }}){% else %}Revisar · em dia ✓{% endif %}</a>
-  <span class="meta">{{ total }} cart{{ total|pluralize:"ão,ões" }}</span>
-</div>
 <nav class="abas-agrupar" aria-label="Agrupar cartões">
-  <span class="meta">Agrupar por</span>
+  <span class="meta">{{ total }} cart{{ total|pluralize:"ão,ões" }} · agrupar por</span>
   <a href="?por=topico"{% if por == "topico" %} aria-current="true"{% endif %}>tópico</a>
   <a href="?por=fonte"{% if por == "fonte" %} aria-current="true"{% endif %}>fonte</a>
 </nav>

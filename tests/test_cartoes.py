@@ -258,7 +258,7 @@ def test_grupos_por_topico_e_por_fonte(client, logado):
     f = {x.rotulo: x.total for x in cartoes.grupos(u, "fonte")}
     assert f == {"Busuu": 1, "sem fonte": 2}
     html = client.get(reverse("cartoes")).content.decode()
-    assert "Revisar 2" in html and "Agrupar por" in html
+    assert "Revisar 2" in html and "agrupar por" in html
     # filtros especiais
     assert [c.frente for c in cartoes.listar(u, topico=cartoes.SEM_TOPICO)] == ["map algebra"]
     assert cartoes.listar(u, registro_id=cartoes.SEM).count() == 2

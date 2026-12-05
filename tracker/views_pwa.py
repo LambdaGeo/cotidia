@@ -42,6 +42,7 @@ def manifesto(request):
         },
         "shortcuts": [
             {"name": "Biblioteca", "url": reverse("meus_itens")},
+            {"name": "Caderno", "url": reverse("caderno")},
             {"name": "Progresso", "url": reverse("progresso")},
             {"name": "Novo cartão", "url": reverse("novo_cartao")},
         ],

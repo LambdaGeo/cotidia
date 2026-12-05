@@ -246,7 +246,10 @@ def _do_compartilhado(request) -> dict:
     else:
         inicial["exemplo"] = texto[:5000]
     ultimo = request.session.get("cartao_ultimo_registro")
-    if ultimo and request.user.registros.filter(id=ultimo).exists():
+    pedido = request.GET.get("item", "")
+    if pedido.isdigit() and request.user.registros.filter(id=int(pedido)).exists():
+        inicial["registro"] = int(pedido)  # "→ cartão" do Diário (ADR 0061)
+    elif ultimo and request.user.registros.filter(id=ultimo).exists():
         inicial["registro"] = ultimo
     return inicial
 
