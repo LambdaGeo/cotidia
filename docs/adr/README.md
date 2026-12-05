@@ -69,3 +69,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0061 | [Caderno: Diário e Cartões numa aba](0061-caderno.md) | Aceita |
 | 0062 | [Quinta rodada de usabilidade](0062-quinta-rodada-de-usabilidade.md) | Aceita |
 | 0063 | [Cor da barra do cronômetro pelo estado](0063-cor-da-barra-pelo-estado.md) | Aceita |
+| 0064 | [Um + por aba e a meta "Geral"](0064-mais-por-aba-e-meta-geral.md) | Aceita |

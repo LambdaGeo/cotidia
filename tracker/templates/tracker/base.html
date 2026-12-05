@@ -175,7 +175,11 @@
     .eixo { display: flex; gap: 4px; font-size: .72rem; color: var(--suave); margin-top: .25rem; }
     .eixo div { flex: 1; min-width: 0; text-align: center; }
     @media (max-width: 600px) { .eixo div:nth-child(even) .data { visibility: hidden; } }
-    .ranking td.barra-cel { width: 40%; }
+    .ranking td.barra-cel { width: 28%; }
+    /* Títulos longos numa linha, com reticências (ADR 0064) */
+    .ranking { table-layout: fixed; width: 100%; }
+    .ranking td:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ranking td.tempo { width: 4.2rem; text-align: right; }
     .ranking .mini { height: 6px; background: var(--acento); border-radius: 3px; }
     main.largo, header.topo .dentro.largo { max-width: 76rem; }
     .alternar { display: inline-flex; border: 1px solid var(--linha); border-radius: 8px; overflow: hidden; margin: .75rem 0 .25rem; background: var(--cartao); }
@@ -497,6 +501,8 @@
     .cont-item .rodape { display: contents; }
     .cont-item .rodape > .meta, .cont-item .rodape > .semana-habito { grid-column: 1; grid-row: 2; font-size: .85rem; }
     .cont-item .rodape > form, .cont-item .rodape > .pilula { grid-column: 2; grid-row: 1 / 3; }
+    /* Computador: cartões de "Continuar" maiores, dividindo a largura (ADR 0064) */
+    @media (min-width: 40.01rem) { .cont-item { flex: 1 1 15rem; max-width: 22rem; } .faixa-continuar { flex-wrap: wrap; margin: 0; padding: .1rem 0 .3rem; } }
     .cont-item .titulo { font-weight: 600; text-decoration: none; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
     .cont-item form { margin: 0 0 0 auto; }
     .cont-item button { width: 2.4rem; height: 2.4rem; padding: 0; border-radius: 50%; font-size: 1.1rem; }
@@ -953,10 +959,26 @@ window.addEventListener("pageshow", () => {
 </script>
 <script>
   // Calendários no celular começam mostrando os meses mais recentes (também ao abrir um <details>).
-  const rolarFim = () => document.querySelectorAll("[data-rolar-fim]").forEach(el => { el.scrollLeft = el.scrollWidth; });
+  // Calendário: abre nos meses recentes e corta numa semana inteira (sem coluna pela
+  // metade à esquerda); rótulo de mês cortado some (ADR 0064).
+  const rolarFim = () => document.querySelectorAll("[data-rolar-fim]").forEach(el => {
+    el.style.width = ""; el.scrollLeft = el.scrollWidth;
+    const xs = [...new Set([...el.querySelectorAll("rect")].map(r => +r.getAttribute("x")))].sort((a, b) => a - b);
+    if (xs.length < 2 || el.scrollWidth <= el.clientWidth) return;
+    const passo = xs[1] - xs[0], inicio = xs[0];
+    const sobra = el.scrollWidth - el.clientWidth;
+    const d = (passo - ((sobra - inicio) % passo + passo) % passo) % passo;
+    if (d) { el.style.width = (el.clientWidth - d) + "px"; el.scrollLeft = el.scrollWidth; }
+    const esquerda = el.scrollWidth - el.clientWidth;
+    el.querySelectorAll("text").forEach(t => {
+      const x = +t.getAttribute("x");
+      t.style.visibility = x > 0 && x < esquerda + 2 ? "hidden" : "";
+    });
+  });
   rolarFim(); document.addEventListener("toggle", rolarFim, true);
   // Também depois de carregar tudo e ao voltar para a página (cache de navegação).
   window.addEventListener("load", rolarFim); window.addEventListener("pageshow", rolarFim);
+  window.addEventListener("resize", rolarFim);
 </script>
 <script>
   // Atalhos das anotações: abrem uma linha nova depois da linha atual (sem quebrar o que já

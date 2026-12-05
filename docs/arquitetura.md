@@ -108,7 +108,7 @@ Um único processo serve as páginas e o MCP. O roteador Starlette entrega `/mcp
 | `exportar_md.py` | Coleções em Markdown portátil (GitHub, MkDocs, Obsidian) |
 | `markdown.py` | Notas em Markdown: renderização sanitizada e resumo em texto puro |
 | `views_cartoes.py` | Páginas dos cartões: lista, revisão, resposta (`POST`), Anki |
-| `views.py`, `urls.py`, `forms.py`, `templates/` | Interface web; só traduzem HTTP ↔ serviços |
+| `views.py`, `urls.py`, `forms.py`, `templates/` | Interface web; só traduzem HTTP ↔ serviços. Cada aba tem um + que cria o que ela mostra (ADR 0064) |
 | `servidor_mcp.py` | Ferramentas MCP; só traduzem MCP ↔ serviços |
 | `contexto.py`, `templatetags/` | Dados comuns a todas as páginas (cronômetro), filtros de template |
 | `admin.py` | Admin do Django |

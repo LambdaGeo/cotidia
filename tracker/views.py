@@ -7,7 +7,7 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db.models import Count, Q
+from django.db.models import Count, Max, Q
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -992,6 +992,43 @@ def lancar_sessao(request, registro_id):
     return redirect("editar_registro", registro_id)
 
 
+@login_required
+def lancar_sessao_geral(request):
+    """Lançar uma sessão já feita, escolhendo o item (o + do Progresso, ADR 0064).
+    Ex.: "fiz 30 min de Busuu ontem e esqueci de marcar"."""
+    hoje = timezone.localdate()
+    ultimas = dict(Sessao.objects.filter(usuario=request.user).values("registro_id")
+                   .annotate(u=Max("data")).values_list("registro_id", "u"))
+    registros = sorted(
+        request.user.registros.filter(arquivado=False).exclude(status=Status.CONCLUIDO)
+        .select_related("item"),
+        key=lambda r: (r.status != Status.ESTUDANDO, -(ultimas.get(r.id) or date.min).toordinal(),
+                       r.item.titulo.lower()))
+    erro = None
+    if request.method == "POST":
+        try:
+            rid = int(request.POST.get("registro") or 0)
+            minutos = int(request.POST.get("minutos") or 0)
+            dia = date.fromisoformat(request.POST.get("data") or hoje.isoformat())
+            if dia > hoje:
+                raise servicos.Invalido("o dia não pode ser no futuro")
+            s = estudo.registrar_sessao(request.user, rid, minutos, dia,
+                                        request.POST.get("nota", "").strip())
+            messages.success(request, f"{estudo.horas(s.minutos)} em “{s.registro.item.titulo}”"
+                                      f" lançados.")
+            return redirect(_voltar_para(request, reverse("sessoes")))
+        except ValueError:
+            erro = "Confira o item, os minutos e o dia."
+        except servicos.NaoEncontrado:
+            erro = "Escolha um item."
+        except servicos.Invalido as e:
+            erro = str(e)
+    return render(request, "tracker/lancar_sessao.html", {
+        "registros": registros, "erro": erro, "hoje": hoje,
+        "ontem": hoje - timedelta(days=1), "voltar": _voltar_para(request, reverse("sessoes")),
+    })
+
+
 PERIODOS_SESSOES = {"semana": 7, "mes": 31, "tres": 92}
 
 
@@ -1148,7 +1185,7 @@ def parar_cronometro(request):
 def progresso(request):
     meta = estudo.meta_de(request.user)
     if request.method == "POST":
-        # Meta da semana de "Tudo", de um tipo ou de uma coleção (ADR 0047).
+        # Meta da semana "Geral", de um tipo ou de uma coleção (ADR 0047).
         unidade = request.POST.get("unidade", "dias")
         try:
             numero = float(request.POST.get("valor", "").replace(",", "."))

@@ -385,7 +385,7 @@ def _semanas(usuario, ate: date, quantas: int, filtro: Q | None = None,
     """As `quantas` semanas que terminam na semana de `ate`, da mais antiga à atual.
 
     `filtro` restringe as sessões (um tipo, uma coleção, um item; ADR 0046) e `meta`
-    troca a meta de "Tudo" pela de um recorte (ADR 0047)."""
+    troca a meta "Geral" pela de um recorte (ADR 0047)."""
     meta = meta or meta_de(usuario)
     atual = inicio_da_semana(ate)
     primeira = atual - timedelta(weeks=quantas - 1)
@@ -558,7 +558,7 @@ def recortes_para_meta(usuario) -> list[Opcao]:
 
 
 def definir_meta_recorte(usuario, recorte: str, tipo: str, valor: int) -> MetaRecorte | MetaEstudo:
-    """Cria ou troca a meta de um recorte; recorte vazio = a meta de "Tudo"."""
+    """Cria ou troca a meta de um recorte; recorte vazio = a meta "Geral"."""
     if not recorte:
         return definir_meta(usuario, tipo, valor)
     if not recorte.startswith(("t:", "c:")) or filtro_do_grafico(usuario, recorte)[0] is None:
@@ -593,7 +593,7 @@ def metas_da_semana(usuario, hoje: date | None = None) -> list[LinhaDeMeta]:
     """A principal e as dos recortes, com o andamento desta semana. As metas de item
     ficam no Início; aqui viram uma linha só (`resumo_dos_habitos`)."""
     hoje = hoje or timezone.localdate()
-    linhas = [LinhaDeMeta("Tudo", _semanas(usuario, hoje, 1)[0], "")]
+    linhas = [LinhaDeMeta("Geral", _semanas(usuario, hoje, 1)[0], "")]  # ADR 0064
     for m in MetaRecorte.objects.filter(usuario=usuario):
         filtro, rotulo = filtro_do_grafico(usuario, m.recorte)
         if filtro is None:  # a coleção foi apagada

@@ -445,7 +445,7 @@ def test_metas_por_tipo_e_colecao(client, logado, criar_usuario):
 
     r = client.get(url)
     linhas = {lin.rotulo: lin for lin in r.context["metas"]}
-    assert set(linhas) == {"Tudo", "Livros", "Inglês"}
+    assert set(linhas) == {"Geral", "Livros", "Inglês"}
     assert linhas["Livros"].semana.minutos == 80 and not linhas["Livros"].semana.cumprida
     assert linhas["Inglês"].semana.dias == 1
     assert "1h20 de 2h30" in r.content.decode()
@@ -453,7 +453,7 @@ def test_metas_por_tipo_e_colecao(client, logado, criar_usuario):
     busuu.meta_semanal = 7
     busuu.save()
     r = client.get(url)
-    assert {lin.rotulo for lin in r.context["metas"]} == {"Tudo", "Livros", "Inglês"}
+    assert {lin.rotulo for lin in r.context["metas"]} == {"Geral", "Livros", "Inglês"}
     h = r.context["habitos"]
     assert h.total == 1 and h.cumpridos == 0
     assert "Hábitos" in r.content.decode()
@@ -527,3 +527,54 @@ def test_topicos_no_topo_do_item(client, logado):
     # salvar as anotações (sem o campo) não apaga os tópicos
     client.post(url, {"status": "estudando", "visibilidade": "privado", "notas": "oi"})
     assert {t.nome for t in r.topicos.all()} == {"gis", "python"}
+
+
+def test_lancar_sessao_pelo_progresso(client, logado, criar_usuario):
+    """O + do Progresso lança uma sessão feita, escolhendo o item (ADR 0064)."""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from tracker.models import Sessao
+
+    ana = logado("ana")
+    r, _ = servicos.adicionar(ana, "https://busuu.com", titulo="Busuu", tipo="pratica")
+    feito, _ = servicos.adicionar(ana, "https://f.org", titulo="Feito")
+    feito.status = "concluido"
+    feito.save()
+    bia = criar_usuario("bia")
+    rb, _ = servicos.adicionar(bia, "https://x.org", titulo="Alheio")
+    url = reverse("lancar_sessao_geral")
+    assert url in client.get(reverse("progresso")).content.decode()
+    pagina = client.get(url).content.decode()
+    assert "Busuu" in pagina and "Feito" not in pagina and "Alheio" not in pagina
+    ontem = timezone.localdate() - timedelta(days=1)
+    resp = client.post(url, {"registro": r.id, "minutos": 30, "data": ontem.isoformat(),
+                             "nota": "unidade 3"})
+    assert resp.status_code == 302
+    s = Sessao.objects.get()
+    assert (s.registro_id, s.minutos, s.data, s.nota) == (r.id, 30, ontem, "unidade 3")
+    # Item de outra pessoa, minutos inválidos e dia futuro não lançam nada.
+    amanha = (timezone.localdate() + timedelta(days=1)).isoformat()
+    for dados in ({"registro": rb.id, "minutos": 10}, {"registro": r.id, "minutos": 0},
+                  {"registro": r.id, "minutos": 10, "data": amanha}):
+        assert client.post(url, dados).status_code == 200
+    assert Sessao.objects.count() == 1
+
+
+def test_mais_contextual_em_cada_aba(client, logado):
+    """Cada aba tem o seu + (ADR 0064)."""
+    from tracker import colecoes
+
+    ana = logado("ana")
+    c = colecoes.criar_colecao(ana, "Inglês")
+    casos = {
+        reverse("inicio"): f'{reverse("meus_itens")}#novo',
+        reverse("cartoes"): 'href="#novo-cartao"',
+        reverse("caderno"): f'{reverse("cartoes")}#novo-cartao',
+        reverse("sessoes"): reverse("lancar_sessao_geral"),
+        reverse("colecao", args=[c.id]): 'class="fab so-com-js" href="#novo"',
+    }
+    for pagina, alvo in casos.items():
+        html = client.get(pagina).content.decode()
+        assert 'class="fab' in html and alvo in html, pagina

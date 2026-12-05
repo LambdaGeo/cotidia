@@ -77,6 +77,7 @@ urlpatterns = [
     path("progresso/sessoes.ics", views.exportar_sessoes_ics, name="exportar_sessoes_ics"),
     path("sessoes/<int:sessao_id>/remover/", views.remover_sessao, name="remover_sessao"),
     path("sessoes/remover/", views.remover_sessoes_em_lote, name="remover_sessoes_em_lote"),
+    path("sessoes/nova/", views.lancar_sessao_geral, name="lancar_sessao_geral"),
     path("sessoes/<int:sessao_id>/", views.editar_sessao, name="editar_sessao"),
     path("caderno/", views_caderno.diario_geral, name="caderno"),
     path("caderno/diario.md", views_caderno.diario_geral_md, name="caderno_md"),

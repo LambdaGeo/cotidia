@@ -545,7 +545,7 @@ class MetaEstudo(models.Model):
 class MetaRecorte(models.Model):
     """Meta da semana de um recorte (ADR 0047): um tipo ("t:livro") ou uma coleção ("c:3").
 
-    A meta de "Tudo" continua em MetaEstudo; a de um item, em Registro.meta_semanal."""
+    A meta "Geral" continua em MetaEstudo; a de um item, em Registro.meta_semanal."""
 
     usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="metas_recorte")
     recorte = models.CharField(max_length=40)

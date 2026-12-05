@@ -1,0 +1,28 @@
+{% extends "tracker/base.html" %}{% load tracker_extras %}
+{% block titulo %}Lançar sessão · Cotidia{% endblock %}
+{% block conteudo %}
+<p class="meta"><a href="{{ voltar }}">← Voltar</a></p>
+<h1>Lançar uma sessão feita</h1>
+<p class="meta" style="margin-top:-.4rem">Para o que você estudou sem o cronômetro, como "30 min de Busuu ontem".</p>
+{% if erro %}<ul class="errorlist"><li>{{ erro }}</li></ul>{% endif %}
+{% if not registros %}
+<p class="vazio">Nada em andamento para lançar. Adicione um item na <a href="{% url 'meus_itens' %}">Biblioteca</a>.</p>
+{% else %}
+<form class="cartao campos" method="post">
+  {% csrf_token %}<input type="hidden" name="next" value="{{ voltar }}">
+  <p><label for="registro">Em quê:</label>
+    <select name="registro" id="registro" required>
+      {% for r in registros %}<option value="{{ r.id }}"{% if request.POST.registro == r.id|stringformat:"d" or request.GET.item == r.id|stringformat:"d" %} selected{% endif %}>{{ r.item.titulo|truncatechars:60 }}</option>{% endfor %}
+    </select></p>
+  <div class="dupla">
+    <p><label for="minutos">Minutos:</label><input type="number" name="minutos" id="minutos" min="1" max="720" value="{{ request.POST.minutos }}" required inputmode="numeric"></p>
+    <p><label for="data">Dia:</label><input type="date" name="data" id="data" value="{{ request.POST.data|default:hoje|date:'Y-m-d' }}" max="{{ hoje|date:'Y-m-d' }}" required></p>
+  </div>
+  <p class="atalhos-dia meta">
+    <button type="button" class="link" onclick="document.getElementById('data').value='{{ hoje|date:'Y-m-d' }}'">hoje</button> ·
+    <button type="button" class="link" onclick="document.getElementById('data').value='{{ ontem|date:'Y-m-d' }}'">ontem</button></p>
+  <p><label for="nota">Anotação (opcional):</label><textarea name="nota" id="nota" rows="3" maxlength="2000">{{ request.POST.nota }}</textarea></p>
+  <button type="submit">Lançar</button>
+</form>
+{% endif %}
+{% endblock %}

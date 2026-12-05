@@ -26,5 +26,6 @@
 {% if not do_dia and not continuar and n_registros %}
 <p class="vazio">Nada em andamento. Escolha algo na <a href="{% url 'meus_itens' %}">Biblioteca</a>{% if not do_dia %}, ou defina a meta de um hábito (aba Estudo de um item) para ele aparecer aqui todo dia{% endif %}.</p>
 {% endif %}
-<p class="meta" style="margin-top:1.2rem"><a href="{% url 'meus_itens' %}#novo">+ Novo item</a> · <a href="{% url 'meus_itens' %}">Biblioteca →</a></p>
+<p class="meta novo-topo" style="margin-top:1.2rem"><a href="{% url 'meus_itens' %}#novo">+ Novo item</a> · <a href="{% url 'meus_itens' %}">Biblioteca →</a></p>
+<a class="fab so-com-js" href="{% url 'meus_itens' %}#novo" aria-label="Novo item" title="Novo item">+</a>
 {% endblock %}

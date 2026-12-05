@@ -56,10 +56,16 @@ Seguiu o caminho de uma sessão (começar, anotar, parar) e olhou o Caderno. Fei
 anotar sem o ✎ solto; ao parar, ícone de pausado em SVG, mínimo de 1 min e sem "·" solto;
 "+ cartão" discreto na linha do bloco; "3h" em vez de "3h00"; sem frase repetida no item.
 
+## Sexta rodada (ADR 0064)
+
+Olhou o Ano, o Início no computador e as formas de criar. Feito: calendário de constância
+alinhado à semana, sem coluna cortada, e legenda numa linha; títulos de "Onde foi o seu tempo"
+numa linha com reticências; cartões de "Continuar" mais largos no computador; a meta principal
+virou **Geral** (filtros seguem com "Tudo"); um **+ por aba**, que cria o que a aba mostra.
+
 ## Pendente
 
-- **Vocabulário**: "Tudo" e "Todos" convivendo.
 - **Computador**: o Início usa só a coluna central; daria para pôr o resumo da semana ao lado.
 - **Ícones**: emoji (🎯 📏 ⏱ 🍅) ao lado dos ícones de linha da navegação.
-- **Criar item**: três entradas (+ flutuante, "+ Novo item" e a página de adicionar).
+- (Criar item com três entradas: resolvido pelo + contextual da ADR 0064.)
 - (Cartões agrupados por tópico ou fonte: feito na ADR 0049.)

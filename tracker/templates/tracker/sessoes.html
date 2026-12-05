@@ -1,7 +1,9 @@
 {% extends "tracker/base.html" %}{% load tracker_extras %}
 {% block titulo %}Sessões · Cotidia{% endblock %}
 {% block conteudo %}
-<h1>Progresso</h1>
+<div class="titulo-com-acao"><h1>Progresso</h1>
+  <a class="botao secundario novo-topo" href="{% url 'lancar_sessao_geral' %}">+ Lançar sessão</a></div>
+<a class="fab so-com-js" href="{% url 'lancar_sessao_geral' %}" aria-label="Lançar uma sessão feita" title="Lançar uma sessão feita">+</a>
 {% include "tracker/_abas_progresso.html" with aba="sessoes" %}
 
 <nav class="faixa faixa-status" aria-label="Período">

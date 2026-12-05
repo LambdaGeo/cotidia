@@ -1,14 +1,16 @@
 {% extends "tracker/base.html" %}{% load tracker_extras %}
 {% block titulo %}Progresso · Cotidia{% endblock %}
 {% block conteudo %}
-<h1>Progresso</h1>
+<div class="titulo-com-acao"><h1>Progresso</h1>
+  <a class="botao secundario novo-topo" href="{% url 'lancar_sessao_geral' %}">+ Lançar sessão</a></div>
+<a class="fab so-com-js" href="{% url 'lancar_sessao_geral' %}" aria-label="Lançar uma sessão feita" title="Lançar uma sessão feita">+</a>
 {% include "tracker/_abas_progresso.html" %}
 {% if aba == "semana" %}
 {% with o=p.ofensiva s=p.ofensiva.semana_atual %}
 <div class="cartao">
   <div class="heroi">
     <span class="numero">🔥 {{ o.semanas }}</span>
-    <span><strong>semana{{ o.semanas|pluralize }} de ofensiva</strong><br><small class="meta">cumprindo a meta de Tudo</small></span>
+    <span><strong>semana{{ o.semanas|pluralize }} de ofensiva</strong><br><small class="meta">cumprindo a meta geral</small></span>
   </div>
   <ul class="metas-semana" id="metas">
   {% for l in metas %}{% with sm=l.semana %}
@@ -28,7 +30,7 @@
     <strong>Hábitos</strong> <span class="feito">{{ habitos.no_ritmo }} de {{ habitos.total }} no ritmo esta semana{% if habitos.cumpridos %} · {{ habitos.cumpridos }} cumprido{{ habitos.cumpridos|pluralize }}{% endif %}</span>
     <span class="ver">Início ›</span></a></li>{% endif %}
   </ul>
-  {% if not s.cumprida and o.semanas %}<p class="meta">A sequência segue a meta de <strong>Tudo</strong>: continua se você cumprir até domingo.</p>{% endif %}
+  {% if not s.cumprida and o.semanas %}<p class="meta">A ofensiva segue a <strong>meta geral</strong>: continua se você cumprir até domingo.</p>{% endif %}
   <details style="margin-top:.5rem">
     <summary class="meta" style="cursor:pointer">+ meta · mudar</summary>
     <form class="form-meta" method="post" style="margin-top:.5rem">
@@ -37,13 +39,13 @@
       <select name="unidade" aria-label="Unidade"><option value="dias">dias</option><option value="horas">horas</option></select>
       <span class="meta">de</span>
       <select name="recorte" aria-label="De quê">
-        <option value="">Tudo</option>
+        <option value="">geral (todo o estudo)</option>
         {% regroup recortes_meta by grupo as grupos %}
         {% for g in grupos %}<optgroup label="{{ g.grouper }}">{% for o in g.list %}<option value="{{ o.valor }}">{{ o.rotulo|truncatechars:30 }}</option>{% endfor %}</optgroup>{% endfor %}
       </select>
       <button class="secundario" type="submit">Salvar</button>
     </form>
-    <p class="meta" style="margin:.3rem 0 0">Por semana. Salvar de novo no mesmo tipo ou coleção troca a meta. Até {{ max_metas }} além da de Tudo. A meta de um item (hábito) fica no próprio item e aparece no Início.</p>
+    <p class="meta" style="margin:.3rem 0 0">Por semana. Salvar de novo no mesmo tipo ou coleção troca a meta. Até {{ max_metas }} além da geral. A meta de um item (hábito) fica no próprio item e aparece no Início.</p>
   </details>
 </div>
 {% endwith %}
@@ -89,7 +91,7 @@
 <div class="calendario">
   <p class="meta">Últimos 12 meses · {{ c.dias_com_estudo }} dia{{ c.dias_com_estudo|pluralize }} com estudo · {{ c.total_minutos|horas }}</p>
   {% include "tracker/_calendario_svg.html" with c=c rotulo="Calendário de estudo dos últimos 12 meses" %}
-  <div class="legenda" aria-hidden="true">menos <i class="n0" style="background:var(--c0)"></i><i style="background:var(--c1)"></i><i style="background:var(--c2)"></i><i style="background:var(--c3)"></i><i style="background:var(--c4)"></i> mais <span style="margin-left:.4rem">(0 · até 30 min · até 1 h · até 2 h · mais)</span></div>
+  <div class="legenda" aria-hidden="true">menos <i class="n0" style="background:var(--c0)"></i><i style="background:var(--c1)"></i><i style="background:var(--c2)"></i><i style="background:var(--c3)"></i><i style="background:var(--c4)"></i> mais <span style="margin-left:.4rem">(0 · 30 min · 1 h · 2 h+)</span></div>
 </div>
 {% endwith %}
 

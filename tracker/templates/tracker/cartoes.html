@@ -4,7 +4,7 @@
 {% include "tracker/_abas_caderno.html" with aba="cartoes" %}
 {% if not total %}<p class="meta">O que você aprendeu: expressões, termos, trechos. Para revisar com repetição espaçada, exporte para o Anki.</p>{% endif %}
 
-<details class="cartao"{% if not total or form.errors %} open{% endif %}>
+<details class="cartao via-fab" id="novo-cartao"{% if not total or form.errors %} open{% endif %}>
   <summary><strong>+ Novo cartão</strong></summary>
   <form class="campos" method="post" style="margin-top:.75rem">
     {% csrf_token %}

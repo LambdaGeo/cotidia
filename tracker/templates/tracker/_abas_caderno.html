@@ -1,5 +1,7 @@
 {# Caderno (ADR 0061): o que você aprendeu. Revisar fica sempre à mão. #}
-<h1 style="margin-bottom:.6rem">Caderno</h1>
+<div class="titulo-com-acao" style="margin-bottom:.6rem"><h1>Caderno</h1>
+  <a class="botao secundario novo-topo" href="{% if aba == 'cartoes' %}#novo-cartao{% else %}{% url 'cartoes' %}#novo-cartao{% endif %}"{% if aba == 'cartoes' %} onclick="setTimeout(abrirAlvo)"{% endif %}>+ Novo cartão</a></div>
+<a class="fab so-com-js" href="{% if aba == 'cartoes' %}#novo-cartao{% else %}{% url 'cartoes' %}#novo-cartao{% endif %}"{% if aba == 'cartoes' %} onclick="setTimeout(abrirAlvo)"{% endif %} aria-label="Novo cartão" title="Novo cartão">+</a>
 <a class="cartao revisar-hoje" href="{% url 'revisar_cartoes' %}">
   <span>{% if para_hoje %}<strong>{{ para_hoje }} cart{{ para_hoje|pluralize:"ão,ões" }}</strong> para revisar hoje{% else %}Cartões em dia ✓{% endif %}</span>
   <span class="botao{% if not para_hoje %} secundario{% endif %}">Revisar</span>
