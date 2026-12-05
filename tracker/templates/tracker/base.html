@@ -345,8 +345,9 @@
     .titulo-cartao { font-size: 1.05rem; margin: 0 0 .7rem; }
     @media (min-width: 40.01rem) { a.abrir-link.abrir-link { width: auto; display: inline-flex; padding-inline: 1.2rem; } }
     /* Ícones do cronômetro no mesmo traço e tamanho (ADR 0060) */
-    .cronometro .icone { font-family: system-ui, sans-serif; font-size: 1rem; line-height: 1; font-variant-emoji: text; }
-    .cronometro .icone.pausa { letter-spacing: -.12em; font-size: .85rem; }
+    /* Ícones do cronômetro em SVG: iguais em qualquer celular (as fontes trocavam ❚❚ por ■) */
+    .cronometro svg.icone { width: 1.15rem; height: 1.15rem; fill: currentColor; flex: 0 0 auto; }
+    .cronometro button:has(svg.icone), .cronometro summary.botao:has(svg.icone) { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; }
     /* Alvos de toque: links de texto e pílulas ganham área sem mudar o visual (ADR 0060) */
     :where(main) :where(a:not([class]), a.alvo, .meta > a) { padding-block: .6rem; }
     main a.pilula { position: relative; }

@@ -39,3 +39,10 @@ No uso, o campo de tópico com lista suspensa na barra foi ruim de escolher no c
 as **fichas** dos tópicos que já existem (um toque escolhe), um campo "ou escreva um novo"
 e um **botão largo** que diz o que vai fazer: **Pôr "inglês"**. A contagem do painel
 acompanha a seleção.
+
+## Adendo: ícones do cronômetro em SVG
+
+No Android, a fonte trocava "❚❚" por um quadrado cheio, e pausar ficou igual a parar.
+Os ícones do cronômetro (pausar, continuar, anotar, parar) passaram a ser SVG desenhados
+no próprio HTML, iguais em qualquer aparelho e fonte; o rótulo continua no `aria-label` e,
+no computador, ao lado do ícone.
