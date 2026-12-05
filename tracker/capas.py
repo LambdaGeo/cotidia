@@ -8,6 +8,7 @@ import io
 import ipaddress
 import re
 import socket
+from collections import Counter
 from urllib.parse import urljoin, urlparse
 
 import httpx
@@ -22,8 +23,28 @@ MAX_BYTES = 10 * 1024 * 1024
 Image.MAX_IMAGE_PIXELS = 40_000_000  # foto de celular cabe; bomba de descompressão não
 
 
+def _cor_da_borda(img: Image.Image) -> tuple[int, int, int]:
+    """A cor mais comum na borda da imagem (o "fundo" de um logo)."""
+    w, h = img.size
+    pequena = img.resize((max(1, min(w, 64)), max(1, min(h, 64))))
+    pw, ph = pequena.size
+    px = pequena.load()
+    borda = [px[x, y] for x in range(pw) for y in (0, ph - 1)] + \
+            [px[x, y] for y in range(ph) for x in (0, pw - 1)]
+    # arredonda para juntar tons quase iguais (compressão, antisserrilhado)
+    def balde(cor):
+        return tuple(c // 8 for c in cor[:3])
+    vencedor = Counter(balde(cor) for cor in borda).most_common(1)[0][0]
+    iguais = [cor[:3] for cor in borda if balde(cor) == vencedor]
+    return tuple(round(sum(c[i] for c in iguais) / len(iguais)) for i in range(3))
+
+
 def processar(dados: bytes) -> bytes:
-    """Qualquer imagem → WebP 300×450, cortada no centro e girada conforme o EXIF."""
+    """Qualquer imagem → WebP 300×450, girada conforme o EXIF.
+
+    Foto de capa (já em pé, perto de 2:3) é cortada no centro. Imagem quadrada ou deitada
+    (logo de app, print) não é cortada: vai inteira, centralizada, sobre a cor da sua
+    própria borda (ADR 0044, adendo). Transparência vira essa cor de fundo."""
     if len(dados) > MAX_BYTES:
         raise Invalido("imagem grande demais (máximo 10 MB)")
     try:
@@ -31,8 +52,26 @@ def processar(dados: bytes) -> bytes:
         img.load()
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as e:
         raise Invalido("o arquivo não é uma imagem") from e
-    img = ImageOps.exif_transpose(img).convert("RGB")
-    img = ImageOps.fit(img, (LARGURA, ALTURA), Image.LANCZOS, centering=(0.5, 0.45))
+    img = ImageOps.exif_transpose(img)
+    if img.mode in ("RGBA", "LA", "P"):
+        img = img.convert("RGBA")
+        opaca = img.getchannel("A").point(lambda a: 255 if a > 200 else 0)
+        fundo_rgb = (_cor_da_borda(Image.composite(img, Image.new("RGBA", img.size, (255,) * 4),
+                                                   opaca).convert("RGB"))
+                     if opaca.getbbox() else (255, 255, 255))
+        base = Image.new("RGBA", img.size, fundo_rgb + (255,))
+        img = Image.alpha_composite(base, img).convert("RGB")
+    else:
+        img = img.convert("RGB")
+    proporcao = img.width / img.height
+    if 0.55 <= proporcao <= 0.8:
+        img = ImageOps.fit(img, (LARGURA, ALTURA), Image.LANCZOS, centering=(0.5, 0.45))
+    else:
+        fundo = Image.new("RGB", (LARGURA, ALTURA), _cor_da_borda(img))
+        caixa = (int(LARGURA * 0.86), int(ALTURA * 0.86))
+        img = ImageOps.contain(img, caixa, Image.LANCZOS)
+        fundo.paste(img, ((LARGURA - img.width) // 2, int((ALTURA - img.height) * 0.45)))
+        img = fundo
     saida = io.BytesIO()
     img.save(saida, "WEBP", quality=80, method=4)
     return saida.getvalue()

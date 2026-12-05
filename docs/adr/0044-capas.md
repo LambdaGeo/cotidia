@@ -42,3 +42,17 @@ Como é o servidor quem faz a requisição, há proteção contra SSRF, para nin
 - **Leitura limitada a 10 MB**, e o conteúdo precisa ser `image/*`, ou HTML com `og:image`.
 
 Risco que sobra: *DNS rebinding*, quando o nome resolve para um IP público na checagem e para um interno na conexão. Para um serviço pessoal atrás do Tailscale, aceitamos esse risco. Num lançamento público, a conexão deve ser feita ao IP já validado.
+
+## Adendo (2026-12-04): logo e imagem deitada vão inteiros
+
+Cortar tudo no centro para 2:3 funcionava para foto de capa, mas cortava logos quadrados
+(Duolingo, Busuu) e prints deitados. Agora:
+
+- Imagem já em pé, com proporção entre 0,55 e 0,8 (perto de 2:3): corta no centro, como
+  antes.
+- Quadrada, deitada ou muito comprida: vai **inteira**, centralizada (86% da capa), sobre a
+  **cor da sua própria borda** (a cor mais comum nas bordas, média dos tons do grupo
+  vencedor), então o fundo continua o da imagem, sem faixa.
+- Transparência (PNG) vira essa cor de fundo, não preto.
+
+Capas já salvas não mudam: o original não é guardado. Basta escolher a imagem de novo.

@@ -117,3 +117,24 @@ def test_endereco_publico_recusa_rede_interna():
     for host in ("localhost", "127.0.0.1", "10.0.0.5", "192.168.1.1", "169.254.169.254",
                  "100.64.0.1", "::1", ""):
         assert not capas.endereco_publico(host), host
+
+
+def test_logo_quadrado_vai_inteiro_sobre_a_cor_da_borda():
+    import io
+
+    from PIL import Image
+
+    from tracker.capas import processar
+
+    logo = Image.new("RGB", (256, 256), (20, 100, 230))  # fundo azul
+    logo.paste((255, 0, 0), (40, 40, 216, 216))  # desenho vermelho que ia ser cortado
+    buf = io.BytesIO()
+    logo.save(buf, "PNG")
+    capa = Image.open(io.BytesIO(processar(buf.getvalue()))).convert("RGB")
+    assert capa.size == (300, 450)
+    r, g, b = capa.getpixel((150, 5))  # em cima: a cor da borda, sem faixa preta
+    assert b > 180 and r < 60
+    # o desenho vermelho aparece inteiro (bordas esquerda e direita dele)
+    linha = [capa.getpixel((x, 210)) for x in range(300)]
+    vermelhos = [x for x, (r, g, b) in enumerate(linha) if r > 200 and b < 80]
+    assert vermelhos and vermelhos[0] > 30 and vermelhos[-1] < 270
