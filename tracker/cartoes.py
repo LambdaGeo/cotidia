@@ -76,6 +76,18 @@ def editar(usuario, cartao_id: int, *, frente: str, verso: str = "", exemplo: st
     return c
 
 
+def por_topico_em_varios(usuario, ids: list[int], nome: str) -> int:
+    """Acrescenta um tópico a vários cartões (sem tirar os que já têm). ADR 0060."""
+    nome = nome.strip().lower()[:80]
+    if not nome:
+        raise Invalido("escreva o tópico")
+    topico = Topico.objects.get_or_create(nome=nome)[0]
+    meus = list(Cartao.objects.filter(usuario=usuario, id__in=ids))
+    for c in meus:
+        c.topicos.add(topico)
+    return len(meus)
+
+
 def remover(usuario, cartao_id: int) -> None:
     meu_cartao(usuario, cartao_id).delete()
 

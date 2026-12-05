@@ -2,28 +2,43 @@
 {% block titulo %}Conta · Cotidia{% endblock %}
 {% block conteudo %}
 <h1>Minha conta</h1>
+{% comment %}Três cartões: perfil, IA e backup (ADR 0060).{% endcomment %}
 <form class="cartao campos" method="post">
   {% csrf_token %}
+  <h2 class="titulo-cartao">Perfil</h2>
   <p>{{ form.nome.label_tag }}{{ form.nome }}{{ form.nome.errors }}</p>
   <p>{{ form.interesses.label_tag }}{{ form.interesses }}<span class="ajuda">{{ form.interesses.help_text }}</span></p>
   <p>{{ form.bio.label_tag }}{{ form.bio }}<span class="ajuda">{{ form.bio.help_text }}</span></p>
   <p>{{ form.visibilidade_padrao.label_tag }}{{ form.visibilidade_padrao }}<span class="ajuda">{{ form.visibilidade_padrao.help_text }}</span></p>
-  <button type="submit">Salvar</button>
+  <div class="linha-ferramentas">
+    <button type="submit">Salvar</button>
+    {% if recursos.social %}<a href="{% url 'perfil' user.username %}" class="alvo" style="margin-left:auto">Ver meu perfil público</a>{% endif %}
+  </div>
 </form>
-<p class="meta">{% if recursos.social %}Seu perfil público: <a href="{% url 'perfil' user.username %}">/u/{{ user.username }}/</a> · {% endif %}<a href="{% url 'tokens' %}">Conectar IA</a></p>
 
-<h2>Backup</h2>
-<div class="cartao">
-  <p>Baixe tudo o que é seu, ou só algumas coleções: em JSON, para guardar ou importar em outra conta, ou em Markdown, para ler no GitHub, MkDocs ou Obsidian.</p>
-  <p><a href="{% url 'exportar' %}">Exportar…</a></p>
-</div>
-<form class="cartao campos" method="post" action="{% url 'importar' %}" enctype="multipart/form-data">
-  {% csrf_token %}
-  <p><label for="arquivo">Importar um arquivo exportado:</label>
-    <input type="file" name="arquivo" id="arquivo" accept=".json,application/json" required>
-    <span class="ajuda">Só acrescenta: o que você já tem fica como está. Antes de gravar, você vê uma prévia.</span></p>
-  <p><label><input type="checkbox" name="manter_visibilidade"> Manter a visibilidade do arquivo</label>
-    <span class="ajuda">Desmarcado, tudo entra como privado. Itens importados não aparecem como novos no feed.</span></p>
-  <button type="submit" class="secundario">Ver prévia</button>
-</form>
+<section class="cartao">
+  <h2 class="titulo-cartao">Conectar IA</h2>
+  <p style="margin-top:0">Deixe o Claude, o ChatGPT ou outro assistente ler e registrar seus estudos (MCP), com uma chave que você pode revogar.</p>
+  <a class="botao secundario" href="{% url 'tokens' %}">Gerenciar conexões</a>
+</section>
+
+<section class="cartao">
+  <h2 class="titulo-cartao">Backup</h2>
+  <p style="margin-top:0">Baixe tudo o que é seu, ou só algumas coleções: em JSON, para guardar ou importar em outra conta, ou em Markdown, para ler no GitHub, MkDocs ou Obsidian.</p>
+  <a class="botao secundario" href="{% url 'exportar' %}">Exportar…</a>
+  <hr>
+  <form class="campos" method="post" action="{% url 'importar' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <p style="margin-top:0"><strong>Importar um arquivo exportado</strong>
+      <span class="ajuda">Só acrescenta: o que você já tem fica como está. Antes de gravar, você vê uma prévia.</span></p>
+    <p class="escolher-arquivo">
+      <label class="botao secundario" for="arquivo">📄 Escolher arquivo</label>
+      <input type="file" name="arquivo" id="arquivo" accept=".json,application/json" required
+             onchange="document.getElementById('nome-arquivo').textContent = this.files[0] ? this.files[0].name : 'nenhum arquivo'">
+      <span class="meta" id="nome-arquivo">nenhum arquivo</span></p>
+    <p><label><input type="checkbox" name="manter_visibilidade"> Manter a visibilidade do arquivo</label>
+      <span class="ajuda">Desmarcado, tudo entra como privado. Itens importados não aparecem como novos no feed.</span></p>
+    <button type="submit">Ver prévia</button>
+  </form>
+</section>
 {% endblock %}

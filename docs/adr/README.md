@@ -65,3 +65,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0057 | [Arquivados escondidos na coleção](0057-arquivados-escondidos-na-colecao.md) | Aceita |
 | 0058 | ["Trilha", sem "de estudo"](0058-trilha-sem-de-estudo.md) | Substituída em parte |
 | 0059 | [Coleção sem tipo](0059-colecao-sem-tipo.md) | Aceita |
+| 0060 | [Quarta rodada de usabilidade](0060-quarta-rodada-de-usabilidade.md) | Aceita |

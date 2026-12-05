@@ -339,7 +339,18 @@
     .capa-link .linha-campo { display: flex; gap: .4rem; }
     .capa-link .linha-campo input { flex: 1; min-width: 0; }
     .opcoes-capa label.botao { display: inline-block; cursor: pointer; }
-    .js .opcoes-capa input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .js .opcoes-capa input[type=file], .js .escolher-arquivo input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .escolher-arquivo { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+    html:not(.js) .escolher-arquivo label.botao, html:not(.js) #nome-arquivo { display: none; }
+    .titulo-cartao { font-size: 1.05rem; margin: 0 0 .7rem; }
+    @media (min-width: 40.01rem) { a.abrir-link.abrir-link { width: auto; display: inline-flex; padding-inline: 1.2rem; } }
+    /* Ícones do cronômetro no mesmo traço e tamanho (ADR 0060) */
+    .cronometro .icone { font-family: system-ui, sans-serif; font-size: 1rem; line-height: 1; font-variant-emoji: text; }
+    .cronometro .icone.pausa { letter-spacing: -.12em; font-size: .85rem; }
+    /* Alvos de toque: links de texto e pílulas ganham área sem mudar o visual (ADR 0060) */
+    :where(main) :where(a:not([class]), a.alvo, .meta > a) { padding-block: .6rem; }
+    main a.pilula { position: relative; }
+    main a.pilula::before { content: ""; position: absolute; inset: -.5rem -.2rem; }
     @media (max-width: 30rem) { .trocar-capa { grid-template-columns: 9rem 1fr; gap: .9rem; } }
     /* Seleção de vários na Biblioteca (ADR 0045) */
     .selecionar-varios { display: flex; justify-content: flex-end; margin: .2rem 0 -.4rem; font-size: .9rem; }
@@ -348,7 +359,7 @@
     .selecionando [data-selecionavel]::after { content: ""; position: absolute; top: .45rem; left: .45rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 2px solid #fff; background: rgba(0,0,0,.25); box-shadow: 0 1px 3px rgba(0,0,0,.3); z-index: 2; }
     .selecionando [data-selecionavel].marcado::after { content: "✓"; background: var(--acento); color: #fff; font-weight: 700; font-size: .95rem; display: grid; place-items: center; }
     .selecionando [data-selecionavel].marcado { outline: 3px solid var(--acento); outline-offset: 2px; border-radius: 10px; }
-    .selecionando .selecionar-varios, .selecionando .fab { display: none !important; }
+    .selecionando .selecionar-varios, .selecionando .fab, .selecionando [data-entrar-selecao] { display: none !important; }
     .barra-lote { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; padding: .6rem max(.8rem, env(safe-area-inset-left)) calc(.6rem + env(safe-area-inset-bottom)); background: var(--cartao); border-top: 1px solid var(--linha); box-shadow: 0 -4px 14px rgba(0,0,0,.12); }
     .barra-lote[hidden] { display: none; }
     .barra-lote .sair { font-size: 1.2rem; padding: .2rem .5rem; }
@@ -357,7 +368,8 @@
     .barra-lote .acoes-lote button { margin: 0; }
     .barra-lote .perigo-texto { color: var(--erro); }
     .selecionando main { padding-bottom: 9rem; }
-    .selecionando .lista-sessoes .sessao-linha { padding-left: 2.8rem; }
+    .selecionando .lista-sessoes .sessao-linha, .selecionando article.cartao-aprendido { padding-left: 2.8rem !important; }
+    .selecionando article.cartao-aprendido::after { top: 50%; transform: translateY(-50%); left: .7rem; border-color: var(--linha); }
     .selecionando .lista-sessoes .sessao-linha.marcado { outline: none; background: var(--acento-claro); }
     .selecionando .lista-sessoes .sessao-linha::after { top: 50%; transform: translateY(-50%); left: .7rem; border-color: var(--linha); }
     /* Grupos de cartões (ADR 0049) */
@@ -1016,6 +1028,11 @@ window.addEventListener("pageshow", () => {
     document.querySelectorAll("[data-entrar-selecao]").forEach(b => b.addEventListener("click", () => {
       b.closest("details")?.removeAttribute("open"); entrar(null); }));
     barra.querySelector("[data-sair-selecao]").addEventListener("click", () => sair(false));
+    barra.querySelector("[data-selecionar-todos]")?.addEventListener("click", () => {
+      document.querySelectorAll("[data-selecionavel]").forEach(el => {
+        if (!marcados.has(el.dataset.selecionavel)) alternar(el);
+      });
+    });
     // Segurar ~0,5 s entra na seleção (e cancela o toque que abriria o item).
     let timer = null, origem = null, acabouDeSegurar = false;
     document.addEventListener("pointerdown", e => {
@@ -1038,7 +1055,7 @@ window.addEventListener("pageshow", () => {
       const el = e.target.closest("[data-selecionavel]");
       if (!el) return;
       if (acabouDeSegurar) { acabouDeSegurar = false; e.preventDefault(); return; }
-      if (ativo) { e.preventDefault(); alternar(el); }
+      if (ativo) { e.preventDefault(); e.stopPropagation(); alternar(el); }
     }, true);
     // Ações: preenchem o formulário e enviam.
     const enviar = (acao, valor = "") => {
@@ -1050,7 +1067,11 @@ window.addEventListener("pageshow", () => {
       if (history.state && history.state.selecao) history.replaceState(null, "");
       barra.submit();
     };
-    barra.querySelectorAll("button[data-acao]").forEach(b => b.addEventListener("click", () => enviar(b.dataset.acao)));
+    barra.querySelectorAll("button[data-acao]").forEach(b => b.addEventListener("click", () => {
+      const campo = b.dataset.valorDe && document.getElementById(b.dataset.valorDe);
+      if (campo && !campo.value.trim()) { campo.focus(); return; }
+      enviar(b.dataset.acao, campo ? campo.value.trim() : "");
+    }));
     barra.querySelectorAll("select[data-acao]").forEach(s => s.addEventListener("change", () => s.value && enviar(s.dataset.acao, s.value)));
   })();
 </script>

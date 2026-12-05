@@ -1,0 +1,13 @@
+{# Meta do hábito (dias por semana). Livros e cursos: fica no fim da aba (ADR 0060). #}
+  <details class="meta-habito">
+    <summary class="meta">{% if registro.meta_semanal %}Meta: <strong>{% if registro.meta_semanal == 7 %}todo dia{% else %}{{ registro.meta_semanal }}× por semana{% endif %}</strong> · <span class="link-falso">alterar</span>{% else %}🎯 definir meta do hábito (ex.: todo dia){% endif %}</summary>
+    <form class="inline" method="post" action="{% url 'meta_do_habito' registro.id %}">
+      {% csrf_token %}
+      <select name="meta_semanal" aria-label="Dias por semana">
+        <option value=""{% if not registro.meta_semanal %} selected{% endif %}>sem meta</option>
+        {% for n in "1234567" %}<option value="{{ n }}"{% if registro.meta_semanal|stringformat:"s" == n %} selected{% endif %}>{% if n == "7" %}todo dia (7×){% else %}{{ n }}× por semana{% endif %}</option>{% endfor %}
+      </select>
+      <button class="secundario" type="submit">Salvar</button>
+    </form>
+    <p class="ajuda" style="margin:.4rem 0 0">Conta os dias com sessão, mesmo curta. Itens com meta aparecem na lista <strong>Hoje</strong>, no Início.</p>
+  </details>

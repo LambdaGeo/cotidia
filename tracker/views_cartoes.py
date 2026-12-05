@@ -131,6 +131,38 @@ def remover(request, cartao_id):
     return _voltar(request, reverse("cartoes"))
 
 
+MAX_LOTE = 200
+
+
+@login_required
+@require_POST
+def em_lote(request):
+    """Ações em vários cartões (ADR 0060): pôr um tópico, ou apagar (com confirmação)."""
+    ids = [int(x) for x in request.POST.getlist("r")[:MAX_LOTE] if x.isdigit()]
+    voltar = _voltar(request, reverse("cartoes")).url
+    acao = request.POST.get("acao")
+    if acao == "topico":
+        try:
+            n = cartoes.por_topico_em_varios(request.user, ids, request.POST.get("valor", ""))
+            messages.success(request, f"Tópico posto em {n} cart{'ão' if n == 1 else 'ões'}.")
+        except servicos.Invalido as e:
+            messages.error(request, str(e))
+        return redirect(voltar)
+    if acao == "remover":
+        lista = list(cartoes.listar(request.user).filter(id__in=ids))
+        if not lista:
+            return redirect(voltar)
+        if request.POST.get("confirmar") == "1":
+            for c in lista:
+                cartoes.remover(request.user, c.id)
+            n = len(lista)
+            messages.success(request, f"{n} cart{'ão apagado' if n == 1 else 'ões apagados'}.")
+            return redirect(voltar)
+        return render(request, "tracker/remover_cartoes.html",
+                      {"cartoes": lista, "voltar": voltar})
+    return redirect(voltar)
+
+
 @login_required
 def anki(request):
     texto, registro_id, topico = _filtros(request)

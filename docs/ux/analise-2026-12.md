@@ -43,14 +43,17 @@ Feito:
 3. Kanban no celular com uma coluna inteira por vez.
 4. Sessões do dia numa lista, sem "sem hora".
 
+## Quarta rodada (ADR 0060)
+
+O que sobrou era acabamento. Feito: Conta em três cartões com botão próprio de arquivo;
+seleção de vários nos Cartões (pôr tópico, apagar, "todos"); alvos de toque maiores sem
+mudar o visual; ícones do cronômetro no mesmo traço; meta do hábito no fim em livros; barra
+de progresso só com algo concluído; rótulos mais curtos.
+
 ## Pendente
 
 - **Vocabulário**: "Tudo" e "Todos" convivendo.
-- **Alvos de toque**: ainda há links de texto pequenos ("progresso", "mostrar respostas",
-  "exportar para o Anki", "ver como tabela").
 - **Computador**: o Início usa só a coluna central; daria para pôr o resumo da semana ao lado.
 - **Ícones**: emoji (🎯 📏 ⏱ 🍅) ao lado dos ícones de linha da navegação.
-- **Item no computador**: "↗ Abrir …" ocupa a largura toda.
-- **Conta**: "Conectar IA" solto; o "Choose File" segue o idioma do navegador.
 - **Criar item**: três entradas (+ flutuante, "+ Novo item" e a página de adicionar).
 - (Cartões agrupados por tópico ou fonte: feito na ADR 0049.)

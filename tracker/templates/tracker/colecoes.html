@@ -25,7 +25,7 @@
     <strong style="color:var(--acento)">{{ c.nome }}</strong>
     <div class="meta">{{ n }} ite{{ n|pluralize:"m,ns" }}{% if recursos.social and c.publica %} · <span class="pilula publico">pública</span>{% endif %}</div>
     {% if p.total >= 3 %}
-      <div class="barra" title="{{ p.percentual }}%"><span style="width:{{ p.percentual }}%"></span></div>
+      {% if p.concluidos %}<div class="barra" title="{{ p.percentual }}%"><span style="width:{{ p.percentual }}%"></span></div>{% endif %}
       <div class="meta">{{ p.concluidos }} de {{ p.total }} concluídos</div>
     {% endif %}
     {% if a.ultima %}<div class="meta">⏱ {% if a.minutos_semana %}{{ a.minutos_semana|horas }} esta semana · {% endif %}última sessão {{ a.ultima|quando }}</div>{% endif %}

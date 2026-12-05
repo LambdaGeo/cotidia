@@ -62,19 +62,7 @@
   {% if registro.item.url %}
   <a class="botao secundario abrir-link" href="{{ registro.item.url }}" rel="noopener nofollow" target="_blank">↗ Abrir {{ registro.item.url|dominio }}</a>
   {% endif %}
-  {% comment %}Meta do hábito: aqui, junto da semana e da força (antes ficava em Anotações).{% endcomment %}
-  <details class="meta-habito">
-    <summary class="meta">{% if registro.meta_semanal %}Meta: <strong>{% if registro.meta_semanal == 7 %}todo dia{% else %}{{ registro.meta_semanal }}× por semana{% endif %}</strong> · <span class="link-falso">alterar</span>{% else %}🎯 definir meta do hábito (ex.: todo dia){% endif %}</summary>
-    <form class="inline" method="post" action="{% url 'meta_do_habito' registro.id %}">
-      {% csrf_token %}
-      <select name="meta_semanal" aria-label="Dias por semana">
-        <option value=""{% if not registro.meta_semanal %} selected{% endif %}>sem meta</option>
-        {% for n in "1234567" %}<option value="{{ n }}"{% if registro.meta_semanal|stringformat:"s" == n %} selected{% endif %}>{% if n == "7" %}todo dia (7×){% else %}{{ n }}× por semana{% endif %}</option>{% endfor %}
-      </select>
-      <button class="secundario" type="submit">Salvar</button>
-    </form>
-    <p class="ajuda" style="margin:.4rem 0 0">Conta os dias com sessão, mesmo curta. Itens com meta aparecem na lista <strong>Hoje</strong>, no Início.</p>
-  </details>
+  {% if registro.meta_semanal or registro.eh_pratica %}{% include "tracker/_meta_habito.html" %}{% endif %}
   {% if forca %}
   <div class="forca" title="Força do hábito: sobe quando você cumpre a meta do hábito na semana e cai aos poucos quando não cumpre.">
     <span>Hábito</span>
@@ -142,6 +130,7 @@
     </table>
   </details>
   {% endif %}
+  {% if not registro.meta_semanal and not registro.eh_pratica %}{% include "tracker/_meta_habito.html" %}{% endif %}
 </div>
 </section>
 

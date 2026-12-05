@@ -28,15 +28,15 @@ concluído · pausa do foco. Tudo funciona sem JavaScript; o JS só conta o temp
     {% elif foco and c.pausado %}
       <button name="acao" value="mais_foco" type="submit">🍅 Próximo bloco</button>
     {% elif c.pausado %}
-      <button class="secundario" name="acao" value="retomar" type="submit" aria-label="Continuar">▶<span class="rotulo-btn"> Continuar</span></button>
+      <button class="secundario" name="acao" value="retomar" type="submit" aria-label="Continuar"><span class="icone" aria-hidden="true">▶</span><span class="rotulo-btn"> Continuar</span></button>
     {% else %}
-      <button class="secundario" name="acao" value="pausar" type="submit" aria-label="Pausar">⏸<span class="rotulo-btn"> Pausar</span></button>
+      <button class="secundario" name="acao" value="pausar" type="submit" aria-label="Pausar"><span class="icone pausa" aria-hidden="true">❚❚</span><span class="rotulo-btn"> Pausar</span></button>
     {% endif %}
   </form>
   {% endif %}
 
   <details class="anotar"{% if c.nota %} data-tem-nota{% endif %}>
-    <summary class="botao secundario" title="Anotações da sessão" aria-label="Anotações da sessão">📝<span class="rotulo-btn"> Anotar</span>{% if c.nota %}<span class="ponto" aria-hidden="true"></span>{% endif %}</summary>
+    <summary class="botao secundario" title="Anotações da sessão" aria-label="Anotações da sessão"><span class="icone" aria-hidden="true">✎</span><span class="rotulo-btn"> Anotar</span>{% if c.nota %}<span class="ponto" aria-hidden="true"></span>{% endif %}</summary>
     <form method="post" action="{% url 'anotar_cronometro' %}" data-anotar>
       {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
       {% include "tracker/_atalhos_nota.html" with registro=c.registro posicao=c.registro.posicao %}
@@ -63,7 +63,7 @@ concluído · pausa do foco. Tudo funciona sem JavaScript; o JS só conta o temp
   {% else %}
   <form method="post" action="{% url 'pausar_cronometro' %}" class="form-parar">
     {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-    <button type="submit" name="acao" value="encerrar" title="Para o tempo e pergunta se salva" aria-label="Parar">■<span class="rotulo-btn"> Parar</span></button>
+    <button type="submit" name="acao" value="encerrar" title="Para o tempo e pergunta se salva" aria-label="Parar"><span class="icone" aria-hidden="true">■</span><span class="rotulo-btn"> Parar</span></button>
   </form>
   {% endif %}
 

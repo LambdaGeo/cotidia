@@ -273,3 +273,23 @@ def test_revisar_escolhe_o_lado_de_cima(client, logado):
     cartoes.guardar(u, "take off", "decolar")
     html = client.get(reverse("revisar_cartoes")).content.decode()
     assert 'id="lado"' in html and 'value="misturado"' in html
+
+
+def test_cartoes_em_lote(client, logado, criar_usuario):
+    from tracker.models import Cartao
+
+    u = logado("ana")
+    a = cartoes.guardar(u, "take off").cartao
+    b = cartoes.guardar(u, "break the ice").cartao
+    alheio = cartoes.guardar(criar_usuario("bia"), "x").cartao
+    html = client.get(reverse("cartoes"), {"topico": "-"}).content.decode()
+    assert f'data-selecionavel="{a.id}"' in html and 'data-selecionar-todos' in html
+    url = reverse("cartoes_em_lote")
+    client.post(url, {"r": [a.id, b.id, alheio.id], "acao": "topico", "valor": "Inglês"})
+    assert {t.nome for t in a.topicos.all()} == {"inglês"}
+    assert not alheio.topicos.exists()
+    pagina = client.post(url, {"r": [a.id, alheio.id], "acao": "remover"}).content.decode()
+    assert "Apagar 1 cartão?" in pagina and Cartao.objects.filter(id=a.id).exists()
+    client.post(url, {"r": [a.id, alheio.id], "acao": "remover", "confirmar": "1"})
+    assert not Cartao.objects.filter(id=a.id).exists()
+    assert Cartao.objects.filter(id=alheio.id).exists()

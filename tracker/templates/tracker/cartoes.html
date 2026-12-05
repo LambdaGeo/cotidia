@@ -50,8 +50,27 @@
   <span class="meta">{% if filtrado %}{{ n_filtrados }} de {{ total }}{% else %}{{ total }} cart{{ total|pluralize:"ão,ões" }}{% endif %}</span>
   <span style="margin-left:auto"><button type="button" class="link alternar-respostas so-com-js meta"><span class="rotulo-esconder-mostrar"></span></button> · <a href="{% url 'cartoes_anki' %}?{{ request.GET.urlencode }}" class="meta">exportar para o Anki</a></span>
 </div>
+{% if cartoes %}
+{% comment %}Vários cartões: tópico ou apagar (ADR 0060). Segurar um cartão ou tocar em ☑.{% endcomment %}
+<div class="linha-ferramentas so-com-js" style="justify-content:flex-end;margin:0 0 .3rem"><button type="button" class="link alvo" data-entrar-selecao>☑ Selecionar vários</button></div>
+<form id="barra-lote" class="barra-lote" method="post" action="{% url 'cartoes_em_lote' %}" hidden>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <input type="hidden" name="acao" value=""><input type="hidden" name="valor" value="">
+  <div data-ids></div>
+  <button type="button" class="link sair" data-sair-selecao aria-label="Sair da seleção">✕</button>
+  <span class="contagem"><strong data-contagem>0</strong> <span data-rotulo>selecionado</span></span>
+  <button type="button" class="link" data-selecionar-todos>todos</button>
+  <span class="acoes-lote">
+    <input type="text" id="topico-lote" list="topicos-cartoes" placeholder="tópico" aria-label="Tópico para pôr nos selecionados" style="width:7.5rem;margin:0">
+    <datalist id="topicos-cartoes">{% for t in topicos %}<option value="{{ t }}">{% endfor %}</datalist>
+    <button type="button" class="secundario" data-acao="topico" data-valor-de="topico-lote">🏷️ Pôr</button>
+    <button type="button" class="link perigo-texto" data-acao="remover">Apagar…</button>
+  </span>
+</form>
+{% endif %}
 <div id="lista-cartoes">
-{% for c in cartoes %}{% include "tracker/_cartao.html" with mostrar_origem=True %}{% empty %}<p class="vazio">Nenhum cartão com esses filtros.</p>{% endfor %}
+{% for c in cartoes %}{% include "tracker/_cartao.html" with mostrar_origem=True selecionavel=True %}{% empty %}<p class="vazio">Nenhum cartão com esses filtros.</p>{% endfor %}
 </div>
 {% if url_mais %}<p class="mais-cartoes"><span class="meta">{{ mostrando }} de {{ n_filtrados }}, os mais recentes primeiro</span>
   <a class="botao secundario" href="?{{ url_mais }}{% with ultimo=cartoes|last %}#c{{ ultimo.id }}{% endwith %}">Mostrar mais</a></p>{% endif %}

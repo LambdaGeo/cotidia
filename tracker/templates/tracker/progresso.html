@@ -30,7 +30,7 @@
   </ul>
   {% if not s.cumprida and o.semanas %}<p class="meta">A sequência segue a meta de <strong>Tudo</strong>: continua se você cumprir até domingo.</p>{% endif %}
   <details style="margin-top:.5rem">
-    <summary class="meta" style="cursor:pointer">+ meta de um tipo ou coleção · mudar uma meta</summary>
+    <summary class="meta" style="cursor:pointer">+ meta · mudar</summary>
     <form class="form-meta" method="post" style="margin-top:.5rem">
       {% csrf_token %}
       <input type="number" name="valor" value="{% if meta.tipo == 'dias' %}{{ meta.valor }}{% else %}3{% endif %}" min="0.5" max="168" step="any" aria-label="Quantidade" required>

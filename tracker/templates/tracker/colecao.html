@@ -20,7 +20,7 @@
 {% if colecao.descricao %}<p>{{ colecao.descricao|linebreaksbr }}</p>{% endif %}
 
 {% if progresso.total >= 3 %}
-  <div class="barra"><span style="width:{{ progresso.percentual }}%"></span></div>
+  {% if progresso.concluidos %}<div class="barra"><span style="width:{{ progresso.percentual }}%"></span></div>{% endif %}
   <p class="meta">{{ progresso.concluidos }} de {{ progresso.total }} concluídos ({{ progresso.percentual }}%)</p>
 {% endif %}
 
@@ -78,7 +78,7 @@
       </details>
       {% endif %}
     </div>
-    {% if g.progresso.total %}<div class="barra fina"><span style="width:{{ g.progresso.percentual }}%"></span></div>{% endif %}
+    {% if g.progresso.concluidos %}<div class="barra fina"><span style="width:{{ g.progresso.percentual }}%"></span></div>{% endif %}
   {% elif tem_secoes %}
   <section class="secao"><h2 class="meta" style="margin-bottom:.5rem">Fora das seções</h2>
   {% else %}<section>{% endif %}

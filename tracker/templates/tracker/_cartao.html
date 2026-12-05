@@ -1,5 +1,5 @@
 {# Um cartão. Variáveis: c (Cartao), mostrar_origem (bool) #}
-<article class="cartao cartao-aprendido{% if c.verso or c.exemplo %} tem-resposta{% endif %}" id="c{{ c.id }}">
+<article class="cartao cartao-aprendido{% if c.verso or c.exemplo %} tem-resposta{% endif %}" id="c{{ c.id }}"{% if selecionavel %} data-selecionavel="{{ c.id }}"{% endif %}>
   <div class="frente" title="Toque para ver o significado">{{ c.frente }}</div>
   {% if c.verso %}<div class="verso">{{ c.verso|linebreaksbr }}</div>{% endif %}
   {% if c.exemplo %}<div class="exemplo">{{ c.exemplo|linebreaksbr }}</div>{% endif %}
