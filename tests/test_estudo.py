@@ -290,7 +290,8 @@ def test_corrigir_minutos_ao_parar_e_editar_sessao(client, logado, criar_usuario
     estudo.iniciar_cronometro(ana, r.id, agora=timezone.now() - timedelta(hours=3))
     c = estudo.cronometro_ativo(ana)
     assert c.esquecido
-    assert "Ligado há 3h" in client.get(reverse("meus_itens") + "?f=1").content.decode()
+    html = client.get(reverse("meus_itens") + "?f=1").content.decode()
+    assert "Ligado há 3h" in html and 'class="cronometro esquecida"' in html  # amarelo: alerta
     client.post(reverse("pausar_cronometro"), {"acao": "encerrar"})
     client.post(reverse("parar_cronometro"), {"minutos": "40"})  # esqueceu ligado
     s = Sessao.objects.get()

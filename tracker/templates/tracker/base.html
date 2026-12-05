@@ -121,12 +121,16 @@
     .previa { min-height: 6rem; border: 1px solid #c5ccd5; border-radius: 7px; padding: .6rem .75rem; background: #fff; }
     .campo-nota { margin: 0 0 .75rem; }
     .inline { display: flex; gap: .5rem; flex-wrap: wrap; align-items: end; }
-    .cronometro { background: #fff7d6; border-bottom: 1px solid #f0dc8c; }
+    /* Cor da barra pelo estado (ADR 0063): rodando = ciano claro (da marca); pausado =
+       cinza; esquecido = amarelo (o alerta); foco = salmão. */
+    .cronometro { background: #e6f6f8; border-bottom: 1px solid #b2e3ea; }
+    .cronometro.pausada { background: #eef0f3; border-bottom-color: #d5dae0; }
+    .cronometro.esquecida { background: #fff7d6; border-bottom-color: #f0dc8c; }
     .cronometro .dentro { max-width: 52rem; margin: 0 auto; padding: .6rem 1rem; display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
     .cronometro form { margin: 0 0 0 auto; flex: 1 1 16rem; }
     .cronometro form[action$="/pausa/"] { flex: 0 0 auto; margin: 0 0 0 auto; }
     .cronometro form.form-parar { flex: 0 0 auto; margin: 0; }
-    .cronometro .encerrar { flex: 1 1 100%; order: 6; background: var(--cartao); border: 1px solid #f0dc8c; border-radius: 10px; padding: .75rem 1rem; }
+    .cronometro .encerrar { flex: 1 1 100%; order: 6; background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: .75rem 1rem; }
     .cronometro .encerrar p { margin: 0 0 .6rem; }
     .cronometro .encerrar form { margin: 0; flex: none; }
     .cronometro .encerrar .parei { display: inline-flex; align-items: center; gap: .4rem; margin: 0 0 .6rem; font-weight: 400; }
@@ -721,7 +725,9 @@
       .pilula.status-concluido { background: #15301f; border-color: #24503a; }
       .notas { color: #c3cad2; }
       .contexto, code.token { background: #2a2614; border-color: #4d4520; }
-      .cronometro { background: #2a2614; border-bottom-color: #4d4520; }
+      .cronometro { background: #12303a; border-bottom-color: #1d4a57; }
+      .cronometro.pausada { background: #1e242c; border-bottom-color: #2c333c; }
+      .cronometro.esquecida { background: #2a2614; border-bottom-color: #4d4520; }
       .cartao.aviso { background: #2a2310; border-color: #6b5520; }
       .mensagens li.success { background: #15301f; }
       .mensagens li.error { background: #3a1916; }

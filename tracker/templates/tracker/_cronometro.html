@@ -5,7 +5,7 @@ concluído · pausa do foco. Tudo funciona sem JavaScript; o JS só conta o temp
 {% endcomment %}
 {% with c=cronometro encerrando=request.session.encerrando %}
 {% with foco=c.foco_minutos restante=c.foco_restante %}
-<div class="cronometro{% if foco %} em-foco{% endif %}"><div class="dentro">
+<div class="cronometro{% if foco %} em-foco{% elif c.esquecido and not encerrando %} esquecida{% elif c.pausado %} pausada{% endif %}"><div class="dentro">
   {% if foco and not c.pausado and restante %}
     <span>🍅 <strong>Bloco {{ c.foco_bloco }}</strong> · faltam <strong data-regressivo="{{ restante }}" data-fim="bloco" id="decorrido">{{ restante|mmss }}</strong><span class="onde"> em <a href="{% url 'editar_registro' c.registro.id %}">{{ c.registro.item.titulo|truncatechars:50 }}</a></span></span>
   {% elif foco and not c.pausado %}
