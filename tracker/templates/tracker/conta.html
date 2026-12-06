@@ -39,11 +39,11 @@ revisão de 06/12 separou perfil público de preferências). Um formulário só,
   </section>
 </form>
 
-<section class="cartao">
+{% if recursos.ia %}<section class="cartao">
   <h2 class="titulo-cartao">Conectar IA</h2>
   <p style="margin-top:0">Deixe o Claude, o ChatGPT ou outro assistente ler e registrar seus estudos (MCP), com uma chave que você pode revogar.</p>
   <a class="botao secundario" href="{% url 'tokens' %}">Gerenciar conexões</a>
-</section>
+</section>{% endif %}
 
 <section class="cartao">
   <h2 class="titulo-cartao">Backup</h2>

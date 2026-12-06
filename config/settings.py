@@ -15,9 +15,13 @@ _DESKTOP = MODO == "desktop"
 _CADASTRO = os.environ.get("AT_CADASTRO", "1") == "1"
 # AT_SOCIAL=0 desliga feed, perfis e seguir num servidor de uso pessoal.
 _SOCIAL = os.environ.get("AT_SOCIAL", "1") == "1"
+# AT_IA=1 liga o servidor MCP (/mcp/) e a página "Conectar IA". Desligado por padrão
+# (ADR 0074): para uso pessoal no celular, ninguém conecta um cliente MCP para registrar.
+_IA = os.environ.get("AT_IA", "0") == "1"
 RECURSOS = {
     "social": not _DESKTOP and _SOCIAL,  # feed, pessoas, perfil público, seguir
     "cadastro": not _DESKTOP and _CADASTRO,  # criar conta
+    "ia": _IA,  # servidor MCP e tokens (Conectar IA)
     "login": not _DESKTOP,     # telas de entrar e sair
     "desktop": _DESKTOP,       # acesso local, configurações, sincronização, espelho
 }

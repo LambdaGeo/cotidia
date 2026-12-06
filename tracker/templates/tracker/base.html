@@ -899,7 +899,7 @@
         <a href="{% url 'pessoas' %}">Pessoas</a>
         {% endif %}
         <a href="{% url 'conta' %}">Conta e backup</a>
-        <a href="{% url 'tokens' %}">Conectar IA</a>
+        {% if recursos.ia %}<a href="{% url 'tokens' %}">Conectar IA</a>{% endif %}
         <div class="tema-escolha so-com-js" role="group" aria-label="Tema">
           <span>Tema</span>
           <button type="button" data-tema="">Auto</button><button type="button" data-tema="claro">Claro</button><button type="button" data-tema="escuro">Escuro</button>

@@ -67,7 +67,8 @@ def test_seguir_pelo_perfil(client, logado, criar_usuario):
     assert bia.seguindo.count() == 0
 
 
-def test_token_aparece_uma_vez(client, logado):
+def test_token_aparece_uma_vez(client, logado, settings):
+    settings.RECURSOS = {**settings.RECURSOS, "ia": True}
     logado("ana")
     html = client.post(reverse("tokens"), {"nome": "claude"}).content.decode()
     assert "at_" in html
@@ -107,7 +108,7 @@ def test_menu_principal_marca_a_pagina_atual_e_conta_fica_no_menu(client, logado
     html = client.get("/colecoes/").content.decode()
     assert 'href="/meus/" aria-current="page"' in html  # Coleções é aba da Biblioteca
     assert 'href="/colecoes/" aria-current="true"' in html
-    assert 'class="menu-conta"' in html and "Conectar IA" in html
+    assert 'class="menu-conta"' in html and "Conta e backup" in html
 
 
 def test_so_itens_publicos_recebem_marca(client, logado):

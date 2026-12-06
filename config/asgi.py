@@ -45,10 +45,11 @@ def criar_aplicacao() -> Starlette:
         if tarefa:
             tarefa.cancel()
 
-    return Starlette(
-        routes=[Mount("/mcp", app=mcp_app), Mount("/", app=django_app)],
-        lifespan=ciclo_de_vida,
-    )
+    # Sem o recurso "ia" (AT_IA=0, o padrão; ADR 0074), /mcp/ nem existe.
+    rotas = [Mount("/", app=django_app)]
+    if settings.RECURSOS.get("ia"):
+        rotas.insert(0, Mount("/mcp", app=mcp_app))
+    return Starlette(routes=rotas, lifespan=ciclo_de_vida)
 
 
 application = criar_aplicacao()

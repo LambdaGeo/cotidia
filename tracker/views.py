@@ -649,6 +649,7 @@ def seguir(request, username):
     return _voltar(request, reverse("perfil", args=[username]))
 
 
+@requer_recurso("ia")
 @login_required
 def tokens(request):
     form = TokenForm(request.POST or None)
@@ -668,6 +669,7 @@ def tokens(request):
     )
 
 
+@requer_recurso("ia")
 @login_required
 @require_POST
 def revogar_token(request, token_id):

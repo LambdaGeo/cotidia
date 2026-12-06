@@ -58,7 +58,7 @@ def test_paginas_escapam_html(client, criar_usuario):
 
 
 def test_paginas_pessoais_exigem_login(client):
-    for nome in ["meus_itens", "feed", "tokens"]:
+    for nome in ["meus_itens", "feed"]:
         r = client.get(reverse(nome))
         assert r.status_code == 302 and reverse("entrar") in r.url
 

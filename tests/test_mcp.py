@@ -15,8 +15,14 @@ pytestmark = pytest.mark.django_db(transaction=True)
 CABECALHOS = {"Accept": "application/json, text/event-stream"}
 
 
+@pytest.fixture(autouse=True)
+def ia_ligada(settings):
+    """O MCP só existe com AT_IA=1 (ADR 0074)."""
+    settings.RECURSOS = {**settings.RECURSOS, "ia": True}
+
+
 @pytest.fixture
-def asgi():
+def asgi(ia_ligada):
     from config.asgi import criar_aplicacao
 
     with TestClient(criar_aplicacao(), base_url="http://localhost") as c:
@@ -205,3 +211,20 @@ def test_mcp_guarda_e_busca_cartoes(chamar, token):
     assert chamar(t, "guardar_cartao", frente="Break  the ice")["ja_existia"] is True
     achados = chamar(t, "buscar_cartoes", texto="gelo")
     assert [c["frente"] for c in achados] == ["break the ice"]
+
+
+def test_sem_ia_nao_ha_mcp_nem_conectar_ia(settings, client, logado):
+    """AT_IA=0, o padrão (ADR 0074): sem /mcp/, sem a página de tokens e sem o menu."""
+    from django.urls import reverse
+
+    from config.asgi import criar_aplicacao
+
+    settings.RECURSOS = {**settings.RECURSOS, "ia": False}
+    logado("ana")
+    assert client.get(reverse("tokens")).status_code == 404
+    html = client.get(reverse("conta")).content.decode()
+    assert "Conectar IA" not in html
+    with TestClient(criar_aplicacao(), base_url="http://localhost") as c:
+        r = c.post("/mcp/", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+                   headers=CABECALHOS)
+        assert r.status_code in (302, 404)

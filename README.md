@@ -23,9 +23,9 @@ Versão 0.6: Django, com páginas web, coleções, tempo de estudo, ofensiva e c
 | Conta | `/conta/` | nome, bio e visibilidade padrão dos novos itens |
 | Perfil público | `/u/<username>/` | o que alguém estuda e já concluiu; seguir |
 | Item | `/item/<id>/` | média das avaliações públicas e quem registrou; "atualizar dados" para quem cadastrou |
-| Conectar IA | `/tokens/` | gerar e revogar tokens pessoais para o MCP |
+| Conectar IA | `/tokens/` | gerar e revogar tokens pessoais para o MCP (com `AT_IA=1`) |
 | Admin | `/admin/` | ver e corrigir qualquer dado (só superusuário) |
-| Servidor MCP | `/mcp/` | as mesmas operações para assistentes de IA |
+| Servidor MCP | `/mcp/` | as mesmas operações para assistentes de IA (com `AT_IA=1`) |
 
 **Primeiro acesso:** depois de criar a conta, uma tela de boas-vindas pergunta o que você está estudando agora, sobre quais assuntos, quantos dias por semana quer estudar e se seus estudos aparecem no perfil (tudo pode ser pulado). Em Meus itens, um cartão de primeiros passos mostra o que falta experimentar e some quando tudo é feito (ou quando você oculta).
 
@@ -169,10 +169,11 @@ Abra http://localhost:8000. O banco é um arquivo SQLite (`academic_tracker.db`)
 | `AT_HOSTS` | `127.0.0.1,localhost` | hosts aceitos (Django e MCP) |
 | `AT_ORIGENS_CONFIAVEIS` | vazio | origens para CSRF, ex. `https://tracker.exemplo.org` |
 | `AT_BANCO` | `academic_tracker.db` | caminho do arquivo SQLite |
+| `AT_IA` | `0` | `1` liga o servidor MCP (`/mcp/`) e a página Conectar IA (ADR 0074) |
 
 ## Conectar um assistente de IA
 
-Em **Conectar IA** (`/tokens/`), gere um token. A página mostra o comando pronto para o Claude Code:
+Desligado por padrão: ligue com `AT_IA=1` no `.env` e reinicie. Em **Conectar IA** (`/tokens/`), gere um token. A página mostra o comando pronto para o Claude Code:
 
 ```bash
 claude mcp add --transport http academic-tracker http://localhost:8000/mcp/ \
