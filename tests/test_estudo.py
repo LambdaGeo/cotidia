@@ -500,3 +500,9 @@ def test_cronometro_tem_link_do_item(client, logado):
     sem, _ = servicos.adicionar(ana, "", titulo="Caderno de exercícios")
     estudo.iniciar_cronometro(ana, sem.id)
     assert 'class="abrir-externo"' not in client.get(reverse("inicio")).content.decode()
+
+
+def test_resumo_dos_habitos_em_palavras():
+    """Linha dos hábitos no Progresso: cumpridos, ainda dá, não dá mais (revisão de 06/12)."""
+    r = estudo.ResumoHabitos(total=4, no_ritmo=3, cumpridos=1)
+    assert (r.cumpridos, r.ainda_da, r.nao_da_mais) == (1, 2, 1)

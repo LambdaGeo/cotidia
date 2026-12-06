@@ -27,7 +27,8 @@
     </li>
   {% endwith %}{% endfor %}
   {% if habitos.total %}<li class="linha-habitos"><a href="{% url 'inicio' %}">
-    <strong>Hábitos</strong> <span class="feito">{{ habitos.no_ritmo }} de {{ habitos.total }} no ritmo esta semana{% if habitos.cumpridos %} · {{ habitos.cumpridos }} cumprido{{ habitos.cumpridos|pluralize }}{% endif %}</span>
+    {% comment %}Cumpridos primeiro; depois o que ainda dá até domingo e o que já não dá (revisão de 06/12).{% endcomment %}
+    <strong>Hábitos</strong> <span class="feito">{{ habitos.cumpridos }} de {{ habitos.total }} cumprido{{ habitos.total|pluralize }}{% if habitos.cumpridos == habitos.total %} ✓{% endif %}{% if habitos.ainda_da %} · {{ habitos.ainda_da }} ainda dá até domingo{% endif %}{% if habitos.nao_da_mais %} · {{ habitos.nao_da_mais }} não dá mais{% endif %}</span>
     <span class="ver">Início ›</span></a></li>{% endif %}
   </ul>
   {% if not s.cumprida and o.semanas %}<p class="meta">A ofensiva segue a <strong>meta geral</strong>: continua se você cumprir até domingo.</p>{% endif %}

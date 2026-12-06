@@ -628,6 +628,15 @@ class ResumoHabitos:
     no_ritmo: int  # cumpridos ou que ainda dá para cumprir até domingo
     cumpridos: int
 
+    @property
+    def ainda_da(self) -> int:
+        """Ainda não cumpridos, mas dá tempo até domingo."""
+        return self.no_ritmo - self.cumpridos
+
+    @property
+    def nao_da_mais(self) -> int:
+        return self.total - self.no_ritmo
+
 
 def resumo_dos_habitos(usuario, hoje: date | None = None) -> ResumoHabitos:
     """Itens com meta semanal (hábitos), em uma linha para o Progresso (ADR 0047)."""

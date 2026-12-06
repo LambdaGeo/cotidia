@@ -35,3 +35,9 @@ A meta da semana era uma só, do estudo todo ("3 dias"). Itens podiam ter a sua
 - "Quero ler livros" vira uma meta visível, sem mexer na sequência.
 - Coleção apagada leva a meta junto (limpa na próxima visita ao Progresso).
 - O "mínimo por dia" (só conta como dia a partir de X min) fica para depois.
+
+## Adendo (2026-12-06): linha dos hábitos em palavras
+
+"2 de 3 no ritmo esta semana · 2 cumpridos" era difícil de ler. A linha passa a dizer o que foi
+cumprido e, do resto, o que ainda dá até domingo e o que já não dá: "2 de 3 cumpridos · 1 não
+dá mais". `ResumoHabitos.ainda_da` e `nao_da_mais`.
