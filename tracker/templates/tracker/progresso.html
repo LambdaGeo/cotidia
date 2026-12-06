@@ -17,7 +17,7 @@
     <li>
       <div class="linha-meta">
         <a href="?ver={{ l.ver|urlencode }}" class="rotulo">{{ l.rotulo|truncatechars:38 }}</a>
-        <span class="feito">{% if sm.meta.tipo == "dias" %}{{ sm.dias }} de {{ sm.meta.valor }} dia{{ sm.meta.valor|pluralize }}{% else %}{{ sm.minutos|horas }} de {{ sm.meta.valor|horas }}{% endif %}</span>
+        <span class="feito">{% if sm.meta.tipo == "dias" %}{% if sm.dias > sm.meta.valor %}{{ sm.dias }} dias · meta {{ sm.meta.valor }}{% else %}{{ sm.dias }} de {{ sm.meta.valor }} dia{{ sm.meta.valor|pluralize }}{% endif %}{% else %}{{ sm.minutos|horas }} de {{ sm.meta.valor|horas }}{% endif %}</span>
         {% if sm.cumprida %}<span class="pilula status-concluido">✓</span>{% endif %}
         {% if l.meta_id %}<details class="menu-acoes"><summary aria-label="Opções da meta de {{ l.rotulo }}" title="Opções">⋯</summary>
           <div class="painel"><form method="post" action="{% url 'remover_meta_recorte' l.meta_id %}">{% csrf_token %}<button class="link" type="submit" style="color:var(--erro)">Remover esta meta</button></form></div>

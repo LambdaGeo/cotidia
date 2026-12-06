@@ -74,6 +74,16 @@ trocados por ícones de traço (`_icone.html`), ficando só o 🔥 da ofensiva; 
 ícone discreto; **Conta** separada em Perfil público e Preferências. A largura do perfil no
 computador, apontada como problema, conferida: é a mesma das outras páginas.
 
+## Oitava rodada: critérios explícitos
+
+Avaliação pelas 10 heurísticas de Nielsen (gravidade de 1 a 4), leis de Fitts, Hick e Jakob,
+WCAG 2.2 (contraste 4,5:1 em texto e 3:1 em ícones; alvo mínimo de 24 px, recomendado 44) e
+contagem de toques nas tarefas do dia a dia, com medição por script dos alvos em 11 telas.
+Feito: ícone de cartão sem transparência (contraste); área de toque maior em links de 21–25 px
+("baixar .md", "+ meta · mudar", "ver como tabela", títulos de Continuar, rótulos das metas);
+campo de anotações sem "Markdown"; meta passada aparece como "7 dias · meta 5". Em discussão:
+a pilha de recolhíveis na aba Estudo do item e os três jeitos de mostrar "mais opções".
+
 ## Pendente
 
 - **Computador**: o Início usa só a coluna central; daria para pôr o resumo da semana ao lado.

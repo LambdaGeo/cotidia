@@ -405,6 +405,11 @@
     .cronometro button:has(svg.icone), .cronometro summary.botao:has(svg.icone) { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; }
     /* Alvos de toque: links de texto e pílulas ganham área sem mudar o visual (ADR 0060) */
     :where(main) :where(a:not([class]), a.alvo, .meta > a) { padding-block: .6rem; }
+    /* Alvos de 21–25 px medidos na análise de 06/12: área de toque maior sem mudar o visual */
+    main a.meta, main a.rotulo { position: relative; }
+    main a.meta::before, main a.rotulo::before { content: ""; position: absolute; inset: -.6rem -.25rem; }
+    main details > summary.meta { padding-block: .55rem; }
+    .cont-item a.titulo { padding-block: .3rem; }
     main a.pilula { position: relative; }
     main a.pilula::before { content: ""; position: absolute; inset: -.5rem -.2rem; }
     @media (max-width: 30rem) { .trocar-capa { grid-template-columns: 9rem 1fr; gap: .9rem; } }
@@ -746,7 +751,8 @@
     .bloco-com-acao { display: flex; align-items: flex-start; gap: .4rem; }
     .bloco-com-acao > :first-child { flex: 1 1 auto; min-width: 0; }
     /* "+ cartão" virou ícone discreto (revisão de 06/12): uma linha por bloco não pesa */
-    a.mais-cartao { flex: 0 0 auto; display: inline-grid; place-items: center; width: 2.2rem; height: 2.2rem; margin: -.3rem -.4rem 0 .2rem; color: var(--suave); text-decoration: none; opacity: .55; border-radius: 50%; }
+    /* Cinza do texto secundário, sem transparência: contraste ≥ 3:1 (WCAG 1.4.11) */
+    a.mais-cartao { flex: 0 0 auto; display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; margin: -.35rem -.45rem 0 .2rem; color: var(--suave); text-decoration: none; border-radius: 50%; }
     a.mais-cartao svg.icone-traco { width: 1.15rem; height: 1.15rem; }
     a.mais-cartao:hover, a.mais-cartao:focus-visible { color: var(--acento); opacity: 1; background: var(--acento-claro); }
     .virar-cartao { margin: -.2rem 0 .5rem; font-size: .82rem; text-align: right; }
