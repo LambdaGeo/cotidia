@@ -612,6 +612,7 @@ def perfil(request, username):
             "interesses": [i for i in dados.interesses.split(", ") if i],
             "dados": dados,
             "constancia": constancia,
+            "n_concluidos_publicos": sum(1 for r in p.registros if r.status == Status.CONCLUIDO),
         },
     )
 

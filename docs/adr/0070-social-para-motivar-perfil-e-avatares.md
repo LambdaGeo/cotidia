@@ -43,3 +43,12 @@ toque e marcos. Ranking por minutos fica de fora (incentivaria inflar o cronôme
 
 - O social passa a mostrar constância mesmo para quem não publica itens.
 - Avatares não trazem risco de imagem imprópria nem de direitos de terceiros.
+
+## Adendo (2026-12-06): números de itens no perfil
+
+A Visão geral passa a ter quatro cartões — ofensiva, horas no ano, **em andamento** e
+**concluídos no ano** — e uma linha menor com os em andamento por tipo ("3 práticas · 2 livros
+· 1 curso"), a maior ofensiva e os dias com estudo. Itens privados entram só como número; ao
+tocar em "concluídos", vai-se à lista dos concluídos públicos (o cartão só vira link se houver
+algum). "Quero fazer" e "Em espera" ficam de fora: no perfil, parecem pendência, não
+motivação. Tudo sob a mesma chave, agora "mostrar minha constância e meus números".

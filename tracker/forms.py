@@ -239,9 +239,10 @@ class ContaForm(forms.Form):
     avatar = forms.CharField(max_length=20, required=False)
     cor_avatar = forms.CharField(max_length=20, required=False)
     mostrar_constancia = forms.BooleanField(
-        label="Mostrar minha constância no perfil", required=False,
-        help_text="Ofensiva, horas no ano e calendário, para quem visitar seu perfil. "
-        "Nunca mostra anotações, cartões nem itens privados.")
+        label="Mostrar minha constância e meus números no perfil", required=False,
+        help_text="Ofensiva, horas no ano, calendário e quantos itens em andamento e "
+        "concluídos. Itens privados contam só como número; anotações e cartões nunca "
+        "aparecem.")
     visibilidade_padrao = forms.ChoiceField(
         label="Visibilidade dos novos itens",
         choices=Visibilidade.choices,

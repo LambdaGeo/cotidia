@@ -149,3 +149,28 @@ def test_amigos_oferece_seguir_de_volta(client, criar_usuario, logado):
     assert "Seguem você" in html and "Seguir de volta" in html and "@ana<" in html
     assert html.count("Seguir de volta") == 1  # a Bia eu já sigo
     assert "2 pessoas seguem você" in html
+
+
+def test_perfil_mostra_numeros_de_itens_sem_titulos_privados(client, criar_usuario, logado):
+    """Em andamento (por tipo) e concluídos no ano; privados contam só como número
+    (análise de 06/12). "Quero fazer" não aparece."""
+    from django.utils import timezone
+
+    from tracker.models import Status
+
+    ana = criar_usuario("ana")
+    for t in ("L1", "L2"):
+        servicos.adicionar(ana, "", titulo=t, tipo="livro", status=Status.ESTUDANDO)
+    servicos.adicionar(ana, "", titulo="Duo", tipo="pratica", status=Status.ESTUDANDO)
+    servicos.adicionar(ana, "", titulo="Fila", tipo="livro")  # quero fazer
+    feito, _ = servicos.adicionar(ana, "", titulo="Segredo concluído", tipo="livro")
+    servicos.atualizar_registro(ana, feito.id, status=Status.CONCLUIDO)
+    feito.refresh_from_db()
+    assert feito.concluido_em.year == timezone.localdate().year
+    logado("bia")
+    html = client.get(reverse("perfil", args=["ana"])).content.decode()
+    assert "2 livros · 1 prática em andamento" in html
+    assert "<strong>3</strong><span>em andamento" in html
+    assert "<strong>1</strong><span>concluído em" in html
+    assert "Segredo concluído" not in html and "Quero fazer" not in html
+    assert 'href="#status-concluido"' not in html  # nenhum concluído público para mostrar

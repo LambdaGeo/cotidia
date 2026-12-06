@@ -442,6 +442,10 @@ class Constancia:
     dias_no_ano: int
     ano: int
     calendario: "Calendario"
+    # Números de itens (análise de 06/12): contam também os privados, mas só como número.
+    em_andamento: int = 0
+    por_tipo: list[tuple[int, str]] = None  # (quantos, "livros") em andamento
+    concluidos_no_ano: int = 0
 
 
 def constancia(usuario, hoje: date | None = None) -> Constancia:
@@ -454,7 +458,29 @@ def constancia(usuario, hoje: date | None = None) -> Constancia:
         dias_no_ano=sessoes.values("data").distinct().count(),
         ano=hoje.year,
         calendario=calendario(usuario, hoje),
+        **_numeros_de_itens(usuario, hoje),
     )
+
+
+def _numeros_de_itens(usuario, hoje: date) -> dict:
+    """Em andamento (por tipo) e concluídos no ano. "Quero fazer" e "Em espera" ficam de
+    fora: no perfil, parecem lista de pendências, não motivação."""
+    from django.db.models import Count
+
+    from .servicos import PLURAL_TIPO
+
+    andamento = (Registro.objects.filter(usuario=usuario, status=Status.ESTUDANDO,
+                                         arquivado=False)
+                 .values_list("item__tipo").annotate(n=Count("id")).order_by("-n"))
+    nomes = dict(TipoItem.choices)
+    por_tipo = [(n, (PLURAL_TIPO.get(t, nomes.get(t, t)) if n > 1 else nomes.get(t, t)).lower())
+                for t, n in andamento]
+    return {
+        "em_andamento": sum(n for n, _ in por_tipo),
+        "por_tipo": por_tipo,
+        "concluidos_no_ano": Registro.objects.filter(
+            usuario=usuario, status=Status.CONCLUIDO, concluido_em__year=hoje.year).count(),
+    }
 
 
 @dataclass
