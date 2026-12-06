@@ -16,6 +16,21 @@ quem escondeu a constância aparece sem eles.{% endcomment %}
 </section>
 {% endwith %}
 
+{% if seguir_de_volta %}
+<section class="cartao">
+  <h2 class="titulo-cartao">Seguem você</h2>
+  <ul class="lista-pessoas">
+    {% for u in seguir_de_volta %}
+    <li>
+      <a href="{% url 'perfil' u.username %}" tabindex="-1" aria-hidden="true">{% avatar u "medio" %}</a>
+      <span class="quem"><a href="{% url 'perfil' u.username %}">{{ u.get_full_name|default:u.username }}</a><span class="meta">@{{ u.username }}</span></span>
+      <form method="post" action="{% url 'seguir' u.username %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="secundario">Seguir de volta</button></form>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
 <h2>Quem você segue</h2>
 {% if amigos|length > 1 %}
 <ul class="lista-pessoas lista-amigos cartao">
@@ -32,6 +47,8 @@ quem escondeu a constância aparece sem eles.{% endcomment %}
 {% else %}
 <p class="vazio">Você ainda não segue ninguém. <a href="{% url 'pessoas' %}">Encontre amigos</a> para ver a semana de cada um aqui.</p>
 {% endif %}
+
+{% if n_seguidores %}<p class="meta"><a href="{% url 'seguidores' user.username %}">{{ n_seguidores }} pessoa{{ n_seguidores|pluralize }} segue{{ n_seguidores|pluralize:"m" }} você ›</a></p>{% endif %}
 
 {% if registros %}
 <details class="itens-amigos">

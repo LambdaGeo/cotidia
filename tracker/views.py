@@ -576,7 +576,13 @@ def conta(request):
 @login_required
 def feed(request):
     """Aba Amigos (ADR 0071): a semana de quem você segue; os itens públicos ficam embaixo."""
+    sigo = request.user.seguindo.values("seguido_id")
     return render(request, "tracker/amigos.html", {
+        # Quem segue você e você ainda não segue: dá para seguir de volta (adendo à ADR 0071)
+        "seguir_de_volta": [s.seguidor for s in request.user.seguidores
+                            .exclude(seguidor_id__in=sigo).select_related("seguidor__perfil")
+                            .order_by("-criado_em")[:10]],
+        "n_seguidores": request.user.seguidores.count(),
         "amigos": estudo.amigos(request.user),
         "registros": servicos.feed(request.user, limite=20),
     })

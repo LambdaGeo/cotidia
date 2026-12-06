@@ -136,3 +136,16 @@ def test_aba_amigos_mostra_a_semana_de_quem_sigo(client, criar_usuario, logado):
     assert "Sua semana" in html and "estudou hoje" in html and "constância oculta" in html
     assert "há 3 dias" not in html
     assert client.get("/feed/").status_code == 302  # endereço antigo
+
+
+def test_amigos_oferece_seguir_de_volta(client, criar_usuario, logado):
+    """Quem segue você e você ainda não segue aparece em Amigos com "Seguir de volta"."""
+    eu = logado("eu")
+    ana, bia = criar_usuario("ana"), criar_usuario("bia")
+    servicos.seguir(ana, "eu")
+    servicos.seguir(bia, "eu")
+    servicos.seguir(eu, "bia")
+    html = client.get(reverse("feed")).content.decode()
+    assert "Seguem você" in html and "Seguir de volta" in html and "@ana<" in html
+    assert html.count("Seguir de volta") == 1  # a Bia eu já sigo
+    assert "2 pessoas seguem você" in html

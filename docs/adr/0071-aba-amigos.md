@@ -35,3 +35,9 @@ vai para um cartão próprio, **Sua semana**, e a lista passa a se chamar **Quem
 
 No computador, a barra do cronômetro também fica numa linha só (o título é cortado, os
 botões não descem), e o menu da conta aberto passa por cima dela.
+
+## Adendo (2026-12-06): seguir de volta
+
+Quem segue você e você ainda não segue aparece em **Seguem você**, entre "Sua semana" e "Quem
+você segue", com o botão **Seguir de volta** (até 10, os mais recentes). No fim da aba, um
+link "N pessoas seguem você ›" leva à lista completa de seguidores.
