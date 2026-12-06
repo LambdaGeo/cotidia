@@ -131,6 +131,6 @@ def test_aba_amigos_mostra_a_semana_de_quem_sigo(client, criar_usuario, logado):
     assert linhas[3].quando == "ainda sem estudo"
     Perfil.objects.update_or_create(usuario=bia, defaults={"mostrar_constancia": False})
     html = client.get(reverse("feed")).content.decode()
-    assert "Você" in html and "estudou hoje" in html and "constância oculta" in html
+    assert "Sua semana" in html and "estudou hoje" in html and "constância oculta" in html
     assert "há 3 dias" not in html
     assert client.get("/feed/").status_code == 302  # endereço antigo

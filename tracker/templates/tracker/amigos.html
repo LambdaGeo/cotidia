@@ -6,22 +6,30 @@ quem escondeu a constância aparece sem eles.{% endcomment %}
 <div class="titulo-com-acao"><h1>Amigos</h1>
   <a class="alvo" href="{% url 'pessoas' %}">+ Encontrar pessoas</a></div>
 
+{% with eu=amigos.0 %}
+<section class="cartao sua-semana">
+  <h2 class="titulo-cartao">Sua semana</h2>
+  <div class="linha-amigo">
+    {% avatar eu.usuario "medio" %}
+    <span class="quem">{% include "tracker/_semana_amigo.html" with a=eu %}</span>
+  </div>
+</section>
+{% endwith %}
+
+<h2>Quem você segue</h2>
+{% if amigos|length > 1 %}
 <ul class="lista-pessoas lista-amigos cartao">
-  {% for a in amigos %}
-  <li{% if a.eu %} class="eu"{% endif %}>
+  {% for a in amigos|slice:"1:" %}
+  <li>
     <a href="{% url 'perfil' a.usuario.username %}" tabindex="-1" aria-hidden="true">{% avatar a.usuario "medio" %}</a>
     <span class="quem">
-      <a href="{% url 'perfil' a.usuario.username %}">{% if a.eu %}Você{% else %}{{ a.usuario.get_full_name|default:a.usuario.username }}{% endif %}</a>
-      {% if a.oculto %}<span class="meta">constância oculta</span>
-      {% else %}
-      <span class="semana-amigo" role="img" aria-label="Esta semana: {% for l, feito, e in a.dias %}{% if feito %}●{% else %}○{% endif %}{% endfor %}">{% for letra, feito, estado in a.dias %}<i class="{% if feito %}feito{% endif %} {{ estado }}"><b>{{ letra }}</b></i>{% endfor %}</span>
-      <span class="meta">{% if a.ofensiva %}🔥 {{ a.ofensiva }} sem · {% endif %}{{ a.quando }}</span>
-      {% endif %}
+      <a href="{% url 'perfil' a.usuario.username %}">{{ a.usuario.get_full_name|default:a.usuario.username }}</a>
+      {% if a.oculto %}<span class="meta">constância oculta</span>{% else %}{% include "tracker/_semana_amigo.html" %}{% endif %}
     </span>
   </li>
   {% endfor %}
 </ul>
-{% if amigos|length == 1 %}
+{% else %}
 <p class="vazio">Você ainda não segue ninguém. <a href="{% url 'pessoas' %}">Encontre amigos</a> para ver a semana de cada um aqui.</p>
 {% endif %}
 

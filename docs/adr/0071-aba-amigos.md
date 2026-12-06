@@ -27,3 +27,11 @@ A aba vira **Amigos** (`/amigos/`; `/feed/` redireciona):
 
 - A aba mostra algo útil mesmo quando ninguém publica itens.
 - Próxima etapa: o aplauso de um toque e os marcos.
+
+## Adendo (2026-12-06): "Sua semana" separada
+
+Na lista, você aparecia como se fosse um amigo, e sozinho quando não seguia ninguém. Sua linha
+vai para um cartão próprio, **Sua semana**, e a lista passa a se chamar **Quem você segue**.
+
+No computador, a barra do cronômetro também fica numa linha só (o título é cortado, os
+botões não descem), e o menu da conta aberto passa por cima dela.

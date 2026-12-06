@@ -231,6 +231,8 @@
     .inline select, .inline input { width: auto; flex: 1 1 12rem; min-width: 0; max-width: 100%; }
     /* --- Cabeçalho, menu da conta e abas inferiores no celular --- */
     header.topo { position: sticky; top: 0; z-index: 20; }
+    /* Menu da conta aberto passa por cima da barra do cronômetro */
+    header.topo:has(details.menu-conta[open]) { z-index: 40; }
     header.topo .dentro { max-width: 76rem; padding: .55rem 1rem; gap: 1.25rem; flex-wrap: nowrap; }
     .marca { display: inline-flex; align-items: center; gap: .5rem; margin-right: 0; white-space: nowrap; }
     .marca:hover { text-decoration: none; }
@@ -276,7 +278,8 @@
     .lista-pessoas li:first-child { border-top: 0; }
     .lista-pessoas.cartao { padding: .2rem .9rem; }
     /* Aba Amigos (ADR 0071): a semana de cada um em bolinhas */
-    .lista-amigos li.eu { background: var(--fundo); margin: 0 -.9rem; padding: .6rem .9rem; border-radius: 10px 10px 0 0; }
+    .sua-semana .linha-amigo { display: flex; align-items: center; gap: .75rem; }
+    .sua-semana .quem { display: block; }
     .semana-amigo { display: flex; gap: .3rem; margin: .3rem 0 .15rem; }
     .semana-amigo i { width: 1.35rem; height: 1.35rem; border-radius: 50%; border: 2px solid var(--linha); display: grid; place-items: center; font-style: normal; }
     .semana-amigo i b { font-size: .6rem; font-weight: 600; color: var(--suave); }
@@ -672,11 +675,13 @@
     /* ↗ do site/app do item: ícone discreto, fora do texto que é cortado (ADR 0066) */
     .cronometro .abrir-externo { flex: none; display: inline-grid; place-items: center; width: 2.4rem; height: 2.6rem; margin-left: -.3rem; color: var(--acento); text-decoration: none; }
     .cronometro .abrir-externo .icone { width: 1.25rem; height: 1.25rem; }
+    /* A barra numa linha só, também no computador: o título é cortado, os botões não descem */
+    .cronometro .dentro { flex-wrap: nowrap; }
+    .cronometro .dentro:has(details.anotar[open], .encerrar, .aviso-esquecido) { flex-wrap: wrap; }
+    .cronometro .dentro > span:first-child { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     /* Celular: a barra numa linha só (ADR 0051) */
     @media (max-width: 40rem) {
-      .cronometro .dentro { flex-wrap: nowrap; gap: .4rem; padding: .4rem .75rem; }
-      .cronometro .dentro:has(details.anotar[open], .encerrar, .aviso-esquecido) { flex-wrap: wrap; }
-      .cronometro .dentro > span:first-child { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .cronometro .dentro { gap: .4rem; padding: .4rem .75rem; }
       .cronometro .rotulo-btn { display: none; }
       .cronometro form, .cronometro form[action$="/pausa/"] { flex: 0 0 auto; margin: 0; }
       .cronometro .dentro > form.form-pausa { margin-left: auto; }
