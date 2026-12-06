@@ -104,3 +104,33 @@ def test_perfil_com_avatar_constancia_e_conexoes(client, criar_usuario, logado):
     Perfil.objects.filter(usuario=ana).update(mostrar_constancia=False)
     assert "Visão geral" not in client.get(reverse("perfil", args=["ana"])).content.decode()
 
+
+
+def test_aba_amigos_mostra_a_semana_de_quem_sigo(client, criar_usuario, logado):
+    """Aba Amigos (ADR 0071): você primeiro, depois quem estudou mais recentemente;
+    quem escondeu a constância aparece sem números."""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from tracker import estudo
+    from tracker.models import Perfil
+
+    hoje = timezone.localdate()
+    ana, bia = criar_usuario("ana"), criar_usuario("bia")
+    criar_usuario("caio")
+    for u, dias in ((bia, 3), (ana, 0)):
+        r, _ = servicos.adicionar(u, "https://x.org", titulo="X", tipo="pratica")
+        estudo.registrar_sessao(u, r.id, 20, hoje - timedelta(days=dias))
+    eu = logado("eu")
+    for nome in ("bia", "ana", "caio"):
+        servicos.seguir(eu, nome)
+    linhas = estudo.amigos(eu, hoje)
+    assert [a.usuario.username for a in linhas] == ["eu", "ana", "bia", "caio"]
+    assert linhas[1].quando == "estudou hoje" and linhas[1].semana[hoje.weekday()]
+    assert linhas[3].quando == "ainda sem estudo"
+    Perfil.objects.update_or_create(usuario=bia, defaults={"mostrar_constancia": False})
+    html = client.get(reverse("feed")).content.decode()
+    assert "Você" in html and "estudou hoje" in html and "constância oculta" in html
+    assert "há 3 dias" not in html
+    assert client.get("/feed/").status_code == 302  # endereço antigo

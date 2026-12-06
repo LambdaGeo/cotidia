@@ -193,7 +193,7 @@ def test_sem_social_some_o_feed(client, logado, settings):
     settings.RECURSOS = {**settings.RECURSOS, "social": False}
     logado("ana")
     pagina = client.get(reverse("meus_itens")).content.decode()
-    assert "<span>Feed</span>" not in pagina
+    assert "<span>Amigos</span>" not in pagina
     assert client.get(reverse("feed")).status_code == 404
 
 

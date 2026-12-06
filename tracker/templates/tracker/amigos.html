@@ -1,0 +1,34 @@
+{% extends "tracker/base.html" %}{% load tracker_extras %}
+{% block titulo %}Amigos · Cotidia{% endblock %}
+{% block conteudo %}
+{% comment %}Aba Amigos (ADR 0071): a semana de quem você segue, para motivar. Só números;
+quem escondeu a constância aparece sem eles.{% endcomment %}
+<div class="titulo-com-acao"><h1>Amigos</h1>
+  <a class="alvo" href="{% url 'pessoas' %}">+ Encontrar pessoas</a></div>
+
+<ul class="lista-pessoas lista-amigos cartao">
+  {% for a in amigos %}
+  <li{% if a.eu %} class="eu"{% endif %}>
+    <a href="{% url 'perfil' a.usuario.username %}" tabindex="-1" aria-hidden="true">{% avatar a.usuario "medio" %}</a>
+    <span class="quem">
+      <a href="{% url 'perfil' a.usuario.username %}">{% if a.eu %}Você{% else %}{{ a.usuario.get_full_name|default:a.usuario.username }}{% endif %}</a>
+      {% if a.oculto %}<span class="meta">constância oculta</span>
+      {% else %}
+      <span class="semana-amigo" role="img" aria-label="Esta semana: {% for l, feito, e in a.dias %}{% if feito %}●{% else %}○{% endif %}{% endfor %}">{% for letra, feito, estado in a.dias %}<i class="{% if feito %}feito{% endif %} {{ estado }}"><b>{{ letra }}</b></i>{% endfor %}</span>
+      <span class="meta">{% if a.ofensiva %}🔥 {{ a.ofensiva }} sem · {% endif %}{{ a.quando }}</span>
+      {% endif %}
+    </span>
+  </li>
+  {% endfor %}
+</ul>
+{% if amigos|length == 1 %}
+<p class="vazio">Você ainda não segue ninguém. <a href="{% url 'pessoas' %}">Encontre amigos</a> para ver a semana de cada um aqui.</p>
+{% endif %}
+
+{% if registros %}
+<details class="itens-amigos">
+  <summary><strong>Itens públicos recentes</strong> <span class="meta">{{ registros|length }}</span></summary>
+  {% for r in registros %}{% include "tracker/_registro.html" with r=r mostrar_dono=True %}{% endfor %}
+</details>
+{% endif %}
+{% endblock %}

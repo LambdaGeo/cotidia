@@ -457,6 +457,73 @@ def constancia(usuario, hoje: date | None = None) -> Constancia:
     )
 
 
+@dataclass
+class Amigo:
+    """Uma linha da aba Amigos (ADR 0071): a semana de quem você segue, sem conteúdo."""
+    usuario: object
+    eu: bool
+    oculto: bool  # a pessoa escondeu a constância
+    semana: list[bool]  # seg..dom, estudou ou não
+    ofensiva: int
+    ultimo: date | None
+    hoje: date
+
+    @property
+    def dias(self) -> list[tuple[str, bool, str]]:
+        """(letra, estudou, "hoje"/"futuro"/"") de seg a dom, para as bolinhas."""
+        hoje = self.hoje.weekday()
+        return [(letra, feito, "hoje" if i == hoje else "futuro" if i > hoje else "")
+                for i, (letra, feito) in enumerate(zip("STQQSSD", self.semana, strict=True))]
+
+    @property
+    def estudou_hoje(self) -> bool:
+        return self.ultimo == self.hoje
+
+    @property
+    def quando(self) -> str:
+        if not self.ultimo:
+            return "ainda sem estudo"
+        dias = (self.hoje - self.ultimo).days
+        return {0: "estudou hoje", 1: "estudou ontem"}.get(dias, f"há {dias} dias")
+
+
+def amigos(usuario, hoje: date | None = None) -> list[Amigo]:
+    """Você e quem você segue, com a semana de cada um: quem estudou hoje vem antes."""
+    from django.contrib.auth import get_user_model
+
+    from .models import Perfil, Seguir
+
+    hoje = hoje or timezone.localdate()
+    seg = inicio_da_semana(hoje)
+    seguidos = Seguir.objects.filter(seguidor=usuario).values_list("seguido_id", flat=True)
+    ids = [usuario.id, *seguidos]
+    pessoas = {u.id: u for u in get_user_model().objects.filter(id__in=ids)
+               .select_related("perfil")}
+    ocultos = set(Perfil.objects.filter(usuario_id__in=ids, mostrar_constancia=False)
+                  .values_list("usuario_id", flat=True)) - {usuario.id}
+    dias = defaultdict(set)
+    for uid, d in (Sessao.objects.filter(usuario_id__in=ids, data__gte=seg, data__lte=hoje)
+                   .values_list("usuario_id", "data").distinct()):
+        dias[uid].add(d)
+    ultimos = dict(Sessao.objects.filter(usuario_id__in=ids).values("usuario_id")
+                   .annotate(u=Max("data")).values_list("usuario_id", "u"))
+    linhas = []
+    for uid in ids:
+        u = pessoas.get(uid)
+        if u is None:
+            continue
+        oculto = uid in ocultos
+        linhas.append(Amigo(
+            usuario=u, eu=uid == usuario.id, oculto=oculto,
+            semana=[] if oculto else [seg + timedelta(days=i) in dias[uid] for i in range(7)],
+            ofensiva=0 if oculto else ofensiva(u, hoje).semanas,
+            ultimo=None if oculto else ultimos.get(uid), hoje=hoje))
+    eu, outros = linhas[0], linhas[1:]
+    outros.sort(key=lambda a: (a.oculto, -(a.ultimo or date.min).toordinal(),
+                               (a.usuario.get_full_name() or a.usuario.username).lower()))
+    return [eu, *outros]
+
+
 # --- Dashboard --------------------------------------------------------------
 
 

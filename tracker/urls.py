@@ -1,5 +1,6 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
+from django.views.generic import RedirectView
 
 from . import views, views_caderno, views_cartoes, views_desktop, views_pwa
 from .login import EntrarComLimite
@@ -30,7 +31,8 @@ urlpatterns = [
     path("item/<int:item_id>/", views.detalhe_item, name="item"),
     path("item/<int:item_id>/quero-estudar/", views.quero_estudar, name="quero_estudar"),
     path("item/<int:item_id>/editar/", views.editar_item, name="editar_item"),
-    path("feed/", views.feed, name="feed"),
+    path("amigos/", views.feed, name="feed"),
+    path("feed/", RedirectView.as_view(pattern_name="feed", permanent=False)),
     path("autores/<int:autor_id>/", views.pagina_autor, name="autor"),
     path("veiculos/<int:veiculo_id>/", views.pagina_veiculo, name="veiculo"),
     path("sugestoes/<str:tabela>/", views.sugestoes, name="sugestoes"),

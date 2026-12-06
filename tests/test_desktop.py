@@ -29,14 +29,14 @@ def test_desktop_esconde_social_cadastro_e_login(client, criar_usuario):
                        ("entrar", [])):
         assert client.get(reverse(nome, args=args)).status_code == 404, nome
     html = client.get(reverse("meus_itens")).content.decode()
-    assert "Feed" not in html and "Configurações" in html and "Encerrar" in html
+    assert "<span>Amigos</span>" not in html and "Configurações" in html and "Encerrar" in html
     assert "seguir" not in [p.chave for p in servicos.proximos_passos(u)]
 
 
 def test_web_continua_com_tudo(client, logado):
     logado("ana")
     html = client.get(reverse("meus_itens")).content.decode()
-    assert "Feed" in html and "Configurações" not in html
+    assert "<span>Amigos</span>" in html and "Configurações" not in html
     assert client.get(reverse("desktop_configuracoes")).status_code == 404
 
 

@@ -575,7 +575,11 @@ def conta(request):
 @requer_recurso("social")
 @login_required
 def feed(request):
-    return render(request, "tracker/feed.html", {"registros": servicos.feed(request.user)})
+    """Aba Amigos (ADR 0071): a semana de quem você segue; os itens públicos ficam embaixo."""
+    return render(request, "tracker/amigos.html", {
+        "amigos": estudo.amigos(request.user),
+        "registros": servicos.feed(request.user, limite=20),
+    })
 
 
 @requer_recurso("social")

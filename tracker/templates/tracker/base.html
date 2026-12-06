@@ -275,6 +275,17 @@
     .lista-pessoas li { display: flex; align-items: center; gap: .75rem; padding: .6rem 0; border-top: 1px solid var(--linha); }
     .lista-pessoas li:first-child { border-top: 0; }
     .lista-pessoas.cartao { padding: .2rem .9rem; }
+    /* Aba Amigos (ADR 0071): a semana de cada um em bolinhas */
+    .lista-amigos li.eu { background: var(--fundo); margin: 0 -.9rem; padding: .6rem .9rem; border-radius: 10px 10px 0 0; }
+    .semana-amigo { display: flex; gap: .3rem; margin: .3rem 0 .15rem; }
+    .semana-amigo i { width: 1.35rem; height: 1.35rem; border-radius: 50%; border: 2px solid var(--linha); display: grid; place-items: center; font-style: normal; }
+    .semana-amigo i b { font-size: .6rem; font-weight: 600; color: var(--suave); }
+    .semana-amigo i.feito { background: var(--acento); border-color: var(--acento); }
+    .semana-amigo i.feito b { color: #fff; }
+    .semana-amigo i.hoje { border-color: var(--acento); }
+    .semana-amigo i.futuro { opacity: .45; }
+    .itens-amigos { margin-top: 1.2rem; }
+    .itens-amigos > summary { cursor: pointer; margin-bottom: .6rem; }
     .lista-pessoas .quem { flex: 1; min-width: 0; }
     .lista-pessoas .quem a { font-weight: 600; color: var(--tinta); text-decoration: none; }
     .lista-pessoas .quem .meta { display: block; }
@@ -813,7 +824,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-6"/></svg><span>Progresso</span></a>
       {% if recursos.social %}
       <a href="{% url 'feed' %}"{% if n == 'feed' %} aria-current="page"{% endif %}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19c.8-3.2 3-5 6-5s5.2 1.8 6 5M16 5.5a3 3 0 0 1 0 5.5M18 14c1.6.7 2.6 2.4 3 5"/></svg><span>Feed</span></a>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19c.8-3.2 3-5 6-5s5.2 1.8 6 5M16 5.5a3 3 0 0 1 0 5.5M18 14c1.6.7 2.6 2.4 3 5"/></svg><span>Amigos</span></a>
       {% endif %}
     </nav>
     <details class="menu-conta">
