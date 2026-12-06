@@ -641,6 +641,12 @@ class Perfil(models.Model):
     # Visão escolhida por página: {"meus": "tabela", "colecao:12": "cards", ...}
     visoes = models.JSONField(default=dict, blank=True)
     ocultar_proximos_passos = models.BooleanField(default=False)
+    # Social para motivar (ADR 0070): avatar desenhado pelo app, nunca foto.
+    avatar = models.CharField(max_length=20, blank=True)
+    cor_avatar = models.CharField(max_length=20, blank=True)
+    mostrar_constancia = models.BooleanField(
+        "mostrar minha constância", default=True,
+        help_text="Ofensiva, horas e calendário no seu perfil, para quem te visita.")
 
     class Meta:
         verbose_name = "perfil"

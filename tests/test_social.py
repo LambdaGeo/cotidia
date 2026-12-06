@@ -70,3 +70,37 @@ def test_quero_estudar_respeita_padrao(client, criar_usuario, logado):
     client.post(reverse("quero_estudar", args=[r.item_id]))
     meu = Registro.objects.get(usuario=bia)
     assert meu.item_id == r.item_id and meu.visibilidade == "publico"
+
+
+def test_perfil_com_avatar_constancia_e_conexoes(client, criar_usuario, logado):
+    """Perfil para motivar (ADR 0070): avatar desenhado, números de constância, listas de
+    quem segue e é seguido; a constância some para os outros se a pessoa esconder."""
+    from tracker import estudo
+    from tracker.models import Perfil
+
+    ana = criar_usuario("ana")
+    r, _ = servicos.adicionar(ana, "https://duolingo.com", titulo="Duolingo", tipo="pratica")
+    estudo.registrar_sessao(ana, r.id, 30)
+    bia = logado("bia")
+    servicos.seguir(bia, "ana")
+    html = client.get(reverse("perfil", args=["ana"])).content.decode()
+    assert "Visão geral" in html and "de estudo em" in html and "✓ Seguindo" in html
+    assert reverse("seguidores", args=["ana"]) in html and reverse("seguindo", args=["ana"]) in html
+    assert "Duolingo" not in html  # item privado não aparece
+    seg = client.get(reverse("seguidores", args=["ana"])).content.decode()
+    assert "@bia" in seg
+    assert "Não segue ninguém" in client.get(reverse("seguindo", args=["ana"])).content.decode()
+    # avatar: escolhido na conta da Bia, aparece no cabeçalho
+    client.post(reverse("conta"), {"nome": "Bia", "visibilidade_padrao": "privado",
+                                   "avatar": "raposa", "cor_avatar": "verde",
+                                   "mostrar_constancia": "on"})
+    p = Perfil.objects.get(usuario=bia)
+    assert (p.avatar, p.cor_avatar, p.mostrar_constancia) == ("raposa", "verde", True)
+    assert "avatar-svg" in client.get(reverse("inicio")).content.decode()
+    client.post(reverse("conta"), {"nome": "Bia", "visibilidade_padrao": "privado",
+                                   "avatar": "<script>", "cor_avatar": "verde"})
+    assert Perfil.objects.get(usuario=bia).avatar == "raposa"  # inválido não grava
+    # Ana esconde a constância: some para a Bia
+    Perfil.objects.filter(usuario=ana).update(mostrar_constancia=False)
+    assert "Visão geral" not in client.get(reverse("perfil", args=["ana"])).content.decode()
+

@@ -1,20 +1,47 @@
-{% extends "tracker/base.html" %}
+{% extends "tracker/base.html" %}{% load tracker_extras %}
 {% block titulo %}{{ perfil.usuario.get_full_name|default:perfil.usuario.username }} · Cotidia{% endblock %}
 {% block conteudo %}
-<h1>{{ perfil.usuario.get_full_name|default:perfil.usuario.username }}</h1>
-<div class="linha" style="margin-bottom:1rem">
-  <span class="meta">@{{ perfil.usuario.username }} · {{ perfil.seguidores }} seguidor{{ perfil.seguidores|pluralize:"es" }} · seguindo {{ perfil.seguindo }}</span>
-  {% if user.is_authenticated and not eh_eu %}
-    <form method="post" action="{% url 'seguir' perfil.usuario.username %}" style="margin-left:auto">
-      {% csrf_token %}
-      {% if sigo %}<input type="hidden" name="acao" value="deixar"><button class="secundario">Deixar de seguir</button>
-      {% else %}<button>Seguir</button>{% endif %}
-    </form>
-  {% endif %}
-</div>
+{% comment %}Perfil para motivar, no espírito do Duolingo (ADR 0070): avatar desenhado, quem segue,
+e a constância em números. Nada de anotações, cartões ou itens privados.{% endcomment %}
+<header class="perfil-topo">
+  {% avatar perfil.usuario "grande" %}
+  <div>
+    <h1>{{ perfil.usuario.get_full_name|default:perfil.usuario.username }}</h1>
+    <p class="meta">@{{ perfil.usuario.username }} · aqui desde {{ perfil.usuario.date_joined|date:"Y" }}</p>
+    <p class="meta contadores"><a href="{% url 'seguindo' perfil.usuario.username %}"><strong>{{ perfil.seguindo }}</strong> seguindo</a>
+      · <a href="{% url 'seguidores' perfil.usuario.username %}"><strong>{{ perfil.seguidores }}</strong> seguidor{{ perfil.seguidores|pluralize:"es" }}</a></p>
+  </div>
+</header>
+
+{% if user.is_authenticated and not eh_eu %}
+<form method="post" action="{% url 'seguir' perfil.usuario.username %}" style="margin-bottom:1rem">
+  {% csrf_token %}
+  {% if sigo %}<input type="hidden" name="acao" value="deixar"><button class="secundario largo">✓ Seguindo</button>
+  {% else %}<button class="largo">Seguir</button>{% endif %}
+</form>
+{% elif eh_eu %}
+<p style="margin:0 0 1rem"><a class="botao secundario largo" href="{% url 'conta' %}">Editar perfil e avatar</a></p>
+{% endif %}
+
 {% if bio %}<p>{{ bio }}</p>{% endif %}
 {% if interesses %}<div class="linha" style="margin-bottom:1rem">{% for i in interesses %}<span class="pilula">{{ i }}</span>{% endfor %}</div>{% endif %}
-{% if eh_eu %}<p class="meta">É assim que os outros veem seu perfil: só registros públicos aparecem. <a href="{% url 'conta' %}">Editar nome e bio</a></p>{% endif %}
+
+{% if constancia %}
+<h2>Visão geral</h2>
+{% if eh_eu and not dados.mostrar_constancia %}<p class="meta">Só você vê esta parte: a constância está oculta em <a href="{% url 'conta' %}">Conta</a>.</p>{% endif %}
+<div class="numeros visao-geral">
+  <div><strong><span class="fogo" aria-hidden="true">🔥</span> {{ constancia.ofensiva }}</strong><span>semana{{ constancia.ofensiva|pluralize }} de ofensiva</span></div>
+  <div><strong>{{ constancia.maior_ofensiva }}</strong><span>maior ofensiva</span></div>
+  <div><strong>{{ constancia.minutos_no_ano|horas }}</strong><span>de estudo em {{ constancia.ano }}</span></div>
+  <div><strong>{{ constancia.dias_no_ano }}</strong><span>dia{{ constancia.dias_no_ano|pluralize }} com estudo em {{ constancia.ano }}</span></div>
+</div>
+{% with c=constancia.calendario %}
+<div class="calendario">
+  {% include "tracker/_calendario_svg.html" with c=c rotulo="Calendário de estudo dos últimos 12 meses" %}
+  <div class="legenda" aria-hidden="true">menos <i class="n0" style="background:var(--c0)"></i><i style="background:var(--c1)"></i><i style="background:var(--c2)"></i><i style="background:var(--c3)"></i><i style="background:var(--c4)"></i> mais</div>
+</div>
+{% endwith %}
+{% endif %}
 
 {% if colecoes %}
   <h2>Coleções</h2>
@@ -26,6 +53,6 @@
     <h2>{{ rotulo }} ({{ registros|length }})</h2>
     {% for r in registros %}{% include "tracker/_registro.html" with r=r completas=True %}{% endfor %}
   {% endif %}
-{% empty %}{% endfor %}
-{% if not perfil.registros %}<p class="vazio">Nenhum registro público ainda.</p>{% endif %}
+{% endfor %}
+{% if eh_eu and not perfil.registros %}<p class="meta">Nenhum item público. Itens públicos aparecem aqui e no feed de quem te segue; mude na Biblioteca, selecionando vários.</p>{% endif %}
 {% endblock %}

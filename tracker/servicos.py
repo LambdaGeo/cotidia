@@ -590,15 +590,26 @@ def visao(usuario, pagina: str, pedida: str | None) -> str:
 
 
 def atualizar_conta(usuario, *, nome: str, bio: str, visibilidade_padrao: str,
-                    interesses: str | None = None) -> None:
+                    interesses: str | None = None, avatar: str | None = None,
+                    cor_avatar: str | None = None, mostrar_constancia: bool | None = None) -> None:
+    from . import avatares
+
     if visibilidade_padrao not in Visibilidade.values:
         raise Invalido("visibilidade inválida")
+    if avatar and avatar not in avatares.BICHOS or cor_avatar and cor_avatar not in avatares.CORES:
+        raise Invalido("avatar inválido")
     partes = nome.strip().split(" ", 1)
     usuario.first_name = partes[0][:150]
     usuario.last_name = partes[1][:150] if len(partes) > 1 else ""
     usuario.save(update_fields=["first_name", "last_name"])
     p = perfil_de(usuario)
     p.bio, p.visibilidade_padrao = bio.strip()[:300], visibilidade_padrao
+    if avatar is not None:
+        p.avatar = avatar
+    if cor_avatar is not None:
+        p.cor_avatar = cor_avatar
+    if mostrar_constancia is not None:
+        p.mostrar_constancia = mostrar_constancia
     if interesses is not None:
         p.interesses = ", ".join(
             dict.fromkeys(i.strip().lower() for i in interesses.split(",") if i.strip())
@@ -736,6 +747,20 @@ def seguir(usuario, username: str) -> None:
 
 def deixar_de_seguir(usuario, username: str) -> None:
     Seguir.objects.filter(seguidor=usuario, seguido__username=username).delete()
+
+
+def seguidores_de(username: str) -> list:
+    """Quem segue `username`, do mais recente para o mais antigo (ADR 0070)."""
+    alvo = perfil_publico(username).usuario
+    return [s.seguidor for s in Seguir.objects.filter(seguido=alvo)
+            .select_related("seguidor__perfil").order_by("-criado_em")]
+
+
+def seguidos_por(username: str) -> list:
+    """Quem `username` segue (ADR 0070)."""
+    alvo = perfil_publico(username).usuario
+    return [s.seguido for s in Seguir.objects.filter(seguidor=alvo)
+            .select_related("seguido__perfil").order_by("-criado_em")]
 
 
 def feed(usuario, limite: int = 50) -> QuerySet[Registro]:

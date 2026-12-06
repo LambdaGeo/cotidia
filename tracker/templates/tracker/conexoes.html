@@ -1,0 +1,27 @@
+{% extends "tracker/base.html" %}{% load tracker_extras %}
+{% block titulo %}{% if lista == "seguidores" %}Seguidores{% else %}Seguindo{% endif %} · {{ perfil.usuario.username }} · Cotidia{% endblock %}
+{% block conteudo %}
+<p class="meta"><a href="{% url 'perfil' perfil.usuario.username %}">← {{ perfil.usuario.get_full_name|default:perfil.usuario.username }}</a></p>
+<nav class="abas" aria-label="Conexões">
+  <a href="{% url 'seguindo' perfil.usuario.username %}"{% if lista == "seguindo" %} class="ativa" aria-current="page"{% endif %}>Seguindo {{ perfil.seguindo }}</a>
+  <a href="{% url 'seguidores' perfil.usuario.username %}"{% if lista == "seguidores" %} class="ativa" aria-current="page"{% endif %}>Seguidores {{ perfil.seguidores }}</a>
+</nav>
+{% if pessoas %}
+<ul class="lista-pessoas cartao">
+  {% for u in pessoas %}
+  <li>
+    <a href="{% url 'perfil' u.username %}" tabindex="-1" aria-hidden="true">{% avatar u "medio" %}</a>
+    <span class="quem"><a href="{% url 'perfil' u.username %}">{{ u.get_full_name|default:u.username }}</a><span class="meta">@{{ u.username }}</span></span>
+    {% if user.is_authenticated and u != user %}
+    <form method="post" action="{% url 'seguir' u.username %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+      {% if u.id in meus %}<input type="hidden" name="acao" value="deixar"><button class="secundario">✓ Seguindo</button>
+      {% else %}<button>Seguir</button>{% endif %}
+    </form>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="vazio">{% if lista == "seguidores" %}Ninguém segue ainda.{% else %}Não segue ninguém ainda.{% endif %}</p>
+{% endif %}
+{% endblock %}

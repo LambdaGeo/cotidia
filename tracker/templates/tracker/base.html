@@ -259,7 +259,35 @@
     details.menu-conta summary::-webkit-details-marker { display: none; }
     details.menu-conta summary::after { content: "▾"; color: var(--suave); font-size: .8rem; }
     details.menu-conta summary:hover { background: var(--fundo); }
-    .avatar { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--acento-claro); color: var(--acento); font-weight: 700; font-size: .9rem; }
+    .avatar { display: inline-grid; place-items: center; flex: none; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--acento-claro); color: var(--acento); font-weight: 700; font-size: .9rem; overflow: hidden; }
+    /* Avatares desenhados pelo app (ADR 0070) */
+    .avatar.com-bicho { background: none; }
+    .avatar-svg { width: 100%; height: 100%; display: block; }
+    .avatar.grande { width: 5.6rem; height: 5.6rem; font-size: 2.3rem; }
+    .avatar.medio { width: 2.8rem; height: 2.8rem; font-size: 1.2rem; }
+    .perfil-topo { display: flex; gap: 1rem; align-items: center; margin: .3rem 0 1rem; }
+    .perfil-topo h1 { margin: 0; line-height: 1.2; }
+    .perfil-topo .meta { margin: .15rem 0 0; }
+    .perfil-topo .contadores a { color: var(--tinta); text-decoration: none; }
+    .perfil-topo .contadores strong { font-weight: 700; }
+    .numeros.visao-geral strong .fogo { font-size: 1.1rem; }
+    .lista-pessoas { list-style: none; padding: 0; margin: 0; }
+    .lista-pessoas li { display: flex; align-items: center; gap: .75rem; padding: .6rem 0; border-top: 1px solid var(--linha); }
+    .lista-pessoas li:first-child { border-top: 0; }
+    .lista-pessoas.cartao { padding: .2rem .9rem; }
+    .lista-pessoas .quem { flex: 1; min-width: 0; }
+    .lista-pessoas .quem a { font-weight: 600; color: var(--tinta); text-decoration: none; }
+    .lista-pessoas .quem .meta { display: block; }
+    .escolha-avatar { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.4rem, 1fr)); gap: .5rem; margin: .4rem 0 .8rem; }
+    .escolha-avatar label { display: block; cursor: pointer; border-radius: 50%; padding: 3px; border: 2px solid transparent; }
+    .escolha-avatar input { position: absolute; opacity: 0; pointer-events: none; }
+    .escolha-avatar label:has(input:checked) { border-color: var(--acento); }
+    .escolha-avatar label:has(input:focus-visible) { outline: 2px solid var(--acento); outline-offset: 2px; }
+    .escolha-avatar .inicial { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; background: var(--acento-claro); color: var(--acento); font-weight: 700; font-size: 1.2rem; }
+    .escolha-cor { display: flex; flex-wrap: wrap; gap: .45rem; margin: .3rem 0 .8rem; }
+    .escolha-cor label { width: 2.1rem; height: 2.1rem; border-radius: 50%; border: 2px solid var(--linha); cursor: pointer; display: block; }
+    .escolha-cor input { position: absolute; opacity: 0; pointer-events: none; }
+    .escolha-cor label:has(input:checked) { border-color: var(--tinta); box-shadow: inset 0 0 0 2px var(--cartao); }
     details.menu-conta .nome { font-size: .92rem; max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     details.menu-conta .painel { position: absolute; right: 0; top: calc(100% + .4rem); min-width: 13rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / .12); padding: .35rem; display: flex; flex-direction: column; z-index: 30; }
     details.menu-conta .painel a, details.menu-conta .painel button.link { display: block; width: 100%; text-align: left; padding: .5rem .7rem; border-radius: 7px; color: var(--tinta); font-size: .95rem; }
@@ -713,6 +741,8 @@
     .o-que-ja-vi li { display: flex; gap: .6rem; padding: .3rem 0; border-top: 1px solid var(--linha); }
     .o-que-ja-vi li .meta { flex: none; width: 3rem; }
     button.largo { width: 100%; min-height: 3rem; font-size: 1.05rem; }
+    a.botao.largo { display: block; width: 100%; box-sizing: border-box; text-align: center; }
+    fieldset.sem-borda { border: 0; padding: 0; margin: 0 0 .4rem; min-width: 0; }
     .dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
     .dupla p { margin-top: 0; }
     /* Seções opcionais recolhidas (página do item e outras) */
@@ -787,7 +817,7 @@
       {% endif %}
     </nav>
     <details class="menu-conta">
-      <summary aria-label="Menu da conta"><span class="avatar" aria-hidden="true">{{ user.username|slice:":1"|upper }}</span><span class="nome">{{ user.username }}</span></summary>
+      <summary aria-label="Menu da conta">{% avatar user %}<span class="nome">{{ user.username }}</span></summary>
       <div class="painel">
         {% if recursos.social %}
         <a href="{% url 'perfil' user.username %}">Meu perfil</a>

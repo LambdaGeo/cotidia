@@ -75,3 +75,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0067 | [Destaques, ícones de traço e cartão de qualquer anotação](0067-destaques-icones-e-cartao-de-qualquer-nota.md) | Aceita |
 | 0068 | [Resumo da sessão](0068-resumo-da-sessao.md) | Aceita |
 | 0069 | [Marcas das anotações em palavras](0069-marcas-das-anotacoes-em-palavras.md) | Aceita |
+| 0070 | [Social para motivar: perfil, avatares e conexões](0070-social-para-motivar-perfil-e-avatares.md) | Aceita |

@@ -1,4 +1,4 @@
-{% extends "tracker/base.html" %}
+{% extends "tracker/base.html" %}{% load tracker_extras %}
 {% block titulo %}Conta · Cotidia{% endblock %}
 {% block conteudo %}
 <h1>Minha conta</h1>
@@ -6,10 +6,29 @@
 <form class="cartao campos" method="post">
   {% csrf_token %}
   <h2 class="titulo-cartao">Perfil</h2>
+  {% if recursos.social %}
+  {% comment %}Avatar desenhado pelo app, nunca foto (ADR 0070).{% endcomment %}
+  <fieldset class="sem-borda">
+    <legend><strong>Avatar</strong></legend>
+    <div class="escolha-avatar" data-avatares>
+      <label title="Só a inicial"><input type="radio" name="avatar" value=""{% if not perfil.avatar %} checked{% endif %}><span class="inicial">{{ form.nome.value|default:user.username|slice:":1"|upper }}</span></label>
+      {% for slug, b in bichos.items %}<label title="{{ b.0 }}"><input type="radio" name="avatar" value="{{ slug }}"{% if perfil.avatar == slug %} checked{% endif %} aria-label="{{ b.0 }}">{% bicho slug perfil.cor_avatar %}</label>{% endfor %}
+    </div>
+    <div class="escolha-cor">
+      {% for slug, c in cores.items %}<label title="{{ c.0 }}" style="background:{{ c.1 }}"><input type="radio" name="cor_avatar" value="{{ slug }}" data-cor="{{ c.1 }}"{% if perfil.cor_avatar == slug or not perfil.cor_avatar and forloop.first %} checked{% endif %} aria-label="Fundo {{ c.0|lower }}"></label>{% endfor %}
+    </div>
+  </fieldset>
+  <script>
+    // Mudar a cor repinta o fundo de todos os bichos, para ver antes de salvar.
+    document.querySelectorAll("input[name=cor_avatar]").forEach(i => i.addEventListener("change", () =>
+      document.querySelectorAll("[data-avatares] .fundo").forEach(c => c.setAttribute("fill", i.dataset.cor))));
+  </script>
+  {% endif %}
   <p>{{ form.nome.label_tag }}{{ form.nome }}{{ form.nome.errors }}</p>
   <p>{{ form.interesses.label_tag }}{{ form.interesses }}<span class="ajuda">{{ form.interesses.help_text }}</span></p>
   <p>{{ form.bio.label_tag }}{{ form.bio }}<span class="ajuda">{{ form.bio.help_text }}</span></p>
   <p>{{ form.visibilidade_padrao.label_tag }}{{ form.visibilidade_padrao }}<span class="ajuda">{{ form.visibilidade_padrao.help_text }}</span></p>
+  {% if recursos.social %}<p><label>{{ form.mostrar_constancia }} {{ form.mostrar_constancia.label }}</label><span class="ajuda">{{ form.mostrar_constancia.help_text }}</span></p>{% else %}<input type="hidden" name="mostrar_constancia" value="{% if perfil.mostrar_constancia %}on{% endif %}">{% endif %}
   <div class="linha-ferramentas">
     <button type="submit">Salvar</button>
     {% if recursos.social %}<a href="{% url 'perfil' user.username %}" class="alvo" style="margin-left:auto">Ver meu perfil público</a>{% endif %}

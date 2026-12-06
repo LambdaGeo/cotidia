@@ -3,6 +3,7 @@
 from datetime import date, timedelta
 from urllib.parse import urlencode
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -550,12 +551,25 @@ def conta(request):
         "bio": perfil.bio,
         "interesses": perfil.interesses,
         "visibilidade_padrao": perfil.visibilidade_padrao,
+        "avatar": perfil.avatar, "cor_avatar": perfil.cor_avatar,
+        "mostrar_constancia": perfil.mostrar_constancia,
     })
     if request.method == "POST" and form.is_valid():
-        servicos.atualizar_conta(request.user, **form.cleaned_data)
+        dados = dict(form.cleaned_data)
+        if not settings.RECURSOS["social"]:  # sem social, os campos nem aparecem
+            for campo in ("avatar", "cor_avatar", "mostrar_constancia"):
+                dados.pop(campo)
+        try:
+            servicos.atualizar_conta(request.user, **dados)
+        except servicos.Invalido as e:
+            messages.error(request, str(e))
+            return redirect("conta")
         messages.success(request, "Conta atualizada.")
         return redirect("conta")
-    return render(request, "tracker/conta.html", {"form": form})
+    from . import avatares
+    return render(request, "tracker/conta.html", {
+        "form": form, "bichos": avatares.BICHOS, "cores": avatares.CORES,
+        "perfil": perfil})
 
 
 @requer_recurso("social")
@@ -572,19 +586,41 @@ def perfil(request, username):
         raise Http404 from None
     grupos = [(rotulo, [r for r in p.registros if r.status == v]) for v, rotulo in Status.choices]
     autenticado = request.user.is_authenticated
+    eh_eu = autenticado and request.user == p.usuario
+    dados = servicos.perfil_de(p.usuario)
+    # Constância (ADR 0070): só números, e só se a pessoa deixa; ela mesma sempre vê.
+    constancia = estudo.constancia(p.usuario) if dados.mostrar_constancia or eh_eu else None
     return render(
         request,
         "tracker/perfil.html",
         {
             "perfil": p,
             "grupos": grupos,
-            "eh_eu": autenticado and request.user == p.usuario,
+            "eh_eu": eh_eu,
             "sigo": autenticado and servicos.segue(request.user, p.usuario),
             "colecoes": colecoes.colecoes_publicas_de(p.usuario),
-            "bio": servicos.perfil_de(p.usuario).bio,
-            "interesses": [i for i in servicos.perfil_de(p.usuario).interesses.split(", ") if i],
+            "bio": dados.bio,
+            "interesses": [i for i in dados.interesses.split(", ") if i],
+            "dados": dados,
+            "constancia": constancia,
         },
     )
+
+
+@requer_recurso("social")
+def conexoes(request, username, lista):
+    """Quem segue alguém, ou quem essa pessoa segue (ADR 0070)."""
+    try:
+        p = servicos.perfil_publico(username)
+        pessoas = (servicos.seguidores_de(username) if lista == "seguidores"
+                   else servicos.seguidos_por(username))
+    except servicos.NaoEncontrado:
+        raise Http404 from None
+    meus = set()
+    if request.user.is_authenticated:
+        meus = set(request.user.seguindo.values_list("seguido_id", flat=True))
+    return render(request, "tracker/conexoes.html", {
+        "perfil": p, "lista": lista, "pessoas": pessoas, "meus": meus})
 
 
 @requer_recurso("social")

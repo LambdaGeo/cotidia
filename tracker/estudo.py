@@ -424,6 +424,39 @@ def ofensiva(usuario, hoje: date | None = None, horizonte: int = 104) -> Ofensiv
     return Ofensiva(n, atual)
 
 
+def maior_ofensiva(usuario, hoje: date | None = None, horizonte: int = 104) -> int:
+    """A maior sequência de semanas cumpridas nos últimos `horizonte` (perfil, ADR 0070)."""
+    maior = atual = 0
+    for s in _semanas(usuario, hoje or timezone.localdate(), horizonte):
+        atual = atual + 1 if s.cumprida else 0
+        maior = max(maior, atual)
+    return maior
+
+
+@dataclass
+class Constancia:
+    """O que o perfil mostra para motivar: só números, nada do conteúdo (ADR 0070)."""
+    ofensiva: int
+    maior_ofensiva: int
+    minutos_no_ano: int
+    dias_no_ano: int
+    ano: int
+    calendario: "Calendario"
+
+
+def constancia(usuario, hoje: date | None = None) -> Constancia:
+    hoje = hoje or timezone.localdate()
+    sessoes = Sessao.objects.filter(usuario=usuario, data__year=hoje.year)
+    return Constancia(
+        ofensiva=ofensiva(usuario, hoje).semanas,
+        maior_ofensiva=maior_ofensiva(usuario, hoje),
+        minutos_no_ano=sessoes.aggregate(t=Sum("minutos"))["t"] or 0,
+        dias_no_ano=sessoes.values("data").distinct().count(),
+        ano=hoje.year,
+        calendario=calendario(usuario, hoje),
+    )
+
+
 # --- Dashboard --------------------------------------------------------------
 
 

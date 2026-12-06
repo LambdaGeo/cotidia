@@ -244,6 +244,13 @@ class ContaForm(forms.Form):
         max_length=300, required=False, widget=forms.Textarea(attrs={"rows": 2}),
         help_text="Aparece no seu perfil público. Ex.: área de pesquisa, instituição.",
     )
+    # Avatar e constância (ADR 0070); só aparecem com o social ligado.
+    avatar = forms.CharField(max_length=20, required=False)
+    cor_avatar = forms.CharField(max_length=20, required=False)
+    mostrar_constancia = forms.BooleanField(
+        label="Mostrar minha constância no perfil", required=False,
+        help_text="Ofensiva, horas no ano e calendário, para quem visitar seu perfil. "
+        "Nunca mostra anotações, cartões nem itens privados.")
     visibilidade_padrao = forms.ChoiceField(
         label="Visibilidade dos novos itens",
         choices=Visibilidade.choices,

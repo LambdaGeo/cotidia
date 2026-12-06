@@ -1,4 +1,5 @@
 from django import template
+from django.utils.html import format_html
 
 from ..estudo import horas as _horas
 
@@ -213,3 +214,27 @@ def topicos_sugeridos(context, registro=None):
     if not usuario or not usuario.is_authenticated:
         return []
     return servicos.topicos_sugeridos(usuario, getattr(registro, "id", None))
+
+
+@register.simple_tag
+def avatar(usuario, classe: str = "") -> str:
+    """O avatar de alguém: o bichinho escolhido ou a inicial (ADR 0070)."""
+    from .. import avatares
+
+    try:
+        p = usuario.perfil
+    except Exception:  # sem perfil ainda
+        p = None
+    nome = usuario.get_full_name() or usuario.username
+    cls = f"avatar {classe}".strip()
+    if p and p.avatar in avatares.BICHOS:
+        return format_html('<span class="{} com-bicho">{}</span>', cls,
+                           avatares.svg(p.avatar, p.cor_avatar))
+    return format_html('<span class="{}" aria-hidden="true">{}</span>', cls, nome[:1].upper())
+
+
+@register.simple_tag
+def bicho(slug: str, cor: str = "") -> str:
+    from .. import avatares
+
+    return avatares.svg(slug, cor)
