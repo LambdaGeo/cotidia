@@ -38,6 +38,7 @@ A meta da semana era uma só, do estudo todo ("3 dias"). Itens podiam ter a sua
 
 ## Adendo (2026-12-06): linha dos hábitos em palavras
 
-"2 de 3 no ritmo esta semana · 2 cumpridos" era difícil de ler. A linha passa a dizer o que foi
-cumprido e, do resto, o que ainda dá até domingo e o que já não dá: "2 de 3 cumpridos · 1 não
-dá mais". `ResumoHabitos.ainda_da` e `nao_da_mais`.
+"2 de 3 no ritmo esta semana · 2 cumpridos" era difícil de ler. A linha passa a dizer só o que foi
+cumprido: "2 de 3 cumpridos esta semana". Uma primeira versão também contava o que "ainda dá
+até domingo" e o que "não dá mais"; ficou pesado e negativo, e o detalhe de cada hábito já
+está no Início.
