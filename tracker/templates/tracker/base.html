@@ -630,6 +630,9 @@
     .cronometro.compacta .form-pausa, .cronometro.compacta details.anotar:not([open]), .cronometro.compacta .aviso-esquecido { display: none; }
     .cronometro.compacta .dentro > span .meta, .cronometro.compacta .dentro > span .onde { display: none; }
     .cronometro.compacta form.form-parar { margin-left: auto; }
+    /* ↗ do site/app do item: ícone discreto, fora do texto que é cortado (ADR 0066) */
+    .cronometro .abrir-externo { flex: none; display: inline-grid; place-items: center; width: 2.4rem; height: 2.6rem; margin-left: -.3rem; color: var(--acento); text-decoration: none; }
+    .cronometro .abrir-externo .icone { width: 1.25rem; height: 1.25rem; }
     /* Celular: a barra numa linha só (ADR 0051) */
     @media (max-width: 40rem) {
       .cronometro .dentro { flex-wrap: nowrap; gap: .4rem; padding: .4rem .75rem; }

@@ -18,6 +18,9 @@ concluído · pausa do foco. Tudo funciona sem JavaScript; o JS só conta o temp
   {% else %}
     <span>{% if c.pausado %}<svg class="icone em-linha" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>{% else %}⏱{% endif %} <strong data-segundos="{{ c.segundos }}"{% if c.pausado %} data-pausado{% endif %} id="decorrido">…</strong>{% if c.pausado %} <span class="meta">(pausado)</span>{% endif %}<span class="onde"> em <a href="{% url 'editar_registro' c.registro.id %}">{{ c.registro.item.titulo|truncatechars:50 }}</a></span></span>
   {% endif %}
+  {% if c.registro.item.url %}{# Abrir o site ou app do item sem sair de onde está (ADR 0066) #}
+  <a class="abrir-externo" href="{{ c.registro.item.url }}" target="_blank" rel="noopener nofollow" title="Abrir {{ c.registro.item.url|dominio }}" aria-label="Abrir {{ c.registro.item.url|dominio }}"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  {% endif %}
 
   {% if not encerrando or not c.pausado %}
   <form method="post" action="{% url 'pausar_cronometro' %}" class="form-pausa">
@@ -74,7 +77,7 @@ concluído · pausa do foco. Tudo funciona sem JavaScript; o JS só conta o temp
 <script>
   (function () {
     var el = document.getElementById("decorrido");
-    var fmt = function (m) { return m < 1 ? "agora há pouco" : m < 60 ? m + " min" : Math.floor(m / 60) + "h" + (m % 60 ? String(m % 60).padStart(2, "0") : ""); };
+    var fmt = function (m) { return m < 1 ? "0 min" : m < 60 ? m + " min" : Math.floor(m / 60) + "h" + (m % 60 ? String(m % 60).padStart(2, "0") : ""); };
     var mmss = function (s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
     // Sinal no fim do bloco ou da pausa: vibração e três bipes (o navegador só toca som
     // depois de um toque na página; com a tela apagada, o aviso chega ao voltar).

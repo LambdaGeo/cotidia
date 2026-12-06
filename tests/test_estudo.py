@@ -487,3 +487,16 @@ def test_referencia_do_trecho_so_pagina_ou_capitulo():
     for unidade, pos in (("páginas", 0), ("páginas", None), ("%", 35), ("seções", 159),
                          ("minutos", 12), ("páginas", "")):
         assert ref_curta(r(unidade), pos) == ""
+
+
+def test_cronometro_tem_link_do_item(client, logado):
+    """↗ na barra abre o site ou app do item; sem link, não aparece (ADR 0066)."""
+    ana = logado("ana")
+    r, _ = servicos.adicionar(ana, "https://www.duolingo.com", titulo="Duolingo", tipo="pratica")
+    estudo.iniciar_cronometro(ana, r.id)
+    html = client.get(reverse("inicio")).content.decode()
+    assert 'class="abrir-externo" href="https://www.duolingo.com"' in html
+    estudo.parar_cronometro(ana)
+    sem, _ = servicos.adicionar(ana, "", titulo="Caderno de exercícios")
+    estudo.iniciar_cronometro(ana, sem.id)
+    assert 'class="abrir-externo"' not in client.get(reverse("inicio")).content.decode()
