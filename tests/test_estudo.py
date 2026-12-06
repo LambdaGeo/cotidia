@@ -471,3 +471,19 @@ def test_editar_nota_pelo_caderno_volta_ao_caderno(client, logado):
     assert resp.url == volta
     s.refresh_from_db()
     assert s.nota == "ideia revista"
+
+
+def test_referencia_do_trecho_so_pagina_ou_capitulo():
+    """% e seções não viram referência; página ou capítulo só acima de zero (ADR 0065)."""
+    from types import SimpleNamespace
+
+    from tracker.templatetags.tracker_extras import ref_curta
+
+    def r(unidade):
+        return SimpleNamespace(unidade=unidade)
+
+    assert ref_curta(r("páginas"), 42) == "p. 42"
+    assert ref_curta(r("capítulos"), "3") == "cap. 3"
+    for unidade, pos in (("páginas", 0), ("páginas", None), ("%", 35), ("seções", 159),
+                         ("minutos", 12), ("páginas", "")):
+        assert ref_curta(r(unidade), pos) == ""

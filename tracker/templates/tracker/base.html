@@ -986,7 +986,9 @@ window.addEventListener("pageshow", () => {
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-inserir]"); if (!b) return;
     const ta = b.closest(".atalhos-nota").parentElement.querySelector("textarea"); if (!ta) return;
-    const ref = b.dataset.ref ? " (" + b.dataset.ref + ")" : "";
+    // A referência vai numa linha própria da citação ("> — p. 42", ADR 0065): se o teclado
+    // mover o cursor ao colar, o texto não fica partido nem com a página no começo.
+    const ref = b.dataset.ref ? "\n> — " + b.dataset.ref : "";
     const [antes, depois] = { trecho: ["> ", ref], ideia: ["💡 ", ""], duvida: ["❓ ", ""] }[b.dataset.inserir];
     const v = ta.value, fimLinha = v.indexOf("\n", ta.selectionEnd ?? v.length);
     const pos = fimLinha === -1 ? v.length : fimLinha;

@@ -159,11 +159,14 @@ _ABREV_UNIDADE = {"páginas": "p.", "capítulos": "cap.", "seções": "seç.", "
 
 @register.filter
 def ref_curta(registro, posicao) -> str:
-    """Referência curta para um trecho: p. 42, cap. 3, 35%…"""
-    if posicao in (None, ""):
+    """Referência de um trecho: só página ou capítulo, e só acima de zero (ADR 0065).
+    Porcentagem, seções e afins dizem onde a sessão começou, não onde está a frase."""
+    u = _ABREV_UNIDADE.get(registro.unidade)
+    try:
+        n = int(posicao)
+    except (TypeError, ValueError):
         return ""
-    u = _ABREV_UNIDADE.get(registro.unidade, registro.unidade)
-    return f"{posicao}%" if u == "%" else f"{u} {posicao}"
+    return f"{u} {n}" if u in ("p.", "cap.") and n > 0 else ""
 
 
 @register.filter

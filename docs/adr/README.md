@@ -70,3 +70,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0062 | [Quinta rodada de usabilidade](0062-quinta-rodada-de-usabilidade.md) | Aceita |
 | 0063 | [Cor da barra do cronômetro pelo estado](0063-cor-da-barra-pelo-estado.md) | Aceita |
 | 0064 | [Um + por aba e a meta "Geral"](0064-mais-por-aba-e-meta-geral.md) | Aceita |
+| 0065 | [Referência do trecho: só página ou capítulo, numa linha própria](0065-referencia-do-trecho.md) | Aceita |
