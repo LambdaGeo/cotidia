@@ -1,8 +1,8 @@
 {% load tracker_extras %}{# No celular, a troca de visão é um menu compacto (ADR 0041, 0050) #}
 <details class="menu-acoes menu-visao">
-  <summary aria-label="Ver como">{% if visao == "estante" %}📚 Estante{% elif visao == "tabela" %}☷ Tabela{% elif visao == "kanban" %}▥ Kanban{% else %}▤ Cards{% endif %} <span aria-hidden="true">▾</span></summary>
+  <summary aria-label="Ver como">{% if visao == "estante" %}Estante{% elif visao == "tabela" %}☷ Tabela{% elif visao == "kanban" %}▥ Kanban{% else %}▤ Cards{% endif %} <span aria-hidden="true">▾</span></summary>
   <div class="painel">
-    {% if com_estante %}<a href="{% com visao='estante' ordem='' %}"{% if visao == 'estante' %} aria-current="true"{% endif %}>📚 Estante</a>{% endif %}
+    {% if com_estante %}<a href="{% com visao='estante' ordem='' %}"{% if visao == 'estante' %} aria-current="true"{% endif %}>Estante</a>{% endif %}
     <a href="{% com visao='cards' ordem='' %}"{% if visao == 'cards' or not visao %} aria-current="true"{% endif %}>▤ Cards</a>
     <a href="{% com visao='tabela' %}"{% if visao == 'tabela' %} aria-current="true"{% endif %}>☷ Tabela</a>
     <a href="{% com visao='kanban' ordem='' status='' %}"{% if visao == 'kanban' %} aria-current="true"{% endif %}>▥ Kanban</a>

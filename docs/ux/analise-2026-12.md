@@ -63,6 +63,17 @@ alinhado à semana, sem coluna cortada, e legenda numa linha; títulos de "Onde 
 numa linha com reticências; cartões de "Continuar" mais largos no computador; a meta principal
 virou **Geral** (filtros seguem com "Tudo"); um **+ por aba**, que cria o que a aba mostra.
 
+## Sétima rodada (depois do social)
+
+Revisão de 19 telas no celular e 8 no computador após Caderno, resumos e social. Feito:
+**Pessoas** lista todo mundo do servidor para quem está logado (antes só quem tinha item
+público), no mesmo formato de linha com avatar das outras listas; **menos azul cheio**
+(`.botao.secundario` em links e resumos não ficava claro, só em botões — corrigido; Seguir é
+secundário, "Seguindo" é link); **atalhos de anotação** numa linha no celular; **emojis**
+trocados por ícones de traço (`_icone.html`), ficando só o 🔥 da ofensiva; **"+ cartão"** virou
+ícone discreto; **Conta** separada em Perfil público e Preferências. A largura do perfil no
+computador, apontada como problema, conferida: é a mesma das outras páginas.
+
 ## Pendente
 
 - **Computador**: o Início usa só a coluna central; daria para pôr o resumo da semana ao lado.

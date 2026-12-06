@@ -58,7 +58,7 @@
   <span class="contagem"><strong data-contagem>0</strong> <span data-rotulo>selecionado</span></span>
   <button type="button" class="link" data-selecionar-todos>todos</button>
   <span class="acoes-lote">
-    <button type="button" class="secundario" data-abrir-painel="painel-topico" aria-expanded="false">🏷️ Tópico</button>
+    <button type="button" class="secundario" data-abrir-painel="painel-topico" aria-expanded="false">{% include "tracker/_icone.html" with nome="topico" %} Tópico</button>
     <button type="button" class="link perigo-texto" data-acao="remover">Apagar…</button>
   </span>
   {# Escolher o tópico: fichas dos que já existem ou um novo; o botão grande confirma. #}

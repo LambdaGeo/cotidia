@@ -11,7 +11,7 @@
 
     <form method="post" enctype="multipart/form-data" class="campos" id="form-foto">
       {% csrf_token %}<input type="hidden" name="acao" value="enviar">
-      <label class="botao" for="imagem-capa">📷 Foto ou galeria</label>
+      <label class="botao" for="imagem-capa">{% include "tracker/_icone.html" with nome="camera" %} Foto ou galeria</label>
       <input type="file" name="imagem" id="imagem-capa" accept="image/*"
              onchange="this.form.submit()">
       <noscript><button type="submit" class="secundario">Enviar</button></noscript>
@@ -19,7 +19,7 @@
     </form>
 
     <form method="post" class="capa-link">{% csrf_token %}<input type="hidden" name="acao" value="link">
-      <label for="url-capa">🔗 Link de uma imagem ou página</label>
+      <label for="url-capa">{% include "tracker/_icone.html" with nome="link" %} Link de uma imagem ou página</label>
       <div class="linha-campo"><input type="url" name="url" id="url-capa" placeholder="https://…" inputmode="url" required>
         <button type="submit" class="secundario">Usar</button></div>
       <span class="ajuda">Pode ser o link da imagem ou o de uma página (Amazon, Goodreads, editora): o app pega a imagem que a página usa na pré-visualização.</span>
@@ -27,7 +27,7 @@
 
     {% if r.item.isbn %}
     <form method="post">{% csrf_token %}<input type="hidden" name="acao" value="oficial">
-      <button type="submit" class="secundario">📚 Usar a capa oficial (ISBN)</button>
+      <button type="submit" class="secundario">{% include "tracker/_icone.html" with nome="livro" %} Usar a capa oficial (ISBN)</button>
     </form>
     {% endif %}
 

@@ -19,7 +19,7 @@ def test_pagina_do_diario_filtros_e_md(client, logado, criar_usuario):
     html = client.get(url).content.decode()
     assert "citação A" in html and "dúvida B" in html and "Destaques <span>1</span>" in html
     item = client.get(reverse("editar_registro", args=[r.id])).content.decode()
-    assert "📖 Diário de leitura (2 anotações)" in item
+    assert "Diário de leitura (2 anotações)" in item
     trechos = client.get(url + "?ver=trechos").content.decode()
     assert "citação A" in trechos and "dúvida B" not in trechos
     md = client.get(reverse("diario_md", args=[r.id]))
@@ -45,7 +45,7 @@ def test_todo_bloco_vira_cartao_em_todo_lugar(client, logado):
     for url in (reverse("caderno"), reverse("diario", args=[r.id]),
                 reverse("caderno") + "?ver=ideias", reverse("diario", args=[r.id]) + "?ver=ideias"):
         html = client.get(url).content.decode()
-        assert "+ cartão" in html and 'class="icone-nota"' in html, url
+        assert "mais-cartao" in html and 'class="icone-nota"' in html, url
         assert '<span class="icone" aria-hidden="true">💡' not in html
     assert alvo in client.get(reverse("caderno")).content.decode()
     assert alvo in client.get(reverse("diario", args=[r.id])).content.decode()

@@ -40,7 +40,7 @@
   </div>
 </details>
 <details class="painel-filtros busca" data-ativos="{% if texto or topico_atual %}1{% else %}0{% endif %}"{% if texto or topico_atual %} open{% endif %}>
-  <summary aria-label="Buscar e filtrar por tópico">🔍{% if texto or topico_atual %} <span class="ativo">{{ texto|default:topico_atual|truncatechars:18 }}</span>{% endif %}</summary>
+  <summary aria-label="Buscar e filtrar por tópico">{% include "tracker/_icone.html" with nome="lupa" %}{% if texto or topico_atual %} <span class="ativo">{{ texto|default:topico_atual|truncatechars:18 }}</span>{% endif %}</summary>
 <form class="filtros" method="get">
   <input type="hidden" name="f" value="1">
   {% if status_atual %}<input type="hidden" name="status" value="{{ status_atual }}">{% endif %}
@@ -59,14 +59,14 @@
   {% if texto or topico_atual %}<a href="{% com q='' topico='' f='1' %}">limpar</a>{% endif %}
 </form>
 </details>
-{% if colecao_atual %}<a class="etiqueta-filtro" href="{% com colecao='' f='1' %}" title="Tirar o filtro de coleção">📁 {{ colecao_atual.1|truncatechars:22 }} <span aria-hidden="true">✕</span></a>{% endif %}
+{% if colecao_atual %}<a class="etiqueta-filtro" href="{% com colecao='' f='1' %}" title="Tirar o filtro de coleção">{{ colecao_atual.1|truncatechars:22 }} <span aria-hidden="true">✕</span></a>{% endif %}
 {% if visao != "tabela" and visao != "kanban" and registros %}<div class="selecionar-varios so-com-js"><button type="button" class="link" data-entrar-selecao title="Selecionar vários" aria-label="Selecionar vários">☑</button></div>{% endif %}
 {% include "tracker/_alternar_visao.html" with com_estante=True %}
 {# No celular, a troca de visão vira um menu compacto na mesma linha da lupa (ADR 0041) #}
 <details class="menu-acoes menu-visao">
-  <summary aria-label="Ver como">{% if visao == "estante" %}📚 Estante{% elif visao == "tabela" %}☷ Tabela{% elif visao == "kanban" %}▥ Kanban{% else %}▤ Cards{% endif %} <span aria-hidden="true">▾</span></summary>
+  <summary aria-label="Ver como">{% if visao == "estante" %}Estante{% elif visao == "tabela" %}☷ Tabela{% elif visao == "kanban" %}▥ Kanban{% else %}▤ Cards{% endif %} <span aria-hidden="true">▾</span></summary>
   <div class="painel">
-    <a href="{% com visao='estante' ordem='' %}"{% if visao == 'estante' %} aria-current="true"{% endif %}>📚 Estante</a>
+    <a href="{% com visao='estante' ordem='' %}"{% if visao == 'estante' %} aria-current="true"{% endif %}>Estante</a>
     <a href="{% com visao='cards' ordem='' %}"{% if visao == 'cards' %} aria-current="true"{% endif %}>▤ Cards</a>
     <a href="{% com visao='tabela' %}"{% if visao == 'tabela' %} aria-current="true"{% endif %}>☷ Tabela</a>
     <a href="{% com visao='kanban' ordem='' status='' %}"{% if visao == 'kanban' %} aria-current="true"{% endif %}>▥ Kanban</a>
@@ -85,7 +85,7 @@
   <button type="button" class="link sair" data-sair-selecao aria-label="Sair da seleção">✕</button>
   <span class="contagem"><strong data-contagem>0</strong> <span data-rotulo>selecionado</span></span>
   <span class="acoes-lote">
-    <button type="button" class="secundario" data-acao="arquivar">🗄️ Arquivar</button>
+    <button type="button" class="secundario" data-acao="arquivar">{% include "tracker/_icone.html" with nome="arquivar" %} Arquivar</button>
     <select data-acao="status" aria-label="Mudar status">
       <option value="">Status…</option>
       {% for v, rotulo, n in abas %}<option value="{{ v }}">{{ rotulo }}</option>{% endfor %}

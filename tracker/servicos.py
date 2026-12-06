@@ -684,20 +684,20 @@ class Pessoa:
 
 
 def buscar_pessoas(leitor, texto: str = "", limite: int = 30) -> list[Pessoa]:
-    """Lista quem tem algo público para mostrar. Quem ainda não publicou nada só
-    aparece se buscarem exatamente pelo username."""
+    """Pessoas para seguir. Quem está logado vê todo mundo do servidor: o social é para
+    acompanhar a constância de amigos, que podem não ter nada público (revisão de 06/12).
+    Sem login, só aparece quem tem algo público, ou quem é buscado pelo username exato."""
     t = texto.strip().lstrip("@")
     qs = User.objects.filter(is_active=True).annotate(
         publicos=Count("registros", filter=Q(registros__visibilidade=Visibilidade.PUBLICO),
                        distinct=True),
         n_seguidores=Count("seguidores", distinct=True),
-    )
+    ).select_related("perfil")
     if t:
         qs = qs.filter(
-            Q(username__icontains=t) | Q(first_name__icontains=t) | Q(last_name__icontains=t)
-        ).filter(Q(publicos__gt=0) | Q(username__iexact=t))
-    else:
-        qs = qs.filter(publicos__gt=0)
+            Q(username__icontains=t) | Q(first_name__icontains=t) | Q(last_name__icontains=t))
+    if leitor is None:
+        qs = qs.filter(Q(publicos__gt=0) | Q(username__iexact=t) if t else Q(publicos__gt=0))
     if leitor is not None:
         qs = qs.exclude(id=leitor.id)
     qs = qs.order_by("-n_seguidores", "-publicos", "username")[:limite]

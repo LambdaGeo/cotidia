@@ -14,8 +14,8 @@
     <span class="quem"><a href="{% url 'perfil' u.username %}">{{ u.get_full_name|default:u.username }}</a><span class="meta">@{{ u.username }}</span></span>
     {% if user.is_authenticated and u != user %}
     <form method="post" action="{% url 'seguir' u.username %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-      {% if u.id in meus %}<input type="hidden" name="acao" value="deixar"><button class="secundario">✓ Seguindo</button>
-      {% else %}<button>Seguir</button>{% endif %}
+      {% if u.id in meus %}<input type="hidden" name="acao" value="deixar"><button class="link">✓ Seguindo</button>
+      {% else %}<button class="secundario">Seguir</button>{% endif %}
     </form>
     {% endif %}
   </li>

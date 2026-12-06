@@ -255,7 +255,7 @@ def test_filtro_por_colecao_na_biblioteca(client, logado, criar_usuario):
     servicos.adicionar(ana, "https://l.org", titulo="Livro de fora", tipo="livro")
     colecoes.adicionar_a_colecao(ana, c.id, g.id)
     html = client.get(reverse("meus_itens") + f"?colecao={c.id}&f=1").content.decode()
-    assert ">Gemini<" in html and "Livro de fora" not in html and "📁 Inglês" in html
+    assert ">Gemini<" in html and "Livro de fora" not in html and "Inglês <span" in html
     # coleção de outra pessoa não filtra nada (e não vaza o nome)
     bia = criar_usuario("bia")
     dela = colecoes.criar_colecao(bia, "Segredo")

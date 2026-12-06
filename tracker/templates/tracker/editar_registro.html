@@ -8,15 +8,15 @@
     <summary aria-label="Mais ações do item" title="Mais ações">⋯</summary>
     <div class="painel">
       <form method="post" action="{% url 'arquivar_registro' registro.id %}">{% csrf_token %}
-        {% if registro.arquivado %}<button class="link" name="acao" value="desarquivar" type="submit">📤 Desarquivar</button>
-        {% else %}<button class="link" name="acao" value="arquivar" type="submit" title="Sai da lista de itens; continua nas coleções e no histórico">🗄️ Arquivar</button>{% endif %}
+        {% if registro.arquivado %}<button class="link" name="acao" value="desarquivar" type="submit">{% include "tracker/_icone.html" with nome="arquivar" %} Desarquivar</button>
+        {% else %}<button class="link" name="acao" value="arquivar" type="submit" title="Sai da lista de itens; continua nas coleções e no histórico">{% include "tracker/_icone.html" with nome="arquivar" %} Arquivar</button>{% endif %}
       </form>
-      {% if outras_colecoes %}<a href="#por-em-colecao" onclick="this.closest('details').open = false">📁 Pôr em uma coleção…</a>
-      {% else %}<a href="{% url 'colecoes' %}#nova">📁 Criar uma coleção…</a>{% endif %}
-      <a href="#topicos" onclick="this.closest('details').open = false; document.querySelector('.editar-topicos').open = true">🏷️ Tópicos</a>
-      <a href="{% url 'trocar_capa' registro.id %}">🖼️ Trocar capa</a>
-      {% if registro.item.criado_por_id == user.id %}<a href="{% url 'editar_item' registro.item.id %}?next={{ request.path|urlencode }}">✏️ Editar dados do item</a>{% endif %}
-      <a href="{% url 'remover_registro' registro.id %}" style="color:var(--erro)">🗑️ Remover da minha lista…</a>
+      {% if outras_colecoes %}<a href="#por-em-colecao" onclick="this.closest('details').open = false">{% include "tracker/_icone.html" with nome="colecao" %} Pôr em uma coleção…</a>
+      {% else %}<a href="{% url 'colecoes' %}#nova">{% include "tracker/_icone.html" with nome="colecao" %} Criar uma coleção…</a>{% endif %}
+      <a href="#topicos" onclick="this.closest('details').open = false; document.querySelector('.editar-topicos').open = true">{% include "tracker/_icone.html" with nome="topico" %} Tópicos</a>
+      <a href="{% url 'trocar_capa' registro.id %}">{% include "tracker/_icone.html" with nome="capa" %} Trocar capa</a>
+      {% if registro.item.criado_por_id == user.id %}<a href="{% url 'editar_item' registro.item.id %}?next={{ request.path|urlencode }}">{% include "tracker/_icone.html" with nome="editar" %} Editar dados do item</a>{% endif %}
+      <a href="{% url 'remover_registro' registro.id %}" style="color:var(--erro)">{% include "tracker/_icone.html" with nome="remover" %} Remover da minha lista…</a>
     </div>
   </details>
 </div>
@@ -56,7 +56,7 @@
   <form method="post" action="{% url 'iniciar_cronometro' registro.id %}" class="comecar" style="margin-top:.75rem">
     {% csrf_token %}
     <button type="submit" class="largo">⏱ Começar</button>
-    <button type="submit" class="secundario foco" name="foco" value="1" title="Bloco de 25 minutos de foco, com pausa de 5 (Pomodoro)" aria-label="Modo foco: bloco de 25 minutos">🍅 Foco 25′</button>
+    <button type="submit" class="secundario foco" name="foco" value="1" title="Bloco de 25 minutos de foco, com pausa de 5 (Pomodoro)" aria-label="Modo foco: bloco de 25 minutos">{% include "tracker/_icone.html" with nome="foco" %} Foco 25′</button>
   </form>
   {% endif %}
   {% if registro.item.url %}
@@ -80,7 +80,7 @@
   {% comment %}Progresso na aba Estudo, junto da barra (antes ficava em Anotações → Mais detalhes).{% endcomment %}
   {% comment %}Prática também pode ter etapas: "seção 3 de 8" no Duolingo (ADR 0053).{% endcomment %}
   <details class="ajuste-progresso">
-    <summary class="meta">{% if registro.total %}alterar progresso{% elif registro.eh_pratica %}📏 acompanhar etapas (ex.: seção 3 de 8){% else %}📏 acompanhar o progresso (páginas, %, capítulos…){% endif %}</summary>
+    <summary class="meta">{% if registro.total %}alterar progresso{% elif registro.eh_pratica %}acompanhar etapas (ex.: seção 3 de 8){% else %}acompanhar o progresso (páginas, %, capítulos…){% endif %}</summary>
     <form class="campos" method="post" action="{% url 'progresso_do_item' registro.id %}">
       {% csrf_token %}
       <div class="grade">
@@ -135,7 +135,7 @@
 </section>
 
 <section data-secao="anotacoes" aria-label="Anotações">
-<a class="botao secundario abrir-link" href="{% url 'diario' registro.id %}" style="margin:0 0 .75rem">📖 Diário de leitura{% if diario %} ({{ diario|length }} anotaç{{ diario|length|pluralize:"ão,ões" }}){% endif %}</a>
+<a class="botao secundario abrir-link" href="{% url 'diario' registro.id %}" style="margin:0 0 .75rem">{% include "tracker/_icone.html" with nome="caderno" %} Diário de leitura{% if diario %} ({{ diario|length }} anotaç{{ diario|length|pluralize:"ão,ões" }}){% endif %}</a>
 {% if diario %}
 <details class="cartao diario"{% if diario|length <= 5 %} open{% endif %}>
   <summary><strong>Anotações das sessões</strong> <span class="meta">{{ diario|length }}</span></summary>

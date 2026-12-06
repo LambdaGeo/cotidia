@@ -24,7 +24,7 @@
   <button type="button" class="link sair" data-sair-selecao aria-label="Sair da seleção">✕</button>
   <span class="contagem"><strong data-contagem>0</strong> <span data-rotulo data-um="selecionada" data-varios="selecionadas">selecionada</span></span>
   <button type="button" class="link" data-selecionar-todos>todas</button>
-  <span class="acoes-lote"><button type="button" class="perigo" data-acao="remover">🗑 Apagar…</button></span>
+  <span class="acoes-lote"><button type="button" class="perigo" data-acao="remover">{% include "tracker/_icone.html" with nome="remover" %} Apagar…</button></span>
 </form>
 <p class="meta" style="margin:.75rem 0 0">{{ total|horas }} no período</p>
 {% for dia, lista, minutos in grupos %}

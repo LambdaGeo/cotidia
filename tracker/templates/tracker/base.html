@@ -64,7 +64,7 @@
     @keyframes girar { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .buscando::before { animation: none; } }
     button[aria-busy=true] { opacity: .7; cursor: progress; }
-    button.secundario { background: var(--cartao); color: var(--acento); }
+    button.secundario, .botao.secundario { background: var(--cartao); color: var(--acento); }
     button.perigo { background: var(--cartao); color: var(--erro); border-color: #e3b6b2; }
     button.link { background: none; border: 0; padding: 0; color: var(--acento); }
     .mensagens { list-style: none; padding: 0; margin: 0 0 1rem; }
@@ -480,7 +480,9 @@
     a.toque, button.link.toque { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; justify-content: center; padding: 0 .4rem; }
     .atalhos { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .5rem; margin-top: .75rem; }
     .atalho { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .75rem .5rem; min-height: 4.5rem; background: var(--cartao); color: var(--tinta); border: 1px solid var(--linha); border-radius: 10px; font-weight: 600; }
-    .atalho span { font-size: 1.4rem; line-height: 1; }
+    .atalho span { font-size: 1.4rem; line-height: 1; color: var(--acento); }
+    /* Ícones de traço no lugar dos emojis (revisão de 06/12; o 🔥 da ofensiva fica) */
+    svg.icone-traco { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.18em; }
     .atalho:hover, .atalho:focus-visible { border-color: var(--acento); color: var(--acento); }
     .atalho.outro { color: var(--suave); font-weight: 400; }
     .form-atalho { margin-top: .75rem; }
@@ -696,7 +698,12 @@
     .campo-buscar .ler-isbn { flex: 1 1 100%; order: 3; margin-top: 0; }
     .campo-buscar + .ajuda { display: block; margin: .3rem 0 .6rem; }
     .atalhos-nota { display: flex; gap: .35rem; flex-wrap: wrap; margin: 0 0 .4rem; }
-    .atalhos-nota button { padding: .3rem .65rem; font-size: .88rem; min-height: 2.25rem; }
+    .atalhos-nota button { padding: .3rem .65rem; font-size: .88rem; min-height: 2.25rem; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; white-space: nowrap; }
+    /* Celular: os quatro atalhos numa linha só (revisão de 06/12) */
+    @media (max-width: 40rem) {
+      .atalhos-nota { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem; }
+      .atalhos-nota button, .cronometro .atalhos-nota button { padding: .3rem .15rem; font-size: .8rem; min-width: 0; gap: .2rem; }
+    }
     .md-compacta p { margin: 0; } .md-compacta blockquote { margin: 0; padding-left: .6rem; }
     .diario > summary { cursor: pointer; list-style: none; display: flex; gap: .5rem; align-items: baseline; }
     .diario > summary::-webkit-details-marker { display: none; }
@@ -738,8 +745,10 @@
     .sessao-diario { scroll-margin-top: 6rem; }
     .bloco-com-acao { display: flex; align-items: flex-start; gap: .4rem; }
     .bloco-com-acao > :first-child { flex: 1 1 auto; min-width: 0; }
-    a.mais-cartao { flex: 0 0 auto; font-size: .78rem; color: var(--suave); text-decoration: none; white-space: nowrap; padding: .35rem .1rem .35rem .4rem; margin-top: .1rem; opacity: .8; }
-    a.mais-cartao:hover { color: var(--acento); opacity: 1; }
+    /* "+ cartão" virou ícone discreto (revisão de 06/12): uma linha por bloco não pesa */
+    a.mais-cartao { flex: 0 0 auto; display: inline-grid; place-items: center; width: 2.2rem; height: 2.2rem; margin: -.3rem -.4rem 0 .2rem; color: var(--suave); text-decoration: none; opacity: .55; border-radius: 50%; }
+    a.mais-cartao svg.icone-traco { width: 1.15rem; height: 1.15rem; }
+    a.mais-cartao:hover, a.mais-cartao:focus-visible { color: var(--acento); opacity: 1; background: var(--acento-claro); }
     .virar-cartao { margin: -.2rem 0 .5rem; font-size: .82rem; text-align: right; }
     .virar-cartao a { color: var(--suave); }
     .sessao-linha:hover { border-color: var(--acento); text-decoration: none; }
@@ -787,7 +796,7 @@
               --acento: #64a8f0; --acento-claro: #1c2c40; --ok: #5cc28a; --erro: #f2867c; }
       input[type=text], input[type=url], input[type=email], input[type=password], input[type=search], input[type=number], input[type=date], select, textarea, .previa { background: #11151a; border-color: #3a434e; color: var(--tinta); }
       button, .botao { color: #0d1117; }
-      button.secundario, button.perigo { background: transparent; }
+      button.secundario, .botao.secundario, button.perigo { background: transparent; }
       button.link { color: var(--acento); }
       :root { --marca-azul: #64a8f0; --marca-ciano: #26c6da; --marca-verde: #66bb6a; }
       .abas a.ativa, .alternar a.ativa, .abas-editor button.ativa { color: var(--fundo); }
@@ -963,7 +972,7 @@ window.addEventListener("pageshow", () => {
     document.querySelectorAll("input[name=doi_ou_url]:not([data-sem-camera])").forEach(campo => {
       const botao = document.createElement("button");
       botao.type = "button"; botao.className = "secundario ler-isbn";
-      botao.textContent = "📷 Ler código de barras (ISBN)";
+      botao.textContent = "Ler código de barras (ISBN)";
       campo.insertAdjacentElement("afterend", botao);
       botao.addEventListener("click", () => ler(campo));
     });

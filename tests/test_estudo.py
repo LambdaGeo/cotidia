@@ -271,7 +271,7 @@ def test_parar_congela_e_pergunta(client, logado):
     c = estudo.cronometro_ativo(ana)
     assert c.pausado  # o tempo congelou
     html = client.get(reverse("meus_itens") + "?f=1").content.decode()
-    assert 'name="minutos" min="1" max="720" value="25"' in html and "📝 2 linhas anotadas" in html
+    assert 'name="minutos" min="1" max="720" value="25"' in html and "2 linhas anotadas" in html
     assert 'name="posicao"' in html and "▶ Continuar" in html and 'aria-label="Pausar"' not in html
     # desistir: volta a contar, sem painel
     client.post(reverse("pausar_cronometro"), {"acao": "retomar"})
@@ -319,7 +319,7 @@ def test_modo_foco(client, logado):
     c = estudo.cronometro_ativo(ana)
     assert c.foco_minutos == 25 and c.foco_restante > 24 * 60
     html = client.get(reverse("meus_itens") + "?f=1").content.decode()
-    assert "🍅" in html and "Bloco 1" in html and "data-regressivo" in html
+    assert "Bloco 1" in html and "Bloco 1" in html and "data-regressivo" in html
     # o bloco acaba: pausa de 5 ou mais 25
     c.inicio -= timedelta(minutes=26)
     c.save()
@@ -441,7 +441,7 @@ def test_caderno_diario_geral(client, logado):
     entradas = diario.do_usuario(u)
     assert [e.sessao.registro.item.titulo for e in entradas] == ["Designing Data", "Busuu"]
     html = client.get(reverse("caderno")).content.decode()
-    assert "Caderno" in html and "quorum com 2 réplicas?" in html and "+ cartão" in html
+    assert "Caderno" in html and "quorum com 2 réplicas?" in html and "mais-cartao" in html
     assert "antiga" in client.get(reverse("caderno"), {"periodo": ""}).content.decode()
     assert "antiga" not in client.get(reverse("caderno"), {"periodo": "90"}).content.decode()
     duvidas = client.get(reverse("caderno"), {"ver": "duvidas"}).content.decode()

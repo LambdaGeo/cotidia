@@ -9,13 +9,15 @@ def test_busca_mostra_so_quem_tem_algo_publico(criar_usuario):
     ana, bia, leo = criar_usuario("ana"), criar_usuario("bia"), criar_usuario("leonardo")
     servicos.adicionar(ana, DOI_TOMLIN, visibilidade=Visibilidade.PUBLICO)
     servicos.adicionar(bia, DOI_TOMLIN)  # só privado
-    nomes = [p.usuario.username for p in servicos.buscar_pessoas(leo)]
-    assert nomes == ["ana"]
-    assert [p.usuario.username for p in servicos.buscar_pessoas(leo, "bi")] == []
-    # username exato encontra mesmo sem nada público
-    assert [p.usuario.username for p in servicos.buscar_pessoas(leo, "@bia")] == ["bia"]
+    # sem login: só quem tem algo público, ou o username exato
+    assert [p.usuario.username for p in servicos.buscar_pessoas(None)] == ["ana"]
+    assert [p.usuario.username for p in servicos.buscar_pessoas(None, "bi")] == []
+    assert [p.usuario.username for p in servicos.buscar_pessoas(None, "@bia")] == ["bia"]
+    # logado: todo mundo do servidor, para achar amigos sem nada público (revisão de 06/12)
+    assert sorted(p.usuario.username for p in servicos.buscar_pessoas(leo)) == ["ana", "bia"]
+    assert [p.usuario.username for p in servicos.buscar_pessoas(leo, "bi")] == ["bia"]
     # a própria pessoa não aparece na lista
-    assert servicos.buscar_pessoas(ana) == []
+    assert "ana" not in [p.usuario.username for p in servicos.buscar_pessoas(ana)]
 
 
 def test_busca_por_nome(criar_usuario):

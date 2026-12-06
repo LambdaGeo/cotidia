@@ -2,10 +2,12 @@
 {% block titulo %}Conta · Cotidia{% endblock %}
 {% block conteudo %}
 <h1>Minha conta</h1>
-{% comment %}Três cartões: perfil, IA e backup (ADR 0060).{% endcomment %}
-<form class="cartao campos" method="post">
+{% comment %}Cartões: perfil (o que os outros veem), preferências, IA e backup (ADR 0060;
+revisão de 06/12 separou perfil público de preferências). Um formulário só, salvo no fim.{% endcomment %}
+<form class="campos" method="post">
   {% csrf_token %}
-  <h2 class="titulo-cartao">Perfil</h2>
+  <section class="cartao">
+  <h2 class="titulo-cartao">{% if recursos.social %}Perfil público{% else %}Perfil{% endif %}</h2>
   {% if recursos.social %}
   {% comment %}Avatar desenhado pelo app, nunca foto (ADR 0070).{% endcomment %}
   <fieldset class="sem-borda">
@@ -27,12 +29,14 @@
   <p>{{ form.nome.label_tag }}{{ form.nome }}{{ form.nome.errors }}</p>
   <p>{{ form.interesses.label_tag }}{{ form.interesses }}<span class="ajuda">{{ form.interesses.help_text }}</span></p>
   <p>{{ form.bio.label_tag }}{{ form.bio }}<span class="ajuda">{{ form.bio.help_text }}</span></p>
+  {% if recursos.social %}<p><label>{{ form.mostrar_constancia }} {{ form.mostrar_constancia.label }}</label><span class="ajuda">{{ form.mostrar_constancia.help_text }}</span></p>
+  <p style="margin-bottom:0"><a href="{% url 'perfil' user.username %}" class="alvo">Ver meu perfil público</a></p>{% else %}<input type="hidden" name="mostrar_constancia" value="{% if perfil.mostrar_constancia %}on{% endif %}">{% endif %}
+  </section>
+  <section class="cartao">
+  <h2 class="titulo-cartao">Preferências</h2>
   <p>{{ form.visibilidade_padrao.label_tag }}{{ form.visibilidade_padrao }}<span class="ajuda">{{ form.visibilidade_padrao.help_text }}</span></p>
-  {% if recursos.social %}<p><label>{{ form.mostrar_constancia }} {{ form.mostrar_constancia.label }}</label><span class="ajuda">{{ form.mostrar_constancia.help_text }}</span></p>{% else %}<input type="hidden" name="mostrar_constancia" value="{% if perfil.mostrar_constancia %}on{% endif %}">{% endif %}
-  <div class="linha-ferramentas">
-    <button type="submit">Salvar</button>
-    {% if recursos.social %}<a href="{% url 'perfil' user.username %}" class="alvo" style="margin-left:auto">Ver meu perfil público</a>{% endif %}
-  </div>
+  <div class="linha-ferramentas"><button type="submit">Salvar</button></div>
+  </section>
 </form>
 
 <section class="cartao">
@@ -51,7 +55,7 @@
     <p style="margin-top:0"><strong>Importar um arquivo exportado</strong>
       <span class="ajuda">Só acrescenta: o que você já tem fica como está. Antes de gravar, você vê uma prévia.</span></p>
     <p class="escolher-arquivo">
-      <label class="botao secundario" for="arquivo">📄 Escolher arquivo</label>
+      <label class="botao secundario" for="arquivo">{% include "tracker/_icone.html" with nome="artigo" %} Escolher arquivo</label>
       <input type="file" name="arquivo" id="arquivo" accept=".json,application/json" required
              onchange="document.getElementById('nome-arquivo').textContent = this.files[0] ? this.files[0].name : 'nenhum arquivo'">
       <span class="meta" id="nome-arquivo">nenhum arquivo</span></p>

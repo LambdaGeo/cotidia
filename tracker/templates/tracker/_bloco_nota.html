@@ -6,5 +6,5 @@ Variáveis: b (diario.Bloco), rid (id do registro).
   {% if b.tipo == "trecho" %}<blockquote class="md">{{ b.texto|markdown }}</blockquote>
   {% elif b.tipo == "texto" %}<div class="md">{{ b.texto|markdown }}</div>
   {% else %}<div class="md {{ b.tipo }}">{% include "tracker/_icone_nota.html" with tipo=b.tipo %}<div>{{ b.texto|markdown }}</div></div>{% endif %}
-  <a class="mais-cartao" href="{% url 'novo_cartao' %}?text={{ b.texto|urlencode }}&amp;item={{ rid }}" title="Fazer um cartão com isto" aria-label="Fazer um cartão com isto">+ cartão</a>
+  <a class="mais-cartao" href="{% url 'novo_cartao' %}?text={{ b.texto|urlencode }}&amp;item={{ rid }}" title="Fazer um cartão com isto" aria-label="Fazer um cartão com isto">{% include "tracker/_icone.html" with nome="cartao_mais" %}</a>
 </div>

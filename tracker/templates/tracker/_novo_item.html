@@ -5,12 +5,12 @@
 <div class="novo-item" data-novo>
   <div class="atalhos" role="group" aria-label="O que você quer adicionar?" hidden>
     {% for a in atalhos %}
-      {% if a == "livro" %}<button type="button" class="atalho" data-abrir="novo-livro"><span aria-hidden="true">📖</span>Livro</button>
-      {% elif a == "ebook" %}<button type="button" class="atalho" data-abrir="novo-ebook"><span aria-hidden="true">📱</span>E-book</button>
-      {% elif a == "pratica" %}<button type="button" class="atalho" data-abrir="novo-pratica"><span aria-hidden="true">🔁</span>Prática</button>
-      {% elif a == "artigo" %}<button type="button" class="atalho" data-abrir="novo-artigo"><span aria-hidden="true">📄</span>Artigo</button>{% endif %}
+      {% if a == "livro" %}<button type="button" class="atalho" data-abrir="novo-livro"><span>{% include "tracker/_icone.html" with nome="livro" %}</span>Livro</button>
+      {% elif a == "ebook" %}<button type="button" class="atalho" data-abrir="novo-ebook"><span>{% include "tracker/_icone.html" with nome="ebook" %}</span>E-book</button>
+      {% elif a == "pratica" %}<button type="button" class="atalho" data-abrir="novo-pratica"><span>{% include "tracker/_icone.html" with nome="pratica" %}</span>Prática</button>
+      {% elif a == "artigo" %}<button type="button" class="atalho" data-abrir="novo-artigo"><span>{% include "tracker/_icone.html" with nome="artigo" %}</span>Artigo</button>{% endif %}
     {% endfor %}
-    <button type="button" class="atalho outro" data-abrir="novo-outro"><span aria-hidden="true">＋</span>Outro item…</button>
+    <button type="button" class="atalho outro" data-abrir="novo-outro"><span>{% include "tracker/_icone.html" with nome="mais" %}</span>Outro item…</button>
   </div>
 
   {% for a in atalhos %}
