@@ -33,10 +33,9 @@ def dados_da_ana(criar_usuario):
 
 def test_exportacao_nao_tem_segredos_nem_dados_de_outros(dados_da_ana, criar_usuario):
     ana, dados = dados_da_ana
-    servicos.criar_token(ana, "claude")
     texto = json.dumps(dados)
     assert dados["formato"] == "academic-tracker" and dados["versao"] == 1
-    assert "at_" not in texto and "password" not in texto and "pbkdf2" not in texto
+    assert "password" not in texto and "pbkdf2" not in texto
     assert dados["seguindo"] == ["bia"]
     assert len(dados["itens"]) == 2 and dados["itens"][0]["autores"][0]["sobrenome"] == "Tomlin"
     assert dados["itens"][1]["onde"] == {"nome": "Coursera", "categoria": "plataforma"}

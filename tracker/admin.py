@@ -13,7 +13,6 @@ from .models import (
     Registro,
     Seguir,
     Sessao,
-    TokenPessoal,
     Topico,
     Veiculo,
 )
@@ -82,12 +81,6 @@ class TopicoAdmin(admin.ModelAdmin):
 @admin.register(Seguir)
 class SeguirAdmin(admin.ModelAdmin):
     list_display = ["seguidor", "seguido", "criado_em"]
-
-
-@admin.register(TokenPessoal)
-class TokenPessoalAdmin(admin.ModelAdmin):
-    list_display = ["usuario", "nome", "revogado", "criado_em", "usado_em"]
-    readonly_fields = ["token_hash"]
 
 
 class EntradaInline(admin.TabularInline):

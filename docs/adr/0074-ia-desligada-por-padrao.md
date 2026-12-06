@@ -1,4 +1,4 @@
-# 0074 — Servidor MCP e "Conectar IA" desligados por padrão
+# 0074 — Servidor MCP e "Conectar IA" fora do código
 
 - Status: Aceita
 - Data: 2026-12-06
@@ -29,3 +29,18 @@ um pedido pronto para a IA resumir a conversa no formato das marcas.
 
 - Menos uma opção que não se usa na interface; menos superfície exposta no servidor.
 - Quem quiser o MCP liga com uma linha no `.env`.
+
+## Adendo (2026-12-06): removido, com rastro
+
+Desligar ainda deixava a biblioteca `mcp` instalada e carregada, o modelo de tokens no banco e
+ferramentas a manter a cada mudança nos serviços — para um recurso que não deve voltar tão
+cedo e que, quando voltar, vai precisar de OAuth (a parte de tokens seria refeita).
+
+Por isso o MCP **saiu do código**: módulo `servidor_mcp.py`, testes, página e rotas de tokens,
+modelo `TokenPessoal` (migração `0038_remover_tokens` apaga a tabela), `AT_IA`, a dependência
+`mcp` (e com ela a Starlette). O ASGI passou a ser o Django com um ciclo de vida mínimo que liga
+o backup diário.
+
+**Para recuperar:** o último estado com o MCP está no ramo `mcp-arquivado`
+(`git checkout mcp-arquivado -- tracker/servidor_mcp.py tests/test_mcp.py` e a dependência).
+As ferramentas só traduzem MCP ↔ serviços, então voltam com pouco ajuste.

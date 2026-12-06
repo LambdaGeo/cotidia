@@ -256,7 +256,7 @@ def test_anotar_durante_a_sessao_vira_a_nota(client, logado):
     assert resp.json() == {"ok": True}
     html = client.get(reverse("meus_itens") + "?f=1").content.decode()
     assert "phrasal verbs: give up" in html  # rascunho na barra e no campo de Parar
-    # parar sem mexer na nota (como pelo MCP) usa o rascunho
+    # parar sem mexer na nota usa o rascunho
     s = estudo.parar_cronometro(ana)
     assert s.nota == "phrasal verbs: give up"
 

@@ -18,12 +18,11 @@ A ideia nasceu no TCC de Carlos Eduardo Ferreira Silva e Daniel Tavares de Souza
 | Organizar em coleções (sem tipo; em ordem, com seções e notas por contexto) | Coleções |
 | Medir tempo de estudo e manter o ritmo com meta semanal e ofensiva | Progresso |
 | Perfil público, seguir pessoas, feed | Pessoas, Feed, Perfil |
-| Operar pelo assistente de IA (MCP) | `/mcp/` |
 
 **Objetivos de qualidade**, em ordem de prioridade:
 
 1. **Privacidade:** nada privado aparece para outra pessoa, por nenhuma interface.
-2. **Baixo atrito de uso:** registrar algo deve levar segundos (Crossref, cronômetro, MCP).
+2. **Baixo atrito de uso:** registrar algo deve levar segundos (Crossref, cronômetro, atalhos).
 3. **Simplicidade de operação:** rodar com um comando, sem serviços externos obrigatórios.
 4. **Manutenibilidade:** código legível e testado, servindo também de referência para ensino.
 
@@ -42,13 +41,11 @@ A ideia nasceu no TCC de Carlos Eduardo Ferreira Silva e Daniel Tavares de Souza
 flowchart LR
     pessoa["Pessoa que estuda<br/>(navegador)"]
     visitante["Visitante<br/>(perfil e coleções públicas)"]
-    ia["Assistente de IA<br/>(Claude, ChatGPT, Copilot)"]
     sistema["Cotidia"]
     crossref["Crossref<br/>(metadados por DOI)"]
 
     pessoa -- "HTTPS, sessão" --> sistema
     visitante -- "HTTPS, sem login" --> sistema
-    ia -- "MCP sobre HTTP,<br/>token pessoal" --> sistema
     sistema -- "HTTPS, consulta por DOI" --> crossref
 ```
 
@@ -59,9 +56,9 @@ flowchart LR
 | Objetivo | Estratégia |
 |---|---|
 | Privacidade | Toda autorização numa camada de serviços única ([0004](adr/0004-autorizacao-na-camada-de-servicos.md)); 404 para recursos alheios ([0005](adr/0005-404-para-recursos-de-outros.md)); privado por padrão ([0007](adr/0007-privado-por-padrao.md)) |
-| Baixo atrito | Crossref por DOI ([0009](adr/0009-metadados-crossref-e-item-sem-link.md)); cronômetro e MCP ([0013](adr/0013-sessoes-e-cronometro.md), [0008](adr/0008-mcp-com-token-pessoal.md)); boas-vindas ([0017](adr/0017-boas-vindas-e-primeiros-passos.md)) |
+| Baixo atrito | Crossref por DOI ([0009](adr/0009-metadados-crossref-e-item-sem-link.md)); cronômetro ([0013](adr/0013-sessoes-e-cronometro.md)); boas-vindas ([0017](adr/0017-boas-vindas-e-primeiros-passos.md)) |
 | Operação simples | Monólito Django + SQLite num processo ASGI, numa imagem Docker |
-| Manutenibilidade | Views e ferramentas MCP finas sobre serviços testados; CI com lint, testes, análise de segurança e build da imagem |
+| Manutenibilidade | Views finas sobre serviços testados; CI com lint, testes, análise de segurança e build da imagem |
 
 ## 5. Visão de blocos
 
@@ -72,10 +69,9 @@ flowchart TB
     subgraph proc["Processo ASGI (Uvicorn): config/asgi.py"]
         direction TB
         web["Django<br/>páginas, sessões, admin"]
-        mcp["Servidor MCP<br/>/mcp/ (SDK oficial)"]
+        bkp["Backup diário<br/>(ciclo de vida ASGI)"]
         serv["Camada de serviços<br/>regras e autorização"]
         web --> serv
-        mcp --> serv
     end
     db[("SQLite<br/>/data/academic_tracker.db")]
     cr["Crossref"]
@@ -83,14 +79,14 @@ flowchart TB
     serv --> cr
 ```
 
-Um único processo serve as páginas e o MCP. O roteador Starlette entrega `/mcp/` ao MCP e o resto ao Django.
+Um único processo serve as páginas; o ciclo de vida ASGI liga o backup diário. O servidor MCP, que também morava aqui, saiu do código ([0074](adr/0074-ia-desligada-por-padrao.md)).
 
 ### 5.2 Componentes (app `tracker`)
 
 | Módulo | Responsabilidade |
 |---|---|
 | `models.py` | Modelo de dados (seção 5.3) |
-| `servicos.py` | Itens, registros, social, perfil, tokens, visões, boas-vindas |
+| `servicos.py` | Itens, registros, social, perfil, visões, boas-vindas |
 | `colecoes.py` | Coleções, seções, entradas, progresso, BibTeX |
 | `estudo.py` | Sessões, cronômetro (pausa, foco, anotação), meta, ofensiva, hábito por item, painel |
 | `diario.py` | Diário de leitura: anotações das sessões separadas em trechos, ideias e dúvidas |
@@ -109,7 +105,6 @@ Um único processo serve as páginas e o MCP. O roteador Starlette entrega `/mcp
 | `markdown.py` | Notas em Markdown: renderização sanitizada e resumo em texto puro |
 | `views_cartoes.py` | Páginas dos cartões: lista, revisão, resposta (`POST`), Anki |
 | `views.py`, `urls.py`, `forms.py`, `templates/` | Interface web; só traduzem HTTP ↔ serviços. Cada aba tem um + que cria o que ela mostra (ADR 0064) |
-| `servidor_mcp.py` | Ferramentas MCP; só traduzem MCP ↔ serviços |
 | `contexto.py`, `templatetags/` | Dados comuns a todas as páginas (cronômetro), filtros de template |
 | `admin.py` | Admin do Django |
 
@@ -123,7 +118,6 @@ erDiagram
     User ||--o{ Colecao : possui
     User ||--o{ Sessao : estuda
     User ||--o| Cronometro : "liga (no máx. 1)"
-    User ||--o{ TokenPessoal : gera
     User ||--o{ Seguir : segue
     Item ||--o{ Registro : "é registrado em"
     Item ||--o{ Autoria : "tem (em ordem)"
@@ -173,26 +167,7 @@ sequenceDiagram
     V-->>P: redireciona para editar o registro
 ```
 
-### 6.2 Uma ferramenta MCP
-
-```mermaid
-sequenceDiagram
-    participant IA as Assistente de IA
-    participant M as Servidor MCP
-    participant S as Serviços
-    IA->>M: tools/call registrar_estudo (Bearer at_...)
-    M->>S: usuario_por_token(hash do token)
-    alt token inválido ou revogado
-        M-->>IA: erro
-    else válido
-        M->>S: registrar_sessao(usuario, item, minutos)
-        Note over S: só registros do próprio usuário (0004)
-        S-->>M: sessão + ofensiva
-        M-->>IA: resultado estruturado
-    end
-```
-
-### 6.3 Mover um cartão no kanban
+### 6.2 Mover um cartão no kanban
 
 O cartão é arrastado no navegador, que envia um `POST` por `fetch` com o token CSRF. O servidor aplica a mudança pelo serviço e responde `204`. Sem JavaScript, ou no celular, o menu "mover para…" envia o mesmo `POST` como formulário e recebe um redirecionamento ([0015](adr/0015-visoes-fixas.md)).
 
@@ -207,7 +182,7 @@ flowchart LR
         vol[("Volume dados<br/>/data")]
         u --- vol
     end
-    navegador["Navegador / cliente MCP"] -- ":8000" --> u
+    navegador["Navegador"] -- ":8000" --> u
 ```
 
 - Configuração por `.env` (`AT_CHAVE_SECRETA`, `AT_HOSTS`, `AT_HTTPS`, `AT_ORIGENS_CONFIAVEIS`). Com `AT_DEBUG=0`, a aplicação recusa chave fraca.
@@ -221,7 +196,7 @@ flowchart LR
     subgraph pc["Computador da pessoa"]
         lanc["Lançador (desktop/)<br/>AT_MODO=desktop"]
         janela["Janela (pywebview)<br/>ou navegador"]
-        srv["Uvicorn 127.0.0.1:8765<br/>Django + MCP"]
+        srv["Uvicorn 127.0.0.1:8765<br/>Django"]
         local[("Pasta local<br/>trabalho.db, chave, config")]
         tarefas["Tarefas em 2º plano<br/>espelho, envio, trava, backup"]
         lanc --> srv & tarefas & janela
@@ -238,7 +213,6 @@ flowchart LR
     tarefas -- "cópia consistente" --> copia
     copia -- "ao abrir, se mais nova" --> local
     tarefas --> md
-    llm["LM Studio, Claude Code…"] -- "token" --> srv
 ```
 
 - O mesmo código da versão web; `settings.RECURSOS` liga e desliga social, cadastro, login e as peças do desktop.
@@ -252,17 +226,16 @@ flowchart LR
 **Segurança da aplicação.**
 - Templates do Django escapam todo texto; URLs de itens só aceitam http(s) (evita `javascript:` em links públicos).
 - CSRF em todo `POST`, inclusive no arrastar do kanban; redirecionamentos `next` só para o próprio site.
-- Senhas com Argon2; tokens do MCP guardados como hash, exibidos uma vez, revogáveis.
-- MCP aceita só os hosts configurados (proteção contra DNS rebinding).
+- Senhas com Argon2.
 - Notas em Markdown: renderização no servidor (`markdown-it-py`), HTML desligado, sanitização com `nh3` (lista fechada de tags; links só http(s)/mailto) e sem imagens ([0020](adr/0020-markdown-nas-notas.md)). A pré-visualização usa o mesmo renderizador.
 
 **Persistência.** ORM do Django com migrações versionadas; migrações de dados quando um valor muda (ex.: situações em [0011](adr/0011-projeto-generico.md), reversível). Trocar SQLite por PostgreSQL é mudança de configuração.
 
-**Modos de execução.** O modo (web ou desktop) é definido por quem inicia o processo, nunca adivinhado, e vira uma lista de recursos em `settings.RECURSOS`. Views de recurso desligado respondem 404; templates escondem os links. Regras de negócio e MCP não mudam entre modos ([0022](adr/0022-modo-desktop.md)).
+**Modos de execução.** O modo (web ou desktop) é definido por quem inicia o processo, nunca adivinhado, e vira uma lista de recursos em `settings.RECURSOS`. Views de recurso desligado respondem 404; templates escondem os links. Regras de negócio não mudam entre modos ([0022](adr/0022-modo-desktop.md)).
 
 **Tempo e fuso.** Datas guardadas em UTC; "hoje" e semanas (segunda a domingo) calculados no fuso do sistema.
 
-**Testes e CI.** `pytest-django` cobre serviços, páginas, privacidade e o MCP de ponta a ponta (pela aplicação ASGI). O Crossref é substituído por uma função falsa. O CI roda `ruff` (incluindo regras de segurança), checagem de migrações pendentes, testes, `bandit`, `pip-audit` e um job que sobe o `docker compose` e testa as páginas. Outro workflow empacota o app desktop nos três sistemas e abre cada executável em modo de verificação.
+**Testes e CI.** `pytest-django` cobre serviços, páginas e privacidade. O Crossref é substituído por uma função falsa. O CI roda `ruff` (incluindo regras de segurança), checagem de migrações pendentes, testes, `bandit`, `pip-audit` e um job que sobe o `docker compose` e testa as páginas. Outro workflow empacota o app desktop nos três sistemas e abre cada executável em modo de verificação.
 
 ## 9. Decisões de arquitetura
 
@@ -284,7 +257,7 @@ Ver o [índice de ADRs](adr/README.md).
 | Item | Impacto | Mitigação ou plano |
 |---|---|---|
 | SQLite com muitas escritas simultâneas | Bloqueios sob uso intenso | Trocar para PostgreSQL ao abrir para turmas grandes |
-| MCP sem OAuth | Não conecta a clientes que exigem OAuth | Implementar OAuth quando houver uso por terceiros |
+| Sem integração com assistentes de IA | O MCP saiu (ADR 0074) | Voltar do ramo `mcp-arquivado`, com OAuth, quando houver servidor público |
 | Catálogo editável só pelo autor do item | Erros em itens de quem saiu ficam sem correção | Moderação pelo admin |
 | Menu do topo com 9 links | Quebra em duas linhas | Agrupar perfil, conta e IA num menu |
 | Autores e veículos sem moderação prévia | Duplicatas que a chave não pega ("Tomlin, Dana" × "Tomlin, C. Dana") | Mesclar pelo admin; ORCID quando houver |
@@ -305,7 +278,6 @@ Ver o [índice de ADRs](adr/README.md).
 | Cartão | Algo aprendido (expressão, termo, trecho), com frente, significado, exemplo e o item de onde veio |
 | Caixa (Leitner) | Acertos seguidos de um cartão; define quando ele volta na revisão (1, 3, 7, 16, 35, 60 dias) |
 | Meta / Ofensiva | Meta semanal em dias ou minutos / semanas seguidas cumprindo a meta |
-| Token pessoal | Credencial do MCP, revogável, guardada como hash |
 
 ## Design e usabilidade
 

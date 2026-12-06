@@ -368,22 +368,6 @@ class Seguir(models.Model):
         ]
 
 
-class TokenPessoal(models.Model):
-    """Token para o servidor MCP. Guardamos só o hash; o valor aparece uma vez."""
-
-    usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="tokens")
-    nome = models.CharField(max_length=80)
-    token_hash = models.CharField(max_length=64, unique=True)
-    revogado = models.BooleanField(default=False)
-    criado_em = models.DateTimeField(auto_now_add=True)
-    usado_em = models.DateTimeField(null=True, blank=True)
-
-    class Meta:
-        verbose_name = "token pessoal"
-        verbose_name_plural = "tokens pessoais"
-        ordering = ["-criado_em"]
-
-
 class Colecao(models.Model):
     """Agrupa registros do dono, em ordem, com seções opcionais (ADR 0059: sem tipo).
     Um mesmo registro pode estar em várias coleções."""

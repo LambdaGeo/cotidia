@@ -61,7 +61,7 @@ def _iso(valor):
 
 
 def exportar(usuario, colecao_ids: list[int] | None = None) -> dict:
-    """Tudo o que é da pessoa; nada de senha, tokens ou dados de outras pessoas.
+    """Tudo o que é da pessoa; nada de senha nem dados de outras pessoas.
     Com `colecao_ids`, só essas coleções e os itens (com notas e sessões) que estão nelas;
     perfil, meta e quem a pessoa segue ficam de fora."""
     minhas = Colecao.objects.filter(usuario=usuario)

@@ -1,55 +1,36 @@
-"""Aplicação ASGI: Django em /, servidor MCP em /mcp/.
+"""Aplicação ASGI: o Django e, ao lado, o backup diário do servidor.
 
 Rode com: uvicorn config.asgi:application
-(`manage.py runserver` também funciona, mas só serve a parte web, sem o MCP.)
+O servidor MCP que morava em /mcp/ saiu do código (ADR 0074); está no ramo mcp-arquivado.
 """
 
 import asyncio
-import contextlib
 import os
 
 from django.conf import settings
 from django.core.asgi import get_asgi_application
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
-django_app = get_asgi_application()  # configura o Django antes de importar os modelos
-
-from mcp.server.transport_security import TransportSecuritySettings  # noqa: E402
-from starlette.applications import Starlette  # noqa: E402
-from starlette.routing import Mount  # noqa: E402
-
-from tracker.servidor_mcp import criar_servidor_mcp  # noqa: E402
+django_app = get_asgi_application()
 
 
-def criar_aplicacao() -> Starlette:
-    mcp = criar_servidor_mcp()
-    # Proteção contra DNS rebinding: o MCP só aceita os mesmos hosts que o Django.
-    hosts = [p for h in settings.ALLOWED_HOSTS for p in (h, f"{h}:*")]
-    mcp_app = mcp.streamable_http_app(
-        streamable_http_path="/",
-        stateless_http=True,
-        json_response=True,
-        transport_security=TransportSecuritySettings(allowed_hosts=hosts),
-    )
+async def application(scope, receive, send):
+    """O Django responde às requisições; o ciclo de vida (lifespan) liga o backup diário
+    do servidor. O app desktop tem o seu próprio backup (ADR 0023)."""
+    if scope["type"] != "lifespan":
+        await django_app(scope, receive, send)
+        return
+    tarefa = None
+    while True:
+        msg = await receive()
+        if msg["type"] == "lifespan.startup":
+            if settings.BACKUPS_DIR and not settings.RECURSOS.get("desktop"):
+                from tracker.backup import laco_diario
 
-    @contextlib.asynccontextmanager
-    async def ciclo_de_vida(_):
-        # Backup diário do servidor; o app desktop tem o seu próprio (ADR 0023).
-        tarefa = None
-        if settings.BACKUPS_DIR and not settings.RECURSOS.get("desktop"):
-            from tracker.backup import laco_diario
-
-            tarefa = asyncio.create_task(laco_diario())
-        async with mcp.session_manager.run():
-            yield
-        if tarefa:
-            tarefa.cancel()
-
-    # Sem o recurso "ia" (AT_IA=0, o padrão; ADR 0074), /mcp/ nem existe.
-    rotas = [Mount("/", app=django_app)]
-    if settings.RECURSOS.get("ia"):
-        rotas.insert(0, Mount("/mcp", app=mcp_app))
-    return Starlette(routes=rotas, lifespan=ciclo_de_vida)
-
-
-application = criar_aplicacao()
+                tarefa = asyncio.create_task(laco_diario())
+            await send({"type": "lifespan.startup.complete"})
+        elif msg["type"] == "lifespan.shutdown":
+            if tarefa:
+                tarefa.cancel()
+            await send({"type": "lifespan.shutdown.complete"})
+            return

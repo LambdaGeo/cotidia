@@ -7,9 +7,8 @@ from PyInstaller.utils.hooks import collect_all
 
 datas, binaries, hiddenimports = [], [], []
 for pacote in (
-    "django", "config", "tracker", "desktop", "mcp", "markdown_it", "mdit_py_plugins",
-    "nh3", "whitenoise", "uvicorn", "argon2", "starlette", "sse_starlette", "pydantic",
-    "pydantic_settings", "httpx", "anyio",
+    "django", "config", "tracker", "desktop", "markdown_it", "mdit_py_plugins",
+    "nh3", "whitenoise", "uvicorn", "argon2", "httpx", "anyio",
     *(["webview"] if sys.platform in ("win32", "darwin") else []),
 ):
     try:

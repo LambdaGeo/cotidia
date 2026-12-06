@@ -13,7 +13,7 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0005 | [Responder 404, e não 403, a recursos privados de outra pessoa](0005-404-para-recursos-de-outros.md) | Aceita |
 | 0006 | [Catálogo compartilhado (Item) separado do registro pessoal (Registro)](0006-catalogo-compartilhado-e-registro-pessoal.md) | Aceita |
 | 0007 | [Privado por padrão, com visibilidade padrão configurável](0007-privado-por-padrao.md) | Aceita (ajustada em 2026-11-28) |
-| 0008 | [Servidor MCP via HTTP, autenticado por token pessoal](0008-mcp-com-token-pessoal.md) | Aceita |
+| 0008 | [Servidor MCP via HTTP, autenticado por token pessoal](0008-mcp-com-token-pessoal.md) | Substituída por 0074 |
 | 0009 | [Metadados pelo Crossref e itens só com título](0009-metadados-crossref-e-item-sem-link.md) | Aceita (item sem link em 2026-11-28) |
 | 0010 | [Coleções com dois tipos, seções e dados por entrada](0010-colecoes-trilhas-e-projetos.md) | Aceita (situações revistas em 0011) |
 | 0011 | [Projeto genérico, com situações Em avaliação, Em uso e Descartada](0011-projeto-generico.md) | Aceita (revê parte de 0010) |
@@ -79,4 +79,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0071 | [Aba Amigos no lugar do Feed](0071-aba-amigos.md) | Aceita |
 | 0072 | [Aba Estudo do item enxuta; ações no ⋯](0072-aba-estudo-enxuta.md) | Aceita |
 | 0073 | [Escolha de tema: automático, claro ou escuro](0073-escolha-de-tema.md) | Aceita |
-| 0074 | [Servidor MCP e "Conectar IA" desligados por padrão](0074-ia-desligada-por-padrao.md) | Aceita |
+| 0074 | [Servidor MCP e "Conectar IA" fora do código](0074-ia-desligada-por-padrao.md) | Aceita |

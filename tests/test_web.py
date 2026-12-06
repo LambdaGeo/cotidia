@@ -4,7 +4,7 @@ from conftest import DOI_TOMLIN, SENHA
 from django.urls import reverse
 
 from tracker import servicos
-from tracker.models import Registro, TokenPessoal
+from tracker.models import Registro
 
 
 def test_cadastro_e_login(client, db):
@@ -67,15 +67,6 @@ def test_seguir_pelo_perfil(client, logado, criar_usuario):
     assert bia.seguindo.count() == 0
 
 
-def test_token_aparece_uma_vez(client, logado, settings):
-    settings.RECURSOS = {**settings.RECURSOS, "ia": True}
-    logado("ana")
-    html = client.post(reverse("tokens"), {"nome": "claude"}).content.decode()
-    assert "at_" in html
-    assert TokenPessoal.objects.count() == 1
-    assert "at_" not in client.get(reverse("tokens")).content.decode()
-
-
 def test_estado_pausado_e_abandonado_vira_arquivado(client, logado):
     ana = logado("ana")
     client.post(reverse("adicionar"), {"doi_ou_url": DOI_TOMLIN, "status": "estudando",
@@ -88,7 +79,7 @@ def test_estado_pausado_e_abandonado_vira_arquivado(client, logado):
     assert reg.status == "pausado"
     html = client.get(reverse("meus_itens") + "?status=pausado").content.decode()
     assert "Geographic Information Systems" in html and "Abandonado" not in html
-    # "abandonado" (MCP antigo, backups) vira pausado + arquivado
+    # "abandonado" (backups antigos) vira pausado + arquivado
     servicos.atualizar_registro(ana, reg.id, status="abandonado")
     reg.refresh_from_db()
     assert (reg.status, reg.arquivado) == ("pausado", True)

@@ -35,7 +35,6 @@ from tracker import desktop  # noqa: E402  (não importa o Django)
 # Avisos que só fazem sentido em desenvolvimento.
 warnings.filterwarnings("ignore", message="No directory at")
 warnings.filterwarnings("ignore", message="StreamingHttpResponse must consume")
-logging.getLogger("mcp").setLevel(logging.WARNING)
 logging.getLogger("django.request").setLevel(logging.ERROR)
 
 
@@ -156,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
     estado.porta = porta
     if porta != config.porta:
         estado.avisos.append(f"A porta {config.porta} estava ocupada; o app está usando a "
-                             f"{porta}. Atualize o endereço do MCP se tiver configurado.")
+                             f"{porta}.")
     segredo = secrets.token_urlsafe(32)
     preparar_django(local, segredo)
 

@@ -41,7 +41,6 @@ from .forms import (
     MetaAnualForm,
     RegistroForm,
     SessaoForm,
-    TokenForm,
     TopicosForm,
 )
 from .markdown import renderizar as renderizar_markdown
@@ -647,38 +646,6 @@ def seguir(request, username):
     except servicos.Invalido as e:
         messages.error(request, str(e))
     return _voltar(request, reverse("perfil", args=[username]))
-
-
-@requer_recurso("ia")
-@login_required
-def tokens(request):
-    form = TokenForm(request.POST or None)
-    novo = None
-    if request.method == "POST" and form.is_valid():
-        _, novo = servicos.criar_token(request.user, form.cleaned_data["nome"])
-        form = TokenForm()
-    return render(
-        request,
-        "tracker/tokens.html",
-        {
-            "form": form,
-            "novo": novo,
-            "tokens": request.user.tokens.all(),
-            "url_mcp": request.build_absolute_uri("/mcp/"),
-        },
-    )
-
-
-@requer_recurso("ia")
-@login_required
-@require_POST
-def revogar_token(request, token_id):
-    try:
-        servicos.revogar_token(request.user, token_id)
-    except servicos.NaoEncontrado:
-        raise Http404 from None
-    messages.success(request, "Token revogado.")
-    return redirect("tokens")
 
 
 # --- Coleções ---------------------------------------------------------------

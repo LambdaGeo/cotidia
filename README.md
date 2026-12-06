@@ -6,7 +6,7 @@ Um diário e um hábito de estudo pessoal. Você guarda o que está estudando (l
 
 Tudo funciona sem a parte social: dá para ter uma conta com a biblioteca toda privada. O social é opcional e serve para descobrir coisas boas e ver o que outras pessoas estão estudando, não para montar vitrine ou currículo, que já têm lugar próprio (LinkedIn, Lattes, ResearchGate). Veja o [ADR 0043](docs/adr/0043-diario-de-estudo-social-opcional.md).
 
-Versão 0.6: Django, com páginas web, coleções, tempo de estudo, ofensiva e calendário de constância, progresso dentro do item, metas anuais, livros pelo ISBN, admin, servidor MCP e app desktop com sincronização por pasta.
+Versão 0.6: Django, com páginas web, coleções, tempo de estudo, ofensiva e calendário de constância, progresso dentro do item, metas anuais, livros pelo ISBN, admin e app desktop com sincronização por pasta.
 
 ## O que tem
 
@@ -23,9 +23,7 @@ Versão 0.6: Django, com páginas web, coleções, tempo de estudo, ofensiva e c
 | Conta | `/conta/` | nome, bio e visibilidade padrão dos novos itens |
 | Perfil público | `/u/<username>/` | o que alguém estuda e já concluiu; seguir |
 | Item | `/item/<id>/` | média das avaliações públicas e quem registrou; "atualizar dados" para quem cadastrou |
-| Conectar IA | `/tokens/` | gerar e revogar tokens pessoais para o MCP (com `AT_IA=1`) |
 | Admin | `/admin/` | ver e corrigir qualquer dado (só superusuário) |
-| Servidor MCP | `/mcp/` | as mesmas operações para assistentes de IA (com `AT_IA=1`) |
 
 **Primeiro acesso:** depois de criar a conta, uma tela de boas-vindas pergunta o que você está estudando agora, sobre quais assuntos, quantos dias por semana quer estudar e se seus estudos aparecem no perfil (tudo pode ser pulado). Em Meus itens, um cartão de primeiros passos mostra o que falta experimentar e some quando tudo é feito (ou quando você oculta).
 
@@ -37,11 +35,11 @@ Versão 0.6: Django, com páginas web, coleções, tempo de estudo, ofensiva e c
 
 **Livros pelo ISBN:** cole o ISBN (com ou sem hífens) onde se cola o DOI; título, autores, editora, ano e número de páginas vêm da Open Library ou do Google Books, e o progresso já começa com o total de páginas.
 
-**Cartões:** guarde o que aprendeu (uma expressão em inglês, um termo, um trecho com a página), com significado, exemplo, tópicos e o item de onde veio. Ficam na página *Cartões* e na aba Cartões de cada item; pelo MCP, basta pedir à IA "guarda essa expressão". Nas listas aparece só a frente, e um toque revela a resposta. Para guardar de outro app, selecione o texto e use *Compartilhar → Cotidia* (Android, com o app instalado), ou o favorito "＋ Cartão" no computador. A lista mostra 50 por vez.
+**Cartões:** guarde o que aprendeu (uma expressão em inglês, um termo, um trecho com a página), com significado, exemplo, tópicos e o item de onde veio. Ficam na página *Cartões* e na aba Cartões de cada item. Nas listas aparece só a frente, e um toque revela a resposta. Para guardar de outro app, selecione o texto e use *Compartilhar → Cotidia* (Android, com o app instalado), ou o favorito "＋ Cartão" no computador. A lista mostra 50 por vez.
 
 **Revisão espaçada:** *Revisar* mostra um cartão por vez em rodadas de até 20, com os que vencem hoje: primeiro os atrasados, depois os novos. A agenda segue as caixas de Leitner: "Sabia" faz o cartão voltar em 1, 3, 7, 16, 35 e depois 60 dias; "Não sabia" faz ele voltar hoje. Quando nada vence, a página mostra "Em dia ✓". Para o algoritmo do Anki, exporte (*Arquivo → Importar* no Anki).
 
-**Progresso e constância:** informe o total de páginas, aulas ou minutos de um item (ou escolha medir em porcentagem, para e-books, ou em posições do Kindle) e, a cada sessão, onde parou; o cartão mostra a barra ("212 de 616 páginas") e a página do item estima quanto falta no seu ritmo. As datas de início e conclusão são preenchidas sozinhas ao mudar o status. Em Progresso, o calendário dos últimos 12 meses mostra a constância dia a dia, e "Ano em números" traz metas anuais ("12 livros em 2027"), horas, dias com estudo, maior sequência, concluídos e tópicos. Pelo MCP: "estudei 40 min do Kleppmann, parei na página 250".
+**Progresso e constância:** informe o total de páginas, aulas ou minutos de um item (ou escolha medir em porcentagem, para e-books, ou em posições do Kindle) e, a cada sessão, onde parou; o cartão mostra a barra ("212 de 616 páginas") e a página do item estima quanto falta no seu ritmo. As datas de início e conclusão são preenchidas sozinhas ao mudar o status. Em Progresso, o calendário dos últimos 12 meses mostra a constância dia a dia, e "Ano em números" traz metas anuais ("12 livros em 2027"), horas, dias com estudo, maior sequência, concluídos e tópicos.
 
 **Backup e exportação:** em Conta → Exportar, escolha tudo ou só algumas coleções, em JSON (para guardar ou importar) ou Markdown (para ler no GitHub, MkDocs ou Obsidian: trilha vira checklist, projeto vira lista de recursos com a situação; uma coleção baixa um `.md`, várias um `.zip`). O JSON completo leva itens, notas, coleções, sessões, meta e quem você segue (sem senha nem tokens). A importação mostra uma prévia e só acrescenta: nada do que você já tem é alterado, e importar o mesmo arquivo de novo não duplica. Por padrão tudo entra como privado; marque "manter a visibilidade do arquivo" para restaurar o que era público. Serve para backup e para levar seus dados do Docker local para um servidor.
 
@@ -81,7 +79,6 @@ Em **Configurações**, duas pastas opcionais:
 
 Para trazer os dados do Docker: exporte em JSON na versão web e importe em **Conta** no app desktop.
 
-**IA local:** o MCP fica em `http://127.0.0.1:8765/mcp/` (o endereço aparece em Configurações). Gere um token em **Conectar IA** e use no LM Studio (`mcp.json` com `url` e `headers: {"Authorization": "Bearer at_..."}`), no Open WebUI (*MCP (Streamable HTTP)*) ou no Claude Code.
 
 Para rodar o modo desktop a partir do código: `pip install -e ".[desktop]"` e `python -m desktop` (`--sem-janela` abre no navegador; `--forcar` ignora a trava).
 
@@ -146,7 +143,7 @@ Para usar no celular e em qualquer lugar sem expor o app na internet: o servidor
 
 **Pela VPN da UFMA, em vez do Tailscale:** publique a porta no IP interno da VM (`AT_PUBLICAR=10.x.x.x:8000`, `AT_HOSTS=10.x.x.x`, `AT_HTTPS=0`) e feche o cadastro com `AT_CADASTRO=0`, porque qualquer pessoa conectada à VPN alcança a página; crie sua conta com `createsuperuser`. O login recusa novas tentativas depois de 5 senhas erradas seguidas para o mesmo usuário, por 15 minutos (`AT_LOGIN_TENTATIVAS`, `AT_LOGIN_BLOQUEIO_MINUTOS`).
 
-**Backup:** no Docker, o app grava sozinho uma cópia do banco por dia em `/data/backups` (guarda 30; `AT_BACKUPS` e `AT_BACKUPS_GUARDADOS`), e `docker compose exec web python manage.py backup` grava uma na hora. Isso protege de erros e exclusões; contra perda da VM, copie de vez em quando para fora: `docker compose cp web:/data/backups ./backups`. A exportação JSON em **Conta → Exportar** também serve. O MCP fica em `https://vm-ufma.tail1234.ts.net/mcp/` para clientes que estejam na sua rede Tailscale (Claude Code, LM Studio); o conector do Claude no celular e no claude.ai precisaria de endereço público e OAuth.
+**Backup:** no Docker, o app grava sozinho uma cópia do banco por dia em `/data/backups` (guarda 30; `AT_BACKUPS` e `AT_BACKUPS_GUARDADOS`), e `docker compose exec web python manage.py backup` grava uma na hora. Isso protege de erros e exclusões; contra perda da VM, copie de vez em quando para fora: `docker compose cp web:/data/backups ./backups`. A exportação JSON em **Conta → Exportar** também serve.ai precisaria de endereço público e OAuth.
 
 ## Rodar sem Docker (desenvolvimento)
 
@@ -160,40 +157,28 @@ uvicorn config.asgi:application --reload
 
 Abra http://localhost:8000. O banco é um arquivo SQLite (`academic_tracker.db`), sem servidor de banco para instalar.
 
-`python manage.py runserver` também funciona, mas só serve as páginas web, sem o MCP.
+`python manage.py runserver` também funciona (sem o backup diário automático).
 
 | Variável | Padrão | Uso |
 |---|---|---|
 | `AT_DEBUG` | `1` | `0` em produção (liga cookies seguros e exige chave) |
 | `AT_CHAVE_SECRETA` | chave de desenvolvimento | `SECRET_KEY` do Django; obrigatória com `AT_DEBUG=0` |
-| `AT_HOSTS` | `127.0.0.1,localhost` | hosts aceitos (Django e MCP) |
+| `AT_HOSTS` | `127.0.0.1,localhost` | hosts aceitos |
 | `AT_ORIGENS_CONFIAVEIS` | vazio | origens para CSRF, ex. `https://tracker.exemplo.org` |
 | `AT_BANCO` | `academic_tracker.db` | caminho do arquivo SQLite |
-| `AT_IA` | `0` | `1` liga o servidor MCP (`/mcp/`) e a página Conectar IA (ADR 0074) |
 
-## Conectar um assistente de IA
+## Assistentes de IA (MCP)
 
-Desligado por padrão: ligue com `AT_IA=1` no `.env` e reinicie. Em **Conectar IA** (`/tokens/`), gere um token. A página mostra o comando pronto para o Claude Code:
-
-```bash
-claude mcp add --transport http academic-tracker http://localhost:8000/mcp/ \
-  --header "Authorization: Bearer at_SEU_TOKEN"
-```
-
-Funciona com qualquer cliente MCP que permita definir cabeçalhos. Conectores que exigem OAuth ficam para uma versão futura.
-
-Ferramentas: `adicionar_item`, `atualizar_registro`, `listar_meus_itens`, `buscar_catalogo`, `ver_perfil`, `atividade_de_quem_sigo`, `listar_colecoes`, `ver_colecao`, `criar_colecao`, `adicionar_a_colecao`, `registrar_estudo`, `iniciar_estudo`, `pausar_estudo`, `parar_estudo`, `meu_progresso`, `corrigir_item`.
-
-Exemplos: "estudei 40 minutos o artigo do Tomlin", "vou começar a ler o OWL Primer" e depois "terminei", "como está minha ofensiva?", "cria um projeto 'Artigo DisSModel' e põe o livro do Tomlin nele, com a nota 'base da álgebra de mapas, seção 2'".
+O servidor MCP, que deixava um assistente de IA (Claude Code, LM Studio) registrar estudos, saiu do código (ADR 0074). O último estado está no ramo `mcp-arquivado`; volta quando houver servidor público com OAuth.
 
 ## Estrutura
 
 ```
-config/            settings, urls, asgi (Django em /, MCP em /mcp/)
+config/            settings, urls, asgi (Django e backup diário)
 desktop/           lançador do app desktop e receita do PyInstaller
 tracker/
   models.py        Item = catálogo compartilhado; Registro = sua relação com o item
-  servicos.py      regras de negócio e autorização (páginas e MCP passam por aqui)
+  servicos.py      regras de negócio e autorização (as páginas passam por aqui)
   recursos.py      o que está ligado em cada modo (web, desktop)
   desktop.py       trava, sincronização por pasta, backup diário, espelho no Obsidian
   portabilidade.py exportação e importação em JSON
@@ -202,7 +187,6 @@ tracker/
   colecoes.py      coleções: trilhas, projetos, ordem, progresso, BibTeX
   estudo.py        sessões, cronômetro, meta semanal, ofensiva, dashboard
   views.py         páginas (só traduzem HTTP <-> serviços)
-  servidor_mcp.py  ferramentas MCP (só traduzem MCP <-> serviços)
   crossref.py      metadados por DOI
   admin.py         configuração do /admin/
   templates/       HTML

@@ -26,7 +26,6 @@
     {% else %}<li>Sem pasta sincronizada: os dados ficam só neste computador.</li>{% endif %}
     {% if estado.config.pasta_obsidian %}<li>Espelho em <code>{{ estado.config.pasta_obsidian }}/Academic Tracker</code></li>{% endif %}
     <li>Dados deste computador: <code>{{ estado.local }}</code></li>
-    {% if recursos.ia %}<li>MCP (LM Studio, Claude Code…): <code>http://127.0.0.1:{{ porta }}/mcp/</code> com um token de <a href="{% url 'tokens' %}">Conectar IA</a></li>{% endif %}
   </ul>
 </div>
 <script>

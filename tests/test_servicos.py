@@ -69,19 +69,3 @@ def test_media_ignora_avaliacoes_privadas(criar_usuario):
     servicos.atualizar_registro(bia, rb.id, avaliacao=5)
     a = servicos.avaliacoes_publicas(ra.item)
     assert (a.media, a.total) == (5, 1)
-
-
-def test_token_pessoal(criar_usuario):
-    ana = criar_usuario("ana")
-    t, valor = servicos.criar_token(ana, "claude")
-    assert valor.startswith("at_") and valor not in t.token_hash
-    assert servicos.usuario_por_token(valor) == ana
-    servicos.revogar_token(ana, t.id)
-    assert servicos.usuario_por_token(valor) is None
-
-
-def test_nao_revoga_token_de_outra_pessoa(criar_usuario):
-    ana, bia = criar_usuario("ana"), criar_usuario("bia")
-    t, _ = servicos.criar_token(ana, "claude")
-    with pytest.raises(servicos.NaoEncontrado):
-        servicos.revogar_token(bia, t.id)

@@ -142,15 +142,6 @@ class TopicosForm(forms.Form):
                 t.nome for t in registro.topicos.all())
 
 
-class TokenForm(forms.Form):
-    nome = forms.CharField(
-        label="Nome do token",
-        max_length=80,
-        initial="claude",
-        help_text="Para lembrar onde ele está em uso.",
-    )
-
-
 class ColecaoForm(forms.ModelForm):
     class Meta:
         model = Colecao

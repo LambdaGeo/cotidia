@@ -1,6 +1,6 @@
 """Regras de negócio e autorização.
 
-As páginas web e o servidor MCP passam por aqui. A autorização mora nesta camada,
+As páginas web passam por aqui. A autorização mora nesta camada,
 e não nas views, para que nenhuma interface consiga contorná-la.
 
 Regra principal: um registro privado nunca aparece para outra pessoa. Quando alguém
@@ -8,8 +8,6 @@ pede um registro que não é seu, respondemos "não encontrado", para não revel
 que ele existe.
 """
 
-import hashlib
-import secrets
 from dataclasses import dataclass
 from datetime import date
 
@@ -41,7 +39,6 @@ from .models import (
     Status,
     TipoItem,
     TipoMeta,
-    TokenPessoal,
     Topico,
     Visibilidade,
 )
@@ -768,37 +765,3 @@ def feed(usuario, limite: int = 50) -> QuerySet[Registro]:
     qs = _publicos(Registro.objects.filter(usuario__in=seguidos))
     qs = qs.select_related("item", "item__onde", "usuario")
     return qs.prefetch_related("topicos", "item__autorias__autor")[:limite]
-
-
-# --- Tokens pessoais (MCP) --------------------------------------------------
-
-# Prefixo público, não é segredo: ajuda a reconhecer tokens vazados em logs.
-PREFIXO_TOKEN = "at_"  # noqa: S105 # nosec B105
-
-
-def _hash(valor: str) -> str:
-    return hashlib.sha256(valor.encode()).hexdigest()
-
-
-def criar_token(usuario, nome: str) -> tuple[TokenPessoal, str]:
-    """Devolve o token e o valor em claro, que só é mostrado agora."""
-    valor = PREFIXO_TOKEN + secrets.token_urlsafe(32)
-    t = TokenPessoal.objects.create(usuario=usuario, nome=nome or "mcp", token_hash=_hash(valor))
-    return t, valor
-
-
-def revogar_token(usuario, token_id: int) -> None:
-    if not TokenPessoal.objects.filter(id=token_id, usuario=usuario).update(revogado=True):
-        raise NaoEncontrado("token não encontrado")
-
-
-def usuario_por_token(valor: str):
-    t = (
-        TokenPessoal.objects.filter(token_hash=_hash(valor), revogado=False)
-        .select_related("usuario")
-        .first()
-    )
-    if not t or not t.usuario.is_active:
-        return None
-    TokenPessoal.objects.filter(id=t.id).update(usado_em=timezone.now())
-    return t.usuario

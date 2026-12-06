@@ -1,4 +1,4 @@
-# Academic Tracker: Django + MCP numa única imagem. O banco SQLite fica em /data (volume).
+# Cotidia: Django numa única imagem. O banco SQLite fica em /data (volume).
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
