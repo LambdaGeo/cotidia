@@ -40,3 +40,11 @@ Três pontos nas anotações estruturadas:
 - Qualquer nota vira cartão em um toque; uma palavra ou expressão dela, em dois.
 - O comportamento da seleção depende do navegador do celular; foi testado com Playwright,
   e a prova real é no aparelho.
+
+## Adendo (2026-12-06): usar tudo na frente
+
+Texto com mais de 200 caracteres vai para o exemplo (pensado para o "Compartilhar", em que
+se guarda uma expressão de dentro do parágrafo). Num destaque que se quer lembrar inteiro,
+isso obrigava a copiar e colar. O aviso "O texto é longo…" ganha o link **usar tudo na
+frente**, que sobe o texto do exemplo para a frente na própria página. Só aparece se o texto
+couber na frente (até 500 caracteres).

@@ -59,3 +59,15 @@ def test_cartao_da_selecao_leva_o_bloco_como_exemplo(client, logado):
     html = client.get(reverse("novo_cartao"),
                       {"text": "incontáveis", "exemplo": frase}).content.decode()
     assert 'value="incontáveis"' in html and f"{frase}</textarea>" in html
+
+
+def test_texto_longo_oferece_usar_tudo_na_frente(client, logado):
+    """Texto longo vai para o exemplo, com "usar tudo na frente" se couber (ADR 0067, adendo)."""
+    from django.urls import reverse
+
+    logado("ana")
+    longo = "In order to become an excellent programmer, " * 6
+    html = client.get(reverse("novo_cartao"), {"text": longo}).content.decode()
+    assert "O texto é longo" in html and 'id="tudo-na-frente"' in html
+    html = client.get(reverse("novo_cartao"), {"text": longo * 3}).content.decode()
+    assert "O texto é longo" in html and 'id="tudo-na-frente"' not in html  # passa de 500
