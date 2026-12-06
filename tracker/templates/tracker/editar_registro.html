@@ -7,6 +7,11 @@
   <details class="menu-acoes">
     <summary aria-label="Mais ações do item" title="Mais ações">⋯</summary>
     <div class="painel">
+      {% comment %}Ações menos frequentes do estudo moram aqui, não em recolhíveis na aba (análise de 06/12).{% endcomment %}
+      <a href="{% url 'lancar_sessao_geral' %}?item={{ registro.id }}&amp;next={{ request.path|urlencode }}">{% include "tracker/_icone.html" with nome="mais" %} Lançar uma sessão feita</a>
+      {% if sessoes %}<a href="{% url 'sessoes' %}?item={{ registro.id }}&amp;periodo=tres">{% include "tracker/_icone.html" with nome="foco" %} Sessões deste item</a>{% endif %}
+      {% if not registro.meta_semanal and not registro.eh_pratica %}<a href="#meta-habito" onclick="this.closest('details').open = false; setTimeout(abrirAlvo)">{% include "tracker/_icone.html" with nome="meta" %} Meta do hábito…</a>{% endif %}
+      <hr>
       <form method="post" action="{% url 'arquivar_registro' registro.id %}">{% csrf_token %}
         {% if registro.arquivado %}<button class="link" name="acao" value="desarquivar" type="submit">{% include "tracker/_icone.html" with nome="arquivar" %} Desarquivar</button>
         {% else %}<button class="link" name="acao" value="arquivar" type="submit" title="Sai da lista de itens; continua nas coleções e no histórico">{% include "tracker/_icone.html" with nome="arquivar" %} Arquivar</button>{% endif %}
@@ -102,35 +107,13 @@
         m.addEventListener("change", () => { t.hidden = m.value === "percentual"; }); })();
     </script>
   </details>
-  <details class="recolhivel">
-    <summary>Lançar uma sessão feita</summary>
-    <form class="inline" method="post" action="{% url 'lancar_sessao' registro.id %}" style="margin-top:.6rem">
-      {% csrf_token %}
-      <input type="number" name="minutos" min="1" max="720" placeholder="minutos" aria-label="Minutos" style="flex:0 1 7rem" required>
-      <input type="date" name="data" aria-label="Data" style="flex:0 1 10rem">
-      {% if not registro.eh_pratica or registro.total %}<input type="number" name="posicao" min="0"{% if registro.total %} max="{{ registro.total }}"{% endif %} placeholder="parei em ({{ registro.unidade }})" aria-label="Onde parei ({{ registro.unidade }})" style="flex:0 1 11rem">{% endif %}
-      <input type="text" name="nota" placeholder="o que estudou (opcional)" aria-label="Nota">
-      <button class="secundario" type="submit">Lançar</button>
-    </form>
-  </details>
   {% if calendario %}
-  <details class="recolhivel"{% if registro.meta_semanal %} open{% endif %}>
-    <summary>Calendário (6 meses · {{ calendario.dias_com_estudo }} dia{{ calendario.dias_com_estudo|pluralize }})</summary>
-    <div class="calendario" style="margin-top:.5rem">{% include "tracker/_calendario_svg.html" with c=calendario rotulo="Calendário deste item nos últimos 6 meses" %}</div>
-  </details>
+  <div class="calendario" style="margin-top:1rem">
+    <p class="meta" style="margin:0 0 .3rem">Últimos 6 meses · {{ calendario.dias_com_estudo }} dia{{ calendario.dias_com_estudo|pluralize }} com estudo</p>
+    {% include "tracker/_calendario_svg.html" with c=calendario rotulo="Calendário deste item nos últimos 6 meses" %}
+  </div>
   {% endif %}
-  {% if sessoes %}
-  <details class="recolhivel">
-    <summary>Histórico ({{ sessoes|length }} sess{{ sessoes|length|pluralize:"ão,ões" }})</summary>
-    <table style="margin-top:.5rem">
-      {% for s in sessoes %}
-      <tr><td><a href="{% url 'editar_sessao' s.id %}" title="Editar sessão">{{ s.data|date:"d/m" }}</a></td><td class="tempo"><a href="{% url 'editar_sessao' s.id %}">{{ s.minutos|horas }}</a></td><td class="meta">{% if s.posicao is not None %}até {{ s.posicao }}{% if s.nota %} · {% endif %}{% endif %}<div class="md md-compacta">{{ s.nota|markdown }}</div></td>
-        <td><a class="toque" href="{% url 'editar_sessao' s.id %}" aria-label="Editar sessão de {{ s.data|date:'d/m' }}">✎</a></td></tr>
-      {% endfor %}
-    </table>
-  </details>
-  {% endif %}
-  {% if not registro.meta_semanal and not registro.eh_pratica %}{% include "tracker/_meta_habito.html" %}{% endif %}
+  {% if not registro.meta_semanal and not registro.eh_pratica %}{% include "tracker/_meta_habito.html" with via_fab=True %}{% endif %}
 </div>
 </section>
 

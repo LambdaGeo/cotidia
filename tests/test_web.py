@@ -582,3 +582,21 @@ def test_mais_contextual_em_cada_aba(client, logado):
     for pagina, alvo in casos.items():
         html = client.get(pagina).content.decode()
         assert 'class="fab' in html and alvo in html, pagina
+
+
+def test_acoes_do_estudo_no_menu_do_item(client, logado):
+    """Lançar sessão, sessões e meta do hábito moram no ⋯ do item (análise de 06/12);
+    lançar pela página geral aceita "parei em"."""
+    from tracker import estudo
+    from tracker.models import Sessao
+
+    ana = logado("ana")
+    r, _ = servicos.adicionar(ana, "https://l.org", titulo="Livro L", tipo="livro")
+    servicos.atualizar_registro(ana, r.id, total=300)
+    estudo.registrar_sessao(ana, r.id, 20)
+    html = client.get(reverse("editar_registro", args=[r.id])).content.decode()
+    assert f'{reverse("lancar_sessao_geral")}?item={r.id}' in html
+    assert f'{reverse("sessoes")}?item={r.id}' in html and 'href="#meta-habito"' in html
+    assert "<summary>Lançar uma sessão feita</summary>" not in html
+    client.post(reverse("lancar_sessao_geral"), {"registro": r.id, "minutos": 15, "posicao": 40})
+    assert Sessao.objects.filter(registro=r, minutos=15, posicao=40).exists()

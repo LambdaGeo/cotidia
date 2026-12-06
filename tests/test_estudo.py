@@ -242,7 +242,7 @@ def test_calendario_e_forca_na_pagina_da_pratica(client, logado):
     servicos.atualizar_registro(ana, g.id, meta_semanal=3)
     estudo.registrar_sessao(ana, g.id, 12)
     html = client.get(reverse("editar_registro", args=[g.id])).content.decode()
-    assert "Força do hábito" in html and "Calendário (6 meses · 1 dia)" in html
+    assert "Força do hábito" in html and "Últimos 6 meses · 1 dia com estudo" in html
     assert "Calendário deste item" in html
 
 

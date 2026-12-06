@@ -77,3 +77,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0069 | [Marcas das anotações em palavras](0069-marcas-das-anotacoes-em-palavras.md) | Aceita |
 | 0070 | [Social para motivar: perfil, avatares e conexões](0070-social-para-motivar-perfil-e-avatares.md) | Aceita |
 | 0071 | [Aba Amigos no lugar do Feed](0071-aba-amigos.md) | Aceita |
+| 0072 | [Aba Estudo do item enxuta; ações no ⋯](0072-aba-estudo-enxuta.md) | Aceita |

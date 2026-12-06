@@ -1063,8 +1063,10 @@ def lancar_sessao_geral(request):
             dia = date.fromisoformat(request.POST.get("data") or hoje.isoformat())
             if dia > hoje:
                 raise servicos.Invalido("o dia não pode ser no futuro")
+            pos = request.POST.get("posicao") or None
             s = estudo.registrar_sessao(request.user, rid, minutos, dia,
-                                        request.POST.get("nota", "").strip())
+                                        request.POST.get("nota", "").strip(),
+                                        int(pos) if pos else None)
             messages.success(request, f"{estudo.horas(s.minutos)} em “{s.registro.item.titulo}”"
                                       f" lançados.")
             return redirect(_voltar_para(request, reverse("sessoes")))
