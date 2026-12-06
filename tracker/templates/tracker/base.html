@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="sem-js"><script>document.documentElement.className = "js";try{if(localStorage.getItem("at-respostas")!=="mostrar")document.documentElement.classList.add("so-frente")}catch(e){document.documentElement.classList.add("so-frente")}</script>
+<html lang="pt-BR" class="sem-js"><script>document.documentElement.className = "js";try{var t=localStorage.getItem("at-tema");if(t==="claro"||t==="escuro")document.documentElement.dataset.tema=t}catch(e){}try{if(localStorage.getItem("at-respostas")!=="mostrar")document.documentElement.classList.add("so-frente")}catch(e){document.documentElement.classList.add("so-frente")}</script>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -307,6 +307,11 @@
     details.menu-conta .painel { position: absolute; right: 0; top: calc(100% + .4rem); min-width: 13rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / .12); padding: .35rem; display: flex; flex-direction: column; z-index: 30; }
     details.menu-conta .painel a, details.menu-conta .painel button.link { display: block; width: 100%; text-align: left; padding: .5rem .7rem; border-radius: 7px; color: var(--tinta); font-size: .95rem; }
     details.menu-conta .painel a:hover, details.menu-conta .painel button.link:hover { background: var(--fundo); text-decoration: none; }
+    /* Tema no menu da conta: Auto · Claro · Escuro, guardado no aparelho */
+    .tema-escolha { display: flex; align-items: center; gap: .2rem; padding: .35rem .5rem .35rem .7rem; font-size: .95rem; border-top: 1px solid var(--linha); margin-top: .3rem; }
+    .tema-escolha span { margin-right: auto; color: var(--suave); }
+    .tema-escolha button { background: none; border: 1px solid var(--linha); color: var(--tinta); padding: .3rem .55rem; font-size: .85rem; min-height: 2.2rem; }
+    .tema-escolha button[aria-pressed="true"] { background: var(--acento); border-color: var(--acento); color: var(--cartao); }
     details.menu-conta .painel form { margin: 0; border-top: 1px solid var(--linha); margin-top: .3rem; padding-top: .3rem; }
     @media (max-width: 40rem) {
       header.topo .dentro { justify-content: space-between; }
@@ -792,40 +797,78 @@
     .pilula.publico { background: var(--acento-claro); border-color: transparent; color: var(--acento); }
     /* --- Modo escuro: segue o sistema --- */
     :root { color-scheme: light dark; }
+    /* Tema (claro, escuro ou do sistema), escolhido no menu da conta e guardado no aparelho */
+    html[data-tema="claro"] { color-scheme: light; }
+    html[data-tema="escuro"] { color-scheme: dark; }
     @media (prefers-color-scheme: dark) {
-      a.abrir-link { color: var(--acento); }
-      .fab { color: #0d1117; }
-      .cronometro.em-foco { background: #3a2420; border-bottom-color: #6b3a2e; }
-      .aviso-esquecido { background: rgb(0 0 0 / .25); }
-      .etiqueta-filtro { color: #0d1117; }
-      .faixa a.ativa, .faixa a.ativa span { color: #0d1117; }
-      :root { --tinta: #e6e9ed; --suave: #9aa5b1; --linha: #2c333c; --fundo: #12161b; --cartao: #1a1f26;
+      :where(html:not([data-tema="claro"])) a.abrir-link { color: var(--acento); }
+      :where(html:not([data-tema="claro"])) .fab { color: #0d1117; }
+      :where(html:not([data-tema="claro"])) .cronometro.em-foco { background: #3a2420; border-bottom-color: #6b3a2e; }
+      :where(html:not([data-tema="claro"])) .aviso-esquecido { background: rgb(0 0 0 / .25); }
+      :where(html:not([data-tema="claro"])) .etiqueta-filtro { color: #0d1117; }
+      :where(html:not([data-tema="claro"])) .faixa a.ativa, :where(html:not([data-tema="claro"])) .faixa a.ativa span { color: #0d1117; }
+      html:not([data-tema="claro"]) { --tinta: #e6e9ed; --suave: #9aa5b1; --linha: #2c333c; --fundo: #12161b; --cartao: #1a1f26;
               --acento: #64a8f0; --acento-claro: #1c2c40; --ok: #5cc28a; --erro: #f2867c; }
-      input[type=text], input[type=url], input[type=email], input[type=password], input[type=search], input[type=number], input[type=date], select, textarea, .previa { background: #11151a; border-color: #3a434e; color: var(--tinta); }
-      button, .botao { color: #0d1117; }
-      button.secundario, .botao.secundario, button.perigo { background: transparent; }
-      button.link { color: var(--acento); }
-      :root { --marca-azul: #64a8f0; --marca-ciano: #26c6da; --marca-verde: #66bb6a; }
-      .abas a.ativa, .alternar a.ativa, .abas-editor button.ativa { color: var(--fundo); }
-      .pilula.status-estudando { border-color: #2d4a6d; }
-      .pilula.status-pausado { background: #33270f; border-color: #5c4718; color: #f0c069; }
-      .pilula.status-concluido { background: #15301f; border-color: #24503a; }
-      .notas { color: #c3cad2; }
-      .contexto, code.token { background: #2a2614; border-color: #4d4520; }
-      .cronometro { background: #12303a; border-bottom-color: #1d4a57; }
-      .cronometro.pausada { background: #1e242c; border-bottom-color: #2c333c; }
-      .cronometro.esquecida { background: #2a2614; border-bottom-color: #4d4520; }
-      .cartao.aviso { background: #2a2310; border-color: #6b5520; }
-      .mensagens li.success { background: #15301f; }
-      .mensagens li.error { background: #3a1916; }
-      .md code, .md pre { background: #222a33; }
-      .kanban .coluna { background: #171c22; }
-      .kanban .coluna.alvo { outline-color: #2d4a6d; }
-      table.dados tbody tr:hover { background: #1e242c; }
-      .grafico .col span.atual { background: #3d6ea6; }
-      .estrelas { color: #e0b44c; }
-      details.menu-conta .painel { box-shadow: 0 8px 24px rgb(0 0 0 / .5); }
-      .calendario { --c0: #222a33; --c1: #1d3a5c; --c2: #2c5c92; --c3: #4a8ad0; --c4: #8fc0f5; }
+      :where(html:not([data-tema="claro"])) input[type=text], :where(html:not([data-tema="claro"])) input[type=url], :where(html:not([data-tema="claro"])) input[type=email], :where(html:not([data-tema="claro"])) input[type=password], :where(html:not([data-tema="claro"])) input[type=search], :where(html:not([data-tema="claro"])) input[type=number], :where(html:not([data-tema="claro"])) input[type=date], :where(html:not([data-tema="claro"])) select, :where(html:not([data-tema="claro"])) textarea, :where(html:not([data-tema="claro"])) .previa { background: #11151a; border-color: #3a434e; color: var(--tinta); }
+      :where(html:not([data-tema="claro"])) button, :where(html:not([data-tema="claro"])) .botao { color: #0d1117; }
+      :where(html:not([data-tema="claro"])) button.secundario, :where(html:not([data-tema="claro"])) .botao.secundario, :where(html:not([data-tema="claro"])) button.perigo { background: transparent; }
+      :where(html:not([data-tema="claro"])) button.link { color: var(--acento); }
+      html:not([data-tema="claro"]) { --marca-azul: #64a8f0; --marca-ciano: #26c6da; --marca-verde: #66bb6a; }
+      :where(html:not([data-tema="claro"])) .abas a.ativa, :where(html:not([data-tema="claro"])) .alternar a.ativa, :where(html:not([data-tema="claro"])) .abas-editor button.ativa { color: var(--fundo); }
+      :where(html:not([data-tema="claro"])) .pilula.status-estudando { border-color: #2d4a6d; }
+      :where(html:not([data-tema="claro"])) .pilula.status-pausado { background: #33270f; border-color: #5c4718; color: #f0c069; }
+      :where(html:not([data-tema="claro"])) .pilula.status-concluido { background: #15301f; border-color: #24503a; }
+      :where(html:not([data-tema="claro"])) .notas { color: #c3cad2; }
+      :where(html:not([data-tema="claro"])) .contexto, :where(html:not([data-tema="claro"])) code.token { background: #2a2614; border-color: #4d4520; }
+      :where(html:not([data-tema="claro"])) .cronometro { background: #12303a; border-bottom-color: #1d4a57; }
+      :where(html:not([data-tema="claro"])) .cronometro.pausada { background: #1e242c; border-bottom-color: #2c333c; }
+      :where(html:not([data-tema="claro"])) .cronometro.esquecida { background: #2a2614; border-bottom-color: #4d4520; }
+      :where(html:not([data-tema="claro"])) .cartao.aviso { background: #2a2310; border-color: #6b5520; }
+      :where(html:not([data-tema="claro"])) .mensagens li.success { background: #15301f; }
+      :where(html:not([data-tema="claro"])) .mensagens li.error { background: #3a1916; }
+      :where(html:not([data-tema="claro"])) .md code, :where(html:not([data-tema="claro"])) .md pre { background: #222a33; }
+      :where(html:not([data-tema="claro"])) .kanban .coluna { background: #171c22; }
+      :where(html:not([data-tema="claro"])) .kanban .coluna.alvo { outline-color: #2d4a6d; }
+      :where(html:not([data-tema="claro"])) table.dados tbody tr:hover { background: #1e242c; }
+      :where(html:not([data-tema="claro"])) .grafico .col span.atual { background: #3d6ea6; }
+      :where(html:not([data-tema="claro"])) .estrelas { color: #e0b44c; }
+      :where(html:not([data-tema="claro"])) details.menu-conta .painel { box-shadow: 0 8px 24px rgb(0 0 0 / .5); }
+      :where(html:not([data-tema="claro"])) .calendario { --c0: #222a33; --c1: #1d3a5c; --c2: #2c5c92; --c3: #4a8ad0; --c4: #8fc0f5; }
+    }
+    @supports (color: red) {
+      :where(html[data-tema="escuro"]) a.abrir-link { color: var(--acento); }
+      :where(html[data-tema="escuro"]) .fab { color: #0d1117; }
+      :where(html[data-tema="escuro"]) .cronometro.em-foco { background: #3a2420; border-bottom-color: #6b3a2e; }
+      :where(html[data-tema="escuro"]) .aviso-esquecido { background: rgb(0 0 0 / .25); }
+      :where(html[data-tema="escuro"]) .etiqueta-filtro { color: #0d1117; }
+      :where(html[data-tema="escuro"]) .faixa a.ativa, :where(html[data-tema="escuro"]) .faixa a.ativa span { color: #0d1117; }
+      html[data-tema="escuro"] { --tinta: #e6e9ed; --suave: #9aa5b1; --linha: #2c333c; --fundo: #12161b; --cartao: #1a1f26;
+              --acento: #64a8f0; --acento-claro: #1c2c40; --ok: #5cc28a; --erro: #f2867c; }
+      :where(html[data-tema="escuro"]) input[type=text], :where(html[data-tema="escuro"]) input[type=url], :where(html[data-tema="escuro"]) input[type=email], :where(html[data-tema="escuro"]) input[type=password], :where(html[data-tema="escuro"]) input[type=search], :where(html[data-tema="escuro"]) input[type=number], :where(html[data-tema="escuro"]) input[type=date], :where(html[data-tema="escuro"]) select, :where(html[data-tema="escuro"]) textarea, :where(html[data-tema="escuro"]) .previa { background: #11151a; border-color: #3a434e; color: var(--tinta); }
+      :where(html[data-tema="escuro"]) button, :where(html[data-tema="escuro"]) .botao { color: #0d1117; }
+      :where(html[data-tema="escuro"]) button.secundario, :where(html[data-tema="escuro"]) .botao.secundario, :where(html[data-tema="escuro"]) button.perigo { background: transparent; }
+      :where(html[data-tema="escuro"]) button.link { color: var(--acento); }
+      html[data-tema="escuro"] { --marca-azul: #64a8f0; --marca-ciano: #26c6da; --marca-verde: #66bb6a; }
+      :where(html[data-tema="escuro"]) .abas a.ativa, :where(html[data-tema="escuro"]) .alternar a.ativa, :where(html[data-tema="escuro"]) .abas-editor button.ativa { color: var(--fundo); }
+      :where(html[data-tema="escuro"]) .pilula.status-estudando { border-color: #2d4a6d; }
+      :where(html[data-tema="escuro"]) .pilula.status-pausado { background: #33270f; border-color: #5c4718; color: #f0c069; }
+      :where(html[data-tema="escuro"]) .pilula.status-concluido { background: #15301f; border-color: #24503a; }
+      :where(html[data-tema="escuro"]) .notas { color: #c3cad2; }
+      :where(html[data-tema="escuro"]) .contexto, :where(html[data-tema="escuro"]) code.token { background: #2a2614; border-color: #4d4520; }
+      :where(html[data-tema="escuro"]) .cronometro { background: #12303a; border-bottom-color: #1d4a57; }
+      :where(html[data-tema="escuro"]) .cronometro.pausada { background: #1e242c; border-bottom-color: #2c333c; }
+      :where(html[data-tema="escuro"]) .cronometro.esquecida { background: #2a2614; border-bottom-color: #4d4520; }
+      :where(html[data-tema="escuro"]) .cartao.aviso { background: #2a2310; border-color: #6b5520; }
+      :where(html[data-tema="escuro"]) .mensagens li.success { background: #15301f; }
+      :where(html[data-tema="escuro"]) .mensagens li.error { background: #3a1916; }
+      :where(html[data-tema="escuro"]) .md code, :where(html[data-tema="escuro"]) .md pre { background: #222a33; }
+      :where(html[data-tema="escuro"]) .kanban .coluna { background: #171c22; }
+      :where(html[data-tema="escuro"]) .kanban .coluna.alvo { outline-color: #2d4a6d; }
+      :where(html[data-tema="escuro"]) table.dados tbody tr:hover { background: #1e242c; }
+      :where(html[data-tema="escuro"]) .grafico .col span.atual { background: #3d6ea6; }
+      :where(html[data-tema="escuro"]) .estrelas { color: #e0b44c; }
+      :where(html[data-tema="escuro"]) details.menu-conta .painel { box-shadow: 0 8px 24px rgb(0 0 0 / .5); }
+      :where(html[data-tema="escuro"]) .calendario { --c0: #222a33; --c1: #1d3a5c; --c2: #2c5c92; --c3: #4a8ad0; --c4: #8fc0f5; }
     }
   </style>
 </head>
@@ -857,6 +900,10 @@
         {% endif %}
         <a href="{% url 'conta' %}">Conta e backup</a>
         <a href="{% url 'tokens' %}">Conectar IA</a>
+        <div class="tema-escolha so-com-js" role="group" aria-label="Tema">
+          <span>Tema</span>
+          <button type="button" data-tema="">Auto</button><button type="button" data-tema="claro">Claro</button><button type="button" data-tema="escuro">Escuro</button>
+        </div>
         {% if recursos.desktop %}
         <a href="{% url 'desktop_configuracoes' %}">Configurações</a>
         <form method="post" action="{% url 'desktop_encerrar' %}">{% csrf_token %}<button class="link">Encerrar</button></form>
@@ -1062,6 +1109,25 @@ window.addEventListener("pageshow", () => {
   window.addEventListener("resize", rolarFim);
 </script>
 <a id="cartao-da-selecao" href="#">+ cartão com a seleção</a>
+<script>
+  // Tema: "" segue o sistema; claro e escuro ficam guardados neste aparelho.
+  (() => {
+    const raiz = document.documentElement;
+    const cor = () => {
+      const escuro = raiz.dataset.tema ? raiz.dataset.tema === "escuro" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = escuro ? "#1a1f26" : "#ffffff"; m.removeAttribute("media"); });
+    };
+    const marcar = () => document.querySelectorAll("[data-tema]").forEach(b => {
+      if (b.tagName === "BUTTON") b.setAttribute("aria-pressed", String((raiz.dataset.tema || "") === b.dataset.tema)); });
+    document.querySelectorAll(".tema-escolha button").forEach(b => b.addEventListener("click", () => {
+      const t = b.dataset.tema;
+      if (t) raiz.dataset.tema = t; else delete raiz.dataset.tema;
+      try { t ? localStorage.setItem("at-tema", t) : localStorage.removeItem("at-tema"); } catch (e) {}
+      marcar(); cor();
+    }));
+    marcar(); if (raiz.dataset.tema) cor();
+  })();
+</script>
 <script>
   // Selecionar parte de uma anotação oferece "+ cartão com a seleção" (ADR 0067): a seleção
   // vai para a frente e o bloco inteiro para o exemplo. O texto é guardado enquanto se

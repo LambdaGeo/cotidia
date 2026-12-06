@@ -78,3 +78,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0070 | [Social para motivar: perfil, avatares e conexões](0070-social-para-motivar-perfil-e-avatares.md) | Aceita |
 | 0071 | [Aba Amigos no lugar do Feed](0071-aba-amigos.md) | Aceita |
 | 0072 | [Aba Estudo do item enxuta; ações no ⋯](0072-aba-estudo-enxuta.md) | Aceita |
+| 0073 | [Escolha de tema: automático, claro ou escuro](0073-escolha-de-tema.md) | Aceita |
