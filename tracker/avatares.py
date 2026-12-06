@@ -121,4 +121,4 @@ def svg(bicho: str, cor: str = "") -> SafeString:
     fundo = CORES.get(cor or COR_PADRAO, CORES[COR_PADRAO])[1]
     return format_html('<svg class="avatar-svg" viewBox="0 0 64 64" aria-hidden="true">'
                        '<circle class="fundo" cx="32" cy="32" r="32" fill="{}"/>{}</svg>',
-                       fundo, SafeString(desenho))
+                       fundo, SafeString(desenho))  # nosec B703: desenho é constante deste módulo
