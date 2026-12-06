@@ -306,3 +306,9 @@ Ver o [índice de ADRs](adr/README.md).
 | Caixa (Leitner) | Acertos seguidos de um cartão; define quando ele volta na revisão (1, 3, 7, 16, 35, 60 dias) |
 | Meta / Ofensiva | Meta semanal em dias ou minutos / semanas seguidas cumprindo a meta |
 | Token pessoal | Credencial do MCP, revogável, guardada como hash |
+
+## Design e usabilidade
+
+Critérios de avaliação (Nielsen, Fitts/Hick/Jakob, WCAG 2.2, contagem de toques) e os
+princípios que o app segue estão em [`docs/ux/criterios-e-principios.md`](ux/criterios-e-principios.md);
+o histórico das rodadas, em [`docs/ux/analise-2026-12.md`](ux/analise-2026-12.md).

@@ -1,5 +1,7 @@
 # Análise de design e usabilidade — dezembro de 2026
 
+> Critérios de avaliação e princípios do app: [criterios-e-principios.md](criterios-e-principios.md).
+
 Percorrendo as telas principais num celular (390 px). O app é coerente: quatro abas
 claras, o Início responde "o que faço hoje?" e os detalhes ficam recolhidos. Os
 problemas estavam mais na densidade e na consistência do que na estrutura.
