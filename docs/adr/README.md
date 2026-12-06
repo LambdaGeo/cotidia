@@ -73,3 +73,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0065 | [Referência do trecho: só página ou capítulo, numa linha própria](0065-referencia-do-trecho.md) | Aceita |
 | 0066 | [Abrir o site ou app do item pelo cronômetro](0066-abrir-o-item-pelo-cronometro.md) | Aceita |
 | 0067 | [Destaques, ícones de traço e cartão de qualquer anotação](0067-destaques-icones-e-cartao-de-qualquer-nota.md) | Aceita |
+| 0068 | [Resumo da sessão](0068-resumo-da-sessao.md) | Aceita |

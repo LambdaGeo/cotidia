@@ -10,7 +10,7 @@
 {% else %}
 <nav class="faixa faixa-status" aria-label="O que ver">
   <a href="?periodo={{ periodo }}" class="{% if not filtro %}ativa{% endif %}">Tudo <span>{{ entradas|length }}</span></a>
-  {% for chave, tipo in "trechos:trecho,ideias:ideia,duvidas:duvida"|pares %}{% with n=contagem|chave:tipo %}{% if n %}
+  {% for chave, tipo in "resumos:resumo,trechos:trecho,ideias:ideia,duvidas:duvida"|pares %}{% with n=contagem|chave:tipo %}{% if n %}
   <a href="?ver={{ chave }}&amp;periodo={{ periodo }}" class="{% if filtro == tipo %}ativa{% endif %}">{% include "tracker/_icone_nota.html" %} {{ rotulos|chave:tipo }} <span>{{ n }}</span></a>
   {% endif %}{% endwith %}{% endfor %}
 </nav>

@@ -5,6 +5,7 @@ com marcas reconhecíveis, e é por elas que o diário separa:
   > …        destaque (trecho marcado, citação); linhas seguidas de ">" formam um trecho só
   💡 …       ideia
   ❓ …       dúvida
+  📌 …       resumo: o que a sessão tratou, para lembrar depois se ainda sabe (ADR 0068)
   o resto    texto livre (fica com a sessão)
 """
 
@@ -14,13 +15,14 @@ from dataclasses import dataclass, field
 
 from .models import Registro, Sessao
 
-TIPOS = {"trechos": "trecho", "ideias": "ideia", "duvidas": "duvida"}
-ROTULOS = {"trecho": "Destaques", "ideia": "Ideias", "duvida": "Dúvidas"}
+TIPOS = {"resumos": "resumo", "trechos": "trecho", "ideias": "ideia", "duvidas": "duvida"}
+ROTULOS = {"resumo": "Resumos", "trecho": "Destaques", "ideia": "Ideias", "duvida": "Dúvidas"}
+MARCAS = {"💡": "ideia", "❓": "duvida", "📌": "resumo"}
 
 
 @dataclass
 class Bloco:
-    tipo: str  # trecho, ideia, duvida, texto
+    tipo: str  # resumo, trecho, ideia, duvida, texto
     texto: str
 
 
@@ -50,11 +52,10 @@ def blocos(nota: str) -> list[Bloco]:
         if limpa.startswith(">"):
             fechar_texto()
             citacao.append(limpa[1:].lstrip())
-        elif limpa.startswith("💡") or limpa.startswith("❓"):
+        elif limpa[:1] in MARCAS:
             fechar_citacao()
             fechar_texto()
-            tipo = "ideia" if limpa.startswith("💡") else "duvida"
-            saida.append(Bloco(tipo, limpa[1:].strip()))
+            saida.append(Bloco(MARCAS[limpa[:1]], limpa[1:].strip()))
         else:
             fechar_citacao()
             texto.append(linha)
@@ -100,8 +101,13 @@ def markdown_geral(usuario, entradas: list[Entrada]) -> str:
     return "\n".join(linhas)
 
 
+def resumo_da_nota(nota: str) -> str:
+    """Os resumos (📌) de uma sessão, juntos numa linha; vazio se não houver (ADR 0068)."""
+    return " · ".join(b.texto for b in blocos(nota or "") if b.tipo == "resumo")
+
+
 def contagem(entradas: list[Entrada]) -> dict[str, int]:
-    n = {"trecho": 0, "ideia": 0, "duvida": 0}
+    n = {"resumo": 0, "trecho": 0, "ideia": 0, "duvida": 0}
     for e in entradas:
         for b in e.blocos:
             if b.tipo in n:

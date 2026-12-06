@@ -66,6 +66,14 @@ def resumo(texto, limite=160):
 
 
 @register.filter
+def resumo_da_nota(nota) -> str:
+    """O 📌 resumo de uma sessão, se houver (ADR 0068)."""
+    from ..diario import resumo_da_nota as _r
+
+    return _r(nota)
+
+
+@register.filter
 def quantidade(n, registro) -> str:
     """{{ 60|quantidade:registro }} → '60 páginas' ou '60%' (e-book)."""
     return registro.quantidade(n)

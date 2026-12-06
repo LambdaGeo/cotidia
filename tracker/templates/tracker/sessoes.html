@@ -36,7 +36,7 @@
     <span class="o-que">
       <strong>{{ s.registro.item.titulo|truncatechars:60 }}</strong>
       <span class="meta">{{ s.minutos|horas }}{% if s.inicio %} · {{ s.inicio|time:"H:i" }}–{{ s|fim_sessao|time:"H:i" }}{% endif %}{% if s.posicao is not None %} · até {{ s.posicao }} {{ s.registro.unidade }}{% endif %}</span>
-      {% if s.nota %}<span class="trecho-nota">{{ s.nota|resumo:110 }}</span>{% endif %}
+      {% if s.nota %}{% with r=s.nota|resumo_da_nota %}{% if r %}<span class="trecho-nota resumo-nota">{% include "tracker/_icone_nota.html" with tipo="resumo" %} {{ r|truncatechars:110 }}</span>{% else %}<span class="trecho-nota">{{ s.nota|resumo:110 }}</span>{% endif %}{% endwith %}{% endif %}
     </span>
   </a>
   {% endfor %}

@@ -71,3 +71,26 @@ def test_texto_longo_oferece_usar_tudo_na_frente(client, logado):
     assert "O texto é longo" in html and 'id="tudo-na-frente"' in html
     html = client.get(reverse("novo_cartao"), {"text": longo * 3}).content.decode()
     assert "O texto é longo" in html and 'id="tudo-na-frente"' not in html  # passa de 500
+
+
+def test_resumo_da_sessao(client, logado):
+    """📌 resumo: separado no diário, mostrado em Sessões e em "O que já vi" (ADR 0068)."""
+    from django.urls import reverse
+
+    from tracker import diario, estudo, servicos
+
+    assert [(b.tipo, b.texto) for b in diario.blocos("📌 to suit / to fit\ntexto")] == [
+        ("resumo", "to suit / to fit"), ("texto", "texto")]
+    assert diario.resumo_da_nota("a\n📌 um\n📌 dois") == "um · dois"
+    assert diario.resumo_da_nota("sem resumo") == ""
+    ana = logado("ana")
+    r, _ = servicos.adicionar(ana, "https://busuu.com", titulo="Busuu", tipo="pratica")
+    estudo.registrar_sessao(ana, r.id, 6, nota="começo da nota longa\n📌 to suit, to fit, to match")
+    html = client.get(reverse("sessoes")).content.decode()
+    assert "resumo-nota" in html and "to suit, to fit, to match" in html
+    assert "começo da nota longa" not in html
+    html = client.get(reverse("diario", args=[r.id])).content.decode()
+    assert "O que já vi" in html and "Resumos <span>1</span>" in html
+    assert "Resumos <span>1</span>" in client.get(reverse("caderno")).content.decode()
+    assert 'data-inserir="resumo"' in client.get(reverse("editar_sessao", args=[
+        r.sessoes.get().id])).content.decode()
