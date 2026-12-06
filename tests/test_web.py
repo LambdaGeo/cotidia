@@ -369,6 +369,10 @@ def test_acoes_em_lote_so_nos_proprios_itens(client, logado, criar_usuario):
     col = colecoes.criar_colecao(ana, "Inglês")
     client.post(url, {"r": [a.id, b.id], "acao": "colecao", "valor": str(col.id)})
     assert col.entradas.count() == 2
+    client.post(url, {"r": [a.id, b.id, alheio.id], "acao": "visibilidade", "valor": "publico"})
+    vis = Registro.objects.filter(id__in=[a.id, b.id]).values_list("visibilidade", flat=True)
+    assert set(vis) == {"publico"}
+    assert Registro.objects.get(id=alheio.id).visibilidade == "privado"
     # remover: passa pela confirmação, com o total
     Sessao.objects.create(registro=a, usuario=ana, data="2026-12-01", minutos=30)
     r = client.post(url, {"r": [a.id, b.id], "acao": "remover", "next": volta})

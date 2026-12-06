@@ -32,3 +32,9 @@ menu ⋯. Com dezenas de itens, isso cansa.
 - Arrumar em lote fica rápido sem poluir a tela: a barra só aparece no modo.
 - O gesto de segurar sobrepõe o menu do navegador nas capas (`-webkit-touch-callout:none`);
   abrir o link em nova aba pela pressão longa deixa de funcionar ali.
+
+## Adendo (2026-12-06): visibilidade em lote
+
+Com o social ligado, a barra de seleção ganha **Visibilidade… (Público / Privado)**. Motivo:
+uma coleção pública só mostra aos outros os itens também públicos, e mudar item por item (em
+"Mais detalhes" na página do item) era trabalhoso. Só aparece com `recursos.social`.

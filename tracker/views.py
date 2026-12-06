@@ -409,6 +409,11 @@ def acao_em_lote(request):
             for i in ids:
                 servicos.atualizar_registro(request.user, i, status=valor)
             messages.success(request, f"{n} ite{plural} em “{Status(valor).label}”.")
+        elif acao == "visibilidade" and valor in Visibilidade.values:  # ADR 0045, adendo
+            for i in ids:
+                servicos.atualizar_registro(request.user, i, visibilidade=valor)
+            messages.success(request, f"{n} ite{plural} agora {Visibilidade(valor).label.lower()}"
+                                      f"{'s' if n > 1 else ''}.")
         elif acao == "colecao" and valor.isdigit():
             for i in ids:
                 colecoes.adicionar_a_colecao(request.user, int(valor), i)

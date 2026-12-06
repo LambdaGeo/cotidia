@@ -94,6 +94,10 @@
       <option value="">Coleção…</option>
       {% for cid, nome in colecoes_filtro %}<option value="{{ cid }}">{{ nome|truncatechars:30 }}</option>{% endfor %}
     </select>{% endif %}
+    {% if recursos.social %}<select data-acao="visibilidade" aria-label="Mudar visibilidade">
+      <option value="">Visibilidade…</option>
+      <option value="publico">Público</option><option value="privado">Privado</option>
+    </select>{% endif %}
     <button type="button" class="link perigo-texto" data-acao="remover">Remover…</button>
   </span>
 </form>
