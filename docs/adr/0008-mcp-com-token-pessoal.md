@@ -1,6 +1,6 @@
 # 0008. Servidor MCP via HTTP, autenticado por token pessoal
 
-- **Status:** Aceita
+- **Status:** Substituída por [0074](0074-ia-desligada-por-padrao.md) (MCP fora do código; último estado no ramo `mcp-arquivado`)
 - **Data:** 2026-11-27
 - **Relacionadas:** 0004
 
