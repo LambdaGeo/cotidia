@@ -6,12 +6,12 @@
 {% if item_filtro %}<p class="meta">Só <strong>{{ item_filtro.item.titulo|truncatechars:50 }}</strong> · <a href="{% url 'caderno' %}">ver tudo</a></p>{% endif %}
 
 {% if not entradas %}
-<p class="vazio">{% if periodo or item_filtro %}Nenhuma anotação neste recorte.{% else %}Aqui ficam as anotações das suas sessões, de todos os itens. Durante uma sessão, toque em ✎ na barra do cronômetro e escreva, ou use os atalhos ❝ Trecho, 💡 Ideia, ❓ Dúvida.{% endif %}</p>
+<p class="vazio">{% if periodo or item_filtro %}Nenhuma anotação neste recorte.{% else %}Aqui ficam as anotações das suas sessões, de todos os itens. Durante uma sessão, toque em ✎ na barra do cronômetro e escreva, ou use os atalhos Destaque, Ideia, Dúvida.{% endif %}</p>
 {% else %}
 <nav class="faixa faixa-status" aria-label="O que ver">
   <a href="?periodo={{ periodo }}" class="{% if not filtro %}ativa{% endif %}">Tudo <span>{{ entradas|length }}</span></a>
   {% for chave, tipo in "trechos:trecho,ideias:ideia,duvidas:duvida"|pares %}{% with n=contagem|chave:tipo %}{% if n %}
-  <a href="?ver={{ chave }}&amp;periodo={{ periodo }}" class="{% if filtro == tipo %}ativa{% endif %}">{{ rotulos|chave:tipo }} <span>{{ n }}</span></a>
+  <a href="?ver={{ chave }}&amp;periodo={{ periodo }}" class="{% if filtro == tipo %}ativa{% endif %}">{% include "tracker/_icone_nota.html" %} {{ rotulos|chave:tipo }} <span>{{ n }}</span></a>
   {% endif %}{% endwith %}{% endfor %}
 </nav>
 <div class="linha" style="margin:.3rem 0 .6rem;font-size:.9rem">
@@ -24,10 +24,8 @@
 <div class="lista-blocos">
   {% for s, b in blocos %}
   <article class="bloco-diario {{ b.tipo }}">
-    {% if b.tipo == "trecho" %}<blockquote class="md">{{ b.texto|markdown }}</blockquote>
-    {% else %}<div class="md"><span class="icone" aria-hidden="true">{% if b.tipo == "ideia" %}💡{% else %}❓{% endif %}</span>{{ b.texto|markdown }}</div>{% endif %}
-    <p class="meta"><a href="{% url 'editar_sessao' s.id %}?next={{ request.get_full_path|urlencode }}">✎ {{ s.data|date:"d/m/Y" }}</a> · <a href="{% url 'editar_registro' s.registro_id %}">{{ s.registro.item.titulo|truncatechars:40 }}</a>
-      · <a href="{% url 'novo_cartao' %}?text={{ b.texto|urlencode }}&amp;item={{ s.registro_id }}">→ cartão</a></p>
+    {% include "tracker/_bloco_nota.html" with rid=s.registro_id %}
+    <p class="meta"><a href="{% url 'editar_sessao' s.id %}?next={{ request.get_full_path|urlencode }}">✎ {{ s.data|date:"d/m/Y" }}</a> · <a href="{% url 'editar_registro' s.registro_id %}">{{ s.registro.item.titulo|truncatechars:40 }}</a></p>
   </article>
   {% endfor %}
 </div>
@@ -41,17 +39,7 @@
       <p class="meta quando"><a href="{% url 'editar_registro' e.sessao.registro_id %}"><strong>{{ e.sessao.registro.item.titulo|truncatechars:50 }}</strong></a> · {{ e.sessao.minutos|horas }}{% if e.sessao.posicao is not None %} · até {{ e.sessao.posicao }} {{ e.sessao.registro.unidade }}{% endif %}</p>
       <a class="editar-nota" href="{% url 'editar_sessao' e.sessao.id %}?next={{ request.get_full_path|urlencode }}%23s{{ e.sessao.id }}" aria-label="Editar a anotação" title="Editar a anotação">✎</a>
     </div>
-    {% for b in e.blocos %}
-      {% if b.tipo == "texto" %}<div class="md">{{ b.texto|markdown }}</div>
-      {% else %}
-      {# O "+ cartão" fica na mesma linha do bloco, discreto (ADR 0062) #}
-      <div class="bloco-com-acao">
-        {% if b.tipo == "trecho" %}<blockquote class="md">{{ b.texto|markdown }}</blockquote>
-        {% else %}<div class="md {{ b.tipo }}"><span class="icone" aria-hidden="true">{% if b.tipo == "ideia" %}💡{% else %}❓{% endif %}</span>{{ b.texto|markdown }}</div>{% endif %}
-        <a class="mais-cartao" href="{% url 'novo_cartao' %}?text={{ b.texto|urlencode }}&amp;item={{ e.sessao.registro_id }}" title="Fazer um cartão com isto" aria-label="Fazer um cartão com isto">+ cartão</a>
-      </div>
-      {% endif %}
-    {% endfor %}
+    {% for b in e.blocos %}{% include "tracker/_bloco_nota.html" with rid=e.sessao.registro_id %}{% endfor %}
   </article>
   {% endfor %}
   {% endfor %}

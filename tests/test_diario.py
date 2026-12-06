@@ -17,7 +17,7 @@ def test_pagina_do_diario_filtros_e_md(client, logado, criar_usuario):
     estudo.registrar_sessao(ana, r.id, 20, nota="❓ dúvida B")
     url = reverse("diario", args=[r.id])
     html = client.get(url).content.decode()
-    assert "citação A" in html and "dúvida B" in html and "❝ Trechos <span>1</span>" in html
+    assert "citação A" in html and "dúvida B" in html and "Destaques <span>1</span>" in html
     item = client.get(reverse("editar_registro", args=[r.id])).content.decode()
     assert "📖 Diário de leitura (2 anotações)" in item
     trechos = client.get(url + "?ver=trechos").content.decode()
@@ -27,3 +27,35 @@ def test_pagina_do_diario_filtros_e_md(client, logado, criar_usuario):
     assert "# Diário: Livro Bom" in md.content.decode()
     client.force_login(criar_usuario("bia"))
     assert client.get(url).status_code == 404
+
+
+def test_todo_bloco_vira_cartao_em_todo_lugar(client, logado):
+    """"+ cartão" em destaque, ideia, dúvida e texto livre, no Caderno e no item (ADR 0067)."""
+    from urllib.parse import quote
+
+    from django.urls import reverse
+
+    from tracker import estudo, servicos
+
+    ana = logado("ana")
+    r, _ = servicos.adicionar(ana, "https://busuu.com", titulo="Busuu", tipo="pratica")
+    estudo.registrar_sessao(ana, r.id, 10,
+                            nota="Substantivos abstratos são incontáveis\n💡 ideia X")
+    alvo = f"?text={quote('Substantivos abstratos são incontáveis')}"
+    for url in (reverse("caderno"), reverse("diario", args=[r.id]),
+                reverse("caderno") + "?ver=ideias", reverse("diario", args=[r.id]) + "?ver=ideias"):
+        html = client.get(url).content.decode()
+        assert "+ cartão" in html and 'class="icone-nota"' in html, url
+        assert '<span class="icone" aria-hidden="true">💡' not in html
+    assert alvo in client.get(reverse("caderno")).content.decode()
+    assert alvo in client.get(reverse("diario", args=[r.id])).content.decode()
+
+
+def test_cartao_da_selecao_leva_o_bloco_como_exemplo(client, logado):
+    from django.urls import reverse
+
+    logado("ana")
+    frase = "Substantivos abstratos são incontáveis"
+    html = client.get(reverse("novo_cartao"),
+                      {"text": "incontáveis", "exemplo": frase}).content.decode()
+    assert 'value="incontáveis"' in html and f"{frase}</textarea>" in html

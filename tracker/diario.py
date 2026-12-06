@@ -2,7 +2,7 @@
 
 As anotações são texto livre em Markdown. Os atalhos do 📝 (ADR 0030) escrevem linhas
 com marcas reconhecíveis, e é por elas que o diário separa:
-  > …        trecho (citação); linhas seguidas de ">" formam um trecho só
+  > …        destaque (trecho marcado, citação); linhas seguidas de ">" formam um trecho só
   💡 …       ideia
   ❓ …       dúvida
   o resto    texto livre (fica com a sessão)
@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from .models import Registro, Sessao
 
 TIPOS = {"trechos": "trecho", "ideias": "ideia", "duvidas": "duvida"}
-ROTULOS = {"trecho": "❝ Trechos", "ideia": "💡 Ideias", "duvida": "❓ Dúvidas"}
+ROTULOS = {"trecho": "Destaques", "ideia": "Ideias", "duvida": "Dúvidas"}
 
 
 @dataclass

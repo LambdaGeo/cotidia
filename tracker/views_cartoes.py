@@ -245,6 +245,9 @@ def _do_compartilhado(request) -> dict:
         inicial["frente"] = texto
     else:
         inicial["exemplo"] = texto[:5000]
+    contexto = (request.GET.get("exemplo") or "").strip()
+    if contexto and contexto != texto:  # seleção numa anotação: o bloco inteiro (ADR 0067)
+        inicial["exemplo"] = contexto[:5000]
     ultimo = request.session.get("cartao_ultimo_registro")
     pedido = request.GET.get("item", "")
     if pedido.isdigit() and request.user.registros.filter(id=int(pedido)).exists():

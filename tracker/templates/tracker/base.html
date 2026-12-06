@@ -666,8 +666,17 @@
     .sessao-diario::before { content: ""; position: absolute; left: -1.55rem; top: .95rem; width: .7rem; height: .7rem; border-radius: 50%; background: var(--marca-ciano); border: 2px solid var(--fundo); }
     .sessao-diario .quando { margin: 0 0 .3rem; }
     .sessao-diario blockquote, .bloco-diario blockquote { margin: .4rem 0; padding: .1rem 0 .1rem .8rem; border-left: 3px solid var(--marca-azul); font-family: Georgia, serif; }
-    .md.ideia, .md.duvida, .bloco-diario .md { display: flex; gap: .4rem; align-items: baseline; }
+    .md.ideia, .md.duvida { display: flex; gap: .5rem; align-items: flex-start; }
+    .md.ideia > div, .md.duvida > div { flex: 1; min-width: 0; }
     .md.ideia p, .md.duvida p, .bloco-diario .md p { margin: .2rem 0; }
+    /* Ícones das anotações: traço fino, como os da navegação (ADR 0067) */
+    svg.icone-nota { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.2em; }
+    .md.ideia > svg.icone-nota, .md.duvida > svg.icone-nota { color: var(--suave); margin-top: .3rem; }
+    .faixa svg.icone-nota, .atalhos-nota svg.icone-nota { width: 1em; height: 1em; }
+    /* Seleção numa anotação vira cartão: pílula fixa, longe do menu do sistema (ADR 0067) */
+    #cartao-da-selecao { position: fixed; left: 50%; transform: translateX(-50%); bottom: 1.4rem; z-index: 26; display: none; background: var(--tinta); color: var(--cartao); border-radius: 999px; padding: .7rem 1.2rem; font-weight: 600; text-decoration: none; box-shadow: 0 6px 16px rgb(0 0 0 / .25); white-space: nowrap; }
+    #cartao-da-selecao.visivel { display: block; }
+    @media (max-width: 40rem) { #cartao-da-selecao { bottom: calc(5.4rem + env(safe-area-inset-bottom)); } }
     .lista-blocos { margin-top: 1rem; display: grid; gap: .75rem; }
     .bloco-diario { background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: .6rem .9rem; }
     .bloco-diario .meta { margin: .2rem 0 0; }
@@ -982,6 +991,36 @@ window.addEventListener("pageshow", () => {
   // Também depois de carregar tudo e ao voltar para a página (cache de navegação).
   window.addEventListener("load", rolarFim); window.addEventListener("pageshow", rolarFim);
   window.addEventListener("resize", rolarFim);
+</script>
+<a id="cartao-da-selecao" href="#">+ cartão com a seleção</a>
+<script>
+  // Selecionar parte de uma anotação oferece "+ cartão com a seleção" (ADR 0067): a seleção
+  // vai para a frente e o bloco inteiro para o exemplo. O texto é guardado enquanto se
+  // seleciona e a pílula some com atraso, porque no celular tocar nela desfaz a seleção.
+  (() => {
+    if (!document.querySelector("[data-nota]")) return;
+    const pilula = document.getElementById("cartao-da-selecao");
+    const base = "{% url 'novo_cartao' %}";
+    let sumir;
+    const bloco = no => (no && (no.nodeType === 1 ? no : no.parentElement))?.closest("[data-nota]");
+    document.addEventListener("selectionchange", () => {
+      const sel = document.getSelection();
+      const texto = sel ? sel.toString().trim() : "";
+      const b = sel && sel.rangeCount ? bloco(sel.anchorNode) : null;
+      if (texto && b && b === bloco(sel.focusNode) && texto.length <= 500) {
+        clearTimeout(sumir);
+        const todo = b.querySelector(".md").innerText.trim();
+        const q = new URLSearchParams({ text: texto, item: b.dataset.item });
+        if (todo !== texto) q.set("exemplo", todo);
+        pilula.href = base + "?" + q;
+        pilula.classList.add("visivel");
+      } else {
+        clearTimeout(sumir);
+        sumir = setTimeout(() => pilula.classList.remove("visivel"), 700);
+      }
+    });
+    pilula.addEventListener("pointerdown", e => e.preventDefault());  // no computador, não perde a seleção
+  })();
 </script>
 <script>
   // Atalhos das anotações: abrem uma linha nova depois da linha atual (sem quebrar o que já

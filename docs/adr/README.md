@@ -72,3 +72,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0064 | [Um + por aba e a meta "Geral"](0064-mais-por-aba-e-meta-geral.md) | Aceita |
 | 0065 | [Referência do trecho: só página ou capítulo, numa linha própria](0065-referencia-do-trecho.md) | Aceita |
 | 0066 | [Abrir o site ou app do item pelo cronômetro](0066-abrir-o-item-pelo-cronometro.md) | Aceita |
+| 0067 | [Destaques, ícones de traço e cartão de qualquer anotação](0067-destaques-icones-e-cartao-de-qualquer-nota.md) | Aceita |

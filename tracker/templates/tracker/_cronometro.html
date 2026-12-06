@@ -43,7 +43,7 @@ concluído · pausa do foco. Tudo funciona sem JavaScript; o JS só conta o temp
     <form method="post" action="{% url 'anotar_cronometro' %}" data-anotar>
       {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
       {% include "tracker/_atalhos_nota.html" with registro=c.registro posicao=c.registro.posicao %}
-      <textarea name="nota" rows="4" maxlength="2000" placeholder="Anotações da sessão (Markdown): trechos, ideias, dúvidas." aria-label="Anotações da sessão">{{ c.nota }}</textarea>
+      <textarea name="nota" rows="4" maxlength="2000" placeholder="Anotações da sessão (Markdown): destaques, ideias, dúvidas." aria-label="Anotações da sessão">{{ c.nota }}</textarea>
       <div class="linha" style="margin-top:.35rem"><span class="meta" data-estado></span><noscript><button class="secundario" type="submit">Guardar</button></noscript><button class="link" type="button" style="margin-left:auto" onclick="this.closest('details').open=false">fechar</button></div>
     </form>
   </details>

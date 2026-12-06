@@ -399,7 +399,7 @@ def test_anotacoes_da_sessao_em_markdown_e_diario(client, logado):
     assert "data-ref=" not in html  # sem cronômetro, os atalhos não aparecem aqui
     estudo.iniciar_cronometro(ana, r.id)
     html = client.get(reverse("editar_registro", args=[r.id])).content.decode()
-    assert 'data-ref="cap. 42"' in html and "❝ Trecho" in html  # livro web: capítulos
+    assert 'data-ref="cap. 42"' in html and "Destaque</button>" in html  # livro web: capítulos
     c = colecoes.criar_colecao(ana, "Leituras")
     colecoes.adicionar_a_colecao(ana, c.id, r.id)
     md = exportar_md.colecao_markdown(c, ana)
