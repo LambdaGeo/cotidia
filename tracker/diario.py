@@ -1,23 +1,39 @@
 """Diário de um item: as anotações das sessões, separadas em trechos, ideias e dúvidas.
 
-As anotações são texto livre em Markdown. Os atalhos do 📝 (ADR 0030) escrevem linhas
-com marcas reconhecíveis, e é por elas que o diário separa:
+As anotações são texto livre em Markdown. Os atalhos do ✎ (ADR 0030) escrevem linhas
+com marcas reconhecíveis, e é por elas que o diário separa (palavras, ADR 0069):
+  Resumo: …  o que a sessão tratou, para lembrar depois se ainda sabe (ADR 0068)
   > …        destaque (trecho marcado, citação); linhas seguidas de ">" formam um trecho só
-  💡 …       ideia
-  ❓ …       dúvida
-  📌 …       resumo: o que a sessão tratou, para lembrar depois se ainda sabe (ADR 0068)
+  Ideia: …   ideia
+  Dúvida: …  dúvida
   o resto    texto livre (fica com a sessão)
+Valem também em inglês (Summary:, Idea:, Question:) e os emojis antigos (📌 💡 ❓).
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from .models import Registro, Sessao
 
 TIPOS = {"resumos": "resumo", "trechos": "trecho", "ideias": "ideia", "duvidas": "duvida"}
 ROTULOS = {"resumo": "Resumos", "trecho": "Destaques", "ideia": "Ideias", "duvida": "Dúvidas"}
-MARCAS = {"💡": "ideia", "❓": "duvida", "📌": "resumo"}
+MARCAS = {"💡": "ideia", "❓": "duvida", "📌": "resumo"}  # antigas (antes da ADR 0069)
+PALAVRAS = {"resumo": "resumo", "summary": "resumo", "ideia": "ideia", "idea": "ideia",
+            "dúvida": "duvida", "duvida": "duvida", "question": "duvida"}
+_PALAVRA = re.compile(r"^(" + "|".join(PALAVRAS) + r")\s*:\s*", re.IGNORECASE)
+
+
+def marca(linha: str) -> tuple[str, str] | None:
+    """(tipo, texto) se a linha começa com uma marca de resumo, ideia ou dúvida."""
+    limpa = linha.strip()
+    if limpa[:1] in MARCAS:
+        return MARCAS[limpa[:1]], limpa[1:].strip()
+    m = _PALAVRA.match(limpa)
+    if m:
+        return PALAVRAS[m.group(1).lower()], limpa[m.end():].strip()
+    return None
 
 
 @dataclass
@@ -52,10 +68,10 @@ def blocos(nota: str) -> list[Bloco]:
         if limpa.startswith(">"):
             fechar_texto()
             citacao.append(limpa[1:].lstrip())
-        elif limpa[:1] in MARCAS:
+        elif m := marca(limpa):
             fechar_citacao()
             fechar_texto()
-            saida.append(Bloco(MARCAS[limpa[:1]], limpa[1:].strip()))
+            saida.append(Bloco(*m))
         else:
             fechar_citacao()
             texto.append(linha)

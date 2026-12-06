@@ -94,3 +94,18 @@ def test_resumo_da_sessao(client, logado):
     assert "Resumos <span>1</span>" in client.get(reverse("caderno")).content.decode()
     assert 'data-inserir="resumo"' in client.get(reverse("editar_sessao", args=[
         r.sessoes.get().id])).content.decode()
+
+
+def test_marcas_em_palavras():
+    """Palavras (pt e en) e os emojis antigos dão o mesmo bloco (ADR 0069)."""
+    from importlib import import_module
+
+    from tracker import diario
+
+    nota = "Resumo: a\nIdeia: b\ndúvida: c\nSummary: d\nIdea: e\nQuestion: f\n💡 g\nideias soltas"
+    assert [(b.tipo, b.texto) for b in diario.blocos(nota)] == [
+        ("resumo", "a"), ("ideia", "b"), ("duvida", "c"), ("resumo", "d"), ("ideia", "e"),
+        ("duvida", "f"), ("ideia", "g"), ("texto", "ideias soltas")]
+    converter = import_module("tracker.migrations.0036_marcas_em_palavras").converter
+    assert converter("📌 x\n  💡y\ntexto 💡 no meio\n❓ z") == (
+        "Resumo: x\n  Ideia: y\ntexto 💡 no meio\nDúvida: z")

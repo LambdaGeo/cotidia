@@ -1031,14 +1031,14 @@ window.addEventListener("pageshow", () => {
 </script>
 <script>
   // Atalhos das anotações: abrem uma linha nova depois da linha atual (sem quebrar o que já
-  // foi escrito) com "> … (p. 42)", "💡 " ou "❓ ", e põem o cursor no lugar de escrever.
+  // foi escrito) com "> … (p. 42)", "Ideia: " ou "Dúvida: " (ADR 0069), e põem o cursor no lugar de escrever.
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-inserir]"); if (!b) return;
     const ta = b.closest(".atalhos-nota").parentElement.querySelector("textarea"); if (!ta) return;
     // A referência vai numa linha própria da citação ("> — p. 42", ADR 0065): se o teclado
     // mover o cursor ao colar, o texto não fica partido nem com a página no começo.
     const ref = b.dataset.ref ? "\n> — " + b.dataset.ref : "";
-    const [antes, depois] = { resumo: ["📌 ", ""], trecho: ["> ", ref], ideia: ["💡 ", ""], duvida: ["❓ ", ""] }[b.dataset.inserir];
+    const [antes, depois] = { resumo: ["Resumo: ", ""], trecho: ["> ", ref], ideia: ["Ideia: ", ""], duvida: ["Dúvida: ", ""] }[b.dataset.inserir];
     const v = ta.value, fimLinha = v.indexOf("\n", ta.selectionEnd ?? v.length);
     const pos = fimLinha === -1 ? v.length : fimLinha;
     // Depois de uma citação, linha em branco: senão o Markdown junta a próxima linha à citação.

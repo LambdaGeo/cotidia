@@ -63,7 +63,7 @@ def resumo(texto: str, limite: int = 160) -> str:
     if not texto:
         return ""
     # Tira todas as tags e desfaz as entidades; o template escapa de novo ao exibir.
-    # As marcas das anotações (💡 ❓ 📌, ADR 0067/0068) viram separadores discretos.
+    # As marcas antigas das anotações (💡 ❓ 📌, antes da ADR 0069) viram separadores.
     texto = re.sub(r"(?m)^\s*[💡❓📌]\s*", "· ", texto)
     puro = html.unescape(nh3.clean(_md.render(texto), tags=set()))
     puro = puro.lstrip("· ")

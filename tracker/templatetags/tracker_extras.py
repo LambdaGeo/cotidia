@@ -67,7 +67,7 @@ def resumo(texto, limite=160):
 
 @register.filter
 def resumo_da_nota(nota) -> str:
-    """O 📌 resumo de uma sessão, se houver (ADR 0068)."""
+    """O resumo ("Resumo: …") de uma sessão, se houver (ADR 0068)."""
     from ..diario import resumo_da_nota as _r
 
     return _r(nota)
