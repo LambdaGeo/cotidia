@@ -39,3 +39,10 @@ linhas; a 360 px, a quarta aba vai para outra linha.
 - Sem JavaScript, as seções aparecem em sequência e o botão Salvar envia também os campos de
   Detalhes (atributo `form=`).
 - Teste novo cobre o atalho, o indicador, o salvamento pelo form e o 404 para item alheio.
+
+## Adendo (2026-12-07): o ← de "Dados do item"
+
+O link de volta no topo de "Dados do item" ia sempre para a página pública do item, enquanto o
+Salvar voltava para onde a pessoa estava. Agora os dois usam o mesmo destino: o `next` (se for
+deste site), senão o meu item (aba Estudo), senão a página pública, só quando não registrei o
+item. A página pública passa `next` no link "atualizar dados". Helper `_destino_seguro`.

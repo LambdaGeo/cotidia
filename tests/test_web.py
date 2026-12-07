@@ -616,3 +616,15 @@ def test_visibilidade_a_vista_e_no_menu(client, logado, settings):
     logado("bia")
     assert client.post(reverse("visibilidade_registro", args=[r.id]),
                        {"visibilidade": "publico"}).status_code == 404
+
+
+def test_dados_do_item_volta_para_onde_veio(client, logado):
+    """O ← de Dados do item segue o next; sem ele, vai para o meu item, não a página pública."""
+    ana = logado("ana")
+    r, _ = servicos.adicionar(ana, "", titulo="Livro Y", tipo="livro")
+    meu = reverse("editar_registro", args=[r.id])
+    url = reverse("editar_item", args=[r.item.id])
+    assert f'href="{meu}">← Livro Y' in client.get(url).content.decode()
+    assert 'href="/meus/">← Livro Y' in client.get(url + "?next=/meus/").content.decode()
+    externo = client.get(url + "?next=https://exemplo.com/").content.decode()
+    assert f'href="{meu}">← Livro Y' in externo  # next de outro site é ignorado

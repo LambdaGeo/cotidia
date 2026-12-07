@@ -524,6 +524,10 @@ def editar_item(request, item_id):
     item = get_object_or_404(Item, id=item_id)
     if not servicos.pode_editar_item(request.user, item):
         raise PermissionDenied
+    # Voltar e Salvar levam ao mesmo lugar: de onde veio, senão o meu item, senão a página
+    # pública (antes o ← ia sempre para a pública).
+    meu = item.registros.filter(usuario=request.user).first()
+    volta = reverse("editar_registro", args=[meu.id]) if meu else reverse("item", args=[item.id])
     inicial = {
         "titulo": item.titulo, "tipo": item.tipo, "ano": item.ano, "url": item.url,
         "autores": "\n".join(a.nome_citacao for a in item.lista_autores),
@@ -546,11 +550,11 @@ def editar_item(request, item_id):
             form.add_error(None, str(e))
         else:
             messages.success(request, "Dados do item salvos.")
-            return _voltar(request, reverse("item", args=[item.id]))
+            return _voltar(request, volta)
     usuarios = item.registros.exclude(usuario=request.user).count()
     return render(request, "tracker/editar_item.html",
                   {"form": form, "item": item, "outros": usuarios,
-                   "meu_registro": item.registros.filter(usuario=request.user).first(),
+                   "meu_registro": meu, "volta": _destino_seguro(request) or volta,
                    "rotulos": ROTULOS_POR_TIPO, "categorias": CATEGORIA_POR_TIPO})
 
 
@@ -674,12 +678,16 @@ def seguir(request, username):
 # --- Coleções ---------------------------------------------------------------
 
 
-def _voltar(request, padrao):
-    """Redireciona para `next` só se for um caminho deste site (evita open redirect)."""
+def _destino_seguro(request) -> str | None:
+    """O `next` pedido, só se for um caminho deste site (evita open redirect)."""
     destino = request.POST.get("next") or request.GET.get("next")
     if destino and url_has_allowed_host_and_scheme(destino, allowed_hosts={request.get_host()}):
-        return redirect(destino)
-    return redirect(padrao)
+        return destino
+    return None
+
+
+def _voltar(request, padrao):
+    return redirect(_destino_seguro(request) or padrao)
 
 
 def _404(funcao, *args, **kwargs):

@@ -1,7 +1,7 @@
 {% extends "tracker/base.html" %}
 {% block titulo %}Editar {{ item.titulo }} · Cotidia{% endblock %}
 {% block conteudo %}
-<p class="meta"><a href="{% url 'item' item.id %}">← {{ item.titulo|truncatechars:60 }}</a></p>
+<p class="meta"><a href="{{ volta }}">← {{ item.titulo|truncatechars:60 }}</a></p>
 <h1>Dados do item</h1>
 {% if outros %}<p class="meta">Este item é do catálogo compartilhado: {{ outros }} outra{{ outros|pluralize }} pessoa{{ outros|pluralize }} também o registr{{ outros|pluralize:"ou,aram" }} e verá{{ outros|pluralize:",ão" }} as mudanças.</p>{% endif %}
 {% if recursos.social and meu_registro %}<p class="meta">Status, avaliação e visibilidade (público ou privado) são seus e ficam em <a href="{% url 'editar_registro' meu_registro.id %}#detalhes">Detalhes, na página do item</a>.</p>{% endif %}

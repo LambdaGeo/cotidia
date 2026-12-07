@@ -93,6 +93,8 @@ achou: a visibilidade estava recolhida no fim da aba Anotações, misturada com 
 quarta aba "Detalhes" quebrava a 390 e a 360 px (medido). Feito: ficha à vista no fim da aba
 Estudo; "Tornar público/privado" no menu ⋯; indicador de cadeado ou globo no topo do item;
 aviso com link em "Dados do item". Anotações ficou só com o texto.
+Depois: o "←" de "Dados do item" ia para a página pública; agora volta para onde a pessoa
+estava (o mesmo destino do Salvar).
 
 ## Pendente
 
