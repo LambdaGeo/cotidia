@@ -80,3 +80,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0072 | [Aba Estudo do item enxuta; ações no ⋯](0072-aba-estudo-enxuta.md) | Aceita |
 | 0073 | [Escolha de tema: automático, claro ou escuro](0073-escolha-de-tema.md) | Aceita |
 | 0074 | [Servidor MCP e "Conectar IA" fora do código](0074-ia-desligada-por-padrao.md) | Aceita |
+| 0075 | [Visibilidade à vista: Detalhes na aba Estudo, atalho no ⋯ e indicador](0075-visibilidade-a-vista.md) | Aceita |

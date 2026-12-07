@@ -86,6 +86,14 @@ Feito: ícone de cartão sem transparência (contraste); área de toque maior em
 campo de anotações sem "Markdown"; meta passada aparece como "7 dias · meta 5". Em discussão:
 a pilha de recolhíveis na aba Estudo do item e os três jeitos de mostrar "mais opções".
 
+## Nona rodada: onde fica a visibilidade (ADR 0075)
+
+O dono do app procurou "tornar público" em "Editar dados do item" (ficha compartilhada) e não
+achou: a visibilidade estava recolhida no fim da aba Anotações, misturada com o texto. Uma
+quarta aba "Detalhes" quebrava a 390 e a 360 px (medido). Feito: ficha à vista no fim da aba
+Estudo; "Tornar público/privado" no menu ⋯; indicador de cadeado ou globo no topo do item;
+aviso com link em "Dados do item". Anotações ficou só com o texto.
+
 ## Pendente
 
 - **Computador**: o Início usa só a coluna central; daria para pôr o resumo da semana ao lado.

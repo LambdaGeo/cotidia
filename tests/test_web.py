@@ -592,3 +592,27 @@ def test_acoes_do_estudo_no_menu_do_item(client, logado):
     assert "<summary>Lançar uma sessão feita</summary>" not in html
     client.post(reverse("lancar_sessao_geral"), {"registro": r.id, "minutos": 15, "posicao": 40})
     assert Sessao.objects.filter(registro=r, minutos=15, posicao=40).exists()
+
+
+def test_visibilidade_a_vista_e_no_menu(client, logado, settings):
+    """ADR 0075: a visibilidade fica em Detalhes (aba Estudo), no menu ⋯ e no topo."""
+    settings.RECURSOS = {**settings.RECURSOS, "social": True}
+    ana = logado("ana")
+    r, _ = servicos.adicionar(ana, "", titulo="Livro X", tipo="livro")
+    url = reverse("editar_registro", args=[r.id])
+    html = client.get(url).content.decode()
+    assert 'id="detalhes"' in html and "Tornar público" in html and "privado</a>" in html
+    assert 'form="form-registro"' in html  # campos de Detalhes entram no mesmo salvamento
+    client.post(reverse("visibilidade_registro", args=[r.id]), {"visibilidade": "publico"})
+    r.refresh_from_db()
+    assert r.publico
+    assert "Tornar privado" in client.get(url).content.decode()
+    # o salvamento do form (inclusive os campos de Detalhes) continua funcionando
+    client.post(url, {"status": "concluido", "visibilidade": "privado", "notas": "ok"})
+    r.refresh_from_db()
+    assert r.status == "concluido" and not r.publico and r.notas == "ok"
+    # valor inválido e item de outra pessoa não mudam nada
+    client.post(reverse("visibilidade_registro", args=[r.id]), {"visibilidade": "x"})
+    logado("bia")
+    assert client.post(reverse("visibilidade_registro", args=[r.id]),
+                       {"visibilidade": "publico"}).status_code == 404

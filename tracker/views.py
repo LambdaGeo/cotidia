@@ -219,6 +219,23 @@ def arquivar_registro(request, registro_id):
 
 @login_required
 @require_POST
+@requer_recurso("social")
+def visibilidade_registro(request, registro_id):
+    """Troca de visibilidade com um toque, pelo menu ⋯ do item (ADR 0075)."""
+    valor = request.POST.get("visibilidade", "")
+    if valor not in Visibilidade.values:
+        return redirect("editar_registro", registro_id)
+    r = _404(servicos.atualizar_registro, request.user, registro_id, visibilidade=valor)
+    if valor == Visibilidade.PUBLICO:
+        messages.success(request, "Agora público: aparece no seu perfil e para quem segue você. "
+                                  "Anotações e cartões continuam só seus.")
+    else:
+        messages.success(request, "Agora privado: só você vê este item.")
+    return redirect("editar_registro", r.id)
+
+
+@login_required
+@require_POST
 def quero_estudar(request, item_id):
     registro, criado = _404(servicos.registrar_item, request.user, item_id)
     if criado:
@@ -323,6 +340,10 @@ def topicos_do_registro(request, registro_id):
 def editar_registro(request, registro_id):
     registro = _meu_registro_ou_404(request, registro_id)
     form = RegistroForm(request.POST or None, instance=registro)
+    # Os campos da ficha aparecem na aba Estudo, fora do <form> das notas (ADR 0075).
+    for campo in ("status", "avaliacao", "visibilidade", "iniciado_em", "concluido_em"):
+        if campo in form.fields:
+            form.fields[campo].widget.attrs["form"] = "form-registro"
     tempo_total = estudo.minutos_por_registro(request.user).get(registro.id, 0)
     semana = estudo.semanas([registro])[registro.id] if registro.meta_semanal else None
     tem_sessao = registro.sessoes.exists()
@@ -529,6 +550,7 @@ def editar_item(request, item_id):
     usuarios = item.registros.exclude(usuario=request.user).count()
     return render(request, "tracker/editar_item.html",
                   {"form": form, "item": item, "outros": usuarios,
+                   "meu_registro": item.registros.filter(usuario=request.user).first(),
                    "rotulos": ROTULOS_POR_TIPO, "categorias": CATEGORIA_POR_TIPO})
 
 

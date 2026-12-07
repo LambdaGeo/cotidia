@@ -20,6 +20,10 @@
       {% else %}<a href="{% url 'colecoes' %}#nova">{% include "tracker/_icone.html" with nome="colecao" %} Criar uma coleção…</a>{% endif %}
       <a href="#topicos" onclick="this.closest('details').open = false; document.querySelector('.editar-topicos').open = true">{% include "tracker/_icone.html" with nome="topico" %} Tópicos</a>
       <a href="{% url 'trocar_capa' registro.id %}">{% include "tracker/_icone.html" with nome="capa" %} Trocar capa</a>
+      {% if recursos.social %}<form method="post" action="{% url 'visibilidade_registro' registro.id %}">{% csrf_token %}
+        {% if registro.publico %}<button class="link" name="visibilidade" value="privado" type="submit">{% include "tracker/_icone.html" with nome="cadeado" %} Tornar privado</button>
+        {% else %}<button class="link" name="visibilidade" value="publico" type="submit" title="Aparece no seu perfil e para quem segue você; anotações e cartões continuam só seus">{% include "tracker/_icone.html" with nome="globo" %} Tornar público</button>{% endif %}
+      </form>{% endif %}
       {% if registro.item.criado_por_id == user.id %}<a href="{% url 'editar_item' registro.item.id %}?next={{ request.path|urlencode }}">{% include "tracker/_icone.html" with nome="editar" %} Editar dados do item</a>{% endif %}
       <a href="{% url 'remover_registro' registro.id %}" style="color:var(--erro)">{% include "tracker/_icone.html" with nome="remover" %} Remover da minha lista…</a>
     </div>
@@ -29,7 +33,8 @@
 <p class="meta">
   {{ registro.item.get_tipo_display }}{% if registro.item.autores %} · {{ registro.item.autores }}{% endif %}{% if registro.item.ano %} · {{ registro.item.ano }}{% endif %}
 
-  {% if recursos.social %} · <a href="{% url 'item' registro.item.id %}">quem mais estuda</a>{% endif %}
+  {% if recursos.social %} · <a href="#detalhes" class="visibilidade-item" title="Mudar em Detalhes ou no menu ⋯">{% if registro.publico %}{% include "tracker/_icone.html" with nome="globo" %} público{% else %}{% include "tracker/_icone.html" with nome="cadeado" %} privado{% endif %}</a>
+  · <a href="{% url 'item' registro.item.id %}">quem mais estuda</a>{% endif %}
 </p>
 {% comment %}Tópicos no topo, visíveis em todas as abas (ADR 0056).{% endcomment %}
 {% with topicos=registro.topicos.all %}
@@ -46,7 +51,7 @@
 </div>
 {% endwith %}
 
-<nav class="abas-item" aria-label="Seções do item" data-abas{% if form.errors %} data-inicial="anotacoes"{% endif %} hidden>
+<nav class="abas-item" aria-label="Seções do item" data-abas{% if form.notas.errors %} data-inicial="anotacoes"{% endif %} hidden>
   <button type="button" data-aba="estudo">Estudo</button>
   <button type="button" data-aba="anotacoes">Anotações</button>
   <button type="button" data-aba="cartoes">Cartões{% if cartoes_do_item %} <span>{{ cartoes_do_item|length }}</span>{% endif %}</button>
@@ -115,6 +120,25 @@
   {% endif %}
   {% if not registro.meta_semanal and not registro.eh_pratica %}{% include "tracker/_meta_habito.html" with via_fab=True %}{% endif %}
 </div>
+{% comment %}Ficha do item à vista na aba Estudo, e não mais recolhida em Anotações (ADR 0075). Os campos
+pertencem a #form-registro (atributo form) e entram no mesmo salvamento automático.{% endcomment %}
+<div class="cartao campos" id="detalhes">
+  <div class="linha" style="margin-top:0"><strong>Detalhes</strong>
+    <span class="meta" style="margin-left:auto" data-estado-salvo aria-live="polite"></span></div>
+  {{ form.non_field_errors }}
+  <div class="dupla">
+    <p>{{ form.status.label_tag }}{{ form.status }}{{ form.status.errors }}</p>
+    <p>{{ form.avaliacao.label_tag }}{{ form.avaliacao }}</p>
+  </div>
+  {% if recursos.social %}<p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}<span class="ajuda">Público aparece no seu perfil e para quem segue você. Anotações e cartões continuam só seus.</span></p>{% endif %}
+  <details class="recolhivel"{% if form.iniciado_em.errors or form.concluido_em.errors %} open{% endif %}>
+    <summary>Datas de início e conclusão</summary>
+    <div class="grade" style="margin-top:.6rem">
+      <p>{{ form.iniciado_em.label_tag }}{{ form.iniciado_em }}<span class="ajuda">Preenchida ao começar.</span>{{ form.iniciado_em.errors }}</p>
+      <p>{{ form.concluido_em.label_tag }}{{ form.concluido_em }}<span class="ajuda">Preenchida ao concluir.</span>{{ form.concluido_em.errors }}</p>
+    </div>
+  </details>
+</div>
 </section>
 
 <section data-secao="anotacoes" aria-label="Anotações">
@@ -132,31 +156,20 @@
 {% endif %}
 <form class="cartao campos" method="post" id="form-registro">
   {% csrf_token %}
-  {{ form.non_field_errors }}
-  <div class="dupla">
-    <p>{{ form.status.label_tag }}{{ form.status }}</p>
-    <p>{{ form.avaliacao.label_tag }}{{ form.avaliacao }}</p>
-  </div>
   <div class="campo-nota">{{ form.notas.label_tag }}{% include "tracker/_editor_markdown.html" with campo=form.notas %}{{ form.notas.errors }}</div>
-  <details class="recolhivel"{% if form.iniciado_em.errors or form.concluido_em.errors %} open{% endif %}>
-    <summary>Mais detalhes: datas{% if recursos.social %}, visibilidade{% endif %}</summary>
-    <div class="grade" style="margin-top:.6rem">
-      <p>{{ form.iniciado_em.label_tag }}{{ form.iniciado_em }}<span class="ajuda">Preenchida ao começar.</span></p>
-      <p>{{ form.concluido_em.label_tag }}{{ form.concluido_em }}<span class="ajuda">Preenchida ao concluir.</span></p>
-      {% if recursos.social %}<p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}<span class="ajuda">Público aparece no seu perfil e no feed de quem te segue.</span></p>{% endif %}
-    </div>
-  </details>
   {% if not recursos.social %}<input type="hidden" name="visibilidade" value="{{ registro.visibilidade }}">{% endif %}
   <div class="linha" style="margin-top:1rem">
     <button type="submit" class="so-sem-js">Salvar</button>
-    <span class="meta" id="estado-salvo" aria-live="polite"><span class="so-com-js">Salva sozinho enquanto você edita.</span></span>
+    <span class="meta" id="estado-salvo" data-estado-salvo aria-live="polite"><span class="so-com-js">Salva sozinho enquanto você edita.</span></span>
   </div>
 </form>
 <script>
   // Salva sozinho pouco depois de parar de digitar (as notas não se perdem ao sair da
   // página). O botão Salvar continua funcionando sem JavaScript.
   (function () {
-    const form = document.getElementById("form-registro"), estado = document.getElementById("estado-salvo");
+    // Os campos de Detalhes (aba Estudo) pertencem a este form pelo atributo form=.
+    const form = document.getElementById("form-registro");
+    const estado = { set textContent(t) { document.querySelectorAll("[data-estado-salvo]").forEach(e => { e.textContent = t; }); } };
     let espera, pendente = false, enviando = null;
     async function salvar() {
       clearTimeout(espera);
@@ -171,8 +184,9 @@
       } catch (e) { pendente = true; estado.textContent = "Sem conexão: não salvo"; }
     }
     const mudou = () => { pendente = true; estado.textContent = "…"; clearTimeout(espera); espera = setTimeout(salvar, 1200); };
-    form.addEventListener("input", mudou);
-    form.addEventListener("change", mudou);
+    const doForm = e => e.target.form === form && mudou();
+    document.addEventListener("input", doForm);
+    document.addEventListener("change", doForm);
     form.addEventListener("submit", () => { pendente = false; clearTimeout(espera); });
     document.addEventListener("visibilitychange", () => { if (document.hidden) salvar(); });
     window.addEventListener("beforeunload", e => { if (pendente) { salvar(); e.preventDefault(); } });
@@ -227,7 +241,7 @@
       nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", b.dataset.aba === aba ? "true" : "false"));
     };
     const doHash = () => ({ "#anotacoes": "anotacoes", "#por-em-colecao": "anotacoes",
-                            "#cartoes": "cartoes" })[location.hash];
+                            "#cartoes": "cartoes", "#detalhes": "estudo" })[location.hash];
     nav.hidden = false;
     mostrar(doHash() || nav.dataset.inicial || "estudo");
     nav.addEventListener("click", e => {

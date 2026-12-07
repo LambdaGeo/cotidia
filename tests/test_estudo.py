@@ -204,7 +204,8 @@ def test_meta_semanal_de_pratica(client, logado):
     assert s.feitos == 1 and s.meta == 3 and not s.cumprida
     # aparece na lista Hoje (e não no Continuar)
     html = client.get(reverse("inicio")).content.decode()
-    assert "Hábitos de hoje" in html and "1 de 3 na semana" in html
+    # Numa segunda-feira, a sessão é de hoje e o hábito aparece como feito ("1/3").
+    assert "Hábitos de hoje" in html and ("1 de 3 na semana" in html or "1/3 na semana" in html)
     assert "Continuar estudando" not in html  # com meta, fica só no Hoje
     item = client.get(reverse("editar_registro", args=[g.id])).content.decode()
     assert 'name="meta_semanal"' in item and "3× por semana" in item
