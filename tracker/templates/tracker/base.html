@@ -288,6 +288,9 @@
     .semana-amigo i b { font-size: .6rem; font-weight: 600; color: var(--suave); }
     .semana-amigo i.feito { background: var(--acento); border-color: var(--acento); }
     .semana-amigo i.feito b { color: #fff; }
+    .semana-perfil .semana-amigo { margin: .5rem 0 .3rem; }
+    .habito-perfil { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .45rem 0; border-bottom: 1px solid var(--linha); }
+    .habito-perfil:last-child { border-bottom: 0; }
     .semana-amigo i.hoje { border-color: var(--acento); }
     .semana-amigo i.futuro { opacity: .45; }
     .itens-amigos { margin-top: 1.2rem; }
@@ -898,7 +901,6 @@
       <div class="painel">
         {% if recursos.social %}
         <a href="{% url 'perfil' user.username %}">Meu perfil</a>
-        <a href="{% url 'pessoas' %}">Pessoas</a>
         {% endif %}
         <a href="{% url 'conta' %}">Conta e backup</a>
         <div class="tema-escolha so-com-js" role="group" aria-label="Tema">

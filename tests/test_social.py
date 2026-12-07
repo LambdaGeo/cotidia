@@ -86,7 +86,7 @@ def test_perfil_com_avatar_constancia_e_conexoes(client, criar_usuario, logado):
     bia = logado("bia")
     servicos.seguir(bia, "ana")
     html = client.get(reverse("perfil", args=["ana"])).content.decode()
-    assert "Visão geral" in html and "de estudo em" in html and "✓ Seguindo" in html
+    assert "<h2>Constância</h2>" in html and "de estudo em" in html and "✓ Seguindo" in html
     assert reverse("seguidores", args=["ana"]) in html and reverse("seguindo", args=["ana"]) in html
     assert "Duolingo" not in html  # item privado não aparece
     seg = client.get(reverse("seguidores", args=["ana"])).content.decode()
@@ -104,7 +104,7 @@ def test_perfil_com_avatar_constancia_e_conexoes(client, criar_usuario, logado):
     assert Perfil.objects.get(usuario=bia).avatar == "raposa"  # inválido não grava
     # Ana esconde a constância: some para a Bia
     Perfil.objects.filter(usuario=ana).update(mostrar_constancia=False)
-    assert "Visão geral" not in client.get(reverse("perfil", args=["ana"])).content.decode()
+    assert "<h2>Constância</h2>" not in client.get(reverse("perfil", args=["ana"])).content.decode()
 
 
 
@@ -174,3 +174,30 @@ def test_perfil_mostra_numeros_de_itens_sem_titulos_privados(client, criar_usuar
     assert "<strong>1</strong><span>concluído em" in html
     assert "Segredo concluído" not in html and "Quero fazer" not in html
     assert 'href="#status-concluido"' not in html  # nenhum concluído público para mostrar
+
+
+def test_pagina_do_amigo_mostra_semana_habitos_e_progresso(client, criar_usuario, logado):
+    """ADR 0076: semana com meta, hábitos públicos e o que está estudando, nessa ordem;
+    sem minutos por item; nada disso se a pessoa esconde a constância."""
+    from tracker import estudo
+    from tracker.models import Perfil
+
+    ana = criar_usuario("ana")
+    duo, _ = servicos.adicionar(ana, "", titulo="Duolingo", tipo="pratica",
+                                visibilidade="publico")
+    servicos.atualizar_registro(ana, duo.id, meta_semanal=5)
+    livro, _ = servicos.adicionar(ana, "", titulo="Livro Z", tipo="livro", visibilidade="publico",
+                                  status="estudando")
+    servicos.atualizar_registro(ana, livro.id, total=200, posicao=50, medida="paginas")
+    estudo.registrar_sessao(ana, duo.id, 15)
+    logado("bia")
+    html = client.get(reverse("perfil", args=["ana"])).content.decode()
+    i_semana, i_hab, i_est = (html.index("Esta semana"), html.index("<h2>Hábitos</h2>"),
+                              html.index("Estudando agora (1)"))
+    assert i_semana < i_hab < i_est < html.index("<h2>Constância</h2>")
+    assert "1 de 5 nesta semana" in html and "meta da semana" in html
+    assert "50 de 200" in html  # progresso do livro
+    assert "Pessoas</a>" not in html.split("menu-conta")[1].split("</details>")[0]
+    Perfil.objects.filter(usuario=ana).update(mostrar_constancia=False)
+    html = client.get(reverse("perfil", args=["ana"])).content.decode()
+    assert "Esta semana" not in html and "<h2>Hábitos</h2>" not in html

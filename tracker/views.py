@@ -625,6 +625,17 @@ def perfil(request, username):
     dados = servicos.perfil_de(p.usuario)
     # Constância (ADR 0070): só números, e só se a pessoa deixa; ela mesma sempre vê.
     constancia = estudo.constancia(p.usuario) if dados.mostrar_constancia or eh_eu else None
+    # Página do amigo (ADR 0076): primeiro como vai a semana, depois o que está estudando.
+    semana = semana_meta = None
+    habitos = []
+    if constancia:
+        semana, semana_meta = estudo.semana_de(p.usuario)
+        com_meta = [r for r in p.registros if r.meta_semanal and r.status == Status.ESTUDANDO]
+        da_semana = estudo.semanas(com_meta)
+        habitos = [(r, da_semana[r.id]) for r in com_meta]
+    ids_habitos = {r.id for r, _ in habitos}
+    estudando = [r for r in p.registros if r.status == Status.ESTUDANDO and r.id not in ids_habitos]
+    grupos = [(rotulo, regs) for rotulo, regs in grupos if rotulo != Status.ESTUDANDO.label]
     return render(
         request,
         "tracker/perfil.html",
@@ -639,6 +650,10 @@ def perfil(request, username):
             "dados": dados,
             "constancia": constancia,
             "n_concluidos_publicos": sum(1 for r in p.registros if r.status == Status.CONCLUIDO),
+            "semana": semana,
+            "semana_meta": semana_meta,
+            "habitos": habitos,
+            "estudando": estudando,
         },
     )
 

@@ -26,8 +26,35 @@ e a constância em números. Nada de anotações, cartões ou itens privados.{% 
 {% if bio %}<p>{{ bio }}</p>{% endif %}
 {% if interesses %}<div class="linha" style="margin-bottom:1rem">{% for i in interesses %}<span class="pilula">{{ i }}</span>{% endfor %}</div>{% endif %}
 
+{% if semana %}
+{% comment %}Página do amigo reorganizada (ADR 0076): primeiro a semana e as metas, depois o que
+está estudando com progresso, a constância e, por último, coleções. Sem minutos nem conteúdo.{% endcomment %}
+<section class="cartao semana-perfil">
+  <strong>Esta semana</strong>
+  {% include "tracker/_semana_amigo.html" with a=semana %}
+  <p class="meta" style="margin:.2rem 0 0">{% if semana_meta.meta.tipo == "dias" %}<strong>{{ semana_meta.dias }} de {{ semana_meta.meta.valor }}</strong> dia{{ semana_meta.meta.valor|pluralize }} · meta da semana{% if semana_meta.cumprida %} cumprida ✓{% endif %}{% else %}Meta da semana {% if semana_meta.cumprida %}cumprida ✓{% else %}em andamento{% endif %}{% endif %}</p>
+</section>
+{% endif %}
+
+{% if habitos %}
+<h2>Hábitos</h2>
+<div class="cartao">
+{% for r, sem in habitos %}
+  <div class="habito-perfil">
+    <a href="{% url 'item' r.item.id %}">{{ r.item.titulo }}</a>
+    <span class="meta">{{ sem.feitos }} de {{ sem.meta }} nesta semana{% if sem.cumprida %} ✓{% endif %}</span>
+  </div>
+{% endfor %}
+</div>
+{% endif %}
+
+{% if estudando %}
+<h2>Estudando agora ({{ estudando|length }})</h2>
+{% for r in estudando %}{% include "tracker/_registro.html" with r=r completas=True mostrar_progresso=True %}{% endfor %}
+{% endif %}
+
 {% if constancia %}
-<h2>Visão geral</h2>
+<h2>Constância</h2>
 {% if eh_eu and not dados.mostrar_constancia %}<p class="meta">Só você vê esta parte: a constância está oculta em <a href="{% url 'conta' %}">Conta</a>.</p>{% endif %}
 {% comment %}Quatro números em destaque; os outros numa linha menor (análise de 06/12).{% endcomment %}
 <div class="numeros visao-geral">
@@ -46,10 +73,6 @@ e a constância em números. Nada de anotações, cartões ou itens privados.{% 
 {% endwith %}
 {% endif %}
 
-{% if colecoes %}
-  <h2>Coleções</h2>
-  <div class="linha">{% for c in colecoes %}<a class="pilula" href="{% url 'colecao' c.id %}">{{ c.nome }}</a>{% endfor %}</div>
-{% endif %}
 
 {% for rotulo, registros in grupos %}
   {% if registros %}
@@ -57,5 +80,9 @@ e a constância em números. Nada de anotações, cartões ou itens privados.{% 
     {% for r in registros %}{% include "tracker/_registro.html" with r=r completas=True %}{% endfor %}
   {% endif %}
 {% endfor %}
+{% if colecoes %}
+  <h2>Coleções</h2>
+  <div class="linha">{% for c in colecoes %}<a class="pilula" href="{% url 'colecao' c.id %}">{{ c.nome }}</a>{% endfor %}</div>
+{% endif %}
 {% if eh_eu and not perfil.registros %}<p class="meta">Nenhum item público. Itens públicos aparecem aqui e no feed de quem te segue; mude na Biblioteca, selecionando vários.</p>{% endif %}
 {% endblock %}

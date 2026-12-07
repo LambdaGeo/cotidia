@@ -550,6 +550,20 @@ def amigos(usuario, hoje: date | None = None) -> list[Amigo]:
     return [eu, *outros]
 
 
+def semana_de(usuario, hoje: date | None = None) -> tuple[Amigo, Semana]:
+    """A semana de uma pessoa para o perfil (ADR 0076): as bolinhas e a meta da semana."""
+    hoje = hoje or timezone.localdate()
+    seg = inicio_da_semana(hoje)
+    dias = set(Sessao.objects.filter(usuario=usuario, data__gte=seg, data__lte=hoje)
+               .values_list("data", flat=True))
+    ultimo = Sessao.objects.filter(usuario=usuario).aggregate(u=Max("data"))["u"]
+    of = ofensiva(usuario, hoje)
+    amigo = Amigo(usuario=usuario, eu=False, oculto=False,
+                  semana=[seg + timedelta(days=i) in dias for i in range(7)],
+                  ofensiva=of.semanas, ultimo=ultimo, hoje=hoje)
+    return amigo, of.semana_atual
+
+
 # --- Dashboard --------------------------------------------------------------
 
 

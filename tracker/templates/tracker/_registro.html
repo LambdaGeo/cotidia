@@ -14,7 +14,7 @@
       {% if recursos.social and r.publico %}<span class="pilula publico" title="Aparece no seu perfil">público</span>{% endif %}
     {% endif %}
   </div>
-  {% if editavel and r.total %}
+  {% if r.total and editavel or r.total and mostrar_progresso %}
   <div class="progresso-item" title="{{ r.percentual }}%">
     <div class="barra fina"><span style="width:{{ r.percentual }}%"></span></div>
     <span class="meta">{{ r.progresso_texto }}</span>

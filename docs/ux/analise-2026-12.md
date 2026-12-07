@@ -96,6 +96,13 @@ aviso com link em "Dados do item". Anotações ficou só com o texto.
 Depois: o "←" de "Dados do item" ia para a página pública; agora volta para onde a pessoa
 estava (o mesmo destino do Salvar).
 
+## Décima rodada: a página do amigo (ADR 0076)
+
+O perfil mostrava o que a pessoa tem, não como ela está indo. Reorganizado pela pergunta de
+quem visita: "estudou esta semana? cumpre as metas? o livro anda?". Ordem: semana com meta,
+hábitos, estudando agora com progresso, constância e coleções. "Pessoas" saiu do menu da
+conta (duplicava "+ Encontrar pessoas" da aba Amigos, lei de Hick).
+
 ## Pendente
 
 - **Computador**: o Início usa só a coluna central; daria para pôr o resumo da semana ao lado.

@@ -81,3 +81,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0073 | [Escolha de tema: automático, claro ou escuro](0073-escolha-de-tema.md) | Aceita |
 | 0074 | [Servidor MCP e "Conectar IA" fora do código](0074-ia-desligada-por-padrao.md) | Aceita |
 | 0075 | [Visibilidade à vista: Detalhes na aba Estudo, atalho no ⋯ e indicador](0075-visibilidade-a-vista.md) | Aceita |
+| 0076 | [Página do amigo: semana e metas primeiro; "Pessoas" sai do menu](0076-pagina-do-amigo.md) | Aceita |
