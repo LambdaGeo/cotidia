@@ -102,6 +102,7 @@ O perfil mostrava o que a pessoa tem, não como ela está indo. Reorganizado pel
 quem visita: "estudou esta semana? cumpre as metas? o livro anda?". Ordem: semana com meta,
 hábitos, estudando agora com progresso, constância e coleções. "Pessoas" saiu do menu da
 conta (duplicava "+ Encontrar pessoas" da aba Amigos, lei de Hick).
+Depois, a pedido: a constância sobe para logo depois da semana, antes de hábitos e itens.
 
 ## Pendente
 

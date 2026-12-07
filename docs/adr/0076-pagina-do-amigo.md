@@ -31,3 +31,9 @@ pessoas" da aba Amigos, com outro nome.
   por item continuam de fora.
 - Nenhuma comparação ou ranking entre pessoas (ADR 0070).
 - Menu da conta com quatro opções: Meu perfil, Conta e backup, Tema, Sair.
+
+## Adendo (2026-12-07): constância antes dos hábitos
+
+A pedido do dono do app, a ordem passou a ser: Esta semana, Constância, Hábitos, Estudando
+agora, os outros status e Coleções. A semana continua no topo; o resumo de constância vem
+logo abaixo dela, e a lista de itens fica depois dos números.

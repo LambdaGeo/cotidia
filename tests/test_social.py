@@ -194,7 +194,7 @@ def test_pagina_do_amigo_mostra_semana_habitos_e_progresso(client, criar_usuario
     html = client.get(reverse("perfil", args=["ana"])).content.decode()
     i_semana, i_hab, i_est = (html.index("Esta semana"), html.index("<h2>Hábitos</h2>"),
                               html.index("Estudando agora (1)"))
-    assert i_semana < i_hab < i_est < html.index("<h2>Constância</h2>")
+    assert i_semana < html.index("<h2>Constância</h2>") < i_hab < i_est
     assert "1 de 5 nesta semana" in html and "meta da semana" in html
     assert "50 de 200" in html  # progresso do livro
     assert "Pessoas</a>" not in html.split("menu-conta")[1].split("</details>")[0]
