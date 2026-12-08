@@ -72,7 +72,9 @@ def test_aceitar_recusar_encerrar_e_cartoes(client, dupla, logado):
     ana, bia = dupla
     d = desafios.propor(ana, "bia", 3)
     client.force_login(bia)
-    assert "chamou você para um desafio" in client.get(reverse("feed")).content.decode()
+    feed = client.get(reverse("feed")).content.decode()
+    assert "chamou você para um desafio" in feed
+    assert f'href="{reverse("perfil", args=["ana"])}">' in feed  # nome leva ao perfil
     assert "chamou você para um desafio" in client.get(reverse("inicio")).content.decode()
     client.post(reverse("responder_desafio", args=[d.id]), {"aceitar": "1"})
     d.refresh_from_db()

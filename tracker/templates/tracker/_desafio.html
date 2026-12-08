@@ -1,30 +1,30 @@
 {% load tracker_extras %}{% comment %}Desafio da semana em dupla (ADR 0078): os dois estudam N dias; renova toda semana.{% endcomment %}
-{% with nome=a.parceiro.first_name|default:a.parceiro.username dias=a.desafio.dias %}
+{% with nome=a.parceiro.first_name|default:a.parceiro.username dias=a.desafio.dias %}{% url "perfil" a.parceiro.username as url_parceiro %}
 <section class="cartao desafio">
 {% if a.pendente %}
   {% if a.para_mim %}
-  <strong>{{ nome }} chamou você para um desafio</strong>
+  <strong><a href="{{ url_parceiro }}">{{ nome }}</a> chamou você para um desafio</strong>
   <p class="meta">Os dois estudam {{ dias }} dias por semana. Renova toda semana, até um de vocês encerrar.</p>
   <div class="linha-ferramentas">
     <form method="post" action="{% url 'responder_desafio' a.desafio.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" name="aceitar" value="1">Aceitar</button></form>
     <form method="post" action="{% url 'responder_desafio' a.desafio.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" name="aceitar" value="0" class="secundario">Agora não</button></form>
   </div>
   {% else %}
-  <strong>Convite enviado a {{ nome }}</strong>
+  <strong>Convite enviado a <a href="{{ url_parceiro }}">{{ nome }}</a></strong>
   <p class="meta">{{ dias }} dias cada · esperando resposta até domingo.</p>
   <form method="post" action="{% url 'encerrar_desafio' a.desafio.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" class="link">Cancelar convite</button></form>
   {% endif %}
 {% elif a.comeca_em %}
-  <strong>Desafio com {{ nome }}</strong>
+  <strong>Desafio com <a href="{{ url_parceiro }}">{{ nome }}</a></strong>
   <p class="meta">{{ dias }} dias cada · começa na segunda, {{ a.comeca_em|date:"d/m" }}.</p>
 {% else %}
-  <div class="linha" style="margin-top:0"><strong>Desafio com {{ nome }}</strong>
+  <div class="linha" style="margin-top:0"><strong>Desafio com <a href="{{ url_parceiro }}">{{ nome }}</a></strong>
     <span class="meta" style="margin-left:auto">{{ dias }} dias cada{% if a.sequencia %} · {{ a.sequencia }} semana{{ a.sequencia|pluralize }} seguida{{ a.sequencia|pluralize }}{% endif %}</span></div>
   <div class="desafio-linhas">
     <span class="quem">Você</span>
     <span class="semana-amigo" role="img" aria-label="Você: {{ a.meu_n }} de {{ dias }} dias">{% for letra, eu, ele, estado in a.letras %}<i class="{% if eu %}feito{% endif %} {{ estado }}"><b>{{ letra }}</b></i>{% endfor %}</span>
     <span class="meta">{{ a.meu_n }} de {{ dias }}</span>
-    <span class="quem">{{ nome }}</span>
+    <a class="quem" href="{{ url_parceiro }}" title="Ver o perfil e comparar">{{ nome }}</a>
     <span class="semana-amigo" role="img" aria-label="{{ nome }}: {{ a.dele_n }} de {{ dias }} dias">{% for letra, eu, ele, estado in a.letras %}<i class="{% if ele %}feito{% endif %} {{ estado }}"><b>{{ letra }}</b></i>{% endfor %}</span>
     <span class="meta">{{ a.dele_n }} de {{ dias }}</span>
   </div>
