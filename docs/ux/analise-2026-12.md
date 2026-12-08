@@ -166,6 +166,13 @@ O dono do app sentiu falta de prévia e notou a assimetria: verso com texto long
 linha. Frente de várias linhas, Markdown leve nos três campos e prévia que vira com um toque
 (visibilidade do estado do sistema, H1; prevenção de erros, H5: vê o cartão antes de guardar).
 
+## Décima quinta rodada: telas de acesso (ADR 0080)
+
+Primeira impressão de quem chega: a tela não dizia o que o app é. Marca, frase em três verbos
+e ilustração com as bolinhas da semana; botões em largura total (Fitts); topo sem links que
+distraem (H8); mostrar senha com o olho (Jakob) e cadastro com um campo de senha só; ajuda
+visível nos campos e caminho para senha esquecida (H9, H10).
+
 ## Pendente
 
 - **Computador**: o Início usa só a coluna central; daria para pôr o resumo da semana ao lado.

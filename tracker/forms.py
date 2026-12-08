@@ -15,10 +15,28 @@ from .models import (
 
 
 class CadastroForm(UserCreationForm):
-    first_name = forms.CharField(label="Nome", max_length=150)
+    """Cadastro com um campo de senha só: o botão de mostrar a senha substitui a confirmação
+    (ADR 0080). As regras de senha do Django continuam valendo."""
+
+    first_name = forms.CharField(label="Nome", max_length=150,
+                                 help_text="Como você aparece para os amigos.")
+    password2 = None
 
     class Meta(UserCreationForm.Meta):
         fields = ["username", "first_name"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].help_text = ("É como seus amigos te encontram (@julia). "
+                                             "Letras, números e . _ -")
+        self.fields["username"].label = "Usuário"
+        self.fields["password1"].label = "Senha"
+        self.fields["password1"].help_text = ("Pelo menos 8 caracteres. Evite senhas comuns "
+                                              "ou parecidas com o usuário.")
+
+    def validate_password_for_user(self, user, password_field_name=None):
+        # sem password2: as regras de senha valem sobre o único campo
+        return super().validate_password_for_user(user, password_field_name or "password1")
 
 
 class AdicionarForm(forms.Form):

@@ -1,0 +1,19 @@
+{% comment %}Painel da marca nas telas de entrar e criar conta (ADR 0080): o que o Cotidia é,
+em três verbos. A ilustração usa as bolinhas da semana do próprio app (você e um amigo).{% endcomment %}
+<section class="acesso-marca">
+  {% include "tracker/_logo.html" with classe="logo-grande" %}
+  <p class="acesso-nome"><span class="a">Coti</span><span class="t">dia</span></p>
+  <h1 class="acesso-frase">Anote, acompanhe, estude junto.</h1>
+  <p class="acesso-apoio">Seu diário de estudo. Constância que se vê, motivação que se divide.</p>
+  <div class="acesso-ilustracao" aria-hidden="true">
+    <span class="quem">você</span>
+    <span class="semana-amigo"><i class="feito"><b>S</b></i><i class="feito"><b>T</b></i><i class="feito"><b>Q</b></i><i><b>Q</b></i><i class="feito"><b>S</b></i><i><b>S</b></i><i><b>D</b></i></span>
+    <span class="quem">amigo</span>
+    <span class="semana-amigo"><i class="feito"><b>S</b></i><i><b>T</b></i><i class="feito"><b>Q</b></i><i class="feito"><b>Q</b></i><i class="feito"><b>S</b></i><i><b>S</b></i><i><b>D</b></i></span>
+  </div>
+  <ul class="acesso-recursos">
+    <li>{% include "tracker/_icone.html" with nome="caderno" %}<span><strong>Anote</strong> o que estudou: resumos, ideias, dúvidas e cartões para revisar.</span></li>
+    <li>{% include "tracker/_icone.html" with nome="meta" %}<span><strong>Acompanhe</strong> metas, ofensiva e o progresso de cada livro ou curso.</span></li>
+    <li>{% include "tracker/_icone.html" with nome="dupla" %}<span><strong>Estude junto</strong>: desafios da semana com amigos.</span></li>
+  </ul>
+</section>

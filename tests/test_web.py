@@ -1,6 +1,7 @@
 """Fluxo de uso pelas páginas."""
 
 from conftest import DOI_TOMLIN, SENHA
+from django.contrib.auth import get_user_model
 from django.urls import reverse
 
 from tracker import servicos
@@ -10,7 +11,7 @@ from tracker.models import Registro
 def test_cadastro_e_login(client, db):
     r = client.post(
         reverse("cadastro"),
-        {"username": "sergio", "first_name": "Sérgio", "password1": SENHA, "password2": SENHA},
+        {"username": "sergio", "first_name": "Sérgio", "password1": SENHA},
     )
     assert r.status_code == 302
     assert client.get(reverse("meus_itens")).status_code == 200
@@ -628,3 +629,16 @@ def test_dados_do_item_volta_para_onde_veio(client, logado):
     assert 'href="/meus/">← Livro Y' in client.get(url + "?next=/meus/").content.decode()
     externo = client.get(url + "?next=https://exemplo.com/").content.decode()
     assert f'href="{meu}">← Livro Y' in externo  # next de outro site é ignorado
+
+
+def test_telas_de_acesso_com_marca_e_uma_senha_so(client, db):
+    """ADR 0080: entrar e criar conta com a frase do app; cadastro com um campo de senha só,
+    as regras do Django valem; o topo não mostra os links de visitante."""
+    entrar = client.get(reverse("entrar")).content.decode()
+    assert "Anote, acompanhe, estude junto." in entrar and 'nav class="visitante"' not in entrar
+    cadastro = client.get(reverse("cadastro")).content.decode()
+    assert 'name="password1"' in cadastro and 'name="password2"' not in cadastro
+    assert 'autocomplete="new-password"' in cadastro
+    fraca = client.post(reverse("cadastro"), {"username": "rui", "first_name": "Rui",
+                                              "password1": "12345678"})
+    assert fraca.status_code == 200 and not get_user_model().objects.filter(username="rui").exists()

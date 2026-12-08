@@ -7,7 +7,7 @@ from tracker.models import Registro
 
 def _cadastrar(client):
     return client.post(reverse("cadastro"), {"username": "novo", "first_name": "Nova",
-                                             "password1": SENHA, "password2": SENHA})
+                                             "password1": SENHA})
 
 
 def test_cadastro_leva_para_boas_vindas(client, db):
