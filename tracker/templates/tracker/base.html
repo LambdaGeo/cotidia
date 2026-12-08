@@ -385,11 +385,13 @@
     /* Aba Amigos (ADR 0071): a semana de cada um em bolinhas */
     .sua-semana .linha-amigo { display: flex; align-items: center; gap: .75rem; }
     .sua-semana .quem { display: block; }
-    .semana-amigo { display: flex; gap: .3rem; margin: .3rem 0 .15rem; }
-    .semana-amigo i { width: 1.35rem; height: 1.35rem; border-radius: 50%; border: 2px solid var(--linha); display: grid; place-items: center; font-style: normal; }
-    .semana-amigo i b { font-size: .6rem; font-weight: 600; color: var(--suave); }
-    .semana-amigo i.feito { background: var(--estudo); border-color: var(--estudo); }
-    .semana-amigo i.feito b { color: #fff; }
+    .semana-amigo { display: flex; gap: 3px; margin: .3rem 0 .2rem; }
+    .semana-amigo i { width: 1.3rem; height: 1.3rem; border-radius: 26%; background: color-mix(in srgb, var(--linha) 70%, transparent); display: grid; place-items: center; font-style: normal; }
+    .semana-amigo i b { font-size: .6rem; font-weight: 650; color: var(--suave); }
+    .semana-amigo i.feito { background: var(--estudo); }
+    .semana-amigo i.feito b { color: var(--sobre-estudo); }
+    .semana-amigo i.hoje:not(.feito) { background: transparent; box-shadow: inset 0 0 0 1.5px var(--estudo); }
+    .semana-amigo i.futuro { opacity: .5; }
     .semana-perfil .quando { margin: .7rem 0 0; }
     .semana-perfil .comparacao { margin-top: 1.2rem; }
     .linha-numeros { display: flex; gap: 1.8rem; flex-wrap: wrap; margin: 0 0 .8rem; }
@@ -438,13 +440,18 @@
     .campos label:has(> input[type=checkbox]) { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
     .desafio a.quem { color: var(--acento); text-decoration: none; min-height: 32px; display: flex; align-items: center; }
     .desafio .linha-ferramentas form { display: inline; }
-    .semana-amigo i.hoje { border-color: var(--estudo); }
-    .semana-amigo i.futuro { opacity: .45; }
     .itens-amigos { margin-top: 1.2rem; }
     .itens-amigos > summary { cursor: pointer; margin-bottom: .6rem; }
     .lista-pessoas .quem { flex: 1; min-width: 0; }
     .lista-pessoas .quem a { font-weight: 600; color: var(--tinta); text-decoration: none; }
     .lista-pessoas .quem .meta { display: block; }
+    .secao-amigos { margin-top: 1.6rem; } .secao-amigos:first-of-type { margin-top: .4rem; }
+    .lista-amigos li.eu { padding-bottom: .9rem; }
+    .ofensiva-amigo { display: flex; flex-direction: column; align-items: flex-end; font-size: .75rem; color: var(--suave); min-width: 3.5rem; }
+    .ofensiva-amigo strong { display: inline-flex; align-items: center; gap: .15rem; font-size: 1.3rem; line-height: 1.1; font-weight: 720; color: var(--tinta); }
+    .ofensiva-amigo svg.icone-traco { color: #e8710a; width: 1rem; height: 1rem; }
+    .ofensiva-amigo.zero svg.icone-traco { color: var(--suave); }
+    .desafio-linha .meta { display: block; }
     .escolha-avatar { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.4rem, 1fr)); gap: .5rem; margin: .4rem 0 .8rem; }
     .escolha-avatar label { display: block; cursor: pointer; border-radius: 50%; padding: 3px; border: 2px solid transparent; }
     .escolha-avatar input { position: absolute; opacity: 0; pointer-events: none; }

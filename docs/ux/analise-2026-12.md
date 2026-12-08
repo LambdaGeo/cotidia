@@ -178,7 +178,7 @@ visível nos campos e caminho para senha esquecida (H9, H10).
 - Estética e design minimalista (Nielsen 8): seções sem cartões, rótulos sem caixa alta, emojis trocados por ícones.
 - Visibilidade do estado (Nielsen 1): a faixa da semana no Início mostra de relance os dias estudados e a meta cumprida; a grade de 16 semanas no Progresso mostra a constância.
 - Consistência (Nielsen 4): ciano significa estudo, verde meta cumprida, azul ação, em todas as telas revisadas.
-- Perfil revisado na mesma linguagem; contraste da letra sobre o ciano corrigido (WCAG 1.4.3).
+- Perfil e aba Amigos revisados na mesma linguagem; contraste da letra sobre o ciano corrigido (WCAG 1.4.3).
 - Documentação: [linguagem-visual.md](linguagem-visual.md).
 - Pendente: Biblioteca, item, Caderno, Amigos e layout de desktop.
 

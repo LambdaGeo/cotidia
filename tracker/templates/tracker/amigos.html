@@ -6,20 +6,35 @@ quem escondeu a constância aparece sem eles.{% endcomment %}
 <div class="titulo-com-acao"><h1>Amigos</h1>
   <a class="alvo" href="{% url 'pessoas' %}">+ Encontrar pessoas</a></div>
 
-{% with eu=amigos.0 %}
-<section class="cartao sua-semana">
-  <h2 class="titulo-cartao">Sua semana</h2>
-  <div class="linha-amigo">
-    {% avatar eu.usuario "medio" %}
-    <span class="quem">{% include "tracker/_semana_amigo.html" with a=eu %}</span>
-  </div>
+{% if desafios %}
+<section class="secao-amigos" aria-labelledby="titulo-desafios">
+  <h2 class="titulo-secao" id="titulo-desafios">Fazendo juntos</h2>
+  {% for a in desafios %}{% include "tracker/_desafio_linha.html" %}{% endfor %}
 </section>
-{% for a in desafios %}{% include "tracker/_desafio_linha.html" %}{% endfor %}
-{% endwith %}
+{% endif %}
+
+{% comment %}Você em primeiro, depois quem você segue, na mesma linha: semana à esquerda,
+ofensiva à direita (ADR 0081). Sem cartões.{% endcomment %}
+<section class="secao-amigos" aria-labelledby="titulo-semana-amigos">
+  <h2 class="titulo-secao" id="titulo-semana-amigos">Esta semana</h2>
+  <ul class="lista-pessoas lista-amigos">
+    {% for a in amigos %}
+    <li{% if a.eu %} class="eu"{% endif %}>
+      <a href="{% url 'perfil' a.usuario.username %}" tabindex="-1" aria-hidden="true">{% avatar a.usuario "medio" %}</a>
+      <span class="quem">
+        <a href="{% url 'perfil' a.usuario.username %}">{% if a.eu %}Você{% else %}{{ a.usuario.get_full_name|default:a.usuario.username }}{% endif %}</a>
+        {% if a.oculto %}<span class="meta">Constância oculta</span>{% else %}{% include "tracker/_semana_amigo.html" %}{% endif %}
+      </span>
+      {% if not a.oculto %}<span class="ofensiva-amigo{% if not a.ofensiva %} zero{% endif %}" title="Semanas seguidas cumprindo a meta"><strong class="num">{% include "tracker/_icone.html" with nome="chama" %}{{ a.ofensiva }}</strong>semana{{ a.ofensiva|pluralize }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% if amigos|length < 2 %}<p class="vazio">Você ainda não segue ninguém. <a href="{% url 'pessoas' %}">Encontre amigos</a> para ver a semana de cada um aqui.</p>{% endif %}
+</section>
 
 {% if seguir_de_volta %}
-<section class="cartao">
-  <h2 class="titulo-cartao">Seguem você</h2>
+<section class="secao-amigos" aria-labelledby="titulo-seguem">
+  <h2 class="titulo-secao" id="titulo-seguem">Seguem você</h2>
   <ul class="lista-pessoas">
     {% for u in seguir_de_volta %}
     <li>
@@ -30,23 +45,6 @@ quem escondeu a constância aparece sem eles.{% endcomment %}
     {% endfor %}
   </ul>
 </section>
-{% endif %}
-
-<h2>Quem você segue</h2>
-{% if amigos|length > 1 %}
-<ul class="lista-pessoas lista-amigos cartao">
-  {% for a in amigos|slice:"1:" %}
-  <li>
-    <a href="{% url 'perfil' a.usuario.username %}" tabindex="-1" aria-hidden="true">{% avatar a.usuario "medio" %}</a>
-    <span class="quem">
-      <a href="{% url 'perfil' a.usuario.username %}">{{ a.usuario.get_full_name|default:a.usuario.username }}</a>
-      {% if a.oculto %}<span class="meta">constância oculta</span>{% else %}{% include "tracker/_semana_amigo.html" %}{% endif %}
-    </span>
-  </li>
-  {% endfor %}
-</ul>
-{% else %}
-<p class="vazio">Você ainda não segue ninguém. <a href="{% url 'pessoas' %}">Encontre amigos</a> para ver a semana de cada um aqui.</p>
 {% endif %}
 
 {% if n_seguidores %}<p class="meta"><a href="{% url 'seguidores' user.username %}">{{ n_seguidores }} pessoa{{ n_seguidores|pluralize }} segue{{ n_seguidores|pluralize:"m" }} você ›</a></p>{% endif %}

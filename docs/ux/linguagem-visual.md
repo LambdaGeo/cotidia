@@ -77,6 +77,26 @@ painel (container queries, `cqw`), e por isso a grade cabe em qualquer tela.
 - Hábitos em lista simples, sem cartão; "cumprida" em verde e por escrito, não só ✓.
 - Os textos "A · B" viraram frases ("Em andamento: 3 práticas, 2 livros e 1 curso.").
 
+### 2.6 Amigos
+
+```
+Fazendo juntos                     ← desafios e convites primeiro: pedem ação
+Esta semana
+(av) Você      [S][T][ ][ ]…   🔥12   ← você na mesma lista, em primeiro
+     Estudou ontem            semanas
+(av) Bruno     [S][T][ ][ ]…   🔥5
+     Estudou hoje, 25 min
+Seguem você
+```
+
+- Sem cartões: seções com título curto e listas com linha fina entre as pessoas.
+- A semana de cada pessoa em quadradinhos, iguais aos da faixa do Início, em tamanho menor.
+- A ofensiva em número, à direita, com o ícone da chama (apagado quando é zero), para
+  comparar de relance quem está mantendo a constância.
+- "Você" entra no topo da lista, em vez de um cartão separado: comparar fica mais fácil
+  quando tudo está na mesma régua.
+- Linhas de desafio sem "·": "Você 0 de 3, Bruno 1 de 3. Bruno já estudou hoje".
+
 ## 3. Fundamentos
 
 ### 3.1 Cor como informação, não como enfeite
@@ -162,7 +182,7 @@ Estes são sinais de visual genérico, feito sem decisão:
 ## 5. Próximas etapas
 
 - Biblioteca: lista e capas geradas numa paleta derivada da marca.
-- Item, Caderno e Amigos: o mesmo tratamento, removendo os "·" restantes.
+- Item e Caderno: o mesmo tratamento, removendo os "·" restantes.
 - Layout de computador: aproveitar a largura (duas colunas no Início e no Progresso).
 
 ## Referências

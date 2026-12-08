@@ -8,12 +8,12 @@ fica no perfil do amigo. Convite de "qualquer estudo" se responde aqui mesmo.{% 
   {% else %}<form method="post" action="{% url 'responder_desafio' a.desafio.id %}" class="linha-ferramentas">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" name="aceitar" value="1">Aceitar</button><button type="submit" name="aceitar" value="0" class="secundario">Agora não</button></form>{% endif %}
 </div>
 {% elif a.pendente %}
-<a class="desafio-linha" href="{{ url_parceiro }}#desafio"><span>Convite enviado a <strong>{{ nome }}</strong> · {{ dias }} dias cada</span><span aria-hidden="true">›</span></a>
+<a class="desafio-linha" href="{{ url_parceiro }}#desafio"><span>Convite enviado a <strong>{{ nome }}</strong><span class="meta">{{ dias }} dias por semana, cada um</span></span><span aria-hidden="true">›</span></a>
 {% elif a.comeca_em %}
-<a class="desafio-linha" href="{{ url_parceiro }}#desafio"><span>{% if a.juntos %}Fazendo juntos{% elif a.rotulo_tipo %}Desafio de {{ a.rotulo_tipo }}{% else %}Desafio{% endif %} com <strong>{{ nome }}</strong> · começa na segunda</span><span aria-hidden="true">›</span></a>
+<a class="desafio-linha" href="{{ url_parceiro }}#desafio"><span>{% if a.juntos %}Fazendo juntos{% elif a.rotulo_tipo %}Desafio de {{ a.rotulo_tipo }}{% else %}Desafio{% endif %} com <strong>{{ nome }}</strong><span class="meta">Começa na segunda</span></span><span aria-hidden="true">›</span></a>
 {% else %}
 <a class="desafio-linha{% if a.parceiro_hoje and not a.eu_hoje %} puxa{% endif %}" href="{{ url_parceiro }}#desafio">
   <span>{% if a.juntos %}Fazendo juntos{% elif a.rotulo_tipo %}Desafio de {{ a.rotulo_tipo }}{% else %}Desafio{% endif %} com <strong>{{ nome }}</strong>
-  <span class="meta">· você {{ a.meu_n }}/{{ dias }} · {{ nome }} {{ a.dele_n }}/{{ dias }}{% if a.cumprido %} · ✓ cumprido{% elif a.parceiro_hoje and not a.eu_hoje %} · {{ nome }} já estudou hoje{% endif %}</span></span><span aria-hidden="true">›</span></a>
+  <span class="meta">Você {{ a.meu_n }} de {{ dias }}, {{ nome }} {{ a.dele_n }} de {{ dias }}{% if a.cumprido %}. <span class="cumprida">Cumprido</span>{% elif a.parceiro_hoje and not a.eu_hoje %}. {{ nome }} já estudou hoje{% endif %}</span></span><span aria-hidden="true">›</span></a>
 {% endif %}
 {% endwith %}

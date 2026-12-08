@@ -35,7 +35,8 @@ acesso (ADR 0080), não aparecia dentro do app.
 - O perfil (o seu e o de amigos) passa a usar a mesma faixa de 7 dias do Início e o mesmo
   painel da ofensiva do Progresso; números em linha, frases no lugar de "A · B", e o
   calendário de 12 meses em tons de ciano (também na aba Ano).
-- As bolinhas da semana na aba Amigos usam `--estudo`.
+- Aba Amigos sem cartões: "Fazendo juntos" primeiro, depois "Esta semana" com você no topo
+  da lista e cada pessoa com a semana em quadradinhos e a ofensiva em número à direita.
 - Letra sobre o ciano em tinta escura (5,2:1), porque branco dá 3,0:1, abaixo do AA.
 - O que foi feito, por quê e os fundamentos estão em `docs/ux/linguagem-visual.md`.
 

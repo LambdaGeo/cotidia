@@ -133,7 +133,7 @@ def test_aba_amigos_mostra_a_semana_de_quem_sigo(client, criar_usuario, logado):
     assert linhas[3].quando == "ainda sem estudo"
     Perfil.objects.update_or_create(usuario=bia, defaults={"mostrar_constancia": False})
     html = client.get(reverse("feed")).content.decode()
-    assert "Sua semana" in html and "estudou hoje" in html and "constância oculta" in html
+    assert "Esta semana" in html and "Estudou hoje" in html and "Constância oculta" in html
     assert "há 3 dias" not in html
     assert client.get("/feed/").status_code == 302  # endereço antigo
 
@@ -226,7 +226,7 @@ def test_minutos_so_entre_amigos_mutuos_que_compartilham(client, criar_usuario, 
     assert ana_na_lista().minutos_hoje is None  # ainda não é mútuo
     servicos.seguir(ana, "bia")
     assert ana_na_lista().minutos_hoje == 35
-    assert "hoje 35 min" in client.get(reverse("feed")).content.decode()
+    assert "Estudou hoje, 35 min" in client.get(reverse("feed")).content.decode()
     html = client.get(reverse("perfil", args=["ana"])).content.decode()
     assert 'class="comparacao"' in html and "você 20 min" in html and "<em>20</em>" in html
     # sem reciprocidade de quem olha: quem não compartilha não vê os dos outros
