@@ -493,6 +493,8 @@ class Amigo:
     ofensiva: int
     ultimo: date | None
     hoje: date
+    # Minutos de hoje, só para você e para amigos mútuos que compartilham (ADR 0077).
+    minutos_hoje: int | None = None
 
     @property
     def dias(self) -> list[tuple[str, bool, str]]:
@@ -533,6 +535,10 @@ def amigos(usuario, hoje: date | None = None) -> list[Amigo]:
         dias[uid].add(d)
     ultimos = dict(Sessao.objects.filter(usuario_id__in=ids).values("usuario_id")
                    .annotate(u=Max("data")).values_list("usuario_id", "u"))
+    veem_minutos = {usuario.id} | _minutos_visiveis_para(usuario, set(seguidos))
+    min_hoje = dict(Sessao.objects.filter(usuario_id__in=veem_minutos, data=hoje)
+                    .values("usuario_id").annotate(m=Sum("minutos"))
+                    .values_list("usuario_id", "m"))
     linhas = []
     for uid in ids:
         u = pessoas.get(uid)
@@ -543,11 +549,75 @@ def amigos(usuario, hoje: date | None = None) -> list[Amigo]:
             usuario=u, eu=uid == usuario.id, oculto=oculto,
             semana=[] if oculto else [seg + timedelta(days=i) in dias[uid] for i in range(7)],
             ofensiva=0 if oculto else ofensiva(u, hoje).semanas,
-            ultimo=None if oculto else ultimos.get(uid), hoje=hoje))
+            ultimo=None if oculto else ultimos.get(uid), hoje=hoje,
+            minutos_hoje=min_hoje.get(uid, 0) if uid in veem_minutos and not oculto else None))
     eu, outros = linhas[0], linhas[1:]
     outros.sort(key=lambda a: (a.oculto, -(a.ultimo or date.min).toordinal(),
                                (a.usuario.get_full_name() or a.usuario.username).lower()))
     return [eu, *outros]
+
+
+def _minutos_visiveis_para(visitante, candidatos: set[int]) -> set[int]:
+    """Quem, entre os candidatos, mostra os minutos ao visitante (ADR 0077): os dois ligaram
+    "Comparar minutos com amigos" e um segue o outro nos dois sentidos."""
+    from .models import Perfil, Seguir
+
+    if not candidatos or not Perfil.objects.filter(
+            usuario=visitante, compartilhar_minutos=True).exists():
+        return set()
+    sigo = set(Seguir.objects.filter(seguidor=visitante, seguido_id__in=candidatos)
+               .values_list("seguido_id", flat=True))
+    me_seguem = set(Seguir.objects.filter(seguido=visitante, seguidor_id__in=sigo)
+                    .values_list("seguidor_id", flat=True))
+    return set(Perfil.objects.filter(usuario_id__in=me_seguem, compartilhar_minutos=True,
+                                     mostrar_constancia=True)
+               .values_list("usuario_id", flat=True))
+
+
+@dataclass
+class Comparacao:
+    """Você × amigo nesta semana, em minutos por dia (ADR 0077)."""
+
+    letras: str
+    dele: list[int]
+    meus: list[int]
+    hoje: int  # índice do dia de hoje (0 = segunda)
+
+    @property
+    def total_dele(self) -> int:
+        return sum(self.dele)
+
+    @property
+    def total_meu(self) -> int:
+        return sum(self.meus)
+
+    @property
+    def maximo(self) -> int:
+        return max([*self.dele, *self.meus, 1])
+
+    @property
+    def dias(self) -> list[tuple[str, int, int, bool]]:
+        """(letra, minutos dele, meus minutos, futuro) de seg a dom."""
+        return [(letra, d, m, i > self.hoje)
+                for i, (letra, d, m) in enumerate(zip(self.letras, self.dele, self.meus,
+                                                      strict=True))]
+
+
+def comparacao(visitante, dono, hoje: date | None = None) -> Comparacao | None:
+    """Minutos por dia desta semana, dele e meus, se os dois compartilham e se seguem."""
+    if visitante.id == dono.id or dono.id not in _minutos_visiveis_para(visitante, {dono.id}):
+        return None
+    hoje = hoje or timezone.localdate()
+    seg = inicio_da_semana(hoje)
+    por_dia = defaultdict(int)
+    for uid, d, m in (Sessao.objects.filter(usuario_id__in=[visitante.id, dono.id],
+                                            data__gte=seg, data__lte=hoje)
+                      .values("usuario_id", "data").annotate(m=Sum("minutos"))
+                      .values_list("usuario_id", "data", "m")):
+        por_dia[(uid, d)] = m
+    dias = [seg + timedelta(days=i) for i in range(7)]
+    return Comparacao(letras="STQQSSD", dele=[por_dia[(dono.id, d)] for d in dias],
+                      meus=[por_dia[(visitante.id, d)] for d in dias], hoje=hoje.weekday())
 
 
 def semana_de(usuario, hoje: date | None = None) -> tuple[Amigo, Semana]:

@@ -588,7 +588,8 @@ def visao(usuario, pagina: str, pedida: str | None) -> str:
 
 def atualizar_conta(usuario, *, nome: str, bio: str, visibilidade_padrao: str,
                     interesses: str | None = None, avatar: str | None = None,
-                    cor_avatar: str | None = None, mostrar_constancia: bool | None = None) -> None:
+                    cor_avatar: str | None = None, mostrar_constancia: bool | None = None,
+                    compartilhar_minutos: bool | None = None) -> None:
     from . import avatares
 
     if visibilidade_padrao not in Visibilidade.values:
@@ -607,6 +608,8 @@ def atualizar_conta(usuario, *, nome: str, bio: str, visibilidade_padrao: str,
         p.cor_avatar = cor_avatar
     if mostrar_constancia is not None:
         p.mostrar_constancia = mostrar_constancia
+    if compartilhar_minutos is not None:
+        p.compartilhar_minutos = compartilhar_minutos
     if interesses is not None:
         p.interesses = ", ".join(
             dict.fromkeys(i.strip().lower() for i in interesses.split(",") if i.strip())

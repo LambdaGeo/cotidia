@@ -201,3 +201,39 @@ def test_pagina_do_amigo_mostra_semana_habitos_e_progresso(client, criar_usuario
     Perfil.objects.filter(usuario=ana).update(mostrar_constancia=False)
     html = client.get(reverse("perfil", args=["ana"])).content.decode()
     assert "Esta semana" not in html and "<h2>Hábitos</h2>" not in html
+
+
+def test_minutos_so_entre_amigos_mutuos_que_compartilham(client, criar_usuario, logado):
+    """ADR 0077: minutos de hoje e comparação da semana exigem que os dois liguem a opção e
+    se sigam nos dois sentidos; desligado por padrão."""
+    from tracker import estudo
+    from tracker.models import Perfil
+
+    ana = criar_usuario("ana")
+    r, _ = servicos.adicionar(ana, "", titulo="Livro A", tipo="livro")
+    estudo.registrar_sessao(ana, r.id, 35)
+    bia = logado("bia")
+    rb, _ = servicos.adicionar(bia, "", titulo="Livro B", tipo="livro")
+    estudo.registrar_sessao(bia, rb.id, 20)
+    servicos.seguir(bia, "ana")
+
+    def ana_na_lista():
+        return next(a for a in estudo.amigos(bia) if a.usuario == ana)
+
+    assert ana_na_lista().minutos_hoje is None  # padrão: desligado
+    assert estudo.amigos(bia)[0].minutos_hoje == 20  # os meus, sempre
+    Perfil.objects.filter(usuario__in=[ana, bia]).update(compartilhar_minutos=True)
+    assert ana_na_lista().minutos_hoje is None  # ainda não é mútuo
+    servicos.seguir(ana, "bia")
+    assert ana_na_lista().minutos_hoje == 35
+    assert "hoje 35 min" in client.get(reverse("feed")).content.decode()
+    html = client.get(reverse("perfil", args=["ana"])).content.decode()
+    assert 'class="comparacao"' in html and "Você: 20 min" in html
+    # sem reciprocidade de quem olha: quem não compartilha não vê os dos outros
+    Perfil.objects.filter(usuario=bia).update(compartilhar_minutos=False)
+    assert ana_na_lista().minutos_hoje is None
+    assert 'class="comparacao"' not in client.get(reverse("perfil", args=["ana"])).content.decode()
+    # constância oculta vence: nada de minutos
+    Perfil.objects.filter(usuario=bia).update(compartilhar_minutos=True)
+    Perfil.objects.filter(usuario=ana).update(mostrar_constancia=False)
+    assert estudo.comparacao(bia, ana) is None

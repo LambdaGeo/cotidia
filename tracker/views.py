@@ -578,11 +578,12 @@ def conta(request):
         "visibilidade_padrao": perfil.visibilidade_padrao,
         "avatar": perfil.avatar, "cor_avatar": perfil.cor_avatar,
         "mostrar_constancia": perfil.mostrar_constancia,
+        "compartilhar_minutos": perfil.compartilhar_minutos,
     })
     if request.method == "POST" and form.is_valid():
         dados = dict(form.cleaned_data)
         if not settings.RECURSOS["social"]:  # sem social, os campos nem aparecem
-            for campo in ("avatar", "cor_avatar", "mostrar_constancia"):
+            for campo in ("avatar", "cor_avatar", "mostrar_constancia", "compartilhar_minutos"):
                 dados.pop(campo)
         try:
             servicos.atualizar_conta(request.user, **dados)
@@ -633,6 +634,8 @@ def perfil(request, username):
         com_meta = [r for r in p.registros if r.meta_semanal and r.status == Status.ESTUDANDO]
         da_semana = estudo.semanas(com_meta)
         habitos = [(r, da_semana[r.id]) for r in com_meta]
+    comparacao = (estudo.comparacao(request.user, p.usuario)
+                  if constancia and request.user.is_authenticated else None)
     ids_habitos = {r.id for r, _ in habitos}
     estudando = [r for r in p.registros if r.status == Status.ESTUDANDO and r.id not in ids_habitos]
     grupos = [(rotulo, regs) for rotulo, regs in grupos if rotulo != Status.ESTUDANDO.label]
@@ -652,6 +655,7 @@ def perfil(request, username):
             "n_concluidos_publicos": sum(1 for r in p.registros if r.status == Status.CONCLUIDO),
             "semana": semana,
             "semana_meta": semana_meta,
+            "comparacao": comparacao,
             "habitos": habitos,
             "estudando": estudando,
         },

@@ -243,6 +243,11 @@ class ContaForm(forms.Form):
         help_text="Ofensiva, horas no ano, calendário e quantos itens em andamento e "
         "concluídos. Itens privados contam só como número; anotações e cartões nunca "
         "aparecem.")
+    compartilhar_minutos = forms.BooleanField(
+        label="Comparar minutos com amigos", required=False,
+        help_text="Quem você segue e segue você de volta, e também liga esta opção, vê "
+        "quanto você estudou hoje e na semana, e vocês se comparam no perfil. Só o total "
+        "do dia: minutos de cada item, anotações e cartões nunca aparecem.")
     visibilidade_padrao = forms.ChoiceField(
         label="Visibilidade dos novos itens",
         choices=Visibilidade.choices,

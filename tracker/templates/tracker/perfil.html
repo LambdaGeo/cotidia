@@ -33,6 +33,20 @@ está estudando com progresso; por último, coleções. Sem minutos nem conteúd
   <strong>Esta semana</strong>
   {% include "tracker/_semana_amigo.html" with a=semana %}
   <p class="meta" style="margin:.2rem 0 0">{% if semana_meta.meta.tipo == "dias" %}<strong>{{ semana_meta.dias }} de {{ semana_meta.meta.valor }}</strong> dia{{ semana_meta.meta.valor|pluralize }} · meta da semana{% if semana_meta.cumprida %} cumprida ✓{% endif %}{% else %}Meta da semana {% if semana_meta.cumprida %}cumprida ✓{% else %}em andamento{% endif %}{% endif %}</p>
+  {% if comparacao %}
+  {% with nome=perfil.usuario.first_name|default:perfil.usuario.username %}
+  {% comment %}Você × amigo em minutos por dia (ADR 0077): só entre amigos mútuos que compartilham.{% endcomment %}
+  <div class="comparacao" role="img" aria-label="Minutos por dia nesta semana: {{ nome }} {{ comparacao.total_dele|horas }}, você {{ comparacao.total_meu|horas }}">
+    {% for letra, d, m, futuro in comparacao.dias %}<div class="dia{% if futuro %} futuro{% endif %}">
+      <div class="barras"><i class="dele" style="height:{% widthratio d comparacao.maximo 100 %}%" title="{{ nome }}: {{ d|horas }}"></i><i class="meu" style="height:{% widthratio m comparacao.maximo 100 %}%" title="Você: {{ m|horas }}"></i></div>
+      <b>{{ letra }}</b></div>{% endfor %}
+  </div>
+  <div class="legenda-comparacao">
+    <span><i class="dele"></i>{{ nome }}</span><strong>{{ comparacao.total_dele|horas }}</strong>
+    <span><i class="meu"></i>Você</span><strong>{{ comparacao.total_meu|horas }}</strong>
+  </div>
+  {% endwith %}
+  {% endif %}
 </section>
 {% endif %}
 

@@ -631,6 +631,9 @@ class Perfil(models.Model):
     mostrar_constancia = models.BooleanField(
         "mostrar minha constância", default=True,
         help_text="Ofensiva, horas e calendário no seu perfil, para quem te visita.")
+    # Competição leve (ADR 0077): minutos de hoje e da semana, só entre amigos mútuos que
+    # também compartilham. Desligado por padrão.
+    compartilhar_minutos = models.BooleanField("compartilhar meus minutos", default=False)
 
     class Meta:
         verbose_name = "perfil"

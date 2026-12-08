@@ -104,6 +104,12 @@ hábitos, estudando agora com progresso, constância e coleções. "Pessoas" sai
 conta (duplicava "+ Encontrar pessoas" da aba Amigos, lei de Hick).
 Depois, a pedido: a constância sobe para logo depois da semana, antes de hábitos e itens.
 
+## Décima primeira rodada: competição leve (ADR 0077)
+
+Inspirado no "Progresso da semana" do Duolingo: minutos de hoje na aba Amigos e você × amigo
+por dia no perfil. Opcional, desligado por padrão, só entre amigos mútuos que ligaram a opção.
+Ranking entre amigos descartado (pressão e cara de rede social).
+
 ## Pendente
 
 - **Computador**: o Início usa só a coluna central; daria para pôr o resumo da semana ao lado.
