@@ -60,6 +60,7 @@ Registros e coleções são **privados por padrão**. Em **Conta**, dá para faz
 ## Documentação
 
 - [Arquitetura](docs/arquitetura.md): visão geral no modelo arc42, com diagramas C4, modelo de dados, segurança e riscos.
+- [Linguagem visual](docs/ux/linguagem-visual.md): cores com função, tipografia e os fundamentos de design.
 - [Decisões de arquitetura (ADRs)](docs/adr/README.md): o porquê de cada escolha, no formato MADR. Toda decisão nova ganha um ADR.
 
 ## App desktop (uso pessoal, sem instalar nada)

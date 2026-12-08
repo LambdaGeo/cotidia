@@ -169,9 +169,9 @@ def test_perfil_mostra_numeros_de_itens_sem_titulos_privados(client, criar_usuar
     assert feito.concluido_em.year == timezone.localdate().year
     logado("bia")
     html = client.get(reverse("perfil", args=["ana"])).content.decode()
-    assert "2 livros · 1 prática em andamento" in html
-    assert "<strong>3</strong><span>em andamento" in html
-    assert "<strong>1</strong><span>concluído em" in html
+    assert "Em andamento: 2 livros e 1 prática." in html
+    assert "<strong class=\"num\">3</strong>em andamento" in html
+    assert "<strong class=\"num\">1</strong>concluído" in html
     assert "Segredo concluído" not in html and "Quero fazer" not in html
     assert 'href="#status-concluido"' not in html  # nenhum concluído público para mostrar
 
@@ -195,7 +195,7 @@ def test_pagina_do_amigo_mostra_semana_habitos_e_progresso(client, criar_usuario
     i_semana, i_hab, i_est = (html.index("Esta semana"), html.index("<h2>Hábitos</h2>"),
                               html.index("Estudando agora (1)"))
     assert i_semana < html.index("<h2>Constância</h2>") < i_hab < i_est
-    assert "1 de 5 nesta semana" in html and "meta da semana" in html
+    assert "1 de 5 nesta semana" in html and "da meta" in html
     assert "50 de 200" in html  # progresso do livro
     assert "Pessoas</a>" not in html.split("menu-conta")[1].split("</details>")[0]
     Perfil.objects.filter(usuario=ana).update(mostrar_constancia=False)

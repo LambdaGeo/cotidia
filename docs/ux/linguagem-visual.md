@@ -1,0 +1,176 @@
+# Linguagem visual do Cotidia
+
+Este documento registra **o que mudou** no visual do app na revisão de dezembro de 2026,
+**por que** mudou e **em que fundamentos** as escolhas se apoiam. As decisões formais estão
+nas ADRs [0080](../adr/0080-telas-de-acesso.md) (telas de acesso) e
+[0081](../adr/0081-revisao-de-design-inicio-progresso.md) (Início, Progresso e perfil). Os
+critérios de avaliação de usabilidade estão em [criterios-e-principios.md](criterios-e-principios.md);
+o histórico das rodadas, em [analise-2026-12.md](analise-2026-12.md).
+
+Antes de mexer no visual de uma tela, leia as seções 3 e 4.
+
+## 1. Ponto de partida: o que a avaliação encontrou
+
+Depois de 80 decisões funcionais, o app funcionava bem, mas tinha cara de kit genérico. A
+avaliação, feita com capturas em celular (390 px), tema claro e escuro, apontou:
+
+| Problema | Onde | Critério ferido |
+|---|---|---|
+| Tudo dentro de cartões com borda e sombra iguais | Início, Progresso, perfil | Estética e minimalismo (Nielsen H8); sem hierarquia |
+| Rótulos em CAIXA ALTA e textos "A · B · C" | cartões de estudo, tabelas, metadados | Legibilidade; ruído visual |
+| Emoji carregando significado (🔥 = ofensiva, ✓ = cumprida) | Progresso, perfil, Amigos | Consistência (H4): o emoji muda de desenho em cada sistema |
+| O azul da marca usado para tudo: link, botão, dia estudado, gráfico | todo o app | A cor não informava nada |
+| A identidade da marca (a grade de quadrados da logo) só aparecia na logo | todo o app | Falta de identidade própria |
+| Tela de entrar "brega e desatualizada" (avaliação do autor) | entrar, criar conta | Primeira impressão |
+
+## 2. O que foi feito
+
+### 2.1 Base (vale para todas as telas)
+
+- **Cores com função.** Cada cor passou a significar uma coisa só (seção 3.1).
+- **Escala de texto.** Título de página maior e mais apertado (1,95rem, peso 760,
+  espaçamento −0,03em); números com algarismos de largura fixa (`tabular-nums`), para não
+  "dançarem" quando mudam; rótulos em caixa normal.
+- **Ícones no lugar de emojis.** `chama` (ofensiva), `tocar` (iniciar cronômetro), `certo`
+  (marcar feito), desenhados no mesmo traço dos outros ícones do app.
+- **Menos cartões.** Seções separadas por espaço e por um título curto, não por caixas.
+  Cartão ficou só para o que é um objeto à parte (um convite, um desafio).
+
+### 2.2 Telas de entrar e criar conta (ADR 0080 e adendo)
+
+- Painel azul-noite com a grade de estudo animada (a logo "acontecendo") e a frase
+  **"Anote, acompanhe, estude junto."**, que resume o app: diário, acompanhamento e o lado social.
+- Formulário em "folha" clara sobre o painel, sem confirmação de senha (trocada pelo
+  botão de mostrar senha, o olho).
+
+### 2.3 Início
+
+```
+Terça-feira, 8 de dezembro        ← o título é o dia de hoje
+[S][T][Q][Q][S][S][D]             ← a semana: ciano estudou, verde meta cumprida,
+32 min         12                    hoje contornado, futuro apagado
+nesta semana   semanas seguidas   ← toca e vai para o Progresso
+
+Hábitos de hoje  0 de 3
+  Busuu        (▶) (✓)            ← botões redondos, grandes, perto do polegar
+Com amigos
+Caderno
+Continuar
+```
+
+O Início responde em um segundo à pergunta "como estou indo?" e mostra logo o que dá para
+fazer agora.
+
+### 2.4 Progresso
+
+O cartão com 🔥 virou um **painel azul-noite** com o número da ofensiva em destaque e a
+**grade das últimas 16 semanas** (um quadrado por dia, colunas por semana), na mesma
+linguagem da logo e das telas de acesso. O tamanho dos quadrados é calculado pela largura do
+painel (container queries, `cqw`), e por isso a grade cabe em qualquer tela.
+
+### 2.5 Perfil (o seu e o de amigos)
+
+- "Esta semana" usa a **mesma faixa de 7 dias** do Início, com "1 de 5 dias da meta" e
+  "12 semanas seguidas".
+- "Constância" usa o **mesmo painel** do Progresso; abaixo, três números em linha (horas no
+  ano, em andamento, concluídos) e o calendário dos últimos 12 meses, agora em tons de ciano.
+- Hábitos em lista simples, sem cartão; "cumprida" em verde e por escrito, não só ✓.
+- Os textos "A · B" viraram frases ("Em andamento: 3 práticas, 2 livros e 1 curso.").
+
+## 3. Fundamentos
+
+### 3.1 Cor como informação, não como enfeite
+
+| Token | Claro | Escuro | Significa | Onde |
+|---|---|---|---|---|
+| `--acento` | #1565C0 | (mais claro) | **ação**: botão, link | todo o app |
+| `--estudo` | #00A3B8 | #26c6da | **dia com estudo** | faixa da semana, grades, gráficos |
+| `--cumprida` | #2E7D32 | #66bb6a | **meta cumprida** | semana cumprida, hábitos, gráfico |
+| `--noite` | #0c3b78 | #0c2f5e | **marca, constância** | painel da ofensiva, telas de acesso |
+
+O ciano e o verde vêm da paleta do LambdaGeo (azul, verde, ciano). A regra: uma cor, um
+significado. Com isso, o olho aprende uma vez e reconhece em todas as telas (Nielsen H4,
+consistência). Segundo a teoria dos **atributos pré-atentivos** (Ware, *Information
+Visualization*), a cor é percebida antes da leitura; por isso ela deve carregar a informação
+mais importante (estudou ou não, cumpriu ou não) e não decorar.
+
+Na faixa e nas grades, cada estado também tem algo além da cor: a letra do dia, o contorno
+em "hoje", a opacidade no futuro, a palavra "cumprida" por escrito e um `aria-label` com o
+resumo. Assim ninguém depende só da cor (WCAG 1.4.1).
+
+### 3.2 Contraste (WCAG 2.2, nível AA)
+
+| Par | Razão | Uso |
+|---|---|---|
+| Branco sobre `--noite` | 11,0:1 | texto do painel |
+| Branco sobre `--acento` | 5,8:1 | botões |
+| Branco sobre `--cumprida` (claro) | 5,1:1 | letra no dia cumprido |
+| Tinta #0b2530 sobre `--estudo` (claro) | 5,2:1 | letra no dia estudado |
+| Tinta #0b2530 sobre `--estudo` (escuro) | 7,7:1 | idem |
+
+O branco sobre o ciano dá só 3,0:1, abaixo do mínimo de 4,5:1 para texto pequeno; por isso
+a letra sobre o ciano é escura (tokens `--sobre-estudo` e `--sobre-cumprida`).
+
+### 3.3 Hierarquia e agrupamento
+
+- **Gestalt, proximidade e região comum.** Coisas próximas são lidas como grupo. Espaço
+  em branco entre seções (1,8rem) separa melhor e com menos ruído que uma borda em volta de
+  cada uma. A borda (região comum) ficou para o que é objeto à parte: um convite, um desafio.
+- **Um ponto de destaque por tela.** No Início, a faixa da semana; no Progresso e no perfil,
+  o painel azul-noite. O resto fica quieto. Se tudo está em destaque, nada está.
+- **Escala tipográfica.** Poucos tamanhos com saltos claros (título, título de seção, número,
+  texto, legenda), como recomenda Bringhurst em *The Elements of Typographic Style*. Rótulos
+  em caixa alta são mais lentos de ler (perde-se o desenho das palavras) e foram removidos.
+
+### 3.4 Motivação
+
+- **A grade de estudo** é uma visualização de constância, como o gráfico de contribuições do
+  GitHub: mostra a sequência sem precisar de texto, e um buraco na sequência é visível.
+- **Efeito de gradiente de meta** (Kivetz, Urminsky e Zheng, 2006): as pessoas se esforçam
+  mais quando veem quanto falta. Por isso "1 de 5 dias da meta" e os dias futuros apagados,
+  que mostram o espaço ainda disponível na semana.
+- **Ofensiva semanal, não diária.** A sequência conta semanas com a meta cumprida, não dias,
+  para não punir quem descansa um dia ([ADR 0012](../adr/0012-ofensiva-semanal.md)). O verde marca a semana cumprida.
+
+### 3.5 Toque e movimento
+
+- **Lei de Fitts.** Os botões de hábito (tocar e feito) são redondos, com 44 px ou mais, e
+  ficam à direita, ao alcance do polegar.
+- **Movimento.** Só a grade das telas de acesso anima, uma vez, ao abrir. Ela respeita
+  `prefers-reduced-motion`. No resto do app não há animação de entrada.
+
+### 3.6 Coisas que evitamos de propósito
+
+Estes são sinais de visual genérico, feito sem decisão:
+
+- tudo em cartões iguais, com o mesmo raio e a mesma sombra;
+- rótulo em caixa alta acima de cada título;
+- metadados emendados com "·";
+- emoji no lugar de ícone ou de palavra;
+- a mesma cor para ação, estado e decoração;
+- animação de entrada em todas as seções.
+
+## 4. Como aplicar numa tela nova
+
+1. Qual é **o** número ou estado mais importante da tela? Ele ganha o destaque; o resto fica quieto.
+2. Use os tokens de cor pela função (seção 3.1). Não invente cor nova para estado.
+3. Separe seções por espaço e `h2.titulo-secao`; use cartão só para objeto à parte.
+4. Nada de caixa alta, "·" ou emoji com significado. Escreva a frase.
+5. Números com `class="num"`.
+6. Teste em 390 px, claro e escuro, e confira o contraste de qualquer texto sobre cor.
+
+## 5. Próximas etapas
+
+- Biblioteca: lista e capas geradas numa paleta derivada da marca.
+- Item, Caderno e Amigos: o mesmo tratamento, removendo os "·" restantes.
+- Layout de computador: aproveitar a largura (duas colunas no Início e no Progresso).
+
+## Referências
+
+- Nielsen, J. *10 Usability Heuristics for User Interface Design*. Nielsen Norman Group, 1994/2020.
+- Ware, C. *Information Visualization: Perception for Design*. 4. ed. Morgan Kaufmann, 2020.
+- Bringhurst, R. *The Elements of Typographic Style*. 4. ed. Hartley & Marks, 2012.
+- Kivetz, R.; Urminsky, O.; Zheng, Y. The goal-gradient hypothesis resurrected. *Journal of Marketing Research*, 43(1), 2006.
+- W3C. *Web Content Accessibility Guidelines (WCAG) 2.2*, 2023.
+- Wertheimer, M. Princípios da Gestalt (proximidade, região comum), 1923; ver Lidwell, Holden e Butler, *Universal Principles of Design*, 2010.
+- Fitts, P. M. The information capacity of the human motor system. *Journal of Experimental Psychology*, 47(6), 1954.

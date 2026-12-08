@@ -2,7 +2,8 @@
 
 Este documento junta **como** avaliamos a usabilidade e **quais princípios** o app segue.
 As decisões em si ficam nas ADRs (`docs/adr`); o histórico das rodadas de avaliação, em
-[`analise-2026-12.md`](analise-2026-12.md). Antes de mudar uma tela, leia as seções 2 e 3.
+[`analise-2026-12.md`](analise-2026-12.md); a linguagem visual (cores, tipografia, fundamentos), em
+[`linguagem-visual.md`](linguagem-visual.md). Antes de mudar uma tela, leia as seções 2 e 3.
 
 ## 1. Como avaliamos
 

@@ -7,9 +7,9 @@ e a constância em números. Nada de anotações, cartões ou itens privados.{% 
   {% avatar perfil.usuario "grande" %}
   <div>
     <h1>{{ perfil.usuario.get_full_name|default:perfil.usuario.username }}</h1>
-    <p class="meta">@{{ perfil.usuario.username }} · aqui desde {{ perfil.usuario.date_joined|date:"Y" }}</p>
+    <p class="meta">@{{ perfil.usuario.username }}, desde {{ perfil.usuario.date_joined|date:"Y" }}</p>
     <p class="meta contadores"><a href="{% url 'seguindo' perfil.usuario.username %}"><strong>{{ perfil.seguindo }}</strong> seguindo</a>
-      · <a href="{% url 'seguidores' perfil.usuario.username %}"><strong>{{ perfil.seguidores }}</strong> seguidor{{ perfil.seguidores|pluralize:"es" }}</a></p>
+      <a href="{% url 'seguidores' perfil.usuario.username %}"><strong>{{ perfil.seguidores }}</strong> seguidor{{ perfil.seguidores|pluralize:"es" }}</a></p>
   </div>
 </header>
 
@@ -29,10 +29,18 @@ e a constância em números. Nada de anotações, cartões ou itens privados.{% 
 {% if semana %}
 {% comment %}Página do amigo (ADR 0076, adendo): a semana, a constância, os hábitos e o que
 está estudando com progresso; por último, coleções. Sem minutos nem conteúdo.{% endcomment %}
-<section class="cartao semana-perfil">
-  <strong>Esta semana</strong>
-  {% include "tracker/_semana_amigo.html" with a=semana %}
-  <p class="meta" style="margin:.2rem 0 0">{% if semana_meta.meta.tipo == "dias" %}<strong>{{ semana_meta.dias }} de {{ semana_meta.meta.valor }}</strong> dia{{ semana_meta.meta.valor|pluralize }} · meta da semana{% if semana_meta.cumprida %} cumprida ✓{% endif %}{% else %}Meta da semana {% if semana_meta.cumprida %}cumprida ✓{% else %}em andamento{% endif %}{% endif %}</p>
+{% comment %}Mesma faixa da semana do Início (ADR 0081): ciano estudou, verde meta cumprida.{% endcomment %}
+<section class="secao-inicio semana-perfil" aria-labelledby="titulo-semana">
+  <h2 class="titulo-secao" id="titulo-semana">Esta semana</h2>
+  <div class="semana-faixa{% if semana_meta.cumprida %} cumprida{% endif %}">
+    <span class="quadros" role="img" aria-label="Dias com estudo nesta semana: {% for l, feito, e in semana.dias %}{% if feito %}{{ forloop.counter|dia_da_semana }} {% endif %}{% endfor %}">{% for letra, feito, estado in semana.dias %}<i class="{% if feito %}feito{% endif %} {{ estado }}" aria-hidden="true"><b>{{ letra }}</b></i>{% endfor %}</span>
+    <span class="numeros">
+      {% if semana_meta.meta.tipo == "dias" %}<span><strong class="num">{{ semana_meta.dias }} de {{ semana_meta.meta.valor }}</strong>dia{{ semana_meta.meta.valor|pluralize }} da meta{% if semana_meta.cumprida %}, <span class="cumprida">cumprida</span>{% endif %}</span>
+      {% else %}<span><strong>{% if semana_meta.cumprida %}<span class="cumprida">Cumprida</span>{% else %}Em andamento{% endif %}</strong>meta da semana</span>{% endif %}
+      <span><strong class="num">{{ semana.ofensiva }}</strong>semana{{ semana.ofensiva|pluralize }} seguida{{ semana.ofensiva|pluralize }}</span>
+    </span>
+  </div>
+  <p class="meta quando">{{ semana.quando|capfirst }}{% if semana.minutos_hoje %}; hoje, {{ semana.minutos_hoje|horas }}{% endif %}</p>
   {% if comparacao %}
   {% with nome=perfil.usuario.first_name|default:perfil.usuario.username %}
   {% comment %}Você × amigo em minutos por dia (ADR 0077): só entre amigos mútuos que compartilham.{% endcomment %}
@@ -73,14 +81,21 @@ está estudando com progresso; por último, coleções. Sem minutos nem conteúd
 <h2>Constância</h2>
 {% if eh_eu and not dados.mostrar_constancia %}<p class="meta">Só você vê esta parte: a constância está oculta em <a href="{% url 'conta' %}">Conta</a>.</p>{% endif %}
 {% comment %}Quatro números em destaque; os outros numa linha menor (análise de 06/12).{% endcomment %}
-<div class="numeros visao-geral">
-  <div><strong>{% include "tracker/_icone.html" with nome="chama" %} {{ constancia.ofensiva }}</strong><span>semana{{ constancia.ofensiva|pluralize }} de ofensiva</span></div>
-  <div><strong>{{ constancia.minutos_no_ano|horas }}</strong><span>de estudo em {{ constancia.ano }}</span></div>
-  <div><strong>{{ constancia.em_andamento }}</strong><span>em andamento</span></div>
-  {% if n_concluidos_publicos %}<a class="numero-link" href="#status-concluido"><strong>{{ constancia.concluidos_no_ano }}</strong><span>concluído{{ constancia.concluidos_no_ano|pluralize }} em {{ constancia.ano }}</span></a>
-  {% else %}<div><strong>{{ constancia.concluidos_no_ano }}</strong><span>concluído{{ constancia.concluidos_no_ano|pluralize }} em {{ constancia.ano }}</span></div>{% endif %}
+{% comment %}Painel da ofensiva com a grade das últimas 16 semanas, como no Progresso (ADR 0081).{% endcomment %}
+<section class="painel-ofensiva com-grade">
+  <p class="po-numero"><span class="num">{{ constancia.ofensiva }}</span></p>
+  <p class="po-legenda">semana{{ constancia.ofensiva|pluralize }} seguida{{ constancia.ofensiva|pluralize }} cumprindo a meta</p>
+  {% with semanas=constancia.calendario.semanas|slice:"-16:" %}<div class="grade-estudo" style="--cols:{{ semanas|length }}" role="img" aria-label="Estudo nas últimas 16 semanas">{% for coluna in semanas %}{% for d in coluna %}<i class="{% if d %}n{{ d.nivel }}{% else %}vazio{% endif %}"{% if d %} title="{{ d.data|date:'d/m' }}: {% if d.minutos %}{{ d.minutos|horas }}{% else %}sem estudo{% endif %}"{% endif %}></i>{% endfor %}{% endfor %}</div>{% endwith %}
+  <p class="po-rodape"><span>16 semanas</span><span>hoje</span></p>
+</section>
+<div class="linha-numeros">
+  <span><strong class="num">{{ constancia.minutos_no_ano|horas }}</strong>de estudo em {{ constancia.ano }}</span>
+  <span><strong class="num">{{ constancia.em_andamento }}</strong>em andamento</span>
+  {% if n_concluidos_publicos %}<a href="#status-concluido"><strong class="num">{{ constancia.concluidos_no_ano }}</strong>concluído{{ constancia.concluidos_no_ano|pluralize }}</a>
+  {% else %}<span><strong class="num">{{ constancia.concluidos_no_ano }}</strong>concluído{{ constancia.concluidos_no_ano|pluralize }}</span>{% endif %}
 </div>
-<p class="meta" style="margin:-.4rem 0 .8rem">{% if constancia.por_tipo %}{% for n, tipo in constancia.por_tipo %}{{ n }} {{ tipo }}{% if not forloop.last %} · {% endif %}{% endfor %} em andamento<br>{% endif %}Maior ofensiva: {{ constancia.maior_ofensiva }} semana{{ constancia.maior_ofensiva|pluralize }} · {{ constancia.dias_no_ano }} dia{{ constancia.dias_no_ano|pluralize }} com estudo em {{ constancia.ano }}</p>
+<p class="meta">{% if constancia.por_tipo %}Em andamento: {% for n, tipo in constancia.por_tipo %}{{ n }} {{ tipo }}{% if forloop.revcounter == 2 %} e {% elif not forloop.last %}, {% endif %}{% endfor %}.<br>{% endif %}Maior ofensiva de {{ constancia.maior_ofensiva }} semana{{ constancia.maior_ofensiva|pluralize }}; {{ constancia.dias_no_ano }} dia{{ constancia.dias_no_ano|pluralize }} com estudo em {{ constancia.ano }}.</p>
+<h3 class="titulo-secao">Últimos 12 meses</h3>
 {% with c=constancia.calendario %}
 <div class="calendario">
   {% include "tracker/_calendario_svg.html" with c=c rotulo="Calendário de estudo dos últimos 12 meses" %}
@@ -92,11 +107,11 @@ está estudando com progresso; por último, coleções. Sem minutos nem conteúd
 
 {% if habitos %}
 <h2>Hábitos</h2>
-<div class="cartao">
+<div class="lista-habitos-perfil">
 {% for r, sem in habitos %}
   <div class="habito-perfil">
     <a href="{% url 'item' r.item.id %}">{{ r.item.titulo }}</a>
-    <span class="meta">{{ sem.feitos }} de {{ sem.meta }} nesta semana{% if sem.cumprida %} ✓{% endif %}</span>
+    <span class="meta">{{ sem.feitos }} de {{ sem.meta }} nesta semana{% if sem.cumprida %}, <span class="cumprida">cumprida</span>{% endif %}</span>
   </div>
 {% endfor %}
 </div>

@@ -20,7 +20,7 @@
       --tinta: #1d232b; --suave: #5d6875; --linha: #dde2e8; --fundo: #f7f8fa; --cartao: #fff;
       --acento: #1565C0; --acento-claro: #e3eefb; --ok: #2E7D32; --erro: #b3261e;
       /* Cores com função (ADR 0081): azul = ação; ciano = estudo registrado; verde = meta cumprida */
-      --estudo: #00A3B8; --estudo-claro: #d9f3f6; --cumprida: #2E7D32; --noite: #0c3b78;
+      --estudo: #00A3B8; --estudo-claro: #d9f3f6; --cumprida: #2E7D32; --noite: #0c3b78; --sobre-estudo: #0b2530; --sobre-cumprida: #fff;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--tinta); background: var(--fundo); }
@@ -262,8 +262,9 @@
     .semana-faixa .quadros { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
     .semana-faixa i { aspect-ratio: 1; border-radius: 24%; background: color-mix(in srgb, var(--linha) 70%, transparent); display: grid; place-items: center; }
     .semana-faixa i b { font-size: .78rem; font-weight: 650; color: var(--suave); }
-    .semana-faixa i.feito { background: var(--estudo); } .semana-faixa i.feito b { color: #fff; }
-    .semana-faixa.cumprida i.feito { background: var(--cumprida); }
+    /* letra sobre a cor: tinta escura no ciano (5,2:1), branca no verde claro (5,1:1); WCAG AA */
+    .semana-faixa i.feito { background: var(--estudo); } .semana-faixa i.feito b { color: var(--sobre-estudo); }
+    .semana-faixa.cumprida i.feito { background: var(--cumprida); } .semana-faixa.cumprida i.feito b { color: var(--sobre-cumprida); }
     .semana-faixa i.hoje:not(.feito) { background: transparent; box-shadow: inset 0 0 0 2px var(--estudo); }
     .semana-faixa i.hoje:not(.feito) b { color: var(--tinta); }
     .semana-faixa i.futuro { opacity: .55; }
@@ -371,6 +372,7 @@
     .perfil-topo { display: flex; gap: 1rem; align-items: center; margin: .3rem 0 1rem; }
     .perfil-topo h1 { margin: 0; line-height: 1.2; }
     .perfil-topo .meta { margin: .15rem 0 0; }
+    .perfil-topo .contadores { display: flex; gap: 1rem; }
     .perfil-topo .contadores a { color: var(--tinta); text-decoration: none; }
     .perfil-topo .contadores strong { font-weight: 700; }
     .numeros.visao-geral strong .fogo { font-size: 1.1rem; }
@@ -386,9 +388,15 @@
     .semana-amigo { display: flex; gap: .3rem; margin: .3rem 0 .15rem; }
     .semana-amigo i { width: 1.35rem; height: 1.35rem; border-radius: 50%; border: 2px solid var(--linha); display: grid; place-items: center; font-style: normal; }
     .semana-amigo i b { font-size: .6rem; font-weight: 600; color: var(--suave); }
-    .semana-amigo i.feito { background: var(--acento); border-color: var(--acento); }
+    .semana-amigo i.feito { background: var(--estudo); border-color: var(--estudo); }
     .semana-amigo i.feito b { color: #fff; }
-    .semana-perfil .semana-amigo { margin: .5rem 0 .3rem; }
+    .semana-perfil .quando { margin: .7rem 0 0; }
+    .semana-perfil .comparacao { margin-top: 1.2rem; }
+    .linha-numeros { display: flex; gap: 1.8rem; flex-wrap: wrap; margin: 0 0 .8rem; }
+    .linha-numeros > * { display: flex; flex-direction: column; font-size: .85rem; color: var(--suave); text-decoration: none; }
+    .linha-numeros strong { font-size: 1.45rem; line-height: 1.15; font-weight: 720; letter-spacing: -.02em; color: var(--tinta); }
+    .linha-numeros a strong { color: var(--acento); }
+    h3.titulo-secao { margin: 1.2rem 0 .5rem; }
     .habito-perfil { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .45rem 0; border-bottom: 1px solid var(--linha); }
     .habito-perfil:last-child { border-bottom: 0; }
     .comparacao { display: flex; gap: .3rem; margin: 1.3rem 0 .4rem; }
@@ -430,7 +438,7 @@
     .campos label:has(> input[type=checkbox]) { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
     .desafio a.quem { color: var(--acento); text-decoration: none; min-height: 32px; display: flex; align-items: center; }
     .desafio .linha-ferramentas form { display: inline; }
-    .semana-amigo i.hoje { border-color: var(--acento); }
+    .semana-amigo i.hoje { border-color: var(--estudo); }
     .semana-amigo i.futuro { opacity: .45; }
     .itens-amigos { margin-top: 1.2rem; }
     .itens-amigos > summary { cursor: pointer; margin-bottom: .6rem; }
@@ -489,7 +497,7 @@
     .progresso-item .barra { flex: 1; margin: 0; }
     .progresso-item .meta { white-space: nowrap; font-size: .85rem; }
     /* Calendário de constância: um tom de azul, do claro ao escuro (ADR 0024) */
-    .calendario { --c0: #ebedf0; --c1: #c8dcf4; --c2: #90bbea; --c3: #4a8fdb; --c4: #1565C0; }
+    .calendario { --c0: #ebedf0; --c1: #bfe9ef; --c2: #6fd0dc; --c3: #00A3B8; --c4: #00707e; }
     /* Começa pelo fim (meses mais recentes) sem depender de JS: num contêiner rtl, a
        rolagem horizontal nasce encostada à direita; o conteúdo volta a ser ltr. */
     .calendario .rolagem { overflow-x: auto; padding-bottom: .3rem; direction: rtl; }
@@ -969,7 +977,7 @@
       :where(html:not([data-tema="claro"])) .faixa a.ativa, :where(html:not([data-tema="claro"])) .faixa a.ativa span { color: #0d1117; }
       html:not([data-tema="claro"]) { --tinta: #e6e9ed; --suave: #9aa5b1; --linha: #2c333c; --fundo: #12161b; --cartao: #1a1f26;
               --acento: #64a8f0; --acento-claro: #1c2c40; --ok: #5cc28a; --erro: #f2867c;
-              --estudo: #26c6da; --estudo-claro: #10363c; --cumprida: #66bb6a; --noite: #0c2f5e; }
+              --estudo: #26c6da; --estudo-claro: #10363c; --cumprida: #66bb6a; --noite: #0c2f5e; --sobre-estudo: #0b2530; --sobre-cumprida: #0b2530; }
       :where(html:not([data-tema="claro"])) input[type=text], :where(html:not([data-tema="claro"])) input[type=url], :where(html:not([data-tema="claro"])) input[type=email], :where(html:not([data-tema="claro"])) input[type=password], :where(html:not([data-tema="claro"])) input[type=search], :where(html:not([data-tema="claro"])) input[type=number], :where(html:not([data-tema="claro"])) input[type=date], :where(html:not([data-tema="claro"])) select, :where(html:not([data-tema="claro"])) textarea, :where(html:not([data-tema="claro"])) .previa { background: #11151a; border-color: #3a434e; color: var(--tinta); }
       :where(html:not([data-tema="claro"])) button, :where(html:not([data-tema="claro"])) .botao { color: #0d1117; }
       :where(html:not([data-tema="claro"])) button.secundario, :where(html:not([data-tema="claro"])) .botao.secundario, :where(html:not([data-tema="claro"])) button.perigo { background: transparent; }
@@ -994,7 +1002,7 @@
       :where(html:not([data-tema="claro"])) .grafico .col span.atual { background: #3d6ea6; }
       :where(html:not([data-tema="claro"])) .estrelas { color: #e0b44c; }
       :where(html:not([data-tema="claro"])) details.menu-conta .painel { box-shadow: 0 8px 24px rgb(0 0 0 / .5); }
-      :where(html:not([data-tema="claro"])) .calendario { --c0: #222a33; --c1: #1d3a5c; --c2: #2c5c92; --c3: #4a8ad0; --c4: #8fc0f5; }
+      :where(html:not([data-tema="claro"])) .calendario { --c0: #222a33; --c1: #12404a; --c2: #11707d; --c3: #1fa9bc; --c4: #6fe3f0; }
     }
     @supports (color: red) {
       :where(html[data-tema="escuro"]) a.abrir-link { color: var(--acento); }
@@ -1005,7 +1013,7 @@
       :where(html[data-tema="escuro"]) .faixa a.ativa, :where(html[data-tema="escuro"]) .faixa a.ativa span { color: #0d1117; }
       html[data-tema="escuro"] { --tinta: #e6e9ed; --suave: #9aa5b1; --linha: #2c333c; --fundo: #12161b; --cartao: #1a1f26;
               --acento: #64a8f0; --acento-claro: #1c2c40; --ok: #5cc28a; --erro: #f2867c;
-              --estudo: #26c6da; --estudo-claro: #10363c; --cumprida: #66bb6a; --noite: #0c2f5e; }
+              --estudo: #26c6da; --estudo-claro: #10363c; --cumprida: #66bb6a; --noite: #0c2f5e; --sobre-estudo: #0b2530; --sobre-cumprida: #0b2530; }
       :where(html[data-tema="escuro"]) input[type=text], :where(html[data-tema="escuro"]) input[type=url], :where(html[data-tema="escuro"]) input[type=email], :where(html[data-tema="escuro"]) input[type=password], :where(html[data-tema="escuro"]) input[type=search], :where(html[data-tema="escuro"]) input[type=number], :where(html[data-tema="escuro"]) input[type=date], :where(html[data-tema="escuro"]) select, :where(html[data-tema="escuro"]) textarea, :where(html[data-tema="escuro"]) .previa { background: #11151a; border-color: #3a434e; color: var(--tinta); }
       :where(html[data-tema="escuro"]) button, :where(html[data-tema="escuro"]) .botao { color: #0d1117; }
       :where(html[data-tema="escuro"]) button.secundario, :where(html[data-tema="escuro"]) .botao.secundario, :where(html[data-tema="escuro"]) button.perigo { background: transparent; }
@@ -1030,7 +1038,7 @@
       :where(html[data-tema="escuro"]) .grafico .col span.atual { background: #3d6ea6; }
       :where(html[data-tema="escuro"]) .estrelas { color: #e0b44c; }
       :where(html[data-tema="escuro"]) details.menu-conta .painel { box-shadow: 0 8px 24px rgb(0 0 0 / .5); }
-      :where(html[data-tema="escuro"]) .calendario { --c0: #222a33; --c1: #1d3a5c; --c2: #2c5c92; --c3: #4a8ad0; --c4: #8fc0f5; }
+      :where(html[data-tema="escuro"]) .calendario { --c0: #222a33; --c1: #12404a; --c2: #11707d; --c3: #1fa9bc; --c4: #6fe3f0; }
     }
   </style>
 </head>
