@@ -52,3 +52,17 @@ não cumprem, um puxando o outro, como as missões em dupla do Duolingo.
   "Encerrar" avisa que a sequência se perde. ✓ no lugar do emoji de festa.
 - Ideia para depois: meta de prazo ("os dois terminam até 31/01"), que funciona com qualquer
   unidade.
+
+## Adendo 2 (2026-12-08): tipo em lista curta, item a partir do próprio item
+
+- O menu com todos os itens ficava longo e misturava coisas. Agora:
+  - **No perfil do amigo**, "O que conta" em botões: Qualquer estudo, Livros, Artigos, Cursos,
+    Podcasts, Práticas (lista fixa e curta de tipos estudados com constância). Escopo `tipo`.
+    Se os dois estão no mesmo item (o do amigo precisa ser público), aparece primeiro o botão
+    "Juntos: *título*" e a dica "Vocês dois estão em…".
+  - **Por item, a partir do item**: menu ⋯ → "Fazer junto com um amigo" (página com os amigos
+    mútuos e os dias). Vale para livro, curso, podcast.
+  - **Aceitar por item**: "Também estou fazendo · aceitar" ou "Adicionar à biblioteca e aceitar"
+    (o item entra em andamento); "Prefiro outro item meu" mostra só os 5 mais recentes.
+- "Lendo juntos" passa a "Fazendo juntos", que serve a cursos e podcasts.
+- Campo `tipo` no `Desafio` (migração 0042).

@@ -128,9 +128,57 @@ def test_desafio_por_item_conta_so_o_item_e_vira_lendo_juntos(client, dupla):
     assert a.por_item and a.juntos and a.meu_n == 0 and a.dele_n == 1
     client.force_login(ana)
     perfil = client.get(reverse("perfil", args=["bia"])).content.decode()
-    assert "Lendo juntos com" in perfil and "25% · 50 de 200 páginas" in perfil
+    assert "Fazendo juntos com" in perfil and "25% · 50 de 200 páginas" in perfil
     inicio = client.get(reverse("inicio")).content.decode()
-    assert "desafio-linha" in inicio and "Lendo juntos" in inicio
+    assert "desafio-linha" in inicio and "Fazendo juntos" in inicio
     # item de outra pessoa não pode ser usado
     with pytest.raises(servicos.Invalido):
         desafios.propor(bia, "ana", 3, livro_a.id)
+
+
+def test_desafio_por_tipo_conta_so_aquele_tipo(dupla):
+    ana, bia = dupla
+    curso, _ = servicos.adicionar(ana, "", titulo="Curso X", tipo="curso", status="estudando")
+    livro, _ = servicos.adicionar(ana, "", titulo="Livro Y", tipo="livro", status="estudando")
+    hoje = timezone.localdate()
+    estudo.registrar_sessao(ana, livro.id, 30, hoje)  # livro não conta num desafio de cursos
+    with pytest.raises(servicos.Invalido):
+        desafios.propor(ana, "bia", 4, tipo="tese")  # fora da lista curta
+    d = desafios.propor(ana, "bia", 4, tipo="curso")
+    desafios.responder(bia, d.id, True)
+    Desafio.objects.filter(id=d.id).update(inicio=inicio_da_semana(hoje))
+    a = desafios.andamentos(ana)[0]
+    assert a.rotulo_tipo == "cursos" and a.meu_n == 0
+    estudo.registrar_sessao(ana, curso.id, 30, hoje)
+    assert desafios.andamentos(ana)[0].meu_n == 1
+
+
+def test_aceitar_adicionando_o_item_e_fazer_junto_pelo_item(client, dupla):
+    ana, bia = dupla
+    r, _ = servicos.adicionar(ana, "", titulo="Curso Z", tipo="curso", status="estudando")
+    client.force_login(ana)
+    pagina = client.get(reverse("fazer_junto", args=[r.id])).content.decode()
+    assert "Fazer junto com um amigo" in pagina and 'value="bia"' in pagina
+    client.post(reverse("fazer_junto", args=[r.id]), {"amigo": "bia", "dias": "4"})
+    d = Desafio.objects.get()
+    assert d.escopo == Desafio.Escopo.ITEM and d.registro_proponente_id == r.id
+    client.force_login(bia)
+    html = client.get(reverse("perfil", args=["ana"])).content.decode()
+    assert "Adicionar à biblioteca e aceitar" in html
+    client.post(reverse("responder_desafio", args=[d.id]), {"aceitar": "1", "adicionar": "1"})
+    d.refresh_from_db()
+    assert d.status == Desafio.Status.ATIVO
+    assert d.registro_convidado.usuario == bia and d.registro_convidado.item_id == r.item_id
+    assert d.registro_convidado.status == "estudando"
+
+
+def test_sugestao_fazer_juntos_so_com_item_publico_do_amigo(client, dupla):
+    ana, bia = dupla
+    meu, _ = servicos.adicionar(ana, "", titulo="Livro Comum", tipo="livro", status="estudando")
+    dela, _ = servicos.registrar_item(bia, meu.item_id, status="estudando")
+    assert desafios.em_comum(ana, bia) == []  # o dela é privado
+    servicos.atualizar_registro(bia, dela.id, visibilidade="publico")
+    assert desafios.em_comum(ana, bia) == [meu]
+    client.force_login(ana)
+    html = client.get(reverse("perfil", args=["bia"])).content.decode()
+    assert "Vocês dois estão em" in html and f'value="item:{meu.id}"' in html

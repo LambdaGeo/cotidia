@@ -20,6 +20,7 @@
       {% else %}<a href="{% url 'colecoes' %}#nova">{% include "tracker/_icone.html" with nome="colecao" %} Criar uma coleção…</a>{% endif %}
       <a href="#topicos" onclick="this.closest('details').open = false; document.querySelector('.editar-topicos').open = true">{% include "tracker/_icone.html" with nome="topico" %} Tópicos</a>
       <a href="{% url 'trocar_capa' registro.id %}">{% include "tracker/_icone.html" with nome="capa" %} Trocar capa</a>
+      {% if recursos.social %}<a href="{% url 'fazer_junto' registro.id %}">{% include "tracker/_icone.html" with nome="dupla" %} Fazer junto com um amigo</a>{% endif %}
       {% if recursos.social %}<form method="post" action="{% url 'visibilidade_registro' registro.id %}">{% csrf_token %}
         {% if registro.publico %}<button class="link" name="visibilidade" value="privado" type="submit">{% include "tracker/_icone.html" with nome="cadeado" %} Tornar privado</button>
         {% else %}<button class="link" name="visibilidade" value="publico" type="submit" title="Aparece no seu perfil e para quem segue você; anotações e cartões continuam só seus">{% include "tracker/_icone.html" with nome="globo" %} Tornar público</button>{% endif %}

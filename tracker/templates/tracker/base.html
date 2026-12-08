@@ -316,6 +316,16 @@
     .desafio-linha > span:last-child { color: var(--acento); font-size: 1.2rem; }
     .desafio-convite .linha-ferramentas { margin-top: .6rem; }
     .dica-comparar { margin: .6rem 0 0; }
+    fieldset.escolha-chips { border: 0; padding: 0; margin: 0 0 .8rem; display: flex; flex-wrap: wrap; gap: .45rem; }
+    fieldset.escolha-chips legend { font-weight: 600; margin-bottom: .45rem; padding: 0; }
+    .escolha-chips label { position: relative; cursor: pointer; }
+    .escolha-chips input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .escolha-chips span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 .9rem; border: 1px solid var(--linha); border-radius: 999px; background: var(--cartao); font-size: .92rem; }
+    .escolha-chips input:checked + span { border-color: var(--acento); background: var(--acento-claro); color: var(--acento); font-weight: 600; }
+    .escolha-chips input:focus-visible + span { outline: 2px solid var(--acento); outline-offset: 2px; }
+    .dica-juntos { margin: .8rem 0 .2rem; }
+    .lista-escolha-amigo { list-style: none; padding: 0; margin: 0; }
+    .lista-escolha-amigo label { display: flex; align-items: center; gap: .7rem; padding: .5rem .2rem; min-height: 48px; border-bottom: 1px solid var(--linha); cursor: pointer; }
     .campos label:has(> input[type=checkbox]) { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
     .desafio a.quem { color: var(--acento); text-decoration: none; min-height: 32px; display: flex; align-items: center; }
     .desafio .linha-ferramentas form { display: inline; }

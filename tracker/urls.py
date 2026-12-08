@@ -46,6 +46,7 @@ urlpatterns = [
     path("u/<str:username>/", views.perfil, name="perfil"),
     path("u/<str:username>/seguir/", views.seguir, name="seguir"),
     path("u/<str:username>/desafio/", views.propor_desafio, name="propor_desafio"),
+    path("meus/<int:registro_id>/junto/", views.fazer_junto, name="fazer_junto"),
     path("desafios/<int:desafio_id>/responder/", views.responder_desafio,
          name="responder_desafio"),
     path("desafios/<int:desafio_id>/encerrar/", views.encerrar_desafio, name="encerrar_desafio"),

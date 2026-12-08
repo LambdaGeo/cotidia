@@ -1,0 +1,22 @@
+{% extends "tracker/base.html" %}{% load tracker_extras %}
+{% block titulo %}Fazer junto · Cotidia{% endblock %}
+{% block conteudo %}
+{% comment %}Desafio por item, a partir do próprio item (adendo à ADR 0078): o item já está
+escolhido; falta o amigo e os dias.{% endcomment %}
+<p class="meta"><a href="{% url 'editar_registro' registro.id %}">← {{ registro.item.titulo|truncatechars:60 }}</a></p>
+<h1>Fazer junto com um amigo</h1>
+<p class="meta">Vocês dois estudam <strong>{{ registro.item.titulo }}</strong> alguns dias por semana e cumprem juntos. Se a pessoa não tiver o item, ela pode adicioná-lo ao aceitar. O título aparece para quem você convidar.</p>
+{% if amigos %}
+<form method="post" class="cartao campos">{% csrf_token %}
+  <fieldset style="border:0;padding:0;margin:0 0 .8rem"><legend style="font-weight:600;margin-bottom:.3rem">Com quem</legend>
+  <ul class="lista-escolha-amigo">
+    {% for u in amigos %}<li><label><input type="radio" name="amigo" value="{{ u.username }}" required{% if forloop.first %} checked{% endif %}>{% avatar u "medio" %}<span><strong>{{ u.first_name|default:u.username }}</strong><span class="meta" style="display:block">@{{ u.username }}</span></span></label></li>{% endfor %}
+  </ul></fieldset>
+  <p><label for="dias-junto">Dias por semana, cada um</label>
+  <select name="dias" id="dias-junto">{% for n in "34567" %}<option value="{{ n }}"{% if n == "4" %} selected{% endif %}>{{ n }} dias</option>{% endfor %}</select></p>
+  <button type="submit">Convidar</button>
+</form>
+{% else %}
+<p class="vazio">Desafios são entre amigos que se seguem nos dois sentidos. <a href="{% url 'pessoas' %}">Encontre pessoas</a> e peça para seguirem você de volta.</p>
+{% endif %}
+{% endblock %}

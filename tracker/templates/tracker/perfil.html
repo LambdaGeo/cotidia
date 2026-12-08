@@ -52,16 +52,18 @@ está estudando com progresso; por último, coleções. Sem minutos nem conteúd
   {% endif %}
 </section>
 {% for a in desafios_com %}{% include "tracker/_desafio.html" %}{% empty %}{% if mutuos %}
-<details class="cartao recolhivel propor-desafio"><summary>Propor um desafio da semana</summary>
+{% if em_comum %}<p class="meta dica-juntos">Vocês dois estão em <strong>{{ em_comum.0.item.titulo }}</strong>. Dá para fazer juntos: abra "Propor um desafio".</p>{% endif %}
+<details class="cartao recolhivel propor-desafio"{% if em_comum %} open{% endif %}><summary>Propor um desafio da semana</summary>
   <form method="post" action="{% url 'propor_desafio' perfil.usuario.username %}" class="campos" style="margin-top:.6rem">{% csrf_token %}
-    <p class="meta" style="margin-top:0">Vocês dois estudam a mesma quantidade de dias por semana. Os dois cumprem juntos; renova toda semana até um de vocês encerrar.</p>
+    <p class="meta" style="margin-top:0">Vocês dois estudam a mesma quantidade de dias por semana e cumprem juntos. Renova toda semana até um de vocês encerrar.</p>
+    <fieldset class="escolha-chips"><legend>O que conta</legend>
+      {% for r in em_comum %}<label><input type="radio" name="conta" value="item:{{ r.id }}"{% if forloop.first %} checked{% endif %}><span>Juntos: {{ r.item.titulo|truncatechars:30 }}</span></label>{% endfor %}
+      <label><input type="radio" name="conta" value=""{% if not em_comum %} checked{% endif %}><span>Qualquer estudo</span></label>
+      {% for valor, rotulo in tipos_desafio %}<label><input type="radio" name="conta" value="tipo:{{ valor }}"><span>{{ rotulo }}</span></label>{% endfor %}
+    </fieldset>
+    <p class="ajuda" style="margin-top:-.3rem">Para um item seu específico, use "Fazer junto com um amigo" no menu ⋯ do item.</p>
     <p><label for="dias-desafio">Dias por semana, cada um</label>
-    <select name="dias" id="dias-desafio">{% for n in "34567" %}<option value="{{ n }}"{% if n == "5" %} selected{% endif %}>{{ n }} dias</option>{% endfor %}</select></p>
-    <p><label for="item-desafio">O que conta</label>
-    <select name="registro" id="item-desafio">
-      <option value="">Qualquer estudo</option>
-      {% if itens_desafio %}<optgroup label="Só um item meu (ela ou ele escolhe o dela/dele)">{% for r in itens_desafio %}<option value="{{ r.id }}">{{ r.item.titulo|truncatechars:60 }}</option>{% endfor %}</optgroup>{% endif %}
-    </select><span class="ajuda">Com um item, o título aparece para quem você convida, e o progresso em % de cada um entra no cartão. Se escolherem o mesmo item, vira "lendo juntos".</span></p>
+    <select name="dias" id="dias-desafio">{% for n in "34567" %}<option value="{{ n }}"{% if n == "4" %} selected{% endif %}>{{ n }} dias</option>{% endfor %}</select></p>
     <button type="submit">Convidar</button>
   </form>
 </details>{% endif %}{% endfor %}

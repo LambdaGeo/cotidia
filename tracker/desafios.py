@@ -8,15 +8,19 @@ se renova toda semana até um dos dois encerrar.
 from dataclasses import dataclass
 from datetime import date, timedelta
 
-from django.db.models import Q
+from django.db.models import F, Q
 from django.utils import timezone
 
 from .estudo import inicio_da_semana
-from .models import Desafio, Registro, Seguir, Sessao, Status
+from .models import Desafio, Registro, Seguir, Sessao, Status, Visibilidade
 from .servicos import Invalido, perfil_publico
 
 MIN_DIAS, MAX_DIAS = 3, 7
 MAX_POR_PESSOA = 3
+# Tipos que se estudam com constância (adendo à ADR 0078); lista fixa e curta.
+TIPOS = [("livro", "Livros"), ("artigo", "Artigos"), ("curso", "Cursos"),
+         ("podcast", "Podcasts"), ("pratica", "Práticas")]
+ROTULO_TIPO = dict(TIPOS)
 
 
 def _abertos(usuario):
@@ -51,7 +55,33 @@ def _meu_registro(usuario, registro_id) -> Registro:
         raise Invalido("escolha um item seu que esteja em andamento") from None
 
 
-def propor(usuario, username: str, dias: int, registro_id=None) -> Desafio:
+def itens_recentes(usuario, limite: int = 5) -> list[Registro]:
+    """Os itens em andamento estudados mais recentemente, para "prefiro outro item"."""
+    from django.db.models import Max
+
+    return list(itens_para_desafio(usuario).annotate(ultima=Max("sessoes__data"))
+                .order_by(F("ultima").desc(nulls_last=True), "item__titulo")[:limite])
+
+
+def em_comum(usuario, outro) -> list[Registro]:
+    """Meus itens em andamento que o amigo também estuda e mostra como públicos: sugestão
+    de "fazer juntos". Itens privados do amigo nunca entram."""
+    dele = Registro.objects.filter(usuario=outro, status=Status.ESTUDANDO, arquivado=False,
+                                   visibilidade=Visibilidade.PUBLICO).values("item_id")
+    return list(itens_para_desafio(usuario).filter(status=Status.ESTUDANDO,
+                                                   item_id__in=dele)[:3])
+
+
+def amigos_mutuos(usuario) -> list:
+    from django.contrib.auth import get_user_model
+
+    sigo = Seguir.objects.filter(seguidor=usuario).values("seguido_id")
+    ids = Seguir.objects.filter(seguido=usuario, seguidor_id__in=sigo).values("seguidor_id")
+    return list(get_user_model().objects.filter(id__in=ids).select_related("perfil")
+                .order_by("first_name", "username"))
+
+
+def propor(usuario, username: str, dias: int, registro_id=None, tipo: str = "") -> Desafio:
     outro = perfil_publico(username).usuario
     if outro == usuario:
         raise Invalido("o desafio é com outra pessoa")
@@ -64,9 +94,13 @@ def propor(usuario, username: str, dias: int, registro_id=None) -> Desafio:
     if _abertos(usuario).count() >= MAX_POR_PESSOA or _abertos(outro).count() >= MAX_POR_PESSOA:
         raise Invalido(f"cada pessoa pode ter até {MAX_POR_PESSOA} desafios")
     registro = _meu_registro(usuario, registro_id) if registro_id else None
+    if tipo and tipo not in ROTULO_TIPO:
+        raise Invalido("tipo inválido")
+    escopo = (Desafio.Escopo.ITEM if registro else
+              Desafio.Escopo.TIPO if tipo else Desafio.Escopo.TUDO)
     return Desafio.objects.create(
         proponente=usuario, convidado=outro, dias=int(dias), registro_proponente=registro,
-        escopo=Desafio.Escopo.ITEM if registro else Desafio.Escopo.TUDO)
+        escopo=escopo, tipo=tipo if escopo == Desafio.Escopo.TIPO else "")
 
 
 def _inicio_possivel(dias: int, hoje: date) -> date:
@@ -76,10 +110,22 @@ def _inicio_possivel(dias: int, hoje: date) -> date:
     return seg if restantes >= dias else seg + timedelta(days=7)
 
 
-def responder(usuario, desafio_id: int, aceitar: bool, registro_id=None) -> Desafio:
+def responder(usuario, desafio_id: int, aceitar: bool, registro_id=None,
+              adicionar: bool = False) -> Desafio:
+    """Aceitar um desafio por item: com um item meu, ou adicionando o item proposto à minha
+    biblioteca (vira "fazendo juntos")."""
+    from .servicos import registrar_item
+
     d = _abertos(usuario).get(id=desafio_id, convidado=usuario, status=Desafio.Status.PENDENTE)
     if aceitar and d.escopo == Desafio.Escopo.ITEM:
-        d.registro_convidado = _meu_registro(usuario, registro_id)
+        if adicionar and d.registro_proponente:
+            r, _ = registrar_item(usuario, d.registro_proponente.item_id, status=Status.ESTUDANDO)
+            if r.status != Status.ESTUDANDO:
+                r.status = Status.ESTUDANDO
+                r.save(update_fields=["status"])
+            d.registro_convidado = r
+        else:
+            d.registro_convidado = _meu_registro(usuario, registro_id)
     if aceitar:
         d.status, d.inicio = Desafio.Status.ATIVO, _inicio_possivel(d.dias, timezone.localdate())
     else:
@@ -117,6 +163,21 @@ class Andamento:
     @property
     def por_item(self) -> bool:
         return self.desafio.escopo == Desafio.Escopo.ITEM
+
+    @property
+    def rotulo_tipo(self) -> str:
+        """"livros", "cursos"... para o título "Desafio de livros com Lucia"."""
+        if self.desafio.escopo != Desafio.Escopo.TIPO:
+            return ""
+        return ROTULO_TIPO.get(self.desafio.tipo, self.desafio.tipo).lower()
+
+    @property
+    def meu_mesmo_item(self) -> Registro | None:
+        """Num convite por item: o meu registro do mesmo item, se eu já tenho."""
+        if not self.dele_registro:
+            return None
+        return (Registro.objects.filter(usuario_id=self.desafio.convidado_id,
+                                        item_id=self.dele_registro.item_id).first())
 
     @property
     def juntos(self) -> bool:
@@ -161,6 +222,8 @@ class Andamento:
 def _dias(d: Desafio, uid: int, registro_id, desde: date, ate: date) -> set[date]:
     """Dias em que a pessoa estudou o que conta no desafio (tudo, ou só o item escolhido)."""
     qs = Sessao.objects.filter(usuario_id=uid, data__gte=desde, data__lte=ate)
+    if d.escopo == Desafio.Escopo.TIPO:
+        qs = qs.filter(registro__item__tipo=d.tipo)
     if d.escopo == Desafio.Escopo.ITEM:
         if not registro_id:
             return set()

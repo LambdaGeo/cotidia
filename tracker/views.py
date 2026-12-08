@@ -607,8 +607,12 @@ def conta(request):
 def propor_desafio(request, username):
     """Desafio da semana em dupla (ADR 0078)."""
     try:
+        # "O que conta" vem como "", "tipo:livro" ou "item:<id do meu registro>"
+        conta = request.POST.get("conta", "")
+        tipo = conta.removeprefix("tipo:") if conta.startswith("tipo:") else ""
+        registro = conta.removeprefix("item:") if conta.startswith("item:") else None
         desafios.propor(request.user, username, int(request.POST.get("dias", 0)),
-                        request.POST.get("registro") or None)
+                        registro, tipo)
         messages.success(request, "Convite enviado. O desafio começa quando for aceito.")
     except servicos.NaoEncontrado:
         raise Http404 from None
@@ -617,13 +621,35 @@ def propor_desafio(request, username):
     return _voltar(request, reverse("perfil", args=[username]))
 
 
+@requer_recurso("social")
+@login_required
+def fazer_junto(request, registro_id):
+    """Propor um desafio por item a partir do próprio item (adendo à ADR 0078)."""
+    registro = get_object_or_404(Registro.objects.select_related("item"),
+                                 id=registro_id, usuario=request.user)
+    if request.method == "POST":
+        username = request.POST.get("amigo", "")
+        try:
+            desafios.propor(request.user, username, int(request.POST.get("dias", 0)), registro.id)
+        except servicos.NaoEncontrado:
+            raise Http404 from None
+        except (servicos.Invalido, ValueError) as e:
+            messages.error(request, str(e) if isinstance(e, servicos.Invalido) else "meta inválida")
+            return redirect("fazer_junto", registro.id)
+        messages.success(request, "Convite enviado. O desafio começa quando for aceito.")
+        return redirect("editar_registro", registro.id)
+    return render(request, "tracker/fazer_junto.html", {
+        "registro": registro, "amigos": desafios.amigos_mutuos(request.user)})
+
+
 @require_POST
 @requer_recurso("social")
 @login_required
 def responder_desafio(request, desafio_id):
     try:
         d = desafios.responder(request.user, desafio_id, request.POST.get("aceitar") == "1",
-                               request.POST.get("registro") or None)
+                               request.POST.get("registro") or None,
+                               adicionar=request.POST.get("adicionar") == "1")
     except Desafio.DoesNotExist:
         raise Http404 from None
     except servicos.Invalido as e:
@@ -685,6 +711,11 @@ def perfil(request, username):
         com_meta = [r for r in p.registros if r.meta_semanal and r.status == Status.ESTUDANDO]
         da_semana = estudo.semanas(com_meta)
         habitos = [(r, da_semana[r.id]) for r in com_meta]
+    em_comum = []
+    if (request.user.is_authenticated and request.user != p.usuario
+            and servicos.segue(request.user, p.usuario)
+            and servicos.segue(p.usuario, request.user)):
+        em_comum = desafios.em_comum(request.user, p.usuario)
     comparacao = (estudo.comparacao(request.user, p.usuario)
                   if constancia and request.user.is_authenticated else None)
     ids_habitos = {r.id for r, _ in habitos}
@@ -709,8 +740,10 @@ def perfil(request, username):
             "comparacao": comparacao,
             "desafios_com": (desafios.andamentos(request.user, com=p.usuario)
                              if request.user.is_authenticated and not eh_eu else []),
-            "itens_desafio": (list(desafios.itens_para_desafio(request.user))
+            "itens_desafio": (desafios.itens_recentes(request.user)
                               if request.user.is_authenticated and not eh_eu else []),
+            "tipos_desafio": desafios.TIPOS,
+            "em_comum": em_comum,
             "compartilho_minutos": (request.user.is_authenticated
                                     and servicos.perfil_de(request.user).compartilhar_minutos),
             "mutuos": (request.user.is_authenticated and not eh_eu
