@@ -116,6 +116,45 @@ Meta semanal combinada entre dois amigos mútuos ("os dois estudam N dias"), coo
 renovada toda semana. Cartão no Início, na aba Amigos e no perfil do amigo; convite com
 Aceitar e "Agora não"; linha de estado que puxa ("Bruno já estudou hoje. Falta você.").
 
+## Décima terceira rodada: avaliação das funcionalidades novas (ADR 0075 a 0078)
+
+Método da seção 1.2 de `criterios-e-principios.md`: conta de demonstração no Docker, capturas
+a 390 px (claro e escuro) e a 1280 px, medição de alvos e de contraste por script, análise de
+tarefas.
+
+**Medições.** Contraste dos elementos novos (cartão do desafio, gráfico você × amigo, legenda,
+indicador de visibilidade, convite): todos passam, de 5,4:1 a 15,8:1 no claro e no escuro;
+barras do gráfico 5,7:1 e 6,6:1 (mínimo 3:1). Alvo abaixo de 24 px: o rótulo da opção
+"Comparar minutos com amigos" (23 px de altura).
+
+**Tarefas.**
+
+| Tarefa | Toques | Meta |
+|---|---|---|
+| Ver como vai o desafio | 0 (Início) | ok |
+| Aceitar um convite | 1 (Início) | ok |
+| Tornar um item público | 2 (⋯ → Tornar público) | ok |
+| Ver a comparação com um amigo | 2 (Amigos → amigo) | ok |
+| Propor um desafio | 4 (Amigos → amigo → Propor → Convidar) | aceitável, raro |
+| Ligar a comparação de minutos | 5 (menu → Conta → rolar → marcar → Salvar), uma vez | difícil de descobrir |
+
+**Achados.**
+
+| # | Achado | Critério | Gravidade |
+|---|---|---|---|
+| 1 | O cartão do desafio (cerca de 280 px) e o convite empurram "cartões para revisar" e "Continuar" para baixo da dobra no Início | H8, Fitts | 2 |
+| 2 | Nada no perfil do amigo avisa que dá para comparar minutos; a opção só existe em Conta | H10, H6 | 2 |
+| 3 | No gráfico, os minutos de cada dia só aparecem no `title`, que não funciona no toque; o leitor de tela recebe só os totais | H1, WCAG 1.1.1 | 2 |
+| 4 | "Encerrar desafio" não diz que a sequência de semanas se perde | H5 | 1 |
+| 5 | "Faltam 6 dias na semana" não diz quanto falta da meta; "faltam 2 dias para cada um" orienta melhor | H1, H2 | 1 |
+| 6 | Emoji novo na interface ("cumprido 🎉"), contra o checklist | H4 | 1 |
+| 7 | Rótulo do checkbox "Comparar minutos com amigos" com 23 px de altura | WCAG 2.5.8 | 1 |
+| 8 | Na aba Amigos, a linha "Você" do desafio repete "Sua semana" logo acima | H8 | 1 |
+| 9 | "3 dias cada · 2 semanas seguidas" quebra sozinho para a linha de baixo no celular | H8 | 1 |
+
+O que funcionou: visibilidade à vista (ADR 0075) resolveu o caso que motivou a mudança; o
+nome do amigo como link leva à comparação em um toque; contraste e tema escuro sem ajustes.
+
 ## Pendente
 
 - **Computador**: o Início usa só a coluna central; daria para pôr o resumo da semana ao lado.
