@@ -30,7 +30,7 @@ revisão de 06/12 separou perfil público de preferências). Um formulário só,
   <p>{{ form.interesses.label_tag }}{{ form.interesses }}<span class="ajuda">{{ form.interesses.help_text }}</span></p>
   <p>{{ form.bio.label_tag }}{{ form.bio }}<span class="ajuda">{{ form.bio.help_text }}</span></p>
   {% if recursos.social %}<p><label>{{ form.mostrar_constancia }} {{ form.mostrar_constancia.label }}</label><span class="ajuda">{{ form.mostrar_constancia.help_text }}</span></p>
-  <p><label>{{ form.compartilhar_minutos }} {{ form.compartilhar_minutos.label }}</label><span class="ajuda">{{ form.compartilhar_minutos.help_text }}</span></p>
+  <p id="compartilhar-minutos"><label>{{ form.compartilhar_minutos }} {{ form.compartilhar_minutos.label }}</label><span class="ajuda">{{ form.compartilhar_minutos.help_text }}</span></p>
   <p style="margin-bottom:0"><a href="{% url 'perfil' user.username %}" class="alvo">Ver meu perfil público</a></p>{% else %}<input type="hidden" name="mostrar_constancia" value="{% if perfil.mostrar_constancia %}on{% endif %}">{% if perfil.compartilhar_minutos %}<input type="hidden" name="compartilhar_minutos" value="on">{% endif %}{% endif %}
   </section>
   <section class="cartao">

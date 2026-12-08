@@ -607,7 +607,8 @@ def conta(request):
 def propor_desafio(request, username):
     """Desafio da semana em dupla (ADR 0078)."""
     try:
-        desafios.propor(request.user, username, int(request.POST.get("dias", 0)))
+        desafios.propor(request.user, username, int(request.POST.get("dias", 0)),
+                        request.POST.get("registro") or None)
         messages.success(request, "Convite enviado. O desafio começa quando for aceito.")
     except servicos.NaoEncontrado:
         raise Http404 from None
@@ -621,9 +622,13 @@ def propor_desafio(request, username):
 @login_required
 def responder_desafio(request, desafio_id):
     try:
-        d = desafios.responder(request.user, desafio_id, request.POST.get("aceitar") == "1")
+        d = desafios.responder(request.user, desafio_id, request.POST.get("aceitar") == "1",
+                               request.POST.get("registro") or None)
     except Desafio.DoesNotExist:
         raise Http404 from None
+    except servicos.Invalido as e:
+        messages.error(request, str(e))
+        return _voltar(request, reverse("feed"))
     if d.status == Desafio.Status.ATIVO:
         quando = ("já nesta semana" if d.inicio <= timezone.localdate()
                   else f"na segunda, {d.inicio:%d/%m}")
@@ -704,6 +709,10 @@ def perfil(request, username):
             "comparacao": comparacao,
             "desafios_com": (desafios.andamentos(request.user, com=p.usuario)
                              if request.user.is_authenticated and not eh_eu else []),
+            "itens_desafio": (list(desafios.itens_para_desafio(request.user))
+                              if request.user.is_authenticated and not eh_eu else []),
+            "compartilho_minutos": (request.user.is_authenticated
+                                    and servicos.perfil_de(request.user).compartilhar_minutos),
             "mutuos": (request.user.is_authenticated and not eh_eu
                        and servicos.segue(request.user, p.usuario)
                        and servicos.segue(p.usuario, request.user)),

@@ -12,7 +12,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from .estudo import inicio_da_semana
-from .models import Desafio, Seguir, Sessao
+from .models import Desafio, Registro, Seguir, Sessao, Status
 from .servicos import Invalido, perfil_publico
 
 MIN_DIAS, MAX_DIAS = 3, 7
@@ -37,7 +37,21 @@ def entre(a, b):
     return _abertos(a).filter(Q(proponente=b) | Q(convidado=b)).first()
 
 
-def propor(usuario, username: str, dias: int) -> Desafio:
+def itens_para_desafio(usuario):
+    """Itens que podem entrar num desafio por item: os que a pessoa está estudando ou quer."""
+    return (Registro.objects.filter(usuario=usuario, arquivado=False,
+                                    status__in=[Status.ESTUDANDO, Status.QUERO_ESTUDAR])
+            .select_related("item").order_by("item__titulo"))
+
+
+def _meu_registro(usuario, registro_id) -> Registro:
+    try:
+        return itens_para_desafio(usuario).get(id=int(registro_id))
+    except (Registro.DoesNotExist, ValueError, TypeError):
+        raise Invalido("escolha um item seu que esteja em andamento") from None
+
+
+def propor(usuario, username: str, dias: int, registro_id=None) -> Desafio:
     outro = perfil_publico(username).usuario
     if outro == usuario:
         raise Invalido("o desafio é com outra pessoa")
@@ -49,7 +63,10 @@ def propor(usuario, username: str, dias: int) -> Desafio:
         raise Invalido("vocês já têm um desafio")
     if _abertos(usuario).count() >= MAX_POR_PESSOA or _abertos(outro).count() >= MAX_POR_PESSOA:
         raise Invalido(f"cada pessoa pode ter até {MAX_POR_PESSOA} desafios")
-    return Desafio.objects.create(proponente=usuario, convidado=outro, dias=int(dias))
+    registro = _meu_registro(usuario, registro_id) if registro_id else None
+    return Desafio.objects.create(
+        proponente=usuario, convidado=outro, dias=int(dias), registro_proponente=registro,
+        escopo=Desafio.Escopo.ITEM if registro else Desafio.Escopo.TUDO)
 
 
 def _inicio_possivel(dias: int, hoje: date) -> date:
@@ -59,8 +76,10 @@ def _inicio_possivel(dias: int, hoje: date) -> date:
     return seg if restantes >= dias else seg + timedelta(days=7)
 
 
-def responder(usuario, desafio_id: int, aceitar: bool) -> Desafio:
+def responder(usuario, desafio_id: int, aceitar: bool, registro_id=None) -> Desafio:
     d = _abertos(usuario).get(id=desafio_id, convidado=usuario, status=Desafio.Status.PENDENTE)
+    if aceitar and d.escopo == Desafio.Escopo.ITEM:
+        d.registro_convidado = _meu_registro(usuario, registro_id)
     if aceitar:
         d.status, d.inicio = Desafio.Status.ATIVO, _inicio_possivel(d.dias, timezone.localdate())
     else:
@@ -92,6 +111,26 @@ class Andamento:
     semana_passada: bool | None  # resultado da semana anterior, se o desafio já valia
     parceiro_hoje: bool
     eu_hoje: bool
+    meu_registro: Registro | None = None
+    dele_registro: Registro | None = None
+
+    @property
+    def por_item(self) -> bool:
+        return self.desafio.escopo == Desafio.Escopo.ITEM
+
+    @property
+    def juntos(self) -> bool:
+        """Os dois escolheram o mesmo item do catálogo: lendo juntos."""
+        return bool(self.meu_registro and self.dele_registro
+                    and self.meu_registro.item_id == self.dele_registro.item_id)
+
+    @property
+    def falta_meu(self) -> int:
+        return max(0, self.desafio.dias - self.meu_n)
+
+    @property
+    def falta_dele(self) -> int:
+        return max(0, self.desafio.dias - self.dele_n)
 
     @property
     def meu_n(self) -> int:
@@ -119,55 +158,58 @@ class Andamento:
                                                       strict=True))]
 
 
-def _dias_por_semana(uids, desde: date, ate: date) -> dict:
-    """{(uid, segunda): n de dias estudados}."""
-    contagem: dict = {}
-    for uid, d in (Sessao.objects.filter(usuario_id__in=uids, data__gte=desde, data__lte=ate)
-                   .values_list("usuario_id", "data").distinct()):
-        chave = (uid, inicio_da_semana(d))
-        contagem[chave] = contagem.get(chave, 0) + 1
-    return contagem
+def _dias(d: Desafio, uid: int, registro_id, desde: date, ate: date) -> set[date]:
+    """Dias em que a pessoa estudou o que conta no desafio (tudo, ou só o item escolhido)."""
+    qs = Sessao.objects.filter(usuario_id=uid, data__gte=desde, data__lte=ate)
+    if d.escopo == Desafio.Escopo.ITEM:
+        if not registro_id:
+            return set()
+        qs = qs.filter(registro_id=registro_id)
+    return set(qs.values_list("data", flat=True))
 
 
 def andamentos(usuario, com=None, hoje: date | None = None) -> list[Andamento]:
     """Os desafios abertos da pessoa (ou só o com `com`), prontos para mostrar."""
     hoje = hoje or timezone.localdate()
     seg = inicio_da_semana(hoje)
-    qs = _abertos(usuario).select_related("proponente__perfil", "convidado__perfil")
+    qs = _abertos(usuario).select_related("proponente__perfil", "convidado__perfil",
+                                          "registro_proponente__item",
+                                          "registro_convidado__item")
     if com is not None:
         qs = qs.filter(Q(proponente=com) | Q(convidado=com))
     lista = []
     for d in qs.order_by("-status", "criado_em"):
-        parceiro = d.convidado if d.proponente_id == usuario.id else d.proponente
-        dias_semana = {}
-        for uid, dia in (Sessao.objects.filter(usuario_id__in=[usuario.id, parceiro.id],
-                                               data__gte=seg, data__lte=hoje)
-                         .values_list("usuario_id", "data").distinct()):
-            dias_semana.setdefault(uid, set()).add(dia)
+        eu_propus = d.proponente_id == usuario.id
+        parceiro = d.convidado if eu_propus else d.proponente
+        meu_reg = d.registro_proponente if eu_propus else d.registro_convidado
+        dele_reg = d.registro_convidado if eu_propus else d.registro_proponente
+        desde = min(d.inicio or seg, seg)
+        meus_dias = _dias(d, usuario.id, meu_reg and meu_reg.id, desde, hoje)
+        dele_dias = _dias(d, parceiro.id, dele_reg and dele_reg.id, desde, hoje)
         semana = [seg + timedelta(days=i) for i in range(7)]
         sequencia, passada = 0, None
         valendo = d.status == Desafio.Status.ATIVO and d.inicio and d.inicio <= seg
-        if d.status == Desafio.Status.ATIVO and d.inicio and d.inicio < seg:
-            n = _dias_por_semana([usuario.id, parceiro.id], d.inicio, seg - timedelta(days=1))
-            s = seg - timedelta(days=7)
-            while s >= d.inicio:
-                ok = (n.get((usuario.id, s), 0) >= d.dias and n.get((parceiro.id, s), 0) >= d.dias)
+        if valendo:
+            s_ = seg - timedelta(days=7)
+            while s_ >= d.inicio:
+                fim = s_ + timedelta(days=6)
+                ok = (sum(s_ <= x <= fim for x in meus_dias) >= d.dias
+                      and sum(s_ <= x <= fim for x in dele_dias) >= d.dias)
                 if passada is None:
                     passada = ok
                 if not ok:
                     break
                 sequencia += 1
-                s -= timedelta(days=7)
-        meus = [x in dias_semana.get(usuario.id, set()) for x in semana]
-        dele = [x in dias_semana.get(parceiro.id, set()) for x in semana]
+                s_ -= timedelta(days=7)
         a = Andamento(
             desafio=d, parceiro=parceiro, pendente=d.status == Desafio.Status.PENDENTE,
             para_mim=d.status == Desafio.Status.PENDENTE and d.convidado_id == usuario.id,
             comeca_em=d.inicio if d.inicio and d.inicio > seg else None,
-            meus=meus if valendo else [False] * 7, dele=dele if valendo else [False] * 7,
+            meus=[x in meus_dias for x in semana] if valendo else [False] * 7,
+            dele=[x in dele_dias for x in semana] if valendo else [False] * 7,
             faltam=7 - hoje.weekday(), sequencia=sequencia, semana_passada=passada,
-            parceiro_hoje=hoje in dias_semana.get(parceiro.id, set()),
-            eu_hoje=hoje in dias_semana.get(usuario.id, set()))
+            parceiro_hoje=hoje in dele_dias, eu_hoje=hoje in meus_dias,
+            meu_registro=meu_reg, dele_registro=dele_reg)
         if valendo and a.cumprido:
             a.sequencia += 1
         lista.append(a)

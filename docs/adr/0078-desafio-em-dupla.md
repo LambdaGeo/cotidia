@@ -32,3 +32,23 @@ não cumprem, um puxando o outro, como as missões em dupla do Duolingo.
 - Competição cooperativa, entre duas pessoas que escolheram, sem expor minutos.
 - Se alguém deixar de seguir, o desafio continua até ser encerrado.
 - Para depois: tipo "juntos somam X horas" (exige compartilhar minutos, ADR 0077).
+
+## Adendo (2026-12-08): o que conta, por item; e ajustes da rodada 13 de UX
+
+- **O que conta**: "Qualquer estudo" (como antes) ou **um item de cada um**. Quem propõe escolhe
+  o próprio item; quem aceita escolhe o seu (item em andamento ou em "Quero fazer"). Só as
+  sessões nesses itens contam. Se os dois escolhem o mesmo item do catálogo, o cartão vira
+  **"Lendo juntos"**. Campos `escopo`, `registro_proponente`, `registro_convidado` (migração
+  0041). O título do item aparece para o parceiro; o formulário avisa.
+- **Meta continua em dias.** Páginas não servem para e-book (porcentagem, posições do Kindle)
+  nem comparam livros diferentes. O progresso aparece em **porcentagem**, com a unidade de
+  cada um ao lado ("24% · 132 de 560 páginas"); sem total, sem barra.
+- Recorte por tipo de item foi descartado: 12 tipos é lista longa, e o caso real (ler um livro)
+  é melhor atendido por item.
+- **Cartão completo só no perfil do amigo** (`#desafio`); no Início e na aba Amigos, **uma
+  linha** que leva até lá (convite de "qualquer estudo" se responde na própria linha; por item,
+  "Escolher meu item e responder"). Resolve a dobra do Início e a repetição de "Sua semana".
+- Estado em metas: "Faltam 2 dias para cada um", "Você já cumpriu. Falta 1 para Lucia".
+  "Encerrar" avisa que a sequência se perde. ✓ no lugar do emoji de festa.
+- Ideia para depois: meta de prazo ("os dois terminam até 31/01"), que funciona com qualquer
+  unidade.

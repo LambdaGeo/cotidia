@@ -228,7 +228,7 @@ def test_minutos_so_entre_amigos_mutuos_que_compartilham(client, criar_usuario, 
     assert ana_na_lista().minutos_hoje == 35
     assert "hoje 35 min" in client.get(reverse("feed")).content.decode()
     html = client.get(reverse("perfil", args=["ana"])).content.decode()
-    assert 'class="comparacao"' in html and "Você: 20 min" in html
+    assert 'class="comparacao"' in html and "você 20 min" in html and "<em>20</em>" in html
     # sem reciprocidade de quem olha: quem não compartilha não vê os dos outros
     Perfil.objects.filter(usuario=bia).update(compartilhar_minutos=False)
     assert ana_na_lista().minutos_hoje is None

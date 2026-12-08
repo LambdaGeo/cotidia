@@ -102,3 +102,35 @@ def test_convite_pendente_expira_no_fim_da_semana(dupla):
         criado_em=timezone.now() - timedelta(days=8))
     assert desafios.andamentos(bia) == []
     desafios.propor(bia, "ana", 4)  # o antigo não bloqueia mais
+
+
+def test_desafio_por_item_conta_so_o_item_e_vira_lendo_juntos(client, dupla):
+    """Adendo à ADR 0078: cada um escolhe um item; só as sessões dele contam; o mesmo item do
+    catálogo vira "lendo juntos"; o progresso aparece em %."""
+    ana, bia = dupla
+    livro_a, _ = servicos.adicionar(ana, "", titulo="Livro Comum", tipo="livro",
+                                    status="estudando")
+    servicos.atualizar_registro(ana, livro_a.id, total=200, posicao=50, medida="paginas")
+    outro_a, _ = servicos.adicionar(ana, "", titulo="Outro", tipo="livro", status="estudando")
+    livro_b, _ = servicos.registrar_item(bia, livro_a.item_id, status="estudando")
+    hoje = timezone.localdate()
+    estudo.registrar_sessao(ana, outro_a.id, 30, hoje)  # não conta: outro item
+    estudo.registrar_sessao(bia, livro_b.id, 30, hoje)
+
+    d = desafios.propor(ana, "bia", 3, livro_a.id)
+    assert d.escopo == Desafio.Escopo.ITEM
+    with pytest.raises(servicos.Invalido):
+        desafios.responder(bia, d.id, True)  # precisa escolher o item
+    desafios.responder(bia, d.id, True, livro_b.id)
+    d.refresh_from_db()
+    Desafio.objects.filter(id=d.id).update(inicio=inicio_da_semana(hoje))
+    a = desafios.andamentos(ana)[0]
+    assert a.por_item and a.juntos and a.meu_n == 0 and a.dele_n == 1
+    client.force_login(ana)
+    perfil = client.get(reverse("perfil", args=["bia"])).content.decode()
+    assert "Lendo juntos com" in perfil and "25% · 50 de 200 páginas" in perfil
+    inicio = client.get(reverse("inicio")).content.decode()
+    assert "desafio-linha" in inicio and "Lendo juntos" in inicio
+    # item de outra pessoa não pode ser usado
+    with pytest.raises(servicos.Invalido):
+        desafios.propor(bia, "ana", 3, livro_a.id)

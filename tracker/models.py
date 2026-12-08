@@ -365,9 +365,19 @@ class Desafio(models.Model):
                                    related_name="desafios_propostos")
     convidado = models.ForeignKey(Usuario, on_delete=models.CASCADE,
                                   related_name="desafios_recebidos")
+    class Escopo(models.TextChoices):
+        TUDO = "tudo", "Qualquer estudo"
+        ITEM = "item", "Um item de cada um"
+
     dias = models.PositiveSmallIntegerField(
         validators=[MinValueValidator(3), MaxValueValidator(7)])
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDENTE)
+    # O que conta (adendo à ADR 0078): qualquer estudo, ou só as sessões de um item de cada um.
+    escopo = models.CharField(max_length=5, choices=Escopo.choices, default=Escopo.TUDO)
+    registro_proponente = models.ForeignKey(Registro, null=True, blank=True,
+                                            on_delete=models.SET_NULL, related_name="+")
+    registro_convidado = models.ForeignKey(Registro, null=True, blank=True,
+                                           on_delete=models.SET_NULL, related_name="+")
     inicio = models.DateField(null=True, blank=True)  # segunda da primeira semana
     criado_em = models.DateTimeField(auto_now_add=True)
     encerrado_em = models.DateField(null=True, blank=True)

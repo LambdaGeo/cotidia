@@ -291,10 +291,11 @@
     .semana-perfil .semana-amigo { margin: .5rem 0 .3rem; }
     .habito-perfil { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .45rem 0; border-bottom: 1px solid var(--linha); }
     .habito-perfil:last-child { border-bottom: 0; }
-    .comparacao { display: flex; gap: .3rem; margin: .9rem 0 .4rem; }
+    .comparacao { display: flex; gap: .3rem; margin: 1.3rem 0 .4rem; }
     .comparacao .dia { flex: 1; text-align: center; }
     .comparacao .barras { height: 72px; display: flex; align-items: flex-end; justify-content: center; gap: 2px; border-bottom: 1px solid var(--linha); }
-    .comparacao .barras i { width: 38%; max-width: 14px; border-radius: 4px 4px 0 0; min-height: 0; }
+    .comparacao .barras i { width: 38%; max-width: 14px; border-radius: 4px 4px 0 0; min-height: 0; position: relative; }
+    .comparacao .barras em { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-style: normal; font-size: .62rem; color: var(--suave); line-height: 1.4; }
     .comparacao .dia.futuro b { opacity: .45; }
     .comparacao b { display: block; font-size: .75rem; color: var(--suave); font-weight: 600; margin-top: .2rem; }
     .comparacao .dele, .legenda-comparacao .dele { background: var(--acento); }
@@ -306,6 +307,16 @@
     .desafio-linhas { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .4rem .6rem; margin: .7rem 0 .3rem; }
     .desafio-linhas .quem { font-size: .9rem; font-weight: 600; max-width: 6.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .desafio .desafio-estado { margin: .3rem 0 .2rem; }
+    .desafio-item { grid-column: 1 / -1; margin: -.2rem 0 .3rem; font-size: .85rem; }
+    .desafio-item .titulo-item { display: block; color: var(--suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .progresso-desafio { display: flex; align-items: center; gap: .5rem; }
+    .progresso-desafio .barra { flex: 1; max-width: 12rem; margin: 0; display: block; }
+    .desafio-linha { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .7rem .9rem; margin: .6rem 0; border: 1px solid var(--linha); border-radius: 12px; background: var(--cartao); color: var(--tinta); text-decoration: none; min-height: 44px; }
+    .desafio-linha.puxa { border-color: var(--acento); }
+    .desafio-linha > span:last-child { color: var(--acento); font-size: 1.2rem; }
+    .desafio-convite .linha-ferramentas { margin-top: .6rem; }
+    .dica-comparar { margin: .6rem 0 0; }
+    .campos label:has(> input[type=checkbox]) { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
     .desafio a.quem { color: var(--acento); text-decoration: none; min-height: 32px; display: flex; align-items: center; }
     .desafio .linha-ferramentas form { display: inline; }
     .semana-amigo i.hoje { border-color: var(--acento); }

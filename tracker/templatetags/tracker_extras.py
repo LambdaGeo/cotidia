@@ -13,6 +13,13 @@ def horas(minutos):
 
 
 @register.filter
+def dia_da_semana(n):
+    """1 -> "segunda" ... 7 -> "domingo" (para leitores de tela)."""
+    nomes = ("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")
+    return nomes[int(n) - 1] if 1 <= int(n) <= 7 else ""
+
+
+@register.filter
 def de(dicionario, chave):
     """Lê um dicionário no template: {{ tempos|de:r.id }}."""
     return (dicionario or {}).get(chave, 0)

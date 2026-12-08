@@ -1,0 +1,19 @@
+{% comment %}Desafio em uma linha, no Início e na aba Amigos (rodada 13 de UX): o cartão completo
+fica no perfil do amigo. Convite de "qualquer estudo" se responde aqui mesmo.{% endcomment %}
+{% with nome=a.parceiro.first_name|default:a.parceiro.username dias=a.desafio.dias %}{% url "perfil" a.parceiro.username as url_parceiro %}
+{% if a.pendente and a.para_mim %}
+<div class="cartao desafio-convite">
+  <p style="margin:0"><strong>{{ nome }}</strong> chamou você para um desafio: {{ dias }} dias por semana{% if a.por_item %}, cada um no seu item{% endif %}.</p>
+  {% if a.por_item %}<a class="alvo" href="{{ url_parceiro }}#desafio">Escolher meu item e responder ›</a>
+  {% else %}<form method="post" action="{% url 'responder_desafio' a.desafio.id %}" class="linha-ferramentas">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" name="aceitar" value="1">Aceitar</button><button type="submit" name="aceitar" value="0" class="secundario">Agora não</button></form>{% endif %}
+</div>
+{% elif a.pendente %}
+<a class="desafio-linha" href="{{ url_parceiro }}#desafio"><span>Convite enviado a <strong>{{ nome }}</strong> · {{ dias }} dias cada</span><span aria-hidden="true">›</span></a>
+{% elif a.comeca_em %}
+<a class="desafio-linha" href="{{ url_parceiro }}#desafio"><span>{% if a.juntos %}Lendo juntos{% else %}Desafio{% endif %} com <strong>{{ nome }}</strong> · começa na segunda</span><span aria-hidden="true">›</span></a>
+{% else %}
+<a class="desafio-linha{% if a.parceiro_hoje and not a.eu_hoje %} puxa{% endif %}" href="{{ url_parceiro }}#desafio">
+  <span>{% if a.juntos %}Lendo juntos{% else %}Desafio{% endif %} com <strong>{{ nome }}</strong>
+  <span class="meta">· você {{ a.meu_n }}/{{ dias }} · {{ nome }} {{ a.dele_n }}/{{ dias }}{% if a.cumprido %} · ✓ cumprido{% elif a.parceiro_hoje and not a.eu_hoje %} · {{ nome }} já estudou hoje{% endif %}</span></span><span aria-hidden="true">›</span></a>
+{% endif %}
+{% endwith %}

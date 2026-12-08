@@ -36,16 +36,19 @@ está estudando com progresso; por último, coleções. Sem minutos nem conteúd
   {% if comparacao %}
   {% with nome=perfil.usuario.first_name|default:perfil.usuario.username %}
   {% comment %}Você × amigo em minutos por dia (ADR 0077): só entre amigos mútuos que compartilham.{% endcomment %}
-  <div class="comparacao" role="img" aria-label="Minutos por dia nesta semana: {{ nome }} {{ comparacao.total_dele|horas }}, você {{ comparacao.total_meu|horas }}">
+  <div class="comparacao" role="img" aria-label="Minutos por dia nesta semana. {% for letra, d, m, futuro in comparacao.dias %}{% if not futuro %}{{ forloop.counter|dia_da_semana }}: {{ nome }} {{ d|horas }}, você {{ m|horas }}. {% endif %}{% endfor %}Total: {{ nome }} {{ comparacao.total_dele|horas }}, você {{ comparacao.total_meu|horas }}.">
     {% for letra, d, m, futuro in comparacao.dias %}<div class="dia{% if futuro %} futuro{% endif %}">
-      <div class="barras"><i class="dele" style="height:{% widthratio d comparacao.maximo 100 %}%" title="{{ nome }}: {{ d|horas }}"></i><i class="meu" style="height:{% widthratio m comparacao.maximo 100 %}%" title="Você: {{ m|horas }}"></i></div>
+      <div class="barras" aria-hidden="true"><i class="dele" style="height:{% widthratio d comparacao.maximo 100 %}%">{% if d %}<em>{{ d }}</em>{% endif %}</i><i class="meu" style="height:{% widthratio m comparacao.maximo 100 %}%">{% if m %}<em>{{ m }}</em>{% endif %}</i></div>
       <b>{{ letra }}</b></div>{% endfor %}
   </div>
   <div class="legenda-comparacao">
     <span><i class="dele"></i>{{ nome }}</span><strong>{{ comparacao.total_dele|horas }}</strong>
     <span><i class="meu"></i>Você</span><strong>{{ comparacao.total_meu|horas }}</strong>
   </div>
+  <p class="meta" style="margin:.3rem 0 0">Minutos por dia; total da semana ao lado.</p>
   {% endwith %}
+  {% elif mutuos and not compartilho_minutos %}
+  <p class="meta dica-comparar"><a href="{% url 'conta' %}#compartilhar-minutos">Compare seus minutos com {{ perfil.usuario.first_name|default:perfil.usuario.username }} ›</a><br>Ligue "Comparar minutos com amigos" em Conta; a comparação aparece quando os dois ligarem.</p>
   {% endif %}
 </section>
 {% for a in desafios_com %}{% include "tracker/_desafio.html" %}{% empty %}{% if mutuos %}
@@ -54,6 +57,11 @@ está estudando com progresso; por último, coleções. Sem minutos nem conteúd
     <p class="meta" style="margin-top:0">Vocês dois estudam a mesma quantidade de dias por semana. Os dois cumprem juntos; renova toda semana até um de vocês encerrar.</p>
     <p><label for="dias-desafio">Dias por semana, cada um</label>
     <select name="dias" id="dias-desafio">{% for n in "34567" %}<option value="{{ n }}"{% if n == "5" %} selected{% endif %}>{{ n }} dias</option>{% endfor %}</select></p>
+    <p><label for="item-desafio">O que conta</label>
+    <select name="registro" id="item-desafio">
+      <option value="">Qualquer estudo</option>
+      {% if itens_desafio %}<optgroup label="Só um item meu (ela ou ele escolhe o dela/dele)">{% for r in itens_desafio %}<option value="{{ r.id }}">{{ r.item.titulo|truncatechars:60 }}</option>{% endfor %}</optgroup>{% endif %}
+    </select><span class="ajuda">Com um item, o título aparece para quem você convida, e o progresso em % de cada um entra no cartão. Se escolherem o mesmo item, vira "lendo juntos".</span></p>
     <button type="submit">Convidar</button>
   </form>
 </details>{% endif %}{% endfor %}

@@ -155,6 +155,11 @@ barras do gráfico 5,7:1 e 6,6:1 (mínimo 3:1). Alvo abaixo de 24 px: o rótulo 
 O que funcionou: visibilidade à vista (ADR 0075) resolveu o caso que motivou a mudança; o
 nome do amigo como link leva à comparação em um toque; contraste e tema escuro sem ajustes.
 
+**Aplicado** (adendo à ADR 0078 e ADR 0077): 1 e 8, desafio em uma linha no Início e em
+Amigos, cartão completo no perfil; 2, dica "Compare seus minutos" no perfil de amigo mútuo,
+com link para a opção em Conta; 3, minutos sobre cada barra e descrição dos dias para leitor
+de tela; 4, 5 e 6, textos; 7, rótulos de checkbox com 44 px; 9, subtítulo em linha própria.
+
 ## Pendente
 
 - **Computador**: o Início usa só a coluna central; daria para pôr o resumo da semana ao lado.
