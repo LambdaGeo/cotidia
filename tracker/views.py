@@ -821,6 +821,9 @@ def _404(funcao, *args, **kwargs):
         raise Http404 from None
 
 
+COMPACTA_A_PARTIR = 8
+
+
 @login_required
 def lista_colecoes(request):
     form = ColecaoForm(request.POST or None)
@@ -828,13 +831,17 @@ def lista_colecoes(request):
         c = colecoes.criar_colecao(request.user, **form.cleaned_data)
         messages.success(request, f"Coleção “{c.nome}” criada.")
         return redirect("colecao", c.id)
-    lista = [colecoes.resumo(c) for c in colecoes.minhas_colecoes(request.user)]
+    minhas = list(colecoes.minhas_colecoes(request.user))
+    # Com muitas coleções, prateleiras de capas deixariam a página longa demais: a partir de
+    # COMPACTA_A_PARTIR, cada coleção vira uma linha com lombadas e barra dividida (ADR 0085).
+    compacta = len(minhas) >= COMPACTA_A_PARTIR
+    lista = [colecoes.resumo(c, capas=5 if compacta else 10) for c in minhas]
     soltos = servicos.sem_colecao(
         Registro.objects.filter(usuario=request.user, arquivado=False)
     ).select_related("item").order_by("-atualizado_em")
     return render(request, "tracker/colecoes.html", {
         "lista": lista, "form": form, "soltos": list(soltos[:12]), "n_soltos": soltos.count(),
-        "sem_colecao": servicos.SEM_COLECAO})
+        "sem_colecao": servicos.SEM_COLECAO, "compacta": compacta})
 
 
 def detalhe_colecao(request, colecao_id):

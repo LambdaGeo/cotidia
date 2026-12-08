@@ -22,7 +22,8 @@
 
 {% comment %}Coleções como prateleiras (ADR 0085): capas pequenas nas mesmas cores da Estante,
 um resumo em frase e a atividade da semana. No fim, "Sem coleção", discreta, para organizar.{% endcomment %}
-<div class="prateleiras">
+<div class="prateleiras{% if compacta %} compacta{% endif %}">
+{% if compacta %}{% for r in lista %}{% include "tracker/_colecao_linha.html" %}{% endfor %}{% else %}
 {% for r in lista %}{% with c=r.colecao %}
   <section class="prateleira" aria-labelledby="col-{{ c.id }}">
     <div class="prateleira-topo">
@@ -42,9 +43,14 @@ um resumo em frase e a atividade da semana. No fim, "Sem coleção", discreta, p
   </section>
 {% endwith %}{% empty %}
   {% if not soltos %}<p class="vazio">Nenhuma coleção ainda. Uma coleção junta itens com um propósito: um assunto em etapas (com progresso), os recursos de um trabalho (artigo, TCC, disciplina, com exportação BibTeX) ou uma área como "Inglês".</p>{% endif %}
-{% endfor %}
+{% endfor %}{% endif %}
 
-{% if soltos %}
+{% if soltos and compacta %}
+  <a class="linha-colecao sem-colecao" href="{% url 'meus_itens' %}?colecao={{ sem_colecao }}&amp;visao=estante&amp;selecionar=1">
+    <span class="lombadas" aria-hidden="true">{% for reg in soltos|slice:":5" %}<i style="--capa:{{ reg.item.titulo|cor_capa }}"></i>{% endfor %}</span>
+    <span class="lc-corpo"><strong>Sem coleção</strong><span class="meta">{{ n_soltos }} ite{{ n_soltos|pluralize:"m,ns" }} fora de coleções. Organizar ›</span></span>
+  </a>
+{% elif soltos %}
   <section class="prateleira sem-colecao" aria-labelledby="col-soltos">
     <div class="prateleira-topo">
       <h2 id="col-soltos">{% if lista %}Sem coleção{% else %}Seus itens{% endif %}</h2>

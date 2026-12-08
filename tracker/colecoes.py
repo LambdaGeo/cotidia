@@ -118,10 +118,21 @@ class Resumo:
     concluidos: int
     quero: int
     atividade: Atividade
+    espera: int = 0
 
     @property
     def mais(self) -> int:
         return self.n_itens - len(self.capas)
+
+    @property
+    def partes(self) -> list[tuple[str, str, int]]:
+        """(classe, rótulo, %) da barra dividida da lista compacta, na ordem do andamento."""
+        if not self.n_itens:
+            return []
+        brutas = [("concluido", "concluídos", self.concluidos),
+                  ("estudando", "em andamento", self.andamento),
+                  ("pausado", "em espera", self.espera), ("quero", "quero fazer", self.quero)]
+        return [(c, r, round(100 * n / self.n_itens)) for c, r, n in brutas if n]
 
 
 def resumo(colecao: Colecao, hoje: date | None = None, capas: int = 10) -> Resumo:
@@ -131,7 +142,7 @@ def resumo(colecao: Colecao, hoje: date | None = None, capas: int = 10) -> Resum
             .order_by("secao__ordem", "ordem", "id")[:capas]]
     return Resumo(colecao, regs, ativos.count(), contagem.get(Status.ESTUDANDO, 0),
                   contagem.get(Status.CONCLUIDO, 0), contagem.get(Status.QUERO_ESTUDAR, 0),
-                  atividade(colecao, hoje))
+                  atividade(colecao, hoje), contagem.get(Status.PAUSADO, 0))
 
 
 def atualizar_colecao(usuario, colecao_id: int, **campos) -> Colecao:

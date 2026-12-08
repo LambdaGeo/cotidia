@@ -32,9 +32,22 @@ de qualquer coleção.
 6. **`?selecionar=1`** na Biblioteca abre direto o modo de seleção.
 7. **No computador**, as capas quebram em linhas em vez de rolar para o lado.
 
+## Adendo: lista compacta com muitas coleções
+
+Cada prateleira mostra no máximo 10 capas; o resto vira "+N". A partir de 8 coleções
+(`COMPACTA_A_PARTIR`), a página passa sozinha para uma lista compacta, uma linha por coleção:
+
+- lombadas com as cores de até 5 capas (tracejado se a coleção estiver vazia);
+- o nome e, se for pública, o globo;
+- uma barra dividida pela situação dos itens: verde concluídos, ciano em andamento, ocre em
+  espera, cinza quero fazer;
+- "1 de 4 concluídos, 1h46 nesta semana".
+
+"Sem coleção" vira a última linha, em cinza, e leva direto à seleção em lote.
+
 ## Consequências
 
 - Positivas: a tela mostra o conteúdo e o andamento de cada coleção e dá um caminho curto para
   organizar o que está solto.
-- Negativas: a página faz uma consulta a mais por coleção (capas e contagens); para dezenas de
-  coleções, pode valer a forma compacta (lombadas e barra dividida) discutida na análise.
+- Negativas: a página faz uma consulta a mais por coleção (capas e contagens). A lista compacta
+  limita as capas a 5 e mantém a página curta, mas as consultas continuam uma por coleção.

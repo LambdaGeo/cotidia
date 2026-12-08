@@ -134,6 +134,8 @@ Organizar ›                        ← Biblioteca filtrada e em modo de seleç
 - As capas pequenas usam as mesmas cores da Estante: a coleção se reconhece pelo conteúdo.
 - "Sem coleção" é um recorte, não uma coleção: não conta práticas nem arquivados e some quando
   zera. Ela serve para organizar sem virar cobrança, por isso não tem destaque de cor nem número na aba.
+- Com 8 coleções ou mais, a página vira uma lista compacta: lombadas nas cores das capas, nome
+  e uma barra dividida pela situação dos itens (verde, ciano, ocre, cinza).
 
 ### 2.8 Página do item e Caderno (ADR 0083)
 

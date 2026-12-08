@@ -330,3 +330,20 @@ def test_colecao_vazia_convida_a_adicionar(client, logado):
     col.criar_colecao(ana, "Vazia")
     pagina = client.get("/colecoes/").content.decode()
     assert "Coleção vazia" in pagina
+
+
+def test_muitas_colecoes_viram_lista_compacta(client, logado):
+    """ADR 0085: a partir de 8 coleções, linhas com lombadas e barra dividida."""
+    from tracker import colecoes as col
+    from tracker import servicos
+
+    ana = logado("ana")
+    r, _ = servicos.adicionar(ana, "", titulo="Livro", tipo="livro", status="concluido")
+    for i in range(7):
+        col.criar_colecao(ana, f"C{i}")
+    assert 'class="linha-colecao"' not in client.get("/colecoes/").content.decode()
+    c = col.criar_colecao(ana, "Oitava")
+    col.adicionar_a_colecao(ana, c.id, r.id)
+    pagina = client.get("/colecoes/").content.decode()
+    assert pagina.count('class="linha-colecao"') == 8 and 'class="faixa-capas"' not in pagina
+    assert "1 de 1 concluído" in pagina and 'aria-label="100% concluídos"' in pagina
