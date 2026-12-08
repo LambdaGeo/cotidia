@@ -119,6 +119,28 @@ Seguem você
 | ardósia | #3d4b5c | 8,9:1 |
 | vinho | #6b2f4a | 9,9:1 |
 
+### 2.8 Página do item e Caderno (ADR 0083)
+
+```
+Understanding Software
+Livro de Max Kanat-Alexander
+🔒 Privado   👥 Quem mais estuda
+
+32%  84 de 260 páginas            ← o progresso é o destaque
+[==========                    ]
+Faltam 176 páginas.
+[ ▷ Começar ] [ Foco 25′ ]
+9h57         18
+de estudo    dias em 6 meses
+```
+
+- A aba Estudo e as outras seções ficam sem cartões, separadas por título e uma linha fina.
+- A semana do hábito usa os mesmos quadradinhos da aba Amigos.
+- No Caderno, a linha do tempo com o ponto ciano já agrupa cada sessão, então o cartão em
+  volta saiu.
+- Os "·" das telas principais viraram frases ("Nos últimos 12 meses, 85 dias com estudo e
+  48h04 no total.").
+
 ## 3. Fundamentos
 
 ### 3.1 Cor como informação, não como enfeite
@@ -203,7 +225,7 @@ Estes são sinais de visual genérico, feito sem decisão:
 
 ## 5. Próximas etapas
 
-- Item e Caderno: o mesmo tratamento, removendo os "·" restantes.
+- Telas pouco usadas (importar, configurações do desktop, remoções): tirar os "·" restantes quando forem mexidas.
 - Layout de computador: aproveitar a largura (duas colunas no Início e no Progresso).
 
 ## Referências

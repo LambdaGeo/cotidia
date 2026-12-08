@@ -7,12 +7,12 @@ concluído · pausa do foco. Tudo funciona sem JavaScript; o JS só conta o temp
 {% with foco=c.foco_minutos restante=c.foco_restante %}
 <div class="cronometro{% if foco %} em-foco{% elif c.esquecido and not encerrando %} esquecida{% elif c.pausado %} pausada{% endif %}"><div class="dentro">
   {% if foco and not c.pausado and restante %}
-    <span>{% include "tracker/_icone.html" with nome="foco" %} <strong>Bloco {{ c.foco_bloco }}</strong> · faltam <strong data-regressivo="{{ restante }}" data-fim="bloco" id="decorrido">{{ restante|mmss }}</strong><span class="onde"> em <a href="{% url 'editar_registro' c.registro.id %}">{{ c.registro.item.titulo|truncatechars:50 }}</a></span></span>
+    <span>{% include "tracker/_icone.html" with nome="foco" %} <strong>Bloco {{ c.foco_bloco }}</strong>, faltam <strong data-regressivo="{{ restante }}" data-fim="bloco" id="decorrido">{{ restante|mmss }}</strong><span class="onde"> em <a href="{% url 'editar_registro' c.registro.id %}">{{ c.registro.item.titulo|truncatechars:50 }}</a></span></span>
   {% elif foco and not c.pausado %}
     <span>{% include "tracker/_icone.html" with nome="foco" %} <strong>Bloco {{ c.foco_bloco }} concluído!</strong> {{ c.minutos|horas }} de foco<span class="onde"> em <a href="{% url 'editar_registro' c.registro.id %}">{{ c.registro.item.titulo|truncatechars:50 }}</a></span></span>
   {% elif foco and c.pausado and not encerrando %}
     {% with pausa=c|pausa_restante %}
-    <span>{% include "tracker/_icone.html" with nome="pausa" %} <strong>Pausa</strong>{% if pausa %} · volta em <strong data-regressivo="{{ pausa }}" data-fim="pausa" id="decorrido">{{ pausa|mmss }}</strong>{% else %} · <strong>acabou: hora do próximo bloco</strong>{% endif %}
+    <span>{% include "tracker/_icone.html" with nome="pausa" %} <strong>Pausa</strong>{% if pausa %}, volta em <strong data-regressivo="{{ pausa }}" data-fim="pausa" id="decorrido">{{ pausa|mmss }}</strong>{% else %}: <strong>acabou, hora do próximo bloco</strong>{% endif %}
       <span class="meta">({{ c.minutos|horas }} de foco em <a href="{% url 'editar_registro' c.registro.id %}">{{ c.registro.item.titulo|truncatechars:40 }}</a>)</span></span>
     {% endwith %}
   {% else %}

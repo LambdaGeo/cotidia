@@ -88,3 +88,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0080 | [Telas de entrar e criar conta: marca, frase e mostrar senha](0080-telas-de-acesso.md) | Aceita |
 | 0081 | [Revisão de design: cores com função, Início e Progresso](0081-revisao-de-design-inicio-progresso.md) | Aceita |
 | 0082 | [Biblioteca: capas na paleta da marca e lista no lugar de cartões](0082-biblioteca-capas-e-lista.md) | Aceita |
+| 0083 | [Página do item e Caderno na nova linguagem visual](0083-item-e-caderno-sem-cartoes.md) | Aceita |

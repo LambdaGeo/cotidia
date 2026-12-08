@@ -3,7 +3,7 @@
 {% block conteudo %}
 {% include "tracker/_abas_caderno.html" %}
 
-{% if item_filtro %}<p class="meta">Só <strong>{{ item_filtro.item.titulo|truncatechars:50 }}</strong> · <a href="{% url 'caderno' %}">ver tudo</a></p>{% endif %}
+{% if item_filtro %}<p class="meta">Só <strong>{{ item_filtro.item.titulo|truncatechars:50 }}</strong>. <a href="{% url 'caderno' %}">Ver tudo</a></p>{% endif %}
 
 {% if not entradas %}
 <p class="vazio">{% if periodo or item_filtro %}Nenhuma anotação neste recorte.{% else %}Aqui ficam as anotações das suas sessões, de todos os itens. Durante uma sessão, toque em ✎ na barra do cronômetro e escreva, ou use os atalhos Destaque, Ideia, Dúvida.{% endif %}</p>
@@ -17,7 +17,7 @@
 <div class="linha" style="margin:.3rem 0 .6rem;font-size:.9rem">
   <span class="meta">Período:</span>
   {% for v, r in "90:3 meses,365:1 ano,:tudo"|pares %}<a href="?{% if filtro %}ver={{ request.GET.ver }}&amp;{% endif %}periodo={{ v }}"{% if periodo == v %} aria-current="true" style="font-weight:600"{% endif %}>{{ r }}</a>{% endfor %}
-  <a class="meta" href="{% url 'caderno_md' %}?{{ request.GET.urlencode }}" style="margin-left:auto" download>baixar .md</a>
+  <a class="meta" href="{% url 'caderno_md' %}?{{ request.GET.urlencode }}" style="margin-left:auto" download>Baixar .md</a>
 </div>
 
 {% if filtro %}
@@ -25,7 +25,7 @@
   {% for s, b in blocos %}
   <article class="bloco-diario {{ b.tipo }}">
     {% include "tracker/_bloco_nota.html" with rid=s.registro_id %}
-    <p class="meta"><a href="{% url 'editar_sessao' s.id %}?next={{ request.get_full_path|urlencode }}">✎ {{ s.data|date:"d/m/Y" }}</a> · <a href="{% url 'editar_registro' s.registro_id %}">{{ s.registro.item.titulo|truncatechars:40 }}</a></p>
+    <p class="meta"><a href="{% url 'editar_sessao' s.id %}?next={{ request.get_full_path|urlencode }}">{{ s.data|date:"d/m/Y" }}</a>, em <a href="{% url 'editar_registro' s.registro_id %}">{{ s.registro.item.titulo|truncatechars:40 }}</a></p>
   </article>
   {% endfor %}
 </div>
@@ -36,8 +36,8 @@
   {% for e in es %}
   <article class="sessao-diario" id="s{{ e.sessao.id }}">
     <div class="cabecalho-nota">
-      <p class="meta quando"><a href="{% url 'editar_registro' e.sessao.registro_id %}"><strong>{{ e.sessao.registro.item.titulo|truncatechars:50 }}</strong></a> · {{ e.sessao.minutos|horas }}{% if e.sessao.posicao is not None %} · até {{ e.sessao.posicao }} {{ e.sessao.registro.unidade }}{% endif %}</p>
-      <a class="editar-nota" href="{% url 'editar_sessao' e.sessao.id %}?next={{ request.get_full_path|urlencode }}%23s{{ e.sessao.id }}" aria-label="Editar a anotação" title="Editar a anotação">✎</a>
+      <p class="meta quando"><a href="{% url 'editar_registro' e.sessao.registro_id %}"><strong>{{ e.sessao.registro.item.titulo|truncatechars:50 }}</strong></a><span class="meta-sessao">{{ e.sessao.minutos|horas }}{% if e.sessao.posicao is not None %}, até {{ e.sessao.posicao }} {{ e.sessao.registro.unidade }}{% endif %}</span></p>
+      <a class="editar-nota" href="{% url 'editar_sessao' e.sessao.id %}?next={{ request.get_full_path|urlencode }}%23s{{ e.sessao.id }}" aria-label="Editar a anotação" title="Editar a anotação">{% include "tracker/_icone.html" with nome="editar" %}</a>
     </div>
     {% for b in e.blocos %}{% include "tracker/_bloco_nota.html" with rid=e.sessao.registro_id %}{% endfor %}
   </article>

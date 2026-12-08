@@ -97,7 +97,7 @@ def test_formulario_de_registro_com_medida(client, logado):
     r.refresh_from_db()
     assert (r.medida, r.total, r.posicao) == ("percentual", 100, 35)
     html = client.get(url).content.decode()
-    assert "<strong>35%</strong>" in html and "E-book no Kindle ou no Play Livros" in html
+    assert "35%</span>" in html and "E-book no Kindle ou no Play Livros" in html
 
 
 def test_unidade_padrao_para_livro_na_web(criar_usuario):

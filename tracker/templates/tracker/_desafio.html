@@ -7,7 +7,7 @@ amigo. No Início e na aba Amigos aparece em uma linha (_desafio_linha.html).{% 
   <strong><a href="{{ url_parceiro }}">{{ nome }}</a> chamou você para fazer junto</strong>
   <p class="meta">{{ dias }} dias por semana em <strong>{{ a.dele_registro.item.titulo|default:"um item" }}</strong>. Renova toda semana, até um de vocês encerrar.</p>
   <div class="linha-ferramentas">
-    <form method="post" action="{% url 'responder_desafio' a.desafio.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="aceitar" value="1"><button type="submit" name="adicionar" value="1">{% if a.meu_mesmo_item %}Também estou fazendo · aceitar{% else %}Adicionar à biblioteca e aceitar{% endif %}</button></form>
+    <form method="post" action="{% url 'responder_desafio' a.desafio.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="aceitar" value="1"><button type="submit" name="adicionar" value="1">{% if a.meu_mesmo_item %}Também estou fazendo: aceitar{% else %}Adicionar à biblioteca e aceitar{% endif %}</button></form>
     <form method="post" action="{% url 'responder_desafio' a.desafio.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" name="aceitar" value="0" class="secundario">Agora não</button></form>
   </div>
   {% if itens_desafio %}<details class="recolhivel"><summary>Prefiro outro item meu</summary>
@@ -23,15 +23,15 @@ amigo. No Início e na aba Amigos aparece em uma linha (_desafio_linha.html).{% 
   <form method="post" action="{% url 'responder_desafio' a.desafio.id %}" class="linha-ferramentas">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" name="aceitar" value="1">Aceitar</button><button type="submit" name="aceitar" value="0" class="secundario">Agora não</button></form>
   {% else %}
   <strong>Convite enviado a <a href="{{ url_parceiro }}">{{ nome }}</a></strong>
-  <p class="meta">{{ dias }} dias cada{% if a.por_item %} · seu item: {{ a.meu_registro.item.titulo|default:"—" }}{% endif %} · esperando resposta até domingo.</p>
+  <p class="meta">{{ dias }} dias por semana, cada um{% if a.por_item %}, no seu item {{ a.meu_registro.item.titulo|default:"—" }}{% endif %}. Esperando resposta até domingo.</p>
   <form method="post" action="{% url 'encerrar_desafio' a.desafio.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" class="link">Cancelar convite</button></form>
   {% endif %}
 {% elif a.comeca_em %}
   <strong>{% if a.juntos %}Fazendo juntos com{% elif a.rotulo_tipo %}Desafio de {{ a.rotulo_tipo }} com{% else %}Desafio com{% endif %} <a href="{{ url_parceiro }}">{{ nome }}</a></strong>
-  <p class="meta">{{ dias }} dias cada · começa na segunda, {{ a.comeca_em|date:"d/m" }}.</p>
+  <p class="meta">{{ dias }} dias por semana, cada um. Começa na segunda, {{ a.comeca_em|date:"d/m" }}.</p>
 {% else %}
   <strong>{% if a.juntos %}Fazendo juntos com{% elif a.rotulo_tipo %}Desafio de {{ a.rotulo_tipo }} com{% else %}Desafio com{% endif %} <a href="{{ url_parceiro }}">{{ nome }}</a></strong>
-  <p class="meta" style="margin:.15rem 0 0">{% if a.juntos %}{{ a.meu_registro.item.titulo }} · {% endif %}{{ dias }} dias cada{% if a.sequencia %} · {{ a.sequencia }} semana{{ a.sequencia|pluralize }} seguida{{ a.sequencia|pluralize }}{% endif %}</p>
+  <p class="meta" style="margin:.15rem 0 0">{% if a.juntos %}{{ a.meu_registro.item.titulo }}, {% endif %}{{ dias }} dias por semana, cada um{% if a.sequencia %}. {{ a.sequencia }} semana{{ a.sequencia|pluralize }} seguida{{ a.sequencia|pluralize }}{% endif %}</p>
   <div class="desafio-linhas">
     <span class="quem">Você</span>
     <span class="semana-amigo" role="img" aria-label="Você: {{ a.meu_n }} de {{ dias }} dias">{% for letra, eu, ele, estado in a.letras %}<i class="{% if eu %}feito{% endif %} {{ estado }}"><b>{{ letra }}</b></i>{% endfor %}</span>

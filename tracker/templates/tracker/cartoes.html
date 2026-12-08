@@ -26,7 +26,7 @@
 {% if em_grupos %}
 {% comment %}Grupos por tópico ou por fonte (ADR 0049): revisar só um assunto.{% endcomment %}
 <nav class="abas-agrupar" aria-label="Agrupar cartões">
-  <span class="meta">{{ total }} cart{{ total|pluralize:"ão,ões" }} · agrupar por</span>
+  <span class="meta">{{ total }} cart{{ total|pluralize:"ão,ões" }}, agrupados por</span>
   <a href="?por=topico"{% if por == "topico" %} aria-current="true"{% endif %}>tópico</a>
   <a href="?por=fonte"{% if por == "fonte" %} aria-current="true"{% endif %}>fonte</a>
 </nav>
@@ -38,13 +38,13 @@
   </li>
 {% endfor %}
 </ul>
-<p class="meta"><a href="?ver=todos">Ver todos os cartões em lista</a> · <a href="{% url 'cartoes_anki' %}" class="meta">exportar para o Anki</a></p>
+<p class="meta"><a href="?ver=todos">Ver todos os cartões em lista</a> <a href="{% url 'cartoes_anki' %}" class="meta" style="margin-left:1rem">Exportar para o Anki</a></p>
 {% else %}
 {% if rotulo_filtro %}<p class="meta" style="margin:.4rem 0 0"><a href="{% url 'cartoes' %}?por={{ por }}">← grupos</a></p><h2 style="margin:.2rem 0 .4rem">{{ rotulo_filtro|truncatechars:60 }}</h2>{% elif not filtrado %}<p class="meta" style="margin:.4rem 0 0"><a href="{% url 'cartoes' %}">← grupos</a></p>{% endif %}
 <div class="linha-ferramentas" style="margin:.25rem 0 .5rem">
-  <a class="botao" href="{% url 'revisar_cartoes' %}?{{ request.GET.urlencode }}">{% if para_hoje %}Revisar ({{ para_hoje }}{% if not filtrado %} para hoje{% endif %}){% else %}Revisar · em dia ✓{% endif %}</a>
+  <a class="botao" href="{% url 'revisar_cartoes' %}?{{ request.GET.urlencode }}">{% if para_hoje %}Revisar ({{ para_hoje }}{% if not filtrado %} para hoje{% endif %}){% else %}Revisar: em dia{% endif %}</a>
   <span class="meta">{% if filtrado %}{{ n_filtrados }} de {{ total }}{% else %}{{ total }} cart{{ total|pluralize:"ão,ões" }}{% endif %}</span>
-  <span style="margin-left:auto"><button type="button" class="link alternar-respostas so-com-js meta"><span class="rotulo-esconder-mostrar"></span></button> · <a href="{% url 'cartoes_anki' %}?{{ request.GET.urlencode }}" class="meta">exportar para o Anki</a></span>
+  <span style="margin-left:auto"><button type="button" class="link alternar-respostas so-com-js meta"><span class="rotulo-esconder-mostrar"></span></button> <a href="{% url 'cartoes_anki' %}?{{ request.GET.urlencode }}" class="meta" style="margin-left:1rem">Exportar para o Anki</a></span>
 </div>
 {% if cartoes %}
 {% comment %}Vários cartões: tópico ou apagar (ADR 0060). Segurar um cartão ou tocar em ☑.{% endcomment %}

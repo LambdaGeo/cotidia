@@ -602,7 +602,7 @@ def test_visibilidade_a_vista_e_no_menu(client, logado, settings):
     r, _ = servicos.adicionar(ana, "", titulo="Livro X", tipo="livro")
     url = reverse("editar_registro", args=[r.id])
     html = client.get(url).content.decode()
-    assert 'id="detalhes"' in html and "Tornar público" in html and "privado</a>" in html
+    assert 'id="detalhes"' in html and "Tornar público" in html and "Privado</a>" in html
     assert 'form="form-registro"' in html  # campos de Detalhes entram no mesmo salvamento
     client.post(reverse("visibilidade_registro", args=[r.id]), {"visibilidade": "publico"})
     r.refresh_from_db()

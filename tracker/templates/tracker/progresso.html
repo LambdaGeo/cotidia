@@ -21,7 +21,7 @@ entrada; aqui com os seus dias de verdade (últimas 16 semanas).{% endcomment %}
     <li>
       <div class="linha-meta">
         <a href="?ver={{ l.ver|urlencode }}" class="rotulo">{{ l.rotulo|truncatechars:38 }}</a>
-        <span class="feito">{% if sm.meta.tipo == "dias" %}{% if sm.dias > sm.meta.valor %}{{ sm.dias }} dias · meta {{ sm.meta.valor }}{% else %}{{ sm.dias }} de {{ sm.meta.valor }} dia{{ sm.meta.valor|pluralize }}{% endif %}{% else %}{{ sm.minutos|horas }} de {{ sm.meta.valor|horas }}{% endif %}</span>
+        <span class="feito">{% if sm.meta.tipo == "dias" %}{% if sm.dias > sm.meta.valor %}{{ sm.dias }} dias, meta de {{ sm.meta.valor }}{% else %}{{ sm.dias }} de {{ sm.meta.valor }} dia{{ sm.meta.valor|pluralize }}{% endif %}{% else %}{{ sm.minutos|horas }} de {{ sm.meta.valor|horas }}{% endif %}</span>
         {% if sm.cumprida %}<span class="pilula status-concluido">✓</span>{% endif %}
         {% if l.meta_id %}<details class="menu-acoes"><summary aria-label="Opções da meta de {{ l.rotulo }}" title="Opções">⋯</summary>
           <div class="painel"><form method="post" action="{% url 'remover_meta_recorte' l.meta_id %}">{% csrf_token %}<button class="link" type="submit" style="color:var(--erro)">Remover esta meta</button></form></div>
@@ -75,7 +75,7 @@ entrada; aqui com os seus dias de verdade (últimas 16 semanas).{% endcomment %}
     <div><span>Dias</span><strong>{{ s.dias }}<small> de 7</small></strong></div>
   </div>
   {% endwith %}
-  <p class="meta" style="margin:.4rem 0 0">Últimas 12 semanas{% if ver %} · só <strong>{{ rotulo_ver|truncatechars:40 }}</strong>{% endif %}{% if media_semanas is not None %} · média {{ media_semanas|horas }} por semana{% endif %}{% if com_meta %} · ✓ = meta cumprida{% endif %}</p>
+  <p class="meta" style="margin:.4rem 0 0">Últimas 12 semanas{% if ver %}, só <strong>{{ rotulo_ver|truncatechars:40 }}</strong>{% endif %}{% if media_semanas is not None %}. Média de {{ media_semanas|horas }} por semana{% endif %}.{% if com_meta %} <span class="cumprida">✓</span> marca as semanas com a meta cumprida.{% endif %}</p>
   <div class="meta" style="font-size:.75rem">máx. {{ maior_minutos|horas }}</div>
   <div class="grafico" role="img" aria-label="Minutos estudados por semana nas últimas 12 semanas{% if ver %}, só {{ rotulo_ver }}{% endif %}">
     {% for s, altura in barras %}
@@ -94,9 +94,9 @@ entrada; aqui com os seus dias de verdade (últimas 16 semanas).{% endcomment %}
 <h2 style="margin-top:.5rem">Constância</h2>
 {% with c=calendario %}
 <div class="calendario">
-  <p class="meta">Últimos 12 meses · {{ c.dias_com_estudo }} dia{{ c.dias_com_estudo|pluralize }} com estudo · {{ c.total_minutos|horas }}</p>
+  <p class="meta">Nos últimos 12 meses, {{ c.dias_com_estudo }} dia{{ c.dias_com_estudo|pluralize }} com estudo e {{ c.total_minutos|horas }} no total.</p>
   {% include "tracker/_calendario_svg.html" with c=c rotulo="Calendário de estudo dos últimos 12 meses" %}
-  <div class="legenda" aria-hidden="true">menos <i class="n0" style="background:var(--c0)"></i><i style="background:var(--c1)"></i><i style="background:var(--c2)"></i><i style="background:var(--c3)"></i><i style="background:var(--c4)"></i> mais <span style="margin-left:.4rem">(0 · 30 min · 1 h · 2 h+)</span></div>
+  <div class="legenda" aria-hidden="true">menos <i class="n0" style="background:var(--c0)"></i><i style="background:var(--c1)"></i><i style="background:var(--c2)"></i><i style="background:var(--c3)"></i><i style="background:var(--c4)"></i> mais <span style="margin-left:.4rem">(0, 30 min, 1 h, 2 h ou mais)</span></div>
 </div>
 {% endwith %}
 
@@ -105,7 +105,7 @@ entrada; aqui com os seus dias de verdade (últimas 16 semanas).{% endcomment %}
 {% for m in metas_ano %}
 <div class="cartao" style="padding:.8rem 1rem">
   <div class="linha" style="margin-top:0"><strong>Meta: {{ m.meta.quantidade }} {{ m.rotulo }}</strong>
-    <span class="meta">{{ m.feitos }} concluído{{ m.feitos|pluralize }}{% if m.feitos >= m.meta.quantidade %} · <span class="pilula status-concluido">✓ cumprida</span>{% endif %}</span>
+    <span class="meta">{{ m.feitos }} concluído{{ m.feitos|pluralize }}{% if m.feitos >= m.meta.quantidade %}, <span class="cumprida">cumprida</span>{% endif %}</span>
     <details class="menu-acoes" style="margin-left:auto">
       <summary aria-label="Opções da meta" title="Opções">⋯</summary>
       <div class="painel"><form method="post" action="{% url 'remover_meta_anual' m.meta.id %}">{% csrf_token %}<button class="link" type="submit" style="color:var(--erro)">Remover esta meta</button></form></div>
@@ -113,13 +113,13 @@ entrada; aqui com os seus dias de verdade (últimas 16 semanas).{% endcomment %}
   <div class="barra" style="margin-top:.5rem"><span style="width:{{ m.percentual }}%"></span></div>
 </div>
 {% endfor %}
-<div class="numeros">
-  <div><strong>{{ ano.minutos|horas }}</strong><span>de estudo</span></div>
-  <div><strong>{{ ano.dias_com_estudo }}</strong><span>dia{{ ano.dias_com_estudo|pluralize }} com estudo</span></div>
-  <div><strong>{{ ano.concluidos|length }}</strong><span>concluído{{ ano.concluidos|length|pluralize }}</span></div>
+<div class="linha-numeros">
+  <span><strong class="num">{{ ano.minutos|horas }}</strong>de estudo</span>
+  <span><strong class="num">{{ ano.dias_com_estudo }}</strong>dia{{ ano.dias_com_estudo|pluralize }} com estudo</span>
+  <span><strong class="num">{{ ano.concluidos|length }}</strong>concluído{{ ano.concluidos|length|pluralize }}</span>
 </div>
 {% if ano.concluidos %}
-<details><summary class="meta" style="cursor:pointer">{% for tipo, n in ano.por_tipo %}{{ n }} {{ tipo|lower }}{% if not forloop.last %} · {% endif %}{% endfor %} — ver a lista</summary>
+<details><summary class="meta" style="cursor:pointer">{% for tipo, n in ano.por_tipo %}{{ n }} {{ tipo|lower }}{% if forloop.revcounter == 2 %} e {% elif not forloop.last %}, {% endif %}{% endfor %}. Ver a lista</summary>
   <table class="ranking"><tbody>
   {% for r in ano.concluidos %}<tr><td><a href="{% url 'editar_registro' r.id %}">{{ r.item.titulo }}</a> <span class="meta">· {{ r.item.get_tipo_display }}</span></td><td class="tempo meta">{{ r.concluido_em|date:"d/m" }}</td></tr>{% endfor %}
   </tbody></table>
@@ -137,7 +137,7 @@ entrada; aqui com os seus dias de verdade (últimas 16 semanas).{% endcomment %}
 </details>{% endif %}
 {% if ano.topicos %}<p class="meta">Tópicos com mais tempo: {% for nome, t in ano.topicos %}<strong>{{ nome }}</strong> ({{ t|horas }}){% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
 
-<h2>Onde foi o seu tempo <span class="meta" style="font-weight:400;font-size:.85rem">desde o início · {{ p.total_minutos|horas }}</span></h2>
+<h2>Onde foi o seu tempo <span class="meta" style="font-weight:400;font-size:.85rem">{{ p.total_minutos|horas }} desde o início</span></h2>
 {% if p.por_item %}
 <table class="ranking"><tbody>
 {% for titulo, rid, t in p.por_item|slice:":5" %}<tr><td><a href="{% url 'editar_registro' rid %}">{{ titulo|truncatechars:60 }}</a></td><td class="barra-cel"><div class="mini" style="width:{% widthratio t maior_item 100 %}%"></div></td><td class="tempo">{{ t|horas }}</td></tr>{% endfor %}

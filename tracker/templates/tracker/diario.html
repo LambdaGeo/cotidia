@@ -6,7 +6,7 @@
   <h1 style="margin-bottom:.25rem">Diário</h1>
   {% if entradas %}<a class="meta" href="{% url 'diario_md' registro.id %}" style="margin-left:auto" download>baixar .md</a>{% endif %}
 </div>
-<p class="meta" style="margin-top:0">{{ registro.item.titulo }}{% with a=registro.item.autorias.all|first %}{% if a %} · {{ a.autor }}{% endif %}{% endwith %}</p>
+<p class="meta" style="margin-top:0">{{ registro.item.titulo }}{% with a=registro.item.autorias.all|first %}{% if a %}, de {{ a.autor }}{% endif %}{% endwith %}</p>
 
 {% if not entradas %}
 <p class="vazio">Ainda não há anotações. Durante uma sessão, toque em ✎ na barra do cronômetro e use Destaque, Ideia, Dúvida.</p>
@@ -32,7 +32,7 @@
   {% for s, b in blocos %}
   <article class="bloco-diario {{ b.tipo }}">
     {% include "tracker/_bloco_nota.html" with rid=registro.id %}
-    <p class="meta"><a href="{% url 'editar_sessao' s.id %}">{{ s.data|date:"d/m/Y" }}</a>{% if s.posicao is not None %} · até {{ s.posicao }} {{ registro.unidade }}{% endif %}</p>
+    <p class="meta"><a href="{% url 'editar_sessao' s.id %}">{{ s.data|date:"d/m/Y" }}</a>{% if s.posicao is not None %}, até {{ s.posicao }} {{ registro.unidade }}{% endif %}</p>
   </article>
   {% endfor %}
 </div>
@@ -42,7 +42,7 @@
   <h2 class="mes">{{ mes|date:"F \d\e Y"|capfirst }}</h2>
   {% for e in es %}
   <article class="sessao-diario">
-    <p class="meta quando"><a href="{% url 'editar_sessao' e.sessao.id %}">{{ e.sessao.data|date:"d/m" }}</a> · {{ e.sessao.minutos|horas }}{% if e.sessao.posicao is not None %} · até {{ e.sessao.posicao }} {{ registro.unidade }}{% endif %}</p>
+    <p class="meta quando"><a href="{% url 'editar_sessao' e.sessao.id %}">{{ e.sessao.data|date:"d/m" }}</a>, {{ e.sessao.minutos|horas }}{% if e.sessao.posicao is not None %}, até {{ e.sessao.posicao }} {{ registro.unidade }}{% endif %}</p>
     {% for b in e.blocos %}{% include "tracker/_bloco_nota.html" with rid=registro.id %}{% endfor %}
   </article>
   {% endfor %}

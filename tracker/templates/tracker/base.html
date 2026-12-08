@@ -48,6 +48,27 @@
     .status-texto.status-concluido { color: var(--cumprida); }
     .status-texto.status-pausado { color: #8a5a00; }
     .registro .publico { display: inline-flex; align-items: center; gap: .2rem; }
+    /* Página do item (ADR 0083) */
+    .item-sub { margin: .1rem 0 .25rem; }
+    .item-social { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: 0 0 .5rem; font-size: .88rem; }
+    .item-social a { display: inline-flex; align-items: center; gap: .25rem; text-decoration: none; }
+    .item-estudo { margin-top: 1rem; }
+    .item-progresso { margin-bottom: 1.1rem; }
+    .ip-numero { display: flex; align-items: baseline; gap: .7rem; margin: 0 0 .3rem; }
+    .ip-numero .num { font-size: 2.6rem; line-height: 1; font-weight: 780; letter-spacing: -.04em; }
+    .ip-texto { color: var(--suave); }
+    .item-progresso .barra { height: 10px; }
+    .item-progresso .meta { margin: .4rem 0 0; }
+    .item-estudo .comecar { margin-top: .2rem; }
+    .item-estudo .item-numeros { margin: 1.3rem 0 .8rem; }
+    .item-semana { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin: .4rem 0 .6rem; }
+    .item-semana .semana-amigo { margin: 0; }
+    .semana-amigo.cumprida i.feito { background: var(--cumprida); } .semana-amigo.cumprida i.feito b { color: var(--sobre-cumprida); }
+    .secao-item { margin-top: 1.8rem; padding-top: 1.2rem; border-top: 1px solid var(--linha); }
+    .secao-item .titulo-secao { margin: 0; }
+    details.diario.secao-item > summary { list-style: none; cursor: pointer; }
+    details.diario.secao-item > summary h2 { display: inline; }
+    .acoes-cartoes { margin-left: auto; display: flex; gap: 1rem; align-items: center; font-size: .9rem; }
     .meta { color: var(--suave); font-size: .88rem; }
     .linha { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-top: .45rem; }
     .pilula { display: inline-block; white-space: nowrap; font-size: .78rem; padding: .05rem .55rem; border-radius: 999px; border: 1px solid var(--linha); color: var(--suave); background: var(--fundo); }
@@ -195,7 +216,7 @@
     .ranking { table-layout: fixed; width: 100%; }
     .ranking td:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ranking td.tempo { width: 4.2rem; text-align: right; }
-    .ranking .mini { height: 6px; background: var(--acento); border-radius: 3px; }
+    .ranking .mini { height: 6px; background: var(--estudo); border-radius: 3px; }
     main.largo, header.topo .dentro.largo { max-width: 76rem; }
     .alternar { display: inline-flex; border: 1px solid var(--linha); border-radius: 8px; overflow: hidden; margin: .75rem 0 .25rem; background: var(--cartao); }
     .alternar a { padding: .3rem .85rem; font-size: .88rem; color: var(--tinta); }
@@ -756,7 +777,8 @@
     section.continuar { margin: 1.8rem 0 1rem; }
     /* Início (ADR 0041) */
     .resumo-semana { margin: 0 0 1rem; }
-    a.revisar-hoje { display: flex; align-items: center; justify-content: space-between; gap: .8rem; color: var(--tinta); text-decoration: none; padding: .7rem .9rem; }
+    a.revisar-hoje { display: flex; align-items: center; justify-content: space-between; gap: .8rem; color: var(--tinta); text-decoration: none; padding: .8rem 0; border-bottom: 1px solid var(--linha); margin-bottom: .4rem; }
+    a.revisar-hoje strong.num { font-size: 1.3rem; font-weight: 720; }
     a.revisar-hoje .botao { pointer-events: none; }
     .lista-hoje li.feitos { display: block; padding: .7rem 0; border-bottom: 0; }
     .lista-hoje li.feitos summary { cursor: pointer; color: var(--suave); }
@@ -915,8 +937,13 @@
     /* Diário do item */
     .linha-do-tempo { position: relative; margin-top: 1rem; padding-left: 1.1rem; border-left: 2px solid var(--linha); }
     .linha-do-tempo h2.mes { font-size: 1rem; color: var(--suave); margin: 1.2rem 0 .4rem -1.1rem; padding-left: 1.1rem; }
-    .sessao-diario { position: relative; background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: .6rem .9rem; margin: 0 0 .75rem; }
-    .sessao-diario::before { content: ""; position: absolute; left: -1.55rem; top: .95rem; width: .7rem; height: .7rem; border-radius: 50%; background: var(--marca-ciano); border: 2px solid var(--fundo); }
+    /* Caderno sem cartões (ADR 0083): a linha do tempo e o ponto ciano já agrupam cada sessão. */
+    .sessao-diario { position: relative; padding: .2rem 0 .9rem; margin: 0 0 .6rem; border-bottom: 1px solid var(--linha); }
+    .sessao-diario:last-child { border-bottom: 0; }
+    .sessao-diario::before { content: ""; position: absolute; left: -1.62rem; top: .45rem; width: .7rem; height: .7rem; border-radius: 50%; background: var(--estudo); border: 2px solid var(--fundo); }
+    .sessao-diario .quando strong { color: var(--tinta); }
+    .sessao-diario .quando a { text-decoration: none; }
+    .meta-sessao { display: block; }
     .sessao-diario .quando { margin: 0 0 .3rem; }
     .sessao-diario blockquote, .bloco-diario blockquote { margin: .4rem 0; padding: .1rem 0 .1rem .8rem; border-left: 3px solid var(--marca-azul); font-family: Georgia, serif; }
     .md.ideia, .md.duvida, .md.resumo { display: flex; gap: .5rem; align-items: flex-start; }
@@ -933,7 +960,7 @@
     #cartao-da-selecao.visivel { display: block; }
     @media (max-width: 40rem) { #cartao-da-selecao { bottom: calc(5.4rem + env(safe-area-inset-bottom)); } }
     .lista-blocos { margin-top: 1rem; display: grid; gap: .75rem; }
-    .bloco-diario { background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: .6rem .9rem; }
+    .bloco-diario { padding: .5rem 0 .8rem; border-bottom: 1px solid var(--linha); }
     .bloco-diario .meta { margin: .2rem 0 0; }
     /* Sessões (timesheet) */
     .dia-sessoes h2 { display: flex; justify-content: space-between; align-items: baseline; font-size: 1rem; margin: 1.3rem 0 .4rem; }

@@ -112,8 +112,8 @@ def test_pagina_do_registro_mostra_progresso_e_previsao(client, logado):
                 {"medida": "", "posicao": "120", "total": "300"})
     estudo.registrar_sessao(u, r.id, 240, HOJE - timedelta(days=1))
     html = client.get(url).content.decode()
-    assert "<strong>120 de 300 páginas</strong> · 40%" in html
-    assert "Faltam 180 páginas</p>" in html  # sem sessões com "parei em": não estima
+    assert "40%</span><span class=\"ip-texto\">120 de 300 páginas</span>" in html
+    assert "Faltam 180 páginas.</p>" in html  # sem sessões com "parei em": não estima
     erro = client.post(reverse("progresso_do_item", args=[r.id]),
                        {"medida": "", "posicao": "500", "total": "300"}, follow=True)
     assert "passa do total" in erro.content.decode()
