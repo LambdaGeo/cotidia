@@ -1,0 +1,102 @@
+"""Desafio da semana em dupla (ADR 0078)."""
+
+from datetime import date, timedelta
+
+import pytest
+from django.urls import reverse
+from django.utils import timezone
+
+from tracker import desafios, estudo, servicos
+from tracker.estudo import inicio_da_semana
+from tracker.models import Desafio
+
+
+@pytest.fixture
+def dupla(criar_usuario):
+    ana, bia = criar_usuario("ana"), criar_usuario("bia")
+    servicos.seguir(ana, "bia")
+    servicos.seguir(bia, "ana")
+    return ana, bia
+
+
+def _estudar(u, dias):
+    r, _ = servicos.adicionar(u, "", titulo=f"Livro de {u.username}", tipo="livro")
+    for d in dias:
+        estudo.registrar_sessao(u, r.id, 20, d)
+
+
+def test_so_entre_amigos_mutuos_e_um_por_dupla(dupla, criar_usuario):
+    ana, bia = dupla
+    caio = criar_usuario("caio")
+    servicos.seguir(ana, "caio")  # só um sentido
+    with pytest.raises(servicos.Invalido):
+        desafios.propor(ana, "caio", 5)
+    with pytest.raises(servicos.Invalido):
+        desafios.propor(ana, "bia", 2)  # meta fora de 3..7
+    desafios.propor(ana, "bia", 5)
+    with pytest.raises(servicos.Invalido):
+        desafios.propor(bia, "ana", 4)  # já existe um entre as duas
+    assert caio is not None
+
+
+def test_comeca_nesta_semana_se_ainda_da_senao_na_proxima():
+    segunda = date(2026, 12, 7)
+    assert desafios._inicio_possivel(5, segunda) == segunda
+    sexta = segunda + timedelta(days=4)  # restam sex, sáb, dom
+    assert desafios._inicio_possivel(3, sexta) == segunda
+    assert desafios._inicio_possivel(5, sexta) == segunda + timedelta(days=7)
+
+
+def test_andamento_cumprido_sequencia_e_impossivel(dupla):
+    ana, bia = dupla
+    hoje = timezone.localdate()
+    seg = inicio_da_semana(hoje)
+    d = desafios.propor(ana, "bia", 3)
+    d.status, d.inicio = Desafio.Status.ATIVO, seg - timedelta(days=14)
+    d.save()
+    # duas semanas anteriores: as duas cumpriram 3 dias
+    antes = [seg - timedelta(days=k) for k in (14, 13, 12, 7, 6, 5)]
+    _estudar(ana, antes + [hoje])
+    _estudar(bia, antes)
+    a = desafios.andamentos(ana, hoje=hoje)[0]
+    assert a.parceiro == bia and a.sequencia == 2 and a.semana_passada is True
+    assert a.meu_n == 1 and a.dele_n == 0 and a.eu_hoje and not a.parceiro_hoje
+    assert not a.cumprido
+    # impossível quando não restam dias suficientes para alguém
+    domingo = seg + timedelta(days=6)
+    if hoje == domingo:
+        assert a.impossivel
+
+
+def test_aceitar_recusar_encerrar_e_cartoes(client, dupla, logado):
+    ana, bia = dupla
+    d = desafios.propor(ana, "bia", 3)
+    client.force_login(bia)
+    assert "chamou você para um desafio" in client.get(reverse("feed")).content.decode()
+    assert "chamou você para um desafio" in client.get(reverse("inicio")).content.decode()
+    client.post(reverse("responder_desafio", args=[d.id]), {"aceitar": "1"})
+    d.refresh_from_db()
+    assert d.status == Desafio.Status.ATIVO and d.inicio is not None
+    html = client.get(reverse("perfil", args=["ana"])).content.decode()
+    assert "Desafio com" in html or "começa na segunda" in html
+    client.post(reverse("encerrar_desafio", args=[d.id]))
+    d.refresh_from_db()
+    assert d.status == Desafio.Status.ENCERRADO
+    # sem desafio e mútuos: o perfil oferece propor
+    assert "Propor um desafio da semana" in client.get(
+        reverse("perfil", args=["ana"])).content.decode()
+    client.post(reverse("propor_desafio", args=["ana"]), {"dias": "4"})
+    novo = Desafio.objects.get(status=Desafio.Status.PENDENTE)
+    assert novo.proponente == bia and novo.dias == 4
+    # quem não participa não mexe
+    logado("caio")
+    assert client.post(reverse("encerrar_desafio", args=[novo.id])).status_code == 404
+
+
+def test_convite_pendente_expira_no_fim_da_semana(dupla):
+    ana, bia = dupla
+    d = desafios.propor(ana, "bia", 5)
+    Desafio.objects.filter(id=d.id).update(
+        criado_em=timezone.now() - timedelta(days=8))
+    assert desafios.andamentos(bia) == []
+    desafios.propor(bia, "ana", 4)  # o antigo não bloqueia mais

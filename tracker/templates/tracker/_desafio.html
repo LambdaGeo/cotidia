@@ -1,0 +1,38 @@
+{% load tracker_extras %}{% comment %}Desafio da semana em dupla (ADR 0078): os dois estudam N dias; renova toda semana.{% endcomment %}
+{% with nome=a.parceiro.first_name|default:a.parceiro.username dias=a.desafio.dias %}
+<section class="cartao desafio">
+{% if a.pendente %}
+  {% if a.para_mim %}
+  <strong>{{ nome }} chamou você para um desafio</strong>
+  <p class="meta">Os dois estudam {{ dias }} dias por semana. Renova toda semana, até um de vocês encerrar.</p>
+  <div class="linha-ferramentas">
+    <form method="post" action="{% url 'responder_desafio' a.desafio.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" name="aceitar" value="1">Aceitar</button></form>
+    <form method="post" action="{% url 'responder_desafio' a.desafio.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" name="aceitar" value="0" class="secundario">Agora não</button></form>
+  </div>
+  {% else %}
+  <strong>Convite enviado a {{ nome }}</strong>
+  <p class="meta">{{ dias }} dias cada · esperando resposta até domingo.</p>
+  <form method="post" action="{% url 'encerrar_desafio' a.desafio.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" class="link">Cancelar convite</button></form>
+  {% endif %}
+{% elif a.comeca_em %}
+  <strong>Desafio com {{ nome }}</strong>
+  <p class="meta">{{ dias }} dias cada · começa na segunda, {{ a.comeca_em|date:"d/m" }}.</p>
+{% else %}
+  <div class="linha" style="margin-top:0"><strong>Desafio com {{ nome }}</strong>
+    <span class="meta" style="margin-left:auto">{{ dias }} dias cada{% if a.sequencia %} · {{ a.sequencia }} semana{{ a.sequencia|pluralize }} seguida{{ a.sequencia|pluralize }}{% endif %}</span></div>
+  <div class="desafio-linhas">
+    <span class="quem">Você</span>
+    <span class="semana-amigo" role="img" aria-label="Você: {{ a.meu_n }} de {{ dias }} dias">{% for letra, eu, ele, estado in a.letras %}<i class="{% if eu %}feito{% endif %} {{ estado }}"><b>{{ letra }}</b></i>{% endfor %}</span>
+    <span class="meta">{{ a.meu_n }} de {{ dias }}</span>
+    <span class="quem">{{ nome }}</span>
+    <span class="semana-amigo" role="img" aria-label="{{ nome }}: {{ a.dele_n }} de {{ dias }} dias">{% for letra, eu, ele, estado in a.letras %}<i class="{% if ele %}feito{% endif %} {{ estado }}"><b>{{ letra }}</b></i>{% endfor %}</span>
+    <span class="meta">{{ a.dele_n }} de {{ dias }}</span>
+  </div>
+  <p class="meta desafio-estado">{% if a.cumprido %}<strong>Desafio da semana cumprido 🎉</strong>{% elif a.impossivel %}Não dá mais nesta semana. Na segunda começa outra.{% elif a.parceiro_hoje and not a.eu_hoje %}<strong>{{ nome }} já estudou hoje. Falta você.</strong>{% elif a.eu_hoje and not a.parceiro_hoje %}Você já fez sua parte hoje.{% else %}Falta{{ a.faltam|pluralize:"m" }} {{ a.faltam }} dia{{ a.faltam|pluralize }} na semana.{% endif %}
+  {% if a.faltam == 7 and a.semana_passada is not None %}<br>Semana passada: {% if a.semana_passada %}cumprido ✓{% else %}não deu{% endif %}.{% endif %}</p>
+  <details class="recolhivel"><summary>Encerrar desafio</summary>
+    <form method="post" action="{% url 'encerrar_desafio' a.desafio.id %}" style="margin-top:.5rem">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" class="secundario">Encerrar o desafio com {{ nome }}</button></form>
+  </details>
+{% endif %}
+</section>
+{% endwith %}

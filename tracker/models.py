@@ -352,6 +352,33 @@ class Registro(models.Model):
         return min(100, round(100 * self.posicao / self.total))
 
 
+class Desafio(models.Model):
+    """Desafio da semana em dupla (ADR 0078): os dois estudam `dias` por semana."""
+
+    class Status(models.TextChoices):
+        PENDENTE = "pendente", "Pendente"
+        ATIVO = "ativo", "Ativo"
+        RECUSADO = "recusado", "Recusado"
+        ENCERRADO = "encerrado", "Encerrado"
+
+    proponente = models.ForeignKey(Usuario, on_delete=models.CASCADE,
+                                   related_name="desafios_propostos")
+    convidado = models.ForeignKey(Usuario, on_delete=models.CASCADE,
+                                  related_name="desafios_recebidos")
+    dias = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(3), MaxValueValidator(7)])
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDENTE)
+    inicio = models.DateField(null=True, blank=True)  # segunda da primeira semana
+    criado_em = models.DateTimeField(auto_now_add=True)
+    encerrado_em = models.DateField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-criado_em"]
+
+    def __str__(self):
+        return f"{self.proponente} × {self.convidado}: {self.dias} dias ({self.status})"
+
+
 class Seguir(models.Model):
     seguidor = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="seguindo")
     seguido = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="seguidores")

@@ -83,3 +83,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0075 | [Visibilidade à vista: Detalhes na aba Estudo, atalho no ⋯ e indicador](0075-visibilidade-a-vista.md) | Aceita |
 | 0076 | [Página do amigo: semana e metas primeiro; "Pessoas" sai do menu](0076-pagina-do-amigo.md) | Aceita |
 | 0077 | [Comparar minutos com amigos: competição leve, opcional e só entre amigos mútuos](0077-comparar-minutos.md) | Aceita |
+| 0078 | [Desafio da semana em dupla](0078-desafio-em-dupla.md) | Aceita |

@@ -9,6 +9,7 @@
 
 {% if passos %}{% include "tracker/_passos.html" %}{% endif %}
 {% if do_dia %}{% include "tracker/_hoje.html" %}{% endif %}
+{% for a in desafios %}{% if not a.comeca_em %}{% include "tracker/_desafio.html" %}{% endif %}{% endfor %}
 
 {% if cartoes_hoje %}
 <a class="cartao revisar-hoje" href="{% url 'revisar_cartoes' %}">

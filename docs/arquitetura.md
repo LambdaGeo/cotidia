@@ -98,6 +98,7 @@ Um único processo serve as páginas; o ciclo de vida ASGI liga o backup diário
 | `crossref.py` | Busca de metadados por DOI, inclusive periódico, editora, volume e páginas (substituível nos testes) |
 | `isbn.py` | Livros pelo ISBN: validação, Open Library e Google Books (substituível nos testes) |
 | `oembed.py` | Título e canal de vídeos do YouTube (substituível nos testes) |
+| `desafios.py` | Desafio da semana em dupla (ADR 0078): propor, responder, encerrar e o andamento calculado das sessões |
 | `cartoes.py` | Cartões (o que se aprendeu): guardar sem duplicar, buscar, revisão espaçada (caixas de Leitner), exportar para o Anki |
 | `diario.py`, `views_caderno.py` | Diário: as anotações das sessões em trechos, ideias e dúvidas, por item e de todos os itens (aba Caderno, ADR 0061) |
 | `portabilidade.py` | Exportação (tudo ou coleções escolhidas) e importação em JSON versionado, com validação e prévia |

@@ -14,6 +14,7 @@ quem escondeu a constância aparece sem eles.{% endcomment %}
     <span class="quem">{% include "tracker/_semana_amigo.html" with a=eu %}</span>
   </div>
 </section>
+{% for a in desafios %}{% include "tracker/_desafio.html" %}{% endfor %}
 {% endwith %}
 
 {% if seguir_de_volta %}

@@ -48,6 +48,15 @@ está estudando com progresso; por último, coleções. Sem minutos nem conteúd
   {% endwith %}
   {% endif %}
 </section>
+{% for a in desafios_com %}{% include "tracker/_desafio.html" %}{% empty %}{% if mutuos %}
+<details class="cartao recolhivel propor-desafio"><summary>Propor um desafio da semana</summary>
+  <form method="post" action="{% url 'propor_desafio' perfil.usuario.username %}" class="campos" style="margin-top:.6rem">{% csrf_token %}
+    <p class="meta" style="margin-top:0">Vocês dois estudam a mesma quantidade de dias por semana. Os dois cumprem juntos; renova toda semana até um de vocês encerrar.</p>
+    <p><label for="dias-desafio">Dias por semana, cada um</label>
+    <select name="dias" id="dias-desafio">{% for n in "34567" %}<option value="{{ n }}"{% if n == "5" %} selected{% endif %}>{{ n }} dias</option>{% endfor %}</select></p>
+    <button type="submit">Convidar</button>
+  </form>
+</details>{% endif %}{% endfor %}
 {% endif %}
 
 {% if constancia %}

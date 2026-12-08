@@ -110,6 +110,12 @@ Inspirado no "Progresso da semana" do Duolingo: minutos de hoje na aba Amigos e 
 por dia no perfil. Opcional, desligado por padrão, só entre amigos mútuos que ligaram a opção.
 Ranking entre amigos descartado (pressão e cara de rede social).
 
+## Décima segunda rodada: desafio em dupla (ADR 0078)
+
+Meta semanal combinada entre dois amigos mútuos ("os dois estudam N dias"), cooperativa e
+renovada toda semana. Cartão no Início, na aba Amigos e no perfil do amigo; convite com
+Aceitar e "Agora não"; linha de estado que puxa ("Bruno já estudou hoje. Falta você.").
+
 ## Pendente
 
 - **Computador**: o Início usa só a coluna central; daria para pôr o resumo da semana ao lado.

@@ -21,6 +21,7 @@ from . import (
     cartoes,
     catalogo,
     colecoes,
+    desafios,
     diario,
     estudo,
     exportar_md,
@@ -48,6 +49,7 @@ from .models import (
     CATEGORIA_POR_TIPO,
     ROTULOS_POR_TIPO,
     Autor,
+    Desafio,
     Item,
     Medida,
     Registro,
@@ -75,6 +77,7 @@ def inicio(request):
         "do_dia": estudo.do_dia(request.user),
         "continuar": estudo.para_continuar(request.user),
         "cartoes_hoje": cartoes.para_hoje(request.user).count(),
+        "desafios": desafios.andamentos(request.user) if settings.RECURSOS["social"] else [],
         # Última anotação dos últimos 3 dias: o Caderno no Início (ADR 0061).
         "ultima_nota": diario.ultima_anotacao(request.user, hoje - timedelta(days=2)),
         "ofensiva": of,
@@ -598,6 +601,48 @@ def conta(request):
         "perfil": perfil})
 
 
+@require_POST
+@requer_recurso("social")
+@login_required
+def propor_desafio(request, username):
+    """Desafio da semana em dupla (ADR 0078)."""
+    try:
+        desafios.propor(request.user, username, int(request.POST.get("dias", 0)))
+        messages.success(request, "Convite enviado. O desafio começa quando for aceito.")
+    except servicos.NaoEncontrado:
+        raise Http404 from None
+    except (servicos.Invalido, ValueError) as e:
+        messages.error(request, str(e) if isinstance(e, servicos.Invalido) else "meta inválida")
+    return _voltar(request, reverse("perfil", args=[username]))
+
+
+@require_POST
+@requer_recurso("social")
+@login_required
+def responder_desafio(request, desafio_id):
+    try:
+        d = desafios.responder(request.user, desafio_id, request.POST.get("aceitar") == "1")
+    except Desafio.DoesNotExist:
+        raise Http404 from None
+    if d.status == Desafio.Status.ATIVO:
+        quando = ("já nesta semana" if d.inicio <= timezone.localdate()
+                  else f"na segunda, {d.inicio:%d/%m}")
+        messages.success(request, f"Desafio aceito: {d.dias} dias cada, começando {quando}.")
+    return _voltar(request, reverse("feed"))
+
+
+@require_POST
+@requer_recurso("social")
+@login_required
+def encerrar_desafio(request, desafio_id):
+    try:
+        desafios.encerrar(request.user, desafio_id)
+    except Desafio.DoesNotExist:
+        raise Http404 from None
+    messages.success(request, "Desafio encerrado.")
+    return _voltar(request, reverse("feed"))
+
+
 @requer_recurso("social")
 @login_required
 def feed(request):
@@ -610,6 +655,7 @@ def feed(request):
                             .order_by("-criado_em")[:10]],
         "n_seguidores": request.user.seguidores.count(),
         "amigos": estudo.amigos(request.user),
+        "desafios": desafios.andamentos(request.user),
         "registros": servicos.feed(request.user, limite=20),
     })
 
@@ -656,6 +702,11 @@ def perfil(request, username):
             "semana": semana,
             "semana_meta": semana_meta,
             "comparacao": comparacao,
+            "desafios_com": (desafios.andamentos(request.user, com=p.usuario)
+                             if request.user.is_authenticated and not eh_eu else []),
+            "mutuos": (request.user.is_authenticated and not eh_eu
+                       and servicos.segue(request.user, p.usuario)
+                       and servicos.segue(p.usuario, request.user)),
             "habitos": habitos,
             "estudando": estudando,
         },
