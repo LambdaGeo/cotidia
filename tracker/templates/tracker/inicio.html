@@ -1,25 +1,42 @@
 {% extends "tracker/base.html" %}{% load tracker_extras %}
 {% block titulo %}Início · Cotidia{% endblock %}
 {% block conteudo %}
-{% comment %}Início (ADR 0041): o que fazer hoje, numa tela. A biblioteca fica em Itens · Coleções.{% endcomment %}
-<p class="resumo-semana meta">
-  {% if minutos_semana %}<strong>{{ minutos_semana|horas }}</strong> esta semana{% else %}Nada estudado esta semana ainda{% endif %}{% if ofensiva.semanas %} · 🔥 ofensiva de {{ ofensiva.semanas }} semana{{ ofensiva.semanas|pluralize }}{% endif %}
-  · <a href="{% url 'progresso' %}">progresso</a>
-</p>
+{% comment %}Início (ADR 0041; desenho revisto na ADR 0081): o dia em seções, sem pilha de caixas.
+No topo, a semana em quadrados (a assinatura da marca) e os dois números que importam.{% endcomment %}
+<header class="inicio-topo">
+  <h1 class="inicio-data">{{ hoje|date:"l, j \d\e F"|lower|capfirst }}</h1>
+  <a class="semana-faixa{% if ofensiva.semana_atual.cumprida %} cumprida{% endif %}" href="{% url 'progresso' %}" aria-label="Sua semana: ver o progresso">
+    <span class="quadros">{% for letra, feito, eh_hoje, futuro in minha_semana %}<i class="{% if feito %}feito{% endif %}{% if eh_hoje %} hoje{% endif %}{% if futuro %} futuro{% endif %}"><b>{{ letra }}</b></i>{% endfor %}</span>
+    <span class="numeros">
+      <span><strong class="num">{% if minutos_semana %}{{ minutos_semana|horas }}{% else %}0 min{% endif %}</strong>nesta semana</span>
+      <span><strong class="num">{{ ofensiva.semanas }}</strong>semana{{ ofensiva.semanas|pluralize }} seguida{{ ofensiva.semanas|pluralize }}</span>
+    </span>
+  </a>
+</header>
 
 {% if passos %}{% include "tracker/_passos.html" %}{% endif %}
 {% if do_dia %}{% include "tracker/_hoje.html" %}{% endif %}
-{% for a in desafios %}{% include "tracker/_desafio_linha.html" %}{% endfor %}
 
-{% if cartoes_hoje %}
-<a class="cartao revisar-hoje" href="{% url 'revisar_cartoes' %}">
-  <span><strong>{{ cartoes_hoje }} cart{{ cartoes_hoje|pluralize:"ão,ões" }}</strong> para revisar hoje</span>
-  <span class="botao">Revisar</span>
-</a>
+{% if desafios %}
+<section class="secao-inicio" aria-labelledby="titulo-amigos">
+  <h2 id="titulo-amigos" class="titulo-secao">Com amigos</h2>
+  {% for a in desafios %}{% include "tracker/_desafio_linha.html" %}{% endfor %}
+</section>
 {% endif %}
 
-{% if ultima_nota %}
-<a class="ultima-nota" href="{% url 'caderno' %}">{% include "tracker/_icone.html" with nome="caderno" %} {% if ultima_nota.data == hoje %}Hoje{% elif ultima_nota.data == ontem %}Ontem{% else %}Em {{ ultima_nota.data|date:"d/m" }}{% endif %} você anotou em <strong>{{ ultima_nota.registro.item.titulo|truncatechars:40 }}</strong> <span aria-hidden="true">›</span></a>
+{% if cartoes_hoje or ultima_nota %}
+<section class="secao-inicio" aria-labelledby="titulo-caderno">
+  <h2 id="titulo-caderno" class="titulo-secao">Caderno</h2>
+  {% if cartoes_hoje %}
+  <div class="linha-acao">
+    <span><strong class="num">{{ cartoes_hoje }}</strong> cart{{ cartoes_hoje|pluralize:"ão,ões" }} para revisar hoje</span>
+    <a class="botao" href="{% url 'revisar_cartoes' %}">Revisar</a>
+  </div>
+  {% endif %}
+  {% if ultima_nota %}
+  <a class="linha-acao link-linha" href="{% url 'caderno' %}"><span>{% if ultima_nota.data == hoje %}Hoje{% elif ultima_nota.data == ontem %}Ontem{% else %}Em {{ ultima_nota.data|date:"d/m" }}{% endif %} você anotou em <strong>{{ ultima_nota.registro.item.titulo|truncatechars:40 }}</strong></span><span class="seta" aria-hidden="true">›</span></a>
+  {% endif %}
+</section>
 {% endif %}
 
 {% if continuar %}{% include "tracker/_continuar.html" %}{% endif %}
@@ -27,6 +44,6 @@
 {% if not do_dia and not continuar and n_registros %}
 <p class="vazio">Nada em andamento. Escolha algo na <a href="{% url 'meus_itens' %}">Biblioteca</a>{% if not do_dia %}, ou defina a meta de um hábito (aba Estudo de um item) para ele aparecer aqui todo dia{% endif %}.</p>
 {% endif %}
-<p class="meta novo-topo" style="margin-top:1.2rem"><a href="{% url 'meus_itens' %}#novo">+ Novo item</a> · <a href="{% url 'meus_itens' %}">Biblioteca →</a></p>
 <a class="fab so-com-js" href="{% url 'meus_itens' %}#novo" aria-label="Novo item" title="Novo item">+</a>
+<p class="novo-topo so-sem-js"><a href="{% url 'meus_itens' %}#novo">Novo item</a></p>
 {% endblock %}

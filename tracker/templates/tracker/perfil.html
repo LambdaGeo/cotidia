@@ -74,7 +74,7 @@ está estudando com progresso; por último, coleções. Sem minutos nem conteúd
 {% if eh_eu and not dados.mostrar_constancia %}<p class="meta">Só você vê esta parte: a constância está oculta em <a href="{% url 'conta' %}">Conta</a>.</p>{% endif %}
 {% comment %}Quatro números em destaque; os outros numa linha menor (análise de 06/12).{% endcomment %}
 <div class="numeros visao-geral">
-  <div><strong><span class="fogo" aria-hidden="true">🔥</span> {{ constancia.ofensiva }}</strong><span>semana{{ constancia.ofensiva|pluralize }} de ofensiva</span></div>
+  <div><strong>{% include "tracker/_icone.html" with nome="chama" %} {{ constancia.ofensiva }}</strong><span>semana{{ constancia.ofensiva|pluralize }} de ofensiva</span></div>
   <div><strong>{{ constancia.minutos_no_ano|horas }}</strong><span>de estudo em {{ constancia.ano }}</span></div>
   <div><strong>{{ constancia.em_andamento }}</strong><span>em andamento</span></div>
   {% if n_concluidos_publicos %}<a class="numero-link" href="#status-concluido"><strong>{{ constancia.concluidos_no_ano }}</strong><span>concluído{{ constancia.concluidos_no_ano|pluralize }} em {{ constancia.ano }}</span></a>

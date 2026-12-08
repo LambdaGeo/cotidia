@@ -19,6 +19,8 @@
     :root {
       --tinta: #1d232b; --suave: #5d6875; --linha: #dde2e8; --fundo: #f7f8fa; --cartao: #fff;
       --acento: #1565C0; --acento-claro: #e3eefb; --ok: #2E7D32; --erro: #b3261e;
+      /* Cores com função (ADR 0081): azul = ação; ciano = estudo registrado; verde = meta cumprida */
+      --estudo: #00A3B8; --estudo-claro: #d9f3f6; --cumprida: #2E7D32; --noite: #0c3b78;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--tinta); background: var(--fundo); }
@@ -150,8 +152,9 @@
     td.tempo { white-space: nowrap; }
     .grafico { display: flex; align-items: flex-end; gap: 4px; height: 140px; border-bottom: 1px solid var(--linha); padding-top: .5rem; }
     .grafico .col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
-    .grafico .col span { display: block; background: var(--acento); border-radius: 4px 4px 0 0; min-height: 0; }
-    .grafico .col span.atual { background: #6d9fd6; }
+    .grafico .col span { display: block; background: var(--estudo); border-radius: 5px 5px 2px 2px; min-height: 0; }
+    .grafico .col span.atual { background: color-mix(in srgb, var(--estudo) 45%, transparent); }
+    .eixo .cumprida { color: var(--cumprida); font-weight: 700; }
     .semana-topo h2 { font-size: 1.2rem; }
     .semana-topo .filtro-ver select { width: auto !important; max-width: 11rem; margin: 0; min-height: 2.2rem; padding-top: .25rem; padding-bottom: .25rem; }
     .metas-semana { list-style: none; padding: 0; margin: .8rem 0 .3rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
@@ -188,7 +191,7 @@
     .alternar a.ativa { background: var(--tinta); color: #fff; text-decoration: none; }
     .tabela-rolagem { overflow-x: auto; margin-top: .5rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; }
     table.dados { min-width: 40rem; }
-    table.dados th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: var(--suave); background: var(--fundo); white-space: nowrap; }
+    table.dados th { font-size: .82rem; font-weight: 600; color: var(--suave); background: var(--fundo); white-space: nowrap; }
     table.dados th, table.dados td { padding: .55rem .7rem; vertical-align: top; }
     table.dados th a.ordenar { color: inherit; text-decoration: none; display: inline-flex; gap: .25rem; align-items: center; min-height: 2.75rem; margin: -.55rem 0; }
     table.dados th a.ordenar .seta { opacity: .45; font-size: .75rem; }
@@ -240,6 +243,50 @@
     :root { --marca-azul: #1565C0; --marca-ciano: #00ACC1; --marca-verde: #2E7D32; }
     .logo { width: 1.9rem; height: 1.9rem; flex: none; }
     .nome-marca { font-weight: 750; letter-spacing: -.01em; }
+    /* Escala de texto (ADR 0081): título de página firme e apertado, como na entrada. */
+    main h1 { font-size: 1.95rem; line-height: 1.1; letter-spacing: -.03em; font-weight: 760; margin: .4rem 0 1rem; text-wrap: balance; }
+    main h2 { letter-spacing: -.01em; }
+    .num, .numeros-semana strong, .heroi .numero { font-variant-numeric: tabular-nums; }
+    /* Calendário de estudo, a assinatura da marca (ADR 0081): quadrados, semanas em colunas. */
+    /* o tamanho do quadrado sai da largura do contêiner (cqw) e do número de semanas */
+    .com-grade { container-type: inline-size; }
+    .grade-estudo { --q: calc((100cqw - (var(--cols, 17) - 1) * 4px) / var(--cols, 17)); display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--q)); grid-template-columns: repeat(var(--cols, 17), var(--q)); gap: 4px; }
+    .grade-estudo i { border-radius: 22%; background: rgb(255 255 255 / .09); }
+    .grade-estudo .n1 { background: rgb(38 198 218 / .45); } .grade-estudo .n2 { background: #26c6da; }
+    .grade-estudo .n3 { background: #66bb6a; } .grade-estudo .n4 { background: #fff; }
+    .grade-estudo .vazio { background: transparent; }
+    /* Início (ADR 0081): o dia em seções, a semana em quadrados no topo */
+    h1.inicio-data { margin: .3rem 0 1rem; }
+    .inicio-topo { margin-bottom: 1.8rem; }
+    .semana-faixa { display: flex; flex-direction: column; gap: .9rem; text-decoration: none; color: var(--tinta); max-width: 26rem; }
+    .semana-faixa .quadros { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .semana-faixa i { aspect-ratio: 1; border-radius: 24%; background: color-mix(in srgb, var(--linha) 70%, transparent); display: grid; place-items: center; }
+    .semana-faixa i b { font-size: .78rem; font-weight: 650; color: var(--suave); }
+    .semana-faixa i.feito { background: var(--estudo); } .semana-faixa i.feito b { color: #fff; }
+    .semana-faixa.cumprida i.feito { background: var(--cumprida); }
+    .semana-faixa i.hoje:not(.feito) { background: transparent; box-shadow: inset 0 0 0 2px var(--estudo); }
+    .semana-faixa i.hoje:not(.feito) b { color: var(--tinta); }
+    .semana-faixa i.futuro { opacity: .55; }
+    .semana-faixa .numeros { display: flex; gap: 2rem; }
+    .semana-faixa .numeros > span { display: flex; flex-direction: column; font-size: .85rem; color: var(--suave); }
+    .semana-faixa .numeros strong { font-size: 1.55rem; line-height: 1.1; letter-spacing: -.02em; font-weight: 720; color: var(--tinta); }
+    .titulo-secao { display: flex; align-items: baseline; gap: .5rem; font-size: 1.05rem; font-weight: 680; margin: 0 0 .2rem; color: var(--tinta); }
+    .titulo-secao .meta { font-weight: 400; font-size: .9rem; }
+    section.hoje, .secao-inicio, .continuar { margin-top: 1.8rem; }
+    button.redondo, .botao.redondo { width: 2.75rem; height: 2.75rem; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+    .redondo svg.icone-traco { width: 1.2rem; height: 1.2rem; vertical-align: 0; }
+    button.redondo svg.icone-traco { fill: currentColor; stroke-width: 1.2; }
+    .linha-acao { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .75rem 0; min-height: 44px; border-bottom: 1px solid var(--linha); color: var(--tinta); text-decoration: none; }
+    .linha-acao .seta { color: var(--suave); font-size: 1.25rem; }
+    .ofensiva-curta { display: inline-flex; align-items: center; gap: .15rem; }
+    .ofensiva-curta svg.icone-traco { color: #e8710a; }
+    /* Progresso (ADR 0081): painel da ofensiva com o calendário de estudo */
+    .painel-ofensiva { background: var(--noite); color: #fff; border-radius: 1.2rem; padding: 1.3rem 1.3rem 1rem; margin: 0 0 1.4rem; }
+    .po-numero { margin: 0; font-size: 3.4rem; line-height: 1; font-weight: 780; letter-spacing: -.04em; }
+    .po-legenda { margin: .35rem 0 1.1rem; color: rgb(255 255 255 / .8); max-width: 18rem; }
+    .painel-ofensiva .grade-estudo { gap: 4px; }
+    .po-rodape { display: flex; justify-content: space-between; margin: .5rem 0 0; font-size: .78rem; color: rgb(255 255 255 / .65); }
+    .bloco-metas { margin-bottom: 1.6rem; }
     .nome-marca .a { color: var(--marca-azul); }
     .nome-marca .t { color: var(--marca-verde); }
     /* Entrar e criar conta (ADR 0080, revisão de design): painel da marca com o calendário
@@ -364,8 +411,9 @@
     .desafio-item .titulo-item { display: block; color: var(--suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .progresso-desafio { display: flex; align-items: center; gap: .5rem; }
     .progresso-desafio .barra { flex: 1; max-width: 12rem; margin: 0; display: block; }
-    .desafio-linha { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .7rem .9rem; margin: .6rem 0; border: 1px solid var(--linha); border-radius: 12px; background: var(--cartao); color: var(--tinta); text-decoration: none; min-height: 44px; }
-    .desafio-linha.puxa { border-color: var(--acento); }
+    .desafio-linha { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .75rem 0; border-bottom: 1px solid var(--linha); color: var(--tinta); text-decoration: none; min-height: 44px; }
+    .desafio-linha.puxa strong { color: var(--acento); }
+    .desafio-convite { background: var(--acento-claro); border: 0; border-radius: 14px; padding: .9rem 1rem; margin: .6rem 0; }
     .desafio-linha > span:last-child { color: var(--acento); font-size: 1.2rem; }
     .desafio-convite .linha-ferramentas { margin-top: .6rem; }
     .dica-comparar { margin: .6rem 0 0; }
@@ -575,7 +623,7 @@
     .flashcard.virado { border-color: var(--marca-verde); box-shadow: 0 0 0 3px color-mix(in srgb, var(--marca-verde) 20%, transparent); }
     .flashcard .lado { display: flex; flex-direction: column; gap: .5rem; }
     .flashcard .lado.verso { border-top: 1px dashed var(--linha); padding-top: 1rem; }
-    .flashcard .rotulo { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); }
+    .flashcard .rotulo { font-size: .85rem; color: var(--suave); }
     .flashcard .frente .texto-principal { font-size: 1.6rem; font-weight: 700; line-height: 1.25; }
     .flashcard { cursor: pointer; }
     .flashcard:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
@@ -674,12 +722,12 @@
     .cont-item .titulo { font-weight: 600; text-decoration: none; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
     .cont-item form { margin: 0 0 0 auto; }
     .cont-item button { width: 2.4rem; height: 2.4rem; padding: 0; border-radius: 50%; font-size: 1.1rem; }
-    section.continuar { margin: .25rem 0 1rem; }
+    section.continuar { margin: 1.8rem 0 1rem; }
     /* Início (ADR 0041) */
     .resumo-semana { margin: 0 0 1rem; }
     a.revisar-hoje { display: flex; align-items: center; justify-content: space-between; gap: .8rem; color: var(--tinta); text-decoration: none; padding: .7rem .9rem; }
     a.revisar-hoje .botao { pointer-events: none; }
-    .lista-hoje li.feitos { display: block; padding: .45rem .8rem; }
+    .lista-hoje li.feitos { display: block; padding: .7rem 0; border-bottom: 0; }
     .lista-hoje li.feitos summary { cursor: pointer; color: var(--suave); }
     .lista-hoje li.feitos .marca { color: var(--ok); }
     .lista-hoje li.feitos ul { list-style: none; margin: .4rem 0 0; padding: 0 0 0 1.8rem; display: grid; gap: .3rem; }
@@ -692,7 +740,7 @@
     details.menu-acoes.menu-filtro > summary { font-size: .95rem; padding: 0 1rem; gap: .35rem; display: flex !important; align-items: center; font-weight: 600; max-width: 13rem; }
     .menu-filtro summary .ativo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--acento); }
     .menu-filtro .painel-filtro { left: 0; right: auto; width: min(22rem, calc(100vw - 2rem)); padding: .6rem .8rem .8rem; }
-    .painel-filtro p.meta { margin: .3rem 0 .35rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+    .painel-filtro p.meta { margin: .3rem 0 .35rem; font-size: .85rem; font-weight: 600; }
     .painel-filtro .fichas { display: flex; flex-wrap: wrap; gap: .4rem; }
     details.menu-filtro .painel-filtro .fichas a { display: inline-flex; align-items: center; gap: .3rem; min-height: 2.4rem; padding: .3rem .8rem; border: 1px solid var(--linha); border-radius: 999px; color: var(--tinta); text-decoration: none; font-size: .92rem; }
     .painel-filtro .fichas a span { color: var(--suave); font-size: .8rem; }
@@ -720,9 +768,8 @@
     }
     /* Lista do dia (hábitos com meta) */
     section.hoje { margin: .25rem 0 1rem; }
-    .lista-hoje { list-style: none; margin: 0; padding: 0; background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; }
-    .lista-hoje li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; padding: .55rem .8rem; border-top: 1px solid var(--linha); }
-    .lista-hoje li:first-child { border-top: 0; }
+    .lista-hoje { list-style: none; margin: 0; padding: 0; }
+    .lista-hoje li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; padding: .7rem 0; border-bottom: 1px solid var(--linha); }
     .lista-hoje .marca { width: 1.2rem; text-align: center; color: var(--suave); font-weight: 700; }
     .lista-hoje li.feito .marca { color: var(--ok, #2e7d32); }
     .lista-hoje .titulo { font-weight: 600; color: var(--tinta); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -921,7 +968,8 @@
       :where(html:not([data-tema="claro"])) .etiqueta-filtro { color: #0d1117; }
       :where(html:not([data-tema="claro"])) .faixa a.ativa, :where(html:not([data-tema="claro"])) .faixa a.ativa span { color: #0d1117; }
       html:not([data-tema="claro"]) { --tinta: #e6e9ed; --suave: #9aa5b1; --linha: #2c333c; --fundo: #12161b; --cartao: #1a1f26;
-              --acento: #64a8f0; --acento-claro: #1c2c40; --ok: #5cc28a; --erro: #f2867c; }
+              --acento: #64a8f0; --acento-claro: #1c2c40; --ok: #5cc28a; --erro: #f2867c;
+              --estudo: #26c6da; --estudo-claro: #10363c; --cumprida: #66bb6a; --noite: #0c2f5e; }
       :where(html:not([data-tema="claro"])) input[type=text], :where(html:not([data-tema="claro"])) input[type=url], :where(html:not([data-tema="claro"])) input[type=email], :where(html:not([data-tema="claro"])) input[type=password], :where(html:not([data-tema="claro"])) input[type=search], :where(html:not([data-tema="claro"])) input[type=number], :where(html:not([data-tema="claro"])) input[type=date], :where(html:not([data-tema="claro"])) select, :where(html:not([data-tema="claro"])) textarea, :where(html:not([data-tema="claro"])) .previa { background: #11151a; border-color: #3a434e; color: var(--tinta); }
       :where(html:not([data-tema="claro"])) button, :where(html:not([data-tema="claro"])) .botao { color: #0d1117; }
       :where(html:not([data-tema="claro"])) button.secundario, :where(html:not([data-tema="claro"])) .botao.secundario, :where(html:not([data-tema="claro"])) button.perigo { background: transparent; }
@@ -956,7 +1004,8 @@
       :where(html[data-tema="escuro"]) .etiqueta-filtro { color: #0d1117; }
       :where(html[data-tema="escuro"]) .faixa a.ativa, :where(html[data-tema="escuro"]) .faixa a.ativa span { color: #0d1117; }
       html[data-tema="escuro"] { --tinta: #e6e9ed; --suave: #9aa5b1; --linha: #2c333c; --fundo: #12161b; --cartao: #1a1f26;
-              --acento: #64a8f0; --acento-claro: #1c2c40; --ok: #5cc28a; --erro: #f2867c; }
+              --acento: #64a8f0; --acento-claro: #1c2c40; --ok: #5cc28a; --erro: #f2867c;
+              --estudo: #26c6da; --estudo-claro: #10363c; --cumprida: #66bb6a; --noite: #0c2f5e; }
       :where(html[data-tema="escuro"]) input[type=text], :where(html[data-tema="escuro"]) input[type=url], :where(html[data-tema="escuro"]) input[type=email], :where(html[data-tema="escuro"]) input[type=password], :where(html[data-tema="escuro"]) input[type=search], :where(html[data-tema="escuro"]) input[type=number], :where(html[data-tema="escuro"]) input[type=date], :where(html[data-tema="escuro"]) select, :where(html[data-tema="escuro"]) textarea, :where(html[data-tema="escuro"]) .previa { background: #11151a; border-color: #3a434e; color: var(--tinta); }
       :where(html[data-tema="escuro"]) button, :where(html[data-tema="escuro"]) .botao { color: #0d1117; }
       :where(html[data-tema="escuro"]) button.secundario, :where(html[data-tema="escuro"]) .botao.secundario, :where(html[data-tema="escuro"]) button.perigo { background: transparent; }

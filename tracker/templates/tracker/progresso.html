@@ -7,11 +7,15 @@
 {% include "tracker/_abas_progresso.html" %}
 {% if aba == "semana" %}
 {% with o=p.ofensiva s=p.ofensiva.semana_atual %}
-<div class="cartao">
-  <div class="heroi">
-    <span class="numero">🔥 {{ o.semanas }}</span>
-    <span><strong>semana{{ o.semanas|pluralize }} de ofensiva</strong><br><small class="meta">cumprindo a meta geral</small></span>
-  </div>
+{% comment %}Painel da ofensiva (ADR 0081): o mesmo azul-noite e os mesmos quadrados da tela de
+entrada; aqui com os seus dias de verdade (últimas 16 semanas).{% endcomment %}
+<section class="painel-ofensiva com-grade">
+  <p class="po-numero"><span class="num">{{ o.semanas }}</span></p>
+  <p class="po-legenda">semana{{ o.semanas|pluralize }} seguida{{ o.semanas|pluralize }} cumprindo a meta geral</p>
+  {% with c=grade_recente %}<div class="grade-estudo" style="--cols:{{ c.semanas|length }}" role="img" aria-label="Últimas 16 semanas: {{ c.dias_com_estudo }} dias com estudo, {{ c.total_minutos|horas }}">{% for coluna in c.semanas %}{% for d in coluna %}<i class="{% if d %}n{{ d.nivel }}{% else %}vazio{% endif %}"{% if d %} title="{{ d.data|date:'d/m' }}: {% if d.minutos %}{{ d.minutos|horas }}{% else %}sem estudo{% endif %}"{% endif %}></i>{% endfor %}{% endfor %}</div>{% endwith %}
+  <p class="po-rodape"><span>16 semanas</span><span>hoje</span></p>
+</section>
+<div class="bloco-metas">
   <ul class="metas-semana" id="metas">
   {% for l in metas %}{% with sm=l.semana %}
     <li>
@@ -33,7 +37,7 @@
   </ul>
   {% if not s.cumprida and o.semanas %}<p class="meta">A ofensiva segue a <strong>meta geral</strong>: continua se você cumprir até domingo.</p>{% endif %}
   <details style="margin-top:.5rem">
-    <summary class="meta" style="cursor:pointer">+ meta · mudar</summary>
+    <summary class="meta" style="cursor:pointer">Mudar ou criar meta</summary>
     <form class="form-meta" method="post" style="margin-top:.5rem">
       {% csrf_token %}
       <input type="number" name="valor" value="{% if meta.tipo == 'dias' %}{{ meta.valor }}{% else %}3{% endif %}" min="0.5" max="168" step="any" aria-label="Quantidade" required>
@@ -51,7 +55,7 @@
 </div>
 {% endwith %}
 {% comment %}Esta semana + últimas 12 semanas, com filtro (ADR 0046).{% endcomment %}
-<section class="cartao semana-topo" id="semanas">
+<section class="semana-topo" id="semanas">
   <div class="linha" style="margin-top:0;align-items:center">
     <h2 style="margin:0">Esta semana</h2>
     {% if opcoes_ver %}<form method="get" class="filtro-ver" style="margin-left:auto">
@@ -78,7 +82,7 @@
       <div class="col" title="Semana de {{ s.inicio|date:'d/m' }}: {{ s.minutos|horas }}, {{ s.dias }} dia{{ s.dias|pluralize }}"><span class="{% if forloop.last %}atual{% endif %}" style="height:{{ altura }}%"></span></div>
     {% endfor %}
   </div>
-  <div class="eixo">{% for s, _ in barras %}<div><span class="data">{{ s.inicio|date:"d/m" }}</span>{% if s.cumprida and com_meta %}<br>✓{% endif %}</div>{% endfor %}</div>
+  <div class="eixo">{% for s, _ in barras %}<div><span class="data">{{ s.inicio|date:"d/m" }}</span>{% if s.cumprida and com_meta %}<br><span class="cumprida">✓</span>{% endif %}</div>{% endfor %}</div>
   <details style="margin-top:.5rem"><summary class="meta" style="cursor:pointer">ver como tabela</summary>
     <table><thead><tr><th>Semana</th><th>Dias</th><th>Sessões</th><th>Tempo</th>{% if com_meta %}<th>Meta</th>{% endif %}</tr></thead><tbody>
     {% for s, _ in barras reversed %}<tr><td>{{ s.inicio|date:"d/m" }} a {{ s.fim|date:"d/m" }}</td><td>{{ s.dias }}</td><td>{{ s.sessoes }}</td><td>{{ s.minutos|horas }}</td>{% if com_meta %}<td>{% if s.cumprida %}✓{% endif %}</td>{% endif %}</tr>{% endfor %}

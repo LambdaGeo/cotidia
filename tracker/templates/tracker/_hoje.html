@@ -5,7 +5,7 @@ viram uma linha que abre. Variável: do_dia (estudo.do_dia).
 {% endcomment %}
 {% with feitos=do_dia|feitos_hoje %}
 <section class="hoje" aria-label="Hábitos de hoje">
-  <h2 class="titulo-faixa">Hoje <span class="meta">{% if feitos == do_dia|length %}✓ tudo feito{% else %}{{ feitos }} de {{ do_dia|length }}{% endif %}</span></h2>
+  <h2 class="titulo-secao">Hábitos de hoje <span class="meta">{% if feitos == do_dia|length %}tudo feito{% else %}{{ feitos }} de {{ do_dia|length }}{% endif %}</span></h2>
   <ul class="lista-hoje">
   {% for d in do_dia %}{% if not d.feito %}
     <li>
@@ -17,9 +17,9 @@ viram uma linha que abre. Variável: do_dia (estudo.do_dia).
       <span class="acoes">
         {% if cronometro.registro_id == d.registro.id %}<span class="pilula status-estudando">rodando</span>
         {% else %}<form method="post" action="{% url 'iniciar_cronometro' d.registro.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-          <button type="submit" class="secundario" title="Começar agora" aria-label="Começar agora: {{ d.registro.item.titulo }}">▶</button></form>{% endif %}
+          <button type="submit" class="redondo" title="Começar agora" aria-label="Começar agora: {{ d.registro.item.titulo }}">{% include "tracker/_icone.html" with nome="tocar" %}</button></form>{% endif %}
         <details class="feito-agora">
-          <summary class="botao secundario" title="Já fiz hoje" aria-label="Já fiz hoje: {{ d.registro.item.titulo }}">✓</summary>
+          <summary class="botao redondo secundario" title="Já fiz hoje" aria-label="Já fiz hoje: {{ d.registro.item.titulo }}">{% include "tracker/_icone.html" with nome="certo" %}</summary>
           <form method="post" action="{% url 'feito_hoje' d.registro.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
             <input type="number" name="minutos" min="1" max="720" value="{{ d.ultimos_minutos }}" aria-label="Minutos" required> min
             <button type="submit">Registrar</button>
@@ -33,7 +33,7 @@ viram uma linha que abre. Variável: do_dia (estudo.do_dia).
       <details>
         <summary><span class="marca" aria-hidden="true">✓</span> {% if feitos == do_dia|length %}{{ feitos }} hábito{{ feitos|pluralize }} feito{{ feitos|pluralize }}{% else %}+ {{ feitos }} feito{{ feitos|pluralize }}{% endif %}</summary>
         <ul>
-        {% for d in do_dia %}{% if d.feito %}<li><a href="{% url 'editar_registro' d.registro.id %}">{{ d.registro.item.titulo|truncatechars:40 }}</a> <span class="meta">{{ d.minutos_hoje|horas }} · {{ d.semana.feitos }}/{{ d.semana.meta }} na semana{% if d.semana.cumprida %} ✓{% endif %}</span></li>{% endif %}{% endfor %}
+        {% for d in do_dia %}{% if d.feito %}<li><a href="{% url 'editar_registro' d.registro.id %}">{{ d.registro.item.titulo|truncatechars:40 }}</a> <span class="meta">{{ d.minutos_hoje|horas }} hoje, {{ d.semana.feitos }} de {{ d.semana.meta }} na semana</span></li>{% endif %}{% endfor %}
         </ul>
       </details>
     </li>

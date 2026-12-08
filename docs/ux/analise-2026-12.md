@@ -173,6 +173,13 @@ e ilustração com as bolinhas da semana; botões em largura total (Fitts); topo
 distraem (H8); mostrar senha com o olho (Jakob) e cadastro com um campo de senha só; ajuda
 visível nos campos e caminho para senha esquecida (H9, H10).
 
+## Décima sexta rodada: revisão de design, Início e Progresso (ADR 0081)
+
+- Estética e design minimalista (Nielsen 8): seções sem cartões, rótulos sem caixa alta, emojis trocados por ícones.
+- Visibilidade do estado (Nielsen 1): a faixa da semana no Início mostra de relance os dias estudados e a meta cumprida; a grade de 16 semanas no Progresso mostra a constância.
+- Consistência (Nielsen 4): ciano significa estudo, verde meta cumprida, azul ação, em todas as telas revisadas.
+- Pendente: Biblioteca, item, Caderno, Amigos e layout de desktop.
+
 ## Pendente
 
 - **Computador**: o Início usa só a coluna central; daria para pôr o resumo da semana ao lado.

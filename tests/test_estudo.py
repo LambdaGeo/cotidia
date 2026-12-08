@@ -372,7 +372,7 @@ def test_lista_de_hoje_e_feito_sem_cronometro(client, logado, criar_usuario):
                                                                   ("Duolingo", True)]
     assert lista[0].ultimos_minutos == 12  # sugere o tempo da última vez
     html = client.get(reverse("inicio")).content.decode()
-    hoje_html = html.split("Hábitos de hoje")[1].split("</section>")[0]
+    hoje_html = html.split('aria-label="Hábitos de hoje"')[1].split("</section>")[0]
     assert "1 de 2" in html and "Já fiz hoje" in hoje_html and "Livro sem meta" not in hoje_html
     assert "+ 1 feito" in hoje_html  # os feitos viram uma linha
     r = client.post(reverse("feito_hoje", args=[busuu.id]),
@@ -380,7 +380,7 @@ def test_lista_de_hoje_e_feito_sem_cronometro(client, logado, criar_usuario):
     assert r.url == reverse("meus_itens")
     assert all(d.feito for d in estudo.do_dia(ana))
     html = client.get(reverse("inicio")).content.decode()
-    assert "✓ tudo feito" in html and "2 hábitos feitos" in html
+    assert "tudo feito" in html and "2 hábitos feitos" in html
     # de outra pessoa: 404
     alheio, _ = servicos.adicionar(criar_usuario("bia"), "https://b.org", titulo="B")
     assert client.post(reverse("feito_hoje", args=[alheio.id]),

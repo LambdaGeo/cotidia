@@ -82,6 +82,11 @@ def inicio(request):
         "ultima_nota": diario.ultima_anotacao(request.user, hoje - timedelta(days=2)),
         "ofensiva": of,
         "minutos_semana": of.semana_atual.minutos,
+        # faixa da semana no topo (revisão de design, ADR 0081)
+        "minha_semana": [(letra, feito, i == hoje.weekday(), i > hoje.weekday())
+                         for i, (letra, feito) in enumerate(zip(
+                             "STQQSSD", estudo.semana_de(request.user, hoje)[0].semana,
+                             strict=True))],
         "n_registros": Registro.objects.filter(usuario=request.user).count(),
     })
 
@@ -1381,6 +1386,9 @@ def progresso(request):
     aba = request.GET.get("aba") or ("ano" if "ano" in request.GET else "semana")
     return render(request, "tracker/progresso.html", {
         "aba": "ano" if aba == "ano" else "semana",
+        # painel da ofensiva: as últimas 16 semanas em quadrados (ADR 0081)
+        "grade_recente": (estudo.calendario(request.user, hoje, dias=16 * 7)
+                          if aba != "ano" else None),
         "ver": ver if filtrado else "",
         "com_meta": com_meta,
         "rotulo_ver": rotulo_ver,

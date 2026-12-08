@@ -151,8 +151,8 @@ def test_inicio_e_a_biblioteca(client, logado):
     r, _ = servicos.adicionar(ana, "https://x.org", titulo="Livro", status="estudando")
     cartoes.guardar(ana, "break the ice", "quebrar o gelo")
     html = client.get(reverse("inicio")).content.decode()
-    assert "1 cartão</strong> para revisar hoje" in html and "Começar agora: Livro" in html
-    assert "Nada estudado esta semana" in html
+    assert "1</strong> cartão para revisar hoje" in html and "Começar agora: Livro" in html
+    assert "0 min</strong>nesta semana" in html
     biblioteca = client.get(reverse("meus_itens")).content.decode()
     assert "<h1>Biblioteca</h1>" in biblioteca and 'href="/colecoes/">Coleções</a>' in biblioteca
     client.logout()
