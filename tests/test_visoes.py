@@ -33,7 +33,24 @@ def test_ordenacoes(itens):
     assert _titulos(ana, "-tempo") == ["Banco", "Compi", "Geogr"]  # 120, 40, 0
     assert _titulos(ana, "-avaliacao") == ["Geogr", "Compi", "Banco"]  # sem nota por último
     assert _titulos(ana, "status") == ["Banco", "Compi", "Geogr"]  # estudando, quero, concluído
-    assert _titulos(ana, "; DROP TABLE") == _titulos(ana, None)  # desconhecido: ignorado
+    assert _titulos(ana, "; DROP TABLE") == _titulos(ana, None)  # desconhecido: ordem padrão
+    assert _titulos(ana, "-adicionado") == ["Compi", "Banco", "Geogr"]
+
+
+def test_ordem_padrao_por_status_e_cadastro(client, logado):
+    """ADR 0087: em andamento, quero fazer, em espera, concluído; recentes primeiro."""
+    ana = logado("ana")
+    for titulo, status in [("Pausa1", Status.PAUSADO), ("Andam1", Status.ESTUDANDO),
+                           ("Feito1", Status.CONCLUIDO), ("Quero1", Status.QUERO_ESTUDAR),
+                           ("Andam2", Status.ESTUDANDO), ("Pausa2", Status.PAUSADO)]:
+        servicos.adicionar(ana, f"https://x.org/{titulo}", titulo=titulo, status=status)
+    esperado = ["Andam2", "Andam1", "Quero1", "Pausa2", "Pausa1", "Feito1"]
+    assert [r.item.titulo for r in servicos.ordenar(servicos.meus_registros(ana), None)] == esperado
+    for visao in ("cards", "estante", "tabela"):
+        html = client.get(reverse("meus_itens") + f"?visao={visao}").content.decode()
+        html = html[html.index(">Lista<"):]  # depois do bloco Continuar
+        posicoes = [html.index(t) for t in esperado]
+        assert posicoes == sorted(posicoes), visao
 
 
 def test_tempo_soma_sem_duplicar_com_filtro_de_topico(itens):

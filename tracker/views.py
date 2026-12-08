@@ -170,6 +170,8 @@ def meus_itens(request):
                                         colecao[0] if colecao else None)
     if visao == "tabela":
         registros = servicos.ordenar(registros, request.GET.get("ordem"))
+    elif visao != "kanban":  # no kanban, cada coluna segue pelo último mexido
+        registros = servicos.ordem_padrao(registros)
     colunas = None
     if visao == "kanban":
         lista = list(registros)

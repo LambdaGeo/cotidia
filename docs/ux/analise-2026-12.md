@@ -205,6 +205,10 @@ visível nos campos e caminho para senha esquecida (H9, H10).
 - Visibilidade do estado (H1): toda coleção mostra atividade da semana, inclusive "sem estudo".
 - Ajuda (H10): coleção vazia convida a adicionar; "Sem coleção" leva direto à seleção em lote.
 
+## Vigésima primeira rodada: ordem da Biblioteca (ADR 0087)
+
+- Visibilidade do estado (H1) e controle do usuário (H3): a lista abre pelo que está em andamento; em espera e concluídos vão para o fim, e editar um item não o leva mais para o topo.
+
 ## Pendente
 
 - (Computador, Início em uma coluna: resolvido com duas colunas na ADR 0084.)

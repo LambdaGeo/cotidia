@@ -105,6 +105,8 @@ Seguem você
   o status em texto.
 - **A visão Lista** (antes "Cards") usa linhas com uma **lombada** na cor da capa: o mesmo livro
   tem a mesma cor na estante e na lista, e o olho o reconhece nas duas.
+- **Ordem (ADR 0087)**: Em andamento, Quero fazer, Em espera e Concluído; em cada grupo, os
+  cadastrados mais recentes primeiro. Vale para Lista, Estante e Tabela sem coluna escolhida.
 
 | Tom | Hex | Contraste com branco |
 |---|---|---|

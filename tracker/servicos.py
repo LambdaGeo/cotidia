@@ -377,9 +377,11 @@ def meu_registro(usuario, registro_id: int) -> Registro:
 
 # Ordenações aceitas na tabela (nome na URL -> expressão). O status segue o fluxo de
 # estudo, não a ordem alfabética.
+# Ordem da lista de itens (ADR 0087): o que está em andamento primeiro; em espera e
+# concluídos por último.
 _ORDEM_STATUS = Case(
     *[When(status=v, then=Value(i)) for i, v in enumerate(
-        [Status.ESTUDANDO, Status.PAUSADO, Status.QUERO_ESTUDAR, Status.CONCLUIDO])],
+        [Status.ESTUDANDO, Status.QUERO_ESTUDAR, Status.PAUSADO, Status.CONCLUIDO])],
     output_field=IntegerField(),
 )
 ORDENACOES = {
@@ -393,11 +395,17 @@ ORDENACOES = {
 }
 
 
+def ordem_padrao(qs: QuerySet[Registro]) -> QuerySet[Registro]:
+    """Por status (em andamento, quero fazer, em espera, concluído) e, em cada grupo, os
+    cadastrados mais recentes primeiro (ADR 0087)."""
+    return qs.order_by("status_ordem", "-criado_em", "-id")
+
+
 def ordenar(qs: QuerySet[Registro], ordem: str | None) -> QuerySet[Registro]:
-    """Aplica `ordem` ("campo" ou "-campo"); valores desconhecidos são ignorados."""
+    """Aplica `ordem` ("campo" ou "-campo"); sem ordem válida, fica a ordem padrão."""
     campo = (ordem or "").lstrip("-")
     if campo not in ORDENACOES:
-        return qs
+        return ordem_padrao(qs)
     expr = ORDENACOES[campo]
     desc = (ordem or "").startswith("-")
     nulos = {"nulls_last": True}
