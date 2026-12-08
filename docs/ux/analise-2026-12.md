@@ -207,7 +207,29 @@ visível nos campos e caminho para senha esquecida (H9, H10).
 
 ## Pendente
 
-- **Computador**: o Início usa só a coluna central; daria para pôr o resumo da semana ao lado.
+- (Computador, Início em uma coluna: resolvido com duas colunas na ADR 0084.)
 - **Ícones**: emoji (🎯 📏 ⏱ 🍅) ao lado dos ícones de linha da navegação.
+- **Dados do item no catálogo compartilhado (a avaliar).** Só quem cadastrou o item pode
+  editá-lo (`pode_editar_item`, também no servidor). Os outros não conseguem corrigir um título
+  ou autor errado, e o dono muda o item para todos sem que eles saibam. Se o dono sumir, ninguém
+  corrige. Há também campos demais para alguns tipos (uma prática não precisa de autores).
+  - *Caminhos:* ajuste pessoal sobre o catálogo; atualizar da fonte (DOI ou ISBN); wiki com
+    histórico; formulário por tipo.
+  - *Desafios do ajuste pessoal:*
+    - o título é lido direto (`item.titulo`) em todo o app, inclusive em exportações (BibTeX,
+      Markdown, Anki), feed e perfil;
+    - a busca teria que incluir os ajustes;
+    - autores são uma relação, não um texto;
+    - decidir quem vê qual versão;
+    - a cor da capa vem do título;
+    - quem ajustou deixa de receber correções do catálogo.
+  - *Desafios de atualizar da fonte:*
+    - não serve para itens sem DOI ou ISBN;
+    - a fonte às vezes é pior (editora "de Gruyter GmbH, Walter", títulos em caixa alta);
+    - exige guardar a origem de cada campo (migração);
+    - pode duplicar autores;
+    - depende de serviços externos.
+  - *Primeiro passo sugerido:* ajuste pessoal só de título e URL, com um campo único que junta
+    ajuste e catálogo, aplicado nas telas principais.
 - (Criar item com três entradas: resolvido pelo + contextual da ADR 0064.)
 - (Cartões agrupados por tópico ou fonte: feito na ADR 0049.)
