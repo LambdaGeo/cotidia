@@ -199,6 +199,12 @@ visível nos campos e caminho para senha esquecida (H9, H10).
 - Flexibilidade (H7) e estética (H8): Início em duas colunas no computador; a grade de 16 semanas volta a ter tamanho certo, com o painel na horizontal.
 - A ordem de leitura no celular não muda.
 
+## Vigésima rodada: Coleções (ADR 0085)
+
+- Reconhecer em vez de lembrar (H6): capas pequenas mostram o que há em cada coleção; antes, só "4 itens".
+- Visibilidade do estado (H1): toda coleção mostra atividade da semana, inclusive "sem estudo".
+- Ajuda (H10): coleção vazia convida a adicionar; "Sem coleção" leva direto à seleção em lote.
+
 ## Pendente
 
 - **Computador**: o Início usa só a coluna central; daria para pôr o resumo da semana ao lado.

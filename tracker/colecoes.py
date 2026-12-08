@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 from django.db import transaction
-from django.db.models import Max, Q, QuerySet, Sum
+from django.db.models import Count, Max, Q, QuerySet, Sum
 from django.utils import timezone
 
 from .models import (
@@ -106,6 +106,32 @@ def atividade(colecao: Colecao, hoje: date | None = None) -> Atividade:
     s = Sessao.objects.filter(registro__entradas__colecao=colecao).aggregate(
         semana=Sum("minutos", filter=Q(data__gte=segunda)), ultima=Max("data"))
     return Atividade(s["semana"] or 0, s["ultima"])
+
+
+@dataclass
+class Resumo:
+    """Uma coleção na página de Coleções (ADR 0085): capas, contagem por status e atividade."""
+    colecao: Colecao
+    capas: list
+    n_itens: int
+    andamento: int
+    concluidos: int
+    quero: int
+    atividade: Atividade
+
+    @property
+    def mais(self) -> int:
+        return self.n_itens - len(self.capas)
+
+
+def resumo(colecao: Colecao, hoje: date | None = None, capas: int = 10) -> Resumo:
+    ativos = colecao.entradas.filter(registro__arquivado=False)
+    contagem = dict(ativos.values_list("registro__status").annotate(n=Count("id")))
+    regs = [e.registro for e in ativos.select_related("registro__item", "secao")
+            .order_by("secao__ordem", "ordem", "id")[:capas]]
+    return Resumo(colecao, regs, ativos.count(), contagem.get(Status.ESTUDANDO, 0),
+                  contagem.get(Status.CONCLUIDO, 0), contagem.get(Status.QUERO_ESTUDAR, 0),
+                  atividade(colecao, hoje))
 
 
 def atualizar_colecao(usuario, colecao_id: int, **campos) -> Colecao:

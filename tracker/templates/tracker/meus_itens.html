@@ -50,6 +50,7 @@
   {% if colecoes_filtro %}<select name="colecao" aria-label="Coleção">
     <option value="">todas as coleções</option>
     {% for cid, nome in colecoes_filtro %}<option value="{{ cid }}" {% if colecao_atual.0 == cid %}selected{% endif %}>{{ nome }}</option>{% endfor %}
+    <option value="nenhuma" {% if colecao_atual.0 == "nenhuma" %}selected{% endif %}>sem coleção</option>
   </select>{% endif %}
   <select name="topico" aria-label="Tópico">
     <option value="">todos os tópicos</option>

@@ -90,3 +90,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0082 | [Biblioteca: capas na paleta da marca e lista no lugar de cartões](0082-biblioteca-capas-e-lista.md) | Aceita |
 | 0083 | [Página do item e Caderno na nova linguagem visual](0083-item-e-caderno-sem-cartoes.md) | Aceita |
 | 0084 | [Layout no computador: Início em duas colunas e painel na horizontal](0084-layout-no-computador.md) | Aceita |
+| 0085 | [Coleções como prateleiras, com "Sem coleção" para organizar](0085-colecoes-como-prateleiras.md) | Aceita |

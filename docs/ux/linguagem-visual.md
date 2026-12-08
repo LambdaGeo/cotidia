@@ -119,6 +119,22 @@ Seguem você
 | ardósia | #3d4b5c | 8,9:1 |
 | vinho | #6b2f4a | 9,9:1 |
 
+### 2.7.1 Coleções como prateleiras (ADR 0085)
+
+```
+English                                🌐
+4 itens: 2 em andamento, 1 concluído. 1h46 nesta semana.
+[capa][capa][capa][capa]               ← barra fina: ciano andamento, verde concluído
+─────────────────────────
+Sem coleção                       5 itens   ← cinza, discreta, no fim
+[capa][capa][capa]
+Organizar ›                        ← Biblioteca filtrada e em modo de seleção
+```
+
+- As capas pequenas usam as mesmas cores da Estante: a coleção se reconhece pelo conteúdo.
+- "Sem coleção" é um recorte, não uma coleção: não conta práticas nem arquivados e some quando
+  zera. Ela serve para organizar sem virar cobrança, por isso não tem destaque de cor nem número na aba.
+
 ### 2.8 Página do item e Caderno (ADR 0083)
 
 ```

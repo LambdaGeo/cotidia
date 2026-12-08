@@ -48,6 +48,29 @@
     .status-texto.status-concluido { color: var(--cumprida); }
     .status-texto.status-pausado { color: #8a5a00; }
     .registro .publico { display: inline-flex; align-items: center; gap: .2rem; }
+    /* Coleções como prateleiras (ADR 0085) */
+    .prateleira { padding: 1.1rem 0 1.2rem; border-bottom: 1px solid var(--linha); }
+    .prateleira:last-child { border-bottom: 0; }
+    .prateleira-topo { display: flex; align-items: center; gap: .6rem; }
+    .prateleira h2 { font-size: 1.15rem; margin: 0; flex: 1; min-width: 0; }
+    .prateleira h2 a { color: var(--tinta); text-decoration: none; }
+    .prateleira .publico { color: var(--suave); display: inline-flex; }
+    .prateleira > .meta { margin: .2rem 0 .7rem; }
+    .faixa-capas { display: flex; gap: .55rem; overflow-x: auto; scrollbar-width: none; margin: 0 -1rem; padding: .1rem 1rem .2rem; }
+    .capa-mini { position: relative; flex: none; width: 4.6rem; aspect-ratio: 2 / 3; border-radius: 2px 5px 5px 2px; background: var(--capa, #3d4b5c); color: #fff; text-decoration: none;
+      box-shadow: inset 4px 0 0 rgb(0 0 0 / .2); overflow: hidden; padding: .4rem .35rem .4rem .55rem; display: flex; }
+    .capa-mini span:not(.sr) { font-family: Georgia, serif; font-size: .62rem; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+    .capa-mini.foto { padding: 0; background: var(--linha); }
+    .capa-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .capa-mini .mini-barra { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgb(0 0 0 / .35); }
+    .capa-mini .mini-barra::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--p); background: var(--estudo); }
+    .capa-mini .mini-feito { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--cumprida); }
+    .capa-mini.mais { background: none; box-shadow: inset 0 0 0 1.5px var(--linha); color: var(--suave); font-weight: 650; align-items: center; justify-content: center; padding: 0; }
+    .faixa-vazia { display: block; padding: 1.1rem; border: 1.5px dashed var(--linha); border-radius: 8px; color: var(--suave); text-decoration: none; text-align: center; font-size: .9rem; }
+    .sem-colecao h2 { color: var(--suave); font-weight: 650; }
+    .sem-colecao .organizar { display: inline-block; margin-top: .7rem; font-weight: 600; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    @media (min-width: 52rem) { .faixa-capas { flex-wrap: wrap; overflow: visible; margin: 0; padding: .1rem 0; } }
     /* Página do item (ADR 0083) */
     .item-sub { margin: .1rem 0 .25rem; }
     .item-social { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: 0 0 .5rem; font-size: .88rem; }
@@ -1555,6 +1578,7 @@ window.addEventListener("pageshow", () => {
       if (!doHistorico && history.state && history.state.selecao) history.back();
     };
     window.addEventListener("popstate", () => sair(true));
+    if (new URLSearchParams(location.search).get("selecionar") === "1") entrar(null);
     document.querySelectorAll("[data-entrar-selecao]").forEach(b => b.addEventListener("click", () => {
       b.closest("details")?.removeAttribute("open"); entrar(null); }));
     barra.querySelector("[data-sair-selecao]").addEventListener("click", () => sair(false));

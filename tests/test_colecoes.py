@@ -264,7 +264,7 @@ def test_pratica_nao_conta_no_progresso_e_colecao_mostra_atividade(client, logad
     p = colecoes.progresso(c.entradas.all())
     assert (p.concluidos, p.total) == (1, 1)
     pagina = client.get(reverse("colecoes")).content.decode()
-    assert "25 min esta semana" in pagina and "última sessão hoje" in pagina
+    assert "25 min</strong> nesta semana, última sessão hoje" in pagina
     item = client.get(reverse("editar_registro", args=[pratica.id])).content.decode()
     assert "Datas de início e conclusão" in item and "acompanhar etapas" in item
     assert "acompanhar o progresso" not in item
@@ -299,3 +299,34 @@ def test_arquivados_escondidos_na_colecao(client, logado):
     p = colecoes.progresso(c.entradas.all())
     assert (p.concluidos, p.total) == (0, 1)
     assert "Guardado" in client.get(url, {"arquivados": "1"}).content.decode()
+
+
+def test_prateleira_sem_colecao_e_filtro(client, logado):
+    """ADR 0085: itens fora de coleções aparecem numa prateleira e num filtro; práticas não."""
+    from tracker import colecoes as col
+    from tracker import servicos
+
+    ana = logado("ana")
+    livro, _ = servicos.adicionar(ana, "", titulo="Livro solto", tipo="livro")
+    servicos.adicionar(ana, "", titulo="Duolingo", tipo="pratica")
+    dentro, _ = servicos.adicionar(ana, "", titulo="Livro guardado", tipo="livro")
+    c = col.criar_colecao(ana, "Leituras")
+    col.adicionar_a_colecao(ana, c.id, dentro.id)
+
+    pagina = client.get("/colecoes/").content.decode()
+    assert "Sem coleção" in pagina and "Livro solto" in pagina
+    assert pagina.count("Duolingo") == 0
+    assert "colecao=nenhuma" in pagina and "selecionar=1" in pagina
+
+    lista = client.get("/meus/?colecao=nenhuma&visao=cards").content.decode()
+    assert "Livro solto" in lista and "Livro guardado" not in lista and "Duolingo" not in lista
+    assert livro.id in [r.id for r in servicos.meus_registros(ana, colecao_id=servicos.SEM_COLECAO)]
+
+
+def test_colecao_vazia_convida_a_adicionar(client, logado):
+    from tracker import colecoes as col
+
+    ana = logado("ana")
+    col.criar_colecao(ana, "Vazia")
+    pagina = client.get("/colecoes/").content.decode()
+    assert "Coleção vazia" in pagina

@@ -393,9 +393,18 @@ def ordenar(qs: QuerySet[Registro], ordem: str | None) -> QuerySet[Registro]:
     return qs.order_by(chave, "item__titulo")
 
 
+SEM_COLECAO = "nenhuma"
+
+
+def sem_colecao(qs: QuerySet[Registro]) -> QuerySet[Registro]:
+    """Itens fora de qualquer coleção (ADR 0085). Práticas não entram: Duolingo e afins
+    raramente pertencem a uma coleção, e a prateleira nunca zeraria."""
+    return qs.filter(entradas__isnull=True).exclude(item__tipo=TipoItem.PRATICA)
+
+
 def meus_registros(
     usuario, status: str | None = None, topico: str | None = None, texto: str | None = None,
-    arquivados: bool = False, tipo: str | None = None, colecao_id: int | None = None,
+    arquivados: bool = False, tipo: str | None = None, colecao_id: int | str | None = None,
 ) -> QuerySet[Registro]:
     """A lista do usuário; arquivados ficam de fora, a menos que se peça só eles."""
     qs = (Registro.objects.filter(usuario=usuario, arquivado=arquivados)
@@ -405,7 +414,9 @@ def meus_registros(
         qs = qs.filter(status=status)
     if tipo:
         qs = qs.filter(item__tipo=tipo)
-    if colecao_id:  # só coleções da própria pessoa
+    if colecao_id == SEM_COLECAO:
+        qs = sem_colecao(qs)
+    elif colecao_id:  # só coleções da própria pessoa
         qs = qs.filter(entradas__colecao_id=colecao_id, entradas__colecao__usuario=usuario)
     if topico:
         qs = qs.filter(topicos__nome=topico.strip().lower())

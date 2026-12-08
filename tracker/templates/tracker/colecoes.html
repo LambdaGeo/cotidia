@@ -20,19 +20,45 @@
   </form>
 </details>
 
-{% for c, p, a, n in lista %}
-  <a class="cartao" href="{% url 'colecao' c.id %}" style="display:block;color:inherit;text-decoration:none">
-    <strong style="color:var(--acento)">{{ c.nome }}</strong>
-    <div class="meta">{{ n }} ite{{ n|pluralize:"m,ns" }}{% if recursos.social and c.publica %} · <span class="pilula publico">pública</span>{% endif %}</div>
-    {% if p.total >= 3 %}
-      {% if p.concluidos %}<div class="barra" title="{{ p.percentual }}%"><span style="width:{{ p.percentual }}%"></span></div>{% endif %}
-      <div class="meta">{{ p.concluidos }} de {{ p.total }} concluídos</div>
+{% comment %}Coleções como prateleiras (ADR 0085): capas pequenas nas mesmas cores da Estante,
+um resumo em frase e a atividade da semana. No fim, "Sem coleção", discreta, para organizar.{% endcomment %}
+<div class="prateleiras">
+{% for r in lista %}{% with c=r.colecao %}
+  <section class="prateleira" aria-labelledby="col-{{ c.id }}">
+    <div class="prateleira-topo">
+      <h2 id="col-{{ c.id }}"><a href="{% url 'colecao' c.id %}">{{ c.nome }}</a></h2>
+      {% if recursos.social and c.publica %}<span class="meta publico" title="Coleção pública: aparece no seu perfil">{% include "tracker/_icone.html" with nome="globo" %}<span class="sr">Pública</span></span>{% endif %}
+    </div>
+    <p class="meta">{% if r.n_itens %}{{ r.n_itens }} ite{{ r.n_itens|pluralize:"m,ns" }}{% if r.andamento or r.concluidos %}: {% if r.andamento %}{{ r.andamento }} em andamento{% endif %}{% if r.andamento and r.concluidos %}, {% endif %}{% if r.concluidos %}<span class="cumprida">{{ r.concluidos }} concluído{{ r.concluidos|pluralize }}</span>{% endif %}{% endif %}.{% endif %}
+      {% if r.atividade.minutos_semana %}<strong class="tinta num">{{ r.atividade.minutos_semana|horas }}</strong> nesta semana, última sessão {{ r.atividade.ultima|quando }}.{% elif r.atividade.ultima %}Sem estudo nesta semana; última sessão {{ r.atividade.ultima|quando }}.{% elif r.n_itens %}Nenhuma sessão ainda.{% endif %}</p>
+    {% if r.capas %}
+    <div class="faixa-capas">
+      {% for reg in r.capas %}{% include "tracker/_capa_mini.html" %}{% endfor %}
+      {% if r.mais > 0 %}<a class="capa-mini mais" href="{% url 'colecao' c.id %}">+{{ r.mais }}</a>{% endif %}
+    </div>
+    {% else %}
+    <a class="faixa-vazia" href="{% url 'meus_itens' %}?selecionar=1">Coleção vazia. Adicionar itens pela Biblioteca ›</a>
     {% endif %}
-    {% if a.ultima %}<div class="meta">⏱ {% if a.minutos_semana %}{{ a.minutos_semana|horas }} esta semana · {% endif %}última sessão {{ a.ultima|quando }}</div>{% endif %}
-  </a>
-{% empty %}
-  <p class="vazio">Nenhuma coleção ainda. Uma coleção junta itens com um propósito: um assunto em etapas (com progresso), os recursos de um trabalho (artigo, TCC, disciplina, com exportação BibTeX) ou uma área como "Inglês".</p>
+  </section>
+{% endwith %}{% empty %}
+  {% if not soltos %}<p class="vazio">Nenhuma coleção ainda. Uma coleção junta itens com um propósito: um assunto em etapas (com progresso), os recursos de um trabalho (artigo, TCC, disciplina, com exportação BibTeX) ou uma área como "Inglês".</p>{% endif %}
 {% endfor %}
+
+{% if soltos %}
+  <section class="prateleira sem-colecao" aria-labelledby="col-soltos">
+    <div class="prateleira-topo">
+      <h2 id="col-soltos">{% if lista %}Sem coleção{% else %}Seus itens{% endif %}</h2>
+      <span class="meta">{{ n_soltos }} ite{{ n_soltos|pluralize:"m,ns" }}</span>
+    </div>
+    <p class="meta">{% if lista %}Itens que ainda não estão em nenhuma coleção. Práticas não contam.{% else %}Crie uma coleção para agrupar seus itens por assunto, trabalho ou disciplina.{% endif %}</p>
+    <div class="faixa-capas">
+      {% for reg in soltos %}{% include "tracker/_capa_mini.html" %}{% endfor %}
+      {% if n_soltos > soltos|length %}<a class="capa-mini mais" href="{% url 'meus_itens' %}?colecao={{ sem_colecao }}">+{{ n_soltos|add:-12 }}</a>{% endif %}
+    </div>
+    {% if lista %}<a class="alvo organizar" href="{% url 'meus_itens' %}?colecao={{ sem_colecao }}&amp;visao=estante&amp;selecionar=1">Organizar ›</a>{% endif %}
+  </section>
+{% endif %}
+</div>
 
 <a class="fab so-com-js" href="#nova" aria-label="Nova coleção" title="Nova coleção" onclick="setTimeout(abrirAlvo)">+</a>
 {% endblock %}

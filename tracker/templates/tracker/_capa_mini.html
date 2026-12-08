@@ -1,0 +1,6 @@
+{% load tracker_extras %}{# Capa pequena para prateleiras (ADR 0085). Variável: reg (Registro). #}
+<a class="capa-mini{% if reg.capa_url %} foto{% endif %}" href="{% url 'editar_registro' reg.id %}" title="{{ reg.item.titulo }}"{% if not reg.capa_url %} style="--capa:{{ reg.item.titulo|cor_capa }}"{% endif %}>
+  {% if reg.capa_url %}<img src="{{ reg.capa_url }}" alt="" loading="lazy" width="90" height="135">{% else %}<span>{{ reg.item.titulo|truncatechars:40 }}</span>{% endif %}
+  {% if reg.total and reg.status != "concluido" %}<i class="mini-barra" style="--p:{{ reg.percentual }}%" aria-hidden="true"></i>{% elif reg.status == "concluido" %}<i class="mini-feito" aria-hidden="true"></i>{% endif %}
+  <span class="sr">{{ reg.item.titulo }}, {{ reg.get_status_display|lower }}</span>
+</a>

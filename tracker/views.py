@@ -159,7 +159,10 @@ def meus_itens(request):
     topico = request.GET.get("topico") or None
     texto = request.GET.get("q") or None
     minhas = list(request.user.colecoes.order_by("nome").values_list("id", "nome"))
-    colecao = next((c for c in minhas if str(c[0]) == request.GET.get("colecao")), None)
+    if request.GET.get("colecao") == servicos.SEM_COLECAO:
+        colecao = (servicos.SEM_COLECAO, "Sem coleção")
+    else:
+        colecao = next((c for c in minhas if str(c[0]) == request.GET.get("colecao")), None)
     visao = servicos.visao(request.user, "meus", request.GET.get("visao"))
     if visao == "kanban":
         status = None  # no kanban, os estados são as colunas
@@ -175,9 +178,13 @@ def meus_itens(request):
             for v, rotulo in Status.choices
         ]
     base = Registro.objects.filter(usuario=request.user, arquivado=arquivados)
+    recorte = base.filter(item__tipo=tipo) if tipo else base
+    if colecao and colecao[0] == servicos.SEM_COLECAO:
+        recorte = servicos.sem_colecao(recorte)
+    elif colecao:
+        recorte = recorte.filter(entradas__colecao_id=colecao[0])
     contagem = dict(
-        (base.filter(item__tipo=tipo) if tipo else base)
-        .filter(**({"entradas__colecao_id": colecao[0]} if colecao else {}))
+        recorte
         .values_list("status")
         .annotate(n=Count("id"))
     )
@@ -821,12 +828,13 @@ def lista_colecoes(request):
         c = colecoes.criar_colecao(request.user, **form.cleaned_data)
         messages.success(request, f"Coleção “{c.nome}” criada.")
         return redirect("colecao", c.id)
-    lista = [
-        (c, colecoes.progresso(c.entradas.all()), colecoes.atividade(c), c.entradas.count())
-        for c in colecoes.minhas_colecoes(request.user)
-    ]
+    lista = [colecoes.resumo(c) for c in colecoes.minhas_colecoes(request.user)]
+    soltos = servicos.sem_colecao(
+        Registro.objects.filter(usuario=request.user, arquivado=False)
+    ).select_related("item").order_by("-atualizado_em")
     return render(request, "tracker/colecoes.html", {
-        "lista": lista, "form": form})
+        "lista": lista, "form": form, "soltos": list(soltos[:12]), "n_soltos": soltos.count(),
+        "sem_colecao": servicos.SEM_COLECAO})
 
 
 def detalhe_colecao(request, colecao_id):
