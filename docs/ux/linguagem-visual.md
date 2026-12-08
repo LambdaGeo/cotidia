@@ -97,6 +97,28 @@ Seguem você
   quando tudo está na mesma régua.
 - Linhas de desafio sem "·": "Você 0 de 3, Bruno 1 de 3. Bruno já estudou hoje".
 
+### 2.7 Biblioteca (ADR 0082)
+
+- **Capas em dez tons sóbrios** derivados da marca, em cor sólida e sem degradê. O tipo vem
+  escrito em vez de emoji e o autor em caixa normal.
+- **Abaixo da capa, uma informação só**: a barra com o percentual quando há progresso, senão
+  o status em texto.
+- **A visão Lista** (antes "Cards") usa linhas com uma **lombada** na cor da capa: o mesmo livro
+  tem a mesma cor na estante e na lista, e o olho o reconhece nas duas.
+
+| Tom | Hex | Contraste com branco |
+|---|---|---|
+| azul-noite | #0c3b78 | 11,0:1 |
+| petróleo | #0d5c63 | 7,7:1 |
+| ciano escuro | #006e7a | 6,0:1 |
+| floresta | #2e6b3f | 6,4:1 |
+| musgo | #56652a | 6,4:1 |
+| ocre | #8a5a0f | 5,9:1 |
+| tijolo | #8c3b2b | 7,6:1 |
+| ameixa | #5a3a6e | 9,3:1 |
+| ardósia | #3d4b5c | 8,9:1 |
+| vinho | #6b2f4a | 9,9:1 |
+
 ## 3. Fundamentos
 
 ### 3.1 Cor como informação, não como enfeite
@@ -181,7 +203,6 @@ Estes são sinais de visual genérico, feito sem decisão:
 
 ## 5. Próximas etapas
 
-- Biblioteca: lista e capas geradas numa paleta derivada da marca.
 - Item e Caderno: o mesmo tratamento, removendo os "·" restantes.
 - Layout de computador: aproveitar a largura (duas colunas no Início e no Progresso).
 

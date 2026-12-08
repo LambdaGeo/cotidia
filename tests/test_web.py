@@ -109,9 +109,9 @@ def test_so_itens_publicos_recebem_marca(client, logado):
     u = logado("ana")
     servicos.adicionar(u, "", titulo="Privado", visibilidade="privado")
     html = client.get("/meus/").content.decode()
-    assert "🔒" not in html and "pilula publico" not in html
+    assert "🔒" not in html and "meta publico" not in html
     servicos.adicionar(u, "", titulo="Aberto", visibilidade="publico")
-    assert "pilula publico" in client.get("/meus/").content.decode()
+    assert "meta publico" in client.get("/meus/").content.decode()
 
 
 def test_titulo_na_minha_lista_abre_o_meu_registro(client, logado):
@@ -236,7 +236,7 @@ def test_biblioteca_filtra_por_tipo_lembra_o_filtro_e_tem_estante(client, logado
     client.get(url + "?f=1")
     assert client.get(url).status_code == 200
     estante = client.get(url + "?visao=estante&f=1").content.decode()
-    assert 'class="capa"' in estante and "--capa-h:" in estante
+    assert 'class="capa"' in estante and "--capa:#" in estante
 
 
 def test_filtro_por_colecao_na_biblioteca(client, logado, criar_usuario):

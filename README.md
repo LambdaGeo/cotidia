@@ -53,7 +53,7 @@ Versão 0.6: Django, com páginas web, coleções, tempo de estudo, ofensiva e c
 
 Um item pode estar em várias coleções, e cada coleção guarda a própria nota sobre ele ("usar na seção 2"). Dentro de uma coleção, **seções** agrupam os itens: módulos de uma trilha (RDF, SPARQL, OWL), com progresso por seção, ou partes de um artigo (Introdução, Trabalhos relacionados), que viram comentários no BibTeX exportado.
 
-**Visões:** Meus itens e as coleções podem ser vistos como **Cards**, **Tabela** (colunas ordenáveis) ou **Kanban** (colunas por estado; nos projetos, por situação: em avaliação, em uso, descartada). No kanban, arraste os cartões no computador ou use "mover para…" em qualquer tela. A visão escolhida fica salva por página.
+**Visões:** Meus itens e as coleções podem ser vistos como **Estante** (capas), **Lista**, **Tabela** (colunas ordenáveis) ou **Kanban** (colunas por estado; nos projetos, por situação: em avaliação, em uso, descartada). No kanban, arraste os cartões no computador ou use "mover para…" em qualquer tela. A visão escolhida fica salva por página.
 
 Registros e coleções são **privados por padrão**. Em **Conta**, dá para fazer os novos itens nascerem públicos (vale também para o que for adicionado pelo Claude). Quem ainda não tem nada público não aparece na lista de Pessoas, só numa busca pelo username exato. Só os marcados como públicos aparecem no perfil, no feed, na página do item e na média de avaliações.
 

@@ -1,14 +1,16 @@
-{% load tracker_extras %}{% with c=r.item.titulo|cor_capa %}
+{% load tracker_extras %}{% comment %}Capa na estante (ADR 0048, 0082): cor sóbria e fixa por título, tipo escrito em
+vez de emoji, autor em caixa normal. Abaixo, uma informação só: a barra com o percentual
+quando há progresso, senão o status em texto.{% endcomment %}
 <a class="capa-item" href="{% url 'editar_registro' r.id %}" title="{{ r.item.titulo }}" data-selecionavel="{{ r.id }}">
   {% if r.capa_url %}
   <div class="capa capa-foto"><img src="{{ r.capa_url }}" alt="" loading="lazy" width="300" height="450"></div>
   {% else %}
-  <div class="capa" style="--capa-h:{{ c.0 }};--capa-l:{{ c.1 }}%">
-    <span class="capa-tipo" aria-hidden="true">{{ r.item.tipo|icone_tipo }}</span>
+  <div class="capa" style="--capa:{{ r.item.titulo|cor_capa }}">
+    <span class="capa-tipo">{{ r.item.get_tipo_display }}</span>
     <strong class="capa-titulo">{{ r.item.titulo|truncatechars:90 }}</strong>
     {% with a=r.item.autorias.all|first %}{% if a %}<span class="capa-autor">{{ a.autor.nome }} {{ a.autor.sobrenome }}</span>{% endif %}{% endwith %}
   </div>
   {% endif %}
-  {% if r.total %}<div class="barra fina"><span style="width:{{ r.percentual }}%"></span></div>{% endif %}
-  {% if not sem_status %}<span class="capa-status pilula status-{{ r.status }}">{{ r.get_status_display }}</span>{% endif %}
-</a>{% endwith %}
+  {% if r.total and r.status != "concluido" %}<span class="capa-progresso"><span class="barra fina"><span style="width:{{ r.percentual }}%"></span></span><span class="num">{{ r.percentual }}%</span></span>
+  {% elif not sem_status %}<span class="capa-status status-{{ r.status }}">{{ r.get_status_display }}</span>{% endif %}
+</a>

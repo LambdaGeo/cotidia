@@ -1,19 +1,21 @@
 {% load tracker_extras %}{# Um registro. Variáveis: r (Registro), editavel (bool), mostrar_dono (bool) #}
-<article class="cartao registro"{% if selecionavel %} data-selecionavel="{{ r.id }}"{% endif %}>
+{% comment %}Linha de lista, não cartão (ADR 0082): à esquerda a lombada na cor da capa (a mesma da
+estante), ao lado título, uma frase de metadados sem "·", e o status em texto colorido.{% endcomment %}
+<article class="registro"{% if selecionavel %} data-selecionavel="{{ r.id }}"{% endif %}>
+  {% if r.capa_url %}<span class="registro-lombada foto" aria-hidden="true"><img src="{{ r.capa_url }}" alt="" loading="lazy" width="60" height="90"></span>
+  {% else %}<span class="registro-lombada" style="--capa:{{ r.item.titulo|cor_capa }}" aria-hidden="true"></span>{% endif %}
+  <div class="registro-corpo">
   <h3><a href="{% if editavel %}{% url 'editar_registro' r.id %}{% else %}{% url 'item' r.item.id %}{% endif %}">{{ r.item.titulo }}</a></h3>
-  <div class="meta">
-    {{ r.item.get_tipo_display }}{% if r.item.autores %} · {{ r.item.autores|truncatechars:90 }}{% endif %}{% if r.item.onde %} · {{ r.item.onde.nome }}{% endif %}{% if r.item.ano %} · {{ r.item.ano }}{% endif %}
-    {% if mostrar_dono and recursos.social %} · por <a href="{% url 'perfil' r.usuario.username %}">@{{ r.usuario.username }}</a>{% endif %}
-  </div>
-  <div class="linha">
-    <span class="pilula status-{{ r.status }}">{{ r.get_status_display }}</span>
-    {% if r.avaliacao is not None %}<span class="estrelas" title="{{ r.avaliacao }} de 5">{% for _ in "12345"|make_list %}{% if forloop.counter <= r.avaliacao %}★{% else %}☆{% endif %}{% endfor %}</span>{% endif %}
-    {% for t in r.topicos.all %}{% if editavel %}<a class="pilula" href="{% url 'meus_itens' %}?topico={{ t.nome|urlencode }}">{{ t.nome }}</a>{% else %}<span class="pilula">{{ t.nome }}</span>{% endif %}{% endfor %}
+  <p class="meta">{{ r.item.get_tipo_display }}{% if r.item.autores %} de {{ r.item.autores|truncatechars:90 }}{% endif %}{% if r.item.onde %}, {{ r.item.onde.nome }}{% endif %}{% if r.item.ano %}, {{ r.item.ano }}{% endif %}{% if mostrar_dono and recursos.social %}. Na biblioteca de <a href="{% url 'perfil' r.usuario.username %}">@{{ r.usuario.username }}</a>{% endif %}</p>
+  <div class="linha registro-estado">
+    <span class="status-texto status-{{ r.status }}">{{ r.get_status_display }}</span>
+    {% if r.avaliacao is not None %}<span class="estrelas" title="{{ r.avaliacao }} de 5" aria-label="{{ r.avaliacao }} de 5 estrelas">{% for _ in "12345"|make_list %}{% if forloop.counter <= r.avaliacao %}★{% else %}☆{% endif %}{% endfor %}</span>{% endif %}
     {% if editavel %}
-      {% with t=tempos|de:r.id %}{% if t %}<span class="meta" title="Tempo de estudo">⏱ {{ t|horas }}</span>{% endif %}{% endwith %}
-      {% if recursos.social and r.publico %}<span class="pilula publico" title="Aparece no seu perfil">público</span>{% endif %}
+      {% with t=tempos|de:r.id %}{% if t %}<span class="meta" title="Tempo de estudo"><span class="num">{{ t|horas }}</span> de estudo</span>{% endif %}{% endwith %}
+      {% if recursos.social and r.publico %}<span class="meta publico" title="Aparece no seu perfil">{% include "tracker/_icone.html" with nome="globo" %} Público</span>{% endif %}
     {% endif %}
   </div>
+  {% if r.topicos.all %}<div class="linha">{% for t in r.topicos.all %}{% if editavel %}<a class="pilula" href="{% url 'meus_itens' %}?topico={{ t.nome|urlencode }}">{{ t.nome }}</a>{% else %}<span class="pilula">{{ t.nome }}</span>{% endif %}{% endfor %}</div>{% endif %}
   {% if r.total and editavel or r.total and mostrar_progresso %}
   <div class="progresso-item" title="{{ r.percentual }}%">
     <div class="barra fina"><span style="width:{{ r.percentual }}%"></span></div>
@@ -21,4 +23,5 @@
   </div>
   {% endif %}
   {% if r.notas %}{% if completas %}<div class="notas md">{{ r.notas|markdown }}</div>{% else %}<p class="notas">{{ r.notas|resumo:280 }}</p>{% endif %}{% endif %}
+  </div>
 </article>

@@ -182,6 +182,12 @@ visível nos campos e caminho para senha esquecida (H9, H10).
 - Documentação: [linguagem-visual.md](linguagem-visual.md).
 - Pendente: Biblioteca, item, Caderno, Amigos e layout de desktop.
 
+## Décima sétima rodada: Biblioteca (ADR 0082)
+
+- Estética e minimalismo (H8): capas sem degradê nem emoji; uma informação só abaixo da capa; lista sem cartões.
+- Consistência (H4): a lombada na lista tem a cor da capa na estante; a barra usa o ciano de estudo.
+- Linguagem de quem usa (H2): a visão "Cards" passa a se chamar "Lista".
+
 ## Pendente
 
 - **Computador**: o Início usa só a coluna central; daria para pôr o resumo da semana ao lado.

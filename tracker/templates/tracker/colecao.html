@@ -27,7 +27,7 @@
 <div class="barra-lista">{% include "tracker/_alternar_visao.html" %}{% include "tracker/_menu_visao.html" %}</div>
 {% if visao == "kanban" %}
 {% include "tracker/_kanban.html" with colunas=colunas modo="entrada" editavel=eh_dono %}
-{% if eh_dono %}<p class="meta">Colunas pelo status de cada item. Para editar seção, nota ou ordem, use a visão <a href="{% com visao='cards' %}">Cards</a>.</p>{% endif %}
+{% if eh_dono %}<p class="meta">Colunas pelo status de cada item. Para editar seção, nota ou ordem, use a visão <a href="{% com visao='cards' %}">Lista</a>.</p>{% endif %}
 {% elif visao == "tabela" %}
 <div class="tabela-rolagem">
 <table class="dados">
@@ -53,7 +53,7 @@
   </tbody>
 </table>
 </div>
-{% if eh_dono %}<p class="meta">Para editar seção, nota ou ordem, use a visão <a href="{% com visao='cards' %}">Cards</a>.</p>{% endif %}
+{% if eh_dono %}<p class="meta">Para editar seção, nota ou ordem, use a visão <a href="{% com visao='cards' %}">Lista</a>.</p>{% endif %}
 {% else %}
 {% for g in grupos %}
   {% if g.secao %}

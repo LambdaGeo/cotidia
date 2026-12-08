@@ -104,19 +104,20 @@ def quando(dia):
     return dia.strftime("%d/%m")
 
 
-# Capas geradas (estante): azuis, cianos e verdes da paleta LambdaGeo, mais alguns tons
-# quentes e roxos para as capas não ficarem todas parecidas (ADR 0048).
-_MATIZES = (210, 188, 160, 130, 222, 262, 290, 345, 18, 35, 95, 175)
-_LUZES = (26, 31, 36)
+# Capas geradas (estante): dez tons fechados e sóbrios derivados da paleta LambdaGeo
+# (azul-noite, petróleo, ciano, verdes) mais alguns quentes para variar a estante. Todos
+# com contraste de pelo menos 5,9:1 para texto branco (WCAG AA). ADR 0048 e 0082.
+CORES_CAPA = ("#0c3b78", "#0d5c63", "#006e7a", "#2e6b3f", "#56652a",
+              "#8a5a0f", "#8c3b2b", "#5a3a6e", "#3d4b5c", "#6b2f4a")
 
 
 @register.filter
-def cor_capa(titulo) -> tuple[int, int]:
-    """(matiz, luminosidade) estáveis para um título: o mesmo livro tem sempre a mesma cor."""
+def cor_capa(titulo) -> str:
+    """Cor estável para um título: o mesmo livro tem sempre a mesma capa."""
     import hashlib
 
     h = int(hashlib.md5(str(titulo).encode(), usedforsecurity=False).hexdigest()[:8], 16)
-    return _MATIZES[h % len(_MATIZES)], _LUZES[(h // 8) % len(_LUZES)]
+    return CORES_CAPA[h % len(CORES_CAPA)]
 
 
 _ICONES = {"livro": "📖", "artigo": "📄", "pratica": "🔁", "curso": "🎓", "video": "▶",
