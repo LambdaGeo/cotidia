@@ -194,6 +194,11 @@ visível nos campos e caminho para senha esquecida (H9, H10).
 - Consistência (H4): a semana do hábito usa os quadradinhos da aba Amigos; as seções seguem o padrão "título e linha fina".
 - Estética e minimalismo (H8): Caderno sem cartões; os "·" das telas principais viram frases.
 
+## Décima nona rodada: computador (ADR 0084)
+
+- Flexibilidade (H7) e estética (H8): Início em duas colunas no computador; a grade de 16 semanas volta a ter tamanho certo, com o painel na horizontal.
+- A ordem de leitura no celular não muda.
+
 ## Pendente
 
 - **Computador**: o Início usa só a coluna central; daria para pôr o resumo da semana ao lado.

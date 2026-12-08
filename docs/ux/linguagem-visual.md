@@ -141,6 +141,21 @@ de estudo    dias em 6 meses
 - Os "·" das telas principais viraram frases ("Nos últimos 12 meses, 85 dias com estudo e
   48h04 no total.").
 
+### 2.9 Computador (ADR 0084)
+
+```
+Terça-feira, 8 de dezembro            Com amigos
+[S][T][Q][Q][S][S][D]                 Carla chamou você...
+32 min   12                           Fazendo juntos com Bruno
+Hábitos de hoje                       Caderno
+Continuar                             11 cartões para revisar hoje
+```
+
+- O Início ganha duas colunas: o seu dia à esquerda, o que envolve outras pessoas à direita.
+- O painel da ofensiva fica na horizontal, com o número à esquerda e a grade de quadrados de
+  tamanho fixo à direita.
+- O celular continua com a mesma ordem de leitura.
+
 ## 3. Fundamentos
 
 ### 3.1 Cor como informação, não como enfeite
@@ -226,7 +241,7 @@ Estes são sinais de visual genérico, feito sem decisão:
 ## 5. Próximas etapas
 
 - Telas pouco usadas (importar, configurações do desktop, remoções): tirar os "·" restantes quando forem mexidas.
-- Layout de computador: aproveitar a largura (duas colunas no Início e no Progresso).
+- Computador: duas colunas também no Progresso (metas ao lado do gráfico) e na página do item.
 
 ## Referências
 

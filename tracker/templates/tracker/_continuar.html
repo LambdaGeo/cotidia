@@ -7,7 +7,7 @@
     <a href="{% url 'editar_registro' c.registro.id %}" class="titulo">{{ c.registro.item.titulo|truncatechars:48 }}</a>
     <div class="rodape">
       {% if c.semana %}{% include "tracker/_semana.html" with semana=c.semana %}
-      {% else %}<span class="meta">{% if c.ultima %}{{ c.ultima|quando }}{% if c.minutos_semana %} · {{ c.minutos_semana|horas }}{% endif %}{% else %}sem sessão{% endif %}</span>{% endif %}
+      {% else %}<span class="meta">{% if c.ultima %}{{ c.ultima|quando|capfirst }}{% if c.minutos_semana %}, {{ c.minutos_semana|horas }} na semana{% endif %}{% else %}Sem sessão{% endif %}</span>{% endif %}
       {% if cronometro.registro_id == c.registro.id %}<span class="pilula status-estudando">rodando</span>
       {% else %}<form method="post" action="{% url 'iniciar_cronometro' c.registro.id %}">
         {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
