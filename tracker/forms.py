@@ -258,8 +258,10 @@ class ContaForm(forms.Form):
 
 class CartaoForm(forms.Form):
     frente = forms.CharField(
-        max_length=500, widget=forms.TextInput(attrs={"placeholder": "ex.: break the ice"}),
-        help_text="A expressão, o termo ou o trecho.")
+        max_length=1000,
+        widget=forms.Textarea(attrs={"rows": 2, "placeholder": "ex.: break the ice"}),
+        help_text="A expressão, o termo, o trecho ou a pergunta. Aceita **negrito**, "
+        "*itálico* e listas, como o significado e o exemplo.")
     verso = forms.CharField(
         label="Significado", required=False,
         widget=forms.Textarea(attrs={"rows": 2, "placeholder": "ex.: quebrar o gelo"}))

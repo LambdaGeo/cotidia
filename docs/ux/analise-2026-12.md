@@ -160,6 +160,12 @@ Amigos, cartão completo no perfil; 2, dica "Compare seus minutos" no perfil de 
 com link para a opção em Conta; 3, minutos sobre cada barra e descrição dos dias para leitor
 de tela; 4, 5 e 6, textos; 7, rótulos de checkbox com 44 px; 9, subtítulo em linha própria.
 
+## Décima quarta rodada: cartões ricos (ADR 0079)
+
+O dono do app sentiu falta de prévia e notou a assimetria: verso com texto longo, frente de uma
+linha. Frente de várias linhas, Markdown leve nos três campos e prévia que vira com um toque
+(visibilidade do estado do sistema, H1; prevenção de erros, H5: vê o cartão antes de guardar).
+
 ## Pendente
 
 - **Computador**: o Início usa só a coluna central; daria para pôr o resumo da semana ao lado.

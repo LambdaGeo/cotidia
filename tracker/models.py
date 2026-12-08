@@ -593,7 +593,8 @@ class Cartao(models.Model):
     usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="cartoes")
     registro = models.ForeignKey(Registro, on_delete=models.SET_NULL, null=True, blank=True,
                                  related_name="cartoes", verbose_name="de onde veio")
-    frente = models.CharField(max_length=500, help_text="A expressão, o termo ou o trecho.")
+    # Várias linhas e Markdown leve na frente, no verso e no exemplo (ADR 0079).
+    frente = models.CharField(max_length=1000, help_text="A expressão, o termo ou o trecho.")
     verso = models.TextField("significado", blank=True,
                              help_text="Tradução, definição ou comentário.")
     exemplo = models.TextField(blank=True)

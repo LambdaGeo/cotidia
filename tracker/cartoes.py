@@ -200,11 +200,20 @@ def responder(usuario, cartao_id: int, sabia: bool) -> Cartao:
     return c
 
 
-def _campo_anki(texto: str) -> str:
-    """Uma célula do arquivo: sem tabulação nem quebra crua; HTML escapado."""
-    from html import escape
+def html(texto: str) -> str:
+    """Markdown leve do cartão -> HTML sanitizado (o mesmo das notas, ADR 0020 e 0079)."""
+    from .markdown import renderizar
 
-    return escape(texto.replace("\t", " ")).replace("\r", "").replace("\n", "<br>")
+    return str(renderizar(texto)) if texto else ""
+
+
+def _campo_anki(texto: str) -> str:
+    """Uma célula do arquivo: HTML sanitizado do Markdown, sem tabulação nem quebra crua."""
+    h = html(texto.replace("\t", " ")).replace("\r", "").replace("\n", "")
+    # um parágrafo só vira texto simples (no Anki, <p> sobra margem)
+    if h.startswith("<p>") and h.endswith("</p>") and h.count("<p>") == 1:
+        h = h[3:-4]
+    return h
 
 
 def para_anki(cartoes) -> str:
@@ -214,11 +223,11 @@ def para_anki(cartoes) -> str:
     for c in cartoes:
         verso = _campo_anki(c.verso)
         if c.exemplo:
-            verso += ("<br><br>" if verso else "") + f"<i>{_campo_anki(c.exemplo)}</i>"
+            verso += f"<div><i>{_campo_anki(c.exemplo)}</i></div>"
         origem = c.registro.item.titulo if c.registro else ""
         if origem or c.referencia:
             detalhe = " · ".join(x for x in (origem, c.referencia) if x)
-            verso += ("<br><br>" if verso else "") + f"<small>{_campo_anki(detalhe)}</small>"
+            verso += f"<div><small>{_campo_anki(detalhe)}</small></div>"
         etiquetas = " ".join(t.nome.replace(" ", "_") for t in c.topicos.all())
         linhas.append(f"{_campo_anki(c.frente)}\t{verso}\t{etiquetas}")
     return "\n".join(linhas) + "\n"

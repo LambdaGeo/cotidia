@@ -1,8 +1,8 @@
-{# Um cartão. Variáveis: c (Cartao), mostrar_origem (bool) #}
+{% load tracker_extras %}{# Um cartão. Variáveis: c (Cartao), mostrar_origem (bool) #}
 <article class="cartao cartao-aprendido{% if c.verso or c.exemplo %} tem-resposta{% endif %}" id="c{{ c.id }}"{% if selecionavel %} data-selecionavel="{{ c.id }}"{% endif %}>
-  <div class="frente" title="Toque para ver o significado">{{ c.frente }}</div>
-  {% if c.verso %}<div class="verso">{{ c.verso|linebreaksbr }}</div>{% endif %}
-  {% if c.exemplo %}<div class="exemplo">{{ c.exemplo|linebreaksbr }}</div>{% endif %}
+  <div class="frente md" title="Toque para ver o significado">{{ c.frente|markdown }}</div>
+  {% if c.verso %}<div class="verso md">{{ c.verso|markdown }}</div>{% endif %}
+  {% if c.exemplo %}<div class="exemplo md">{{ c.exemplo|markdown }}</div>{% endif %}
   <div class="linha meta">
     {% if mostrar_origem and c.registro %}<a href="{% url 'editar_registro' c.registro_id %}">{{ c.registro.item.titulo|truncatechars:60 }}</a>{% endif %}
     {% if c.referencia %}<span>{{ c.referencia }}</span>{% endif %}

@@ -25,18 +25,19 @@
   </div>
   <div class="barra fina"><span id="andamento" style="width:0%"></span></div>
 
-  <button type="button" class="flashcard" id="cartao" aria-describedby="dica">
-    <span class="lado frente" id="lado-frente">
+  {% comment %}div com papel de botão: frente e verso agora podem ter parágrafos e listas (ADR 0079).{% endcomment %}
+  <div class="flashcard" id="cartao" role="button" tabindex="0" aria-describedby="dica">
+    <div class="lado frente" id="lado-frente">
       <span class="rotulo" id="rotulo-frente"></span>
-      <span class="texto-principal" id="texto-frente"></span>
-    </span>
-    <span class="lado verso" id="lado-verso" aria-live="polite">
+      <div class="texto-principal md" id="texto-frente"></div>
+    </div>
+    <div class="lado verso" id="lado-verso" aria-live="polite">
       <span class="rotulo" id="rotulo-verso"></span>
-      <span class="texto-principal" id="texto-verso"></span>
-      <span class="exemplo" id="texto-exemplo"></span>
+      <div class="texto-principal md" id="texto-verso"></div>
+      <div class="exemplo md" id="texto-exemplo"></div>
       <span class="origem" id="texto-origem"></span>
-    </span>
-  </button>
+    </div>
+  </div>
   <p class="meta" id="dica" style="text-align:center;margin:.4rem 0 0">Toque no cartão para virar<span class="so-mouse"> (ou tecle espaço)</span>.</p>
 
   <div class="respostas" id="respostas" hidden>
@@ -87,10 +88,13 @@
     $("cartao").classList.remove("virado");
     $("cartao").setAttribute("aria-label", "Cartão " + (pos + 1) + ": toque para virar");
     $("rotulo-frente").textContent = inv ? "significado" : "frente";
-    $("texto-frente").textContent = inv ? c.verso : c.frente;
+    // HTML já sanitizado no servidor (o mesmo renderizador das notas, ADR 0020).
+    $("texto-frente").innerHTML = inv ? c.verso : c.frente;
     $("rotulo-verso").textContent = inv ? "expressão" : "significado";
-    $("texto-verso").textContent = inv ? c.frente : (c.verso || "(sem significado)");
-    $("texto-exemplo").textContent = c.exemplo;
+    $("texto-verso").innerHTML = inv ? c.frente : (c.verso || "<p>(sem significado)</p>");
+    $("texto-exemplo").innerHTML = c.exemplo;
+    // frente longa (pergunta com frase, por exemplo): letra menor e alinhada à esquerda
+    $("texto-frente").classList.toggle("longo", $("texto-frente").textContent.length > 70);
     $("texto-origem").textContent = c.origem;
     $("lado-verso").hidden = true;
     $("respostas").hidden = true;
@@ -147,7 +151,7 @@
   });
   document.addEventListener("keydown", ev => {
     if (ev.target.matches("input, textarea, select")) return;
-    if (ev.key === " ") { ev.preventDefault(); virar(); }
+    if (ev.key === " " || (ev.key === "Enter" && ev.target === $("cartao"))) { ev.preventDefault(); virar(); }
     else if (virado && (ev.key === "ArrowRight" || ev.key === "s")) responder(true);
     else if (virado && (ev.key === "ArrowLeft" || ev.key === "n")) responder(false);
   });

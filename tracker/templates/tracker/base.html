@@ -412,7 +412,9 @@
     /* Cartões nas listas: só a frente; toque revela (testar a memória antes de ler a resposta) */
     .so-frente .tem-resposta:not(.revelado) .verso, .so-frente .tem-resposta:not(.revelado) .exemplo { display: none; }
     .so-frente .tem-resposta .frente { cursor: pointer; }
-    .so-frente .tem-resposta:not(.revelado) .frente::after { content: " ›"; font-weight: 400; color: var(--suave); }
+    .so-frente .tem-resposta:not(.revelado) .frente > :first-child::after { content: " ›"; font-weight: 400; color: var(--suave); }
+    .so-frente .tem-resposta:not(.revelado) .frente > :not(:first-child) { display: none; }
+    .so-frente .tem-resposta:not(.revelado) .frente > :first-child { margin: 0; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     /* Fechado, o cartão vira uma linha: frente e, ao lado, de onde veio (cabe ~12 por tela) */
     .so-frente .tem-resposta:not(.revelado) { display: flex; align-items: baseline; gap: .6rem; padding: .55rem .9rem; margin-bottom: .4rem; }
     .so-frente .tem-resposta:not(.revelado) .frente { flex: 1 1 auto; min-width: 0; font-size: 1rem; }
@@ -512,16 +514,31 @@
     .revisao { max-width: 34rem; margin: 0 auto; }
     .revisao .lado-primeiro { margin: 0 0 0 auto; font-weight: 400; display: inline-flex; align-items: center; gap: .35rem; }
     .revisao .lado-primeiro select { width: auto; margin: 0; min-height: 2.4rem; padding: .2rem .5rem; font-size: .9rem; }
-    @media (max-width: 40rem) { .revisao button.flashcard { min-height: max(18rem, calc(100dvh - 30rem)); } }
+    @media (max-width: 40rem) { .revisao .flashcard { min-height: max(18rem, calc(100dvh - 30rem)); } }
     .revisao [hidden] { display: none !important; }
     .revisao-topo { margin-bottom: .2rem; }
-    button.flashcard { display: flex; flex-direction: column; justify-content: center; gap: 1rem; width: 100%; min-height: 18rem; margin-top: .8rem; padding: 1.5rem; border: 1px solid var(--linha); border-radius: 16px; background: var(--cartao); color: var(--tinta); text-align: center; box-shadow: 0 2px 10px rgb(0 0 0 / .06); font-weight: 400; transition: border-color .2s, box-shadow .2s; }
-    button.flashcard:hover { border-color: var(--acento); }
-    button.flashcard.virado { border-color: var(--marca-verde); box-shadow: 0 0 0 3px color-mix(in srgb, var(--marca-verde) 20%, transparent); }
+    .flashcard { display: flex; flex-direction: column; justify-content: center; gap: 1rem; width: 100%; min-height: 18rem; margin-top: .8rem; padding: 1.5rem; border: 1px solid var(--linha); border-radius: 16px; background: var(--cartao); color: var(--tinta); text-align: center; box-shadow: 0 2px 10px rgb(0 0 0 / .06); font-weight: 400; transition: border-color .2s, box-shadow .2s; }
+    .flashcard:hover { border-color: var(--acento); }
+    .flashcard.virado { border-color: var(--marca-verde); box-shadow: 0 0 0 3px color-mix(in srgb, var(--marca-verde) 20%, transparent); }
     .flashcard .lado { display: flex; flex-direction: column; gap: .5rem; }
     .flashcard .lado.verso { border-top: 1px dashed var(--linha); padding-top: 1rem; }
     .flashcard .rotulo { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); }
     .flashcard .frente .texto-principal { font-size: 1.6rem; font-weight: 700; line-height: 1.25; }
+    .flashcard { cursor: pointer; }
+    .flashcard:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+    .flashcard .md > :first-child, .cartao-aprendido .md > :first-child { margin-top: 0; }
+    .flashcard .md > :last-child, .cartao-aprendido .md > :last-child { margin-bottom: 0; }
+    .flashcard .md p, .cartao-aprendido .md p { margin: .4rem 0; }
+    .flashcard .md ul, .flashcard .md ol { text-align: left; margin: .4rem 0; padding-left: 1.3rem; }
+    .flashcard .frente .texto-principal.longo { font-size: 1.15rem; font-weight: 500; text-align: left; line-height: 1.45; }
+    .flashcard .verso .texto-principal, .flashcard .exemplo { text-align: left; }
+    .previa-cartao { margin: .2rem 0 1rem; }
+    .cartao-previa { margin-top: .3rem; padding: 1rem 1.1rem; border: 1px dashed var(--linha); border-radius: 14px; background: var(--fundo); cursor: pointer; }
+    .cartao-previa .pc-frente { font-weight: 650; }
+    .cartao-previa .pc-verso { margin-top: .7rem; padding-top: .7rem; border-top: 1px dashed var(--linha); }
+    .cartao-previa .exemplo { color: var(--suave); font-style: italic; margin-top: .4rem; }
+    .cartao-previa .md > :first-child { margin-top: 0; } .cartao-previa .md > :last-child { margin-bottom: 0; }
+    .cartao-previa .md p { margin: .35rem 0; } .cartao-previa .md ul { margin: .35rem 0; padding-left: 1.2rem; }
     .flashcard .verso .texto-principal { font-size: 1.2rem; }
     .flashcard .exemplo { font-style: italic; color: var(--suave); }
     .flashcard .exemplo:empty, .flashcard .origem:empty { display: none; }
@@ -1217,6 +1234,33 @@ window.addEventListener("pageshow", () => {
     const cursor = pos + quebra.length + antes.length;
     ta.focus(); ta.setSelectionRange(cursor, cursor);
     ta.dispatchEvent(new Event("input", { bubbles: true }));  // salva sozinho
+  });
+  // Prévia do cartão enquanto se escreve (ADR 0079): pede ao servidor o HTML sanitizado.
+  document.querySelectorAll("[data-previa-cartao]").forEach(box => {
+    const form = box.closest("form"); if (!form) return;
+    const campo = n => form.querySelector(`[name="${n}"]`);
+    const caixa = box.querySelector(".cartao-previa"), verso = box.querySelector(".pc-verso");
+    let espera;
+    const atualizar = () => {
+      const dados = new FormData();
+      ["frente", "verso", "exemplo"].forEach(n => dados.append(n, campo(n)?.value || ""));
+      dados.append("csrfmiddlewaretoken", form.querySelector("[name=csrfmiddlewaretoken]")?.value || "");
+      fetch(box.dataset.previaCartao, { method: "POST", body: dados, credentials: "same-origin" })
+        .then(r => r.ok ? r.json() : null).then(h => {
+          if (!h) return;
+          box.hidden = !h.frente;
+          box.querySelector(".pc-frente").innerHTML = h.frente;
+          box.querySelector(".pc-significado").innerHTML = h.verso;
+          box.querySelector(".pc-exemplo").innerHTML = h.exemplo;
+          caixa.classList.toggle("tem-verso", !!(h.verso || h.exemplo));
+        }).catch(() => {});
+    };
+    ["frente", "verso", "exemplo"].forEach(n => campo(n)?.addEventListener("input", () => {
+      clearTimeout(espera); espera = setTimeout(atualizar, 350); }));
+    const virar = () => { if (caixa.classList.contains("tem-verso")) verso.hidden = !verso.hidden; };
+    caixa.addEventListener("click", virar);
+    caixa.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); virar(); } });
+    if (campo("frente")?.value) atualizar();
   });
   // Cartões nas listas: começam só com a frente (como no Anki); tocar na frente revela.
   // "mostrar respostas" liga tudo e fica lembrado neste navegador.

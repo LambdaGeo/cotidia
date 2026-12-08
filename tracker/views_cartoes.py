@@ -2,7 +2,7 @@
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import Http404, HttpResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import content_disposition_header, url_has_allowed_host_and_scheme
@@ -180,7 +180,8 @@ def revisar(request):
     texto, registro_id, topico = _filtros(request)
     todos = request.GET.get("todos") == "1"
     lista = [
-        {"id": c.id, "frente": c.frente, "verso": c.verso, "exemplo": c.exemplo,
+        {"id": c.id, "frente": cartoes.html(c.frente), "verso": cartoes.html(c.verso),
+         "exemplo": cartoes.html(c.exemplo),
          "origem": " · ".join(x for x in (c.registro.item.titulo if c.registro else "",
                                            c.referencia) if x)}
         for c in cartoes.para_revisar(request.user, texto, registro_id, topico, todos=todos)
@@ -286,3 +287,11 @@ def novo(request):
                 messages.info(request, f"Você já tinha um cartão “{r.cartao.frente}”.")
             return redirect("cartoes")
     return render(request, "tracker/novo_cartao.html", {"form": form, "popup": popup})
+
+
+@login_required
+@require_POST
+def previa(request):
+    """Prévia do cartão enquanto se escreve (ADR 0079): o mesmo HTML da revisão."""
+    return JsonResponse({campo: cartoes.html(request.POST.get(campo, "")[:5000])
+                         for campo in ("frente", "verso", "exemplo")})

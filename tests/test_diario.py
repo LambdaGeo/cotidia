@@ -58,7 +58,7 @@ def test_cartao_da_selecao_leva_o_bloco_como_exemplo(client, logado):
     frase = "Substantivos abstratos são incontáveis"
     html = client.get(reverse("novo_cartao"),
                       {"text": "incontáveis", "exemplo": frase}).content.decode()
-    assert 'value="incontáveis"' in html and f"{frase}</textarea>" in html
+    assert "incontáveis</textarea>" in html and f"{frase}</textarea>" in html
 
 
 def test_texto_longo_oferece_usar_tudo_na_frente(client, logado):

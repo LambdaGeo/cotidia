@@ -84,3 +84,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0076 | [Página do amigo: semana e metas primeiro; "Pessoas" sai do menu](0076-pagina-do-amigo.md) | Aceita |
 | 0077 | [Comparar minutos com amigos: competição leve, opcional e só entre amigos mútuos](0077-comparar-minutos.md) | Aceita |
 | 0078 | [Desafio da semana em dupla](0078-desafio-em-dupla.md) | Aceita |
+| 0079 | [Cartões com várias linhas, Markdown leve e prévia](0079-cartoes-com-markdown.md) | Aceita |

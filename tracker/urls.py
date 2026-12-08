@@ -94,6 +94,7 @@ urlpatterns = [
     path("caderno/", views_caderno.diario_geral, name="caderno"),
     path("caderno/diario.md", views_caderno.diario_geral_md, name="caderno_md"),
     path("cartoes/", views_cartoes.lista, name="cartoes"),
+    path("cartoes/previa/", views_cartoes.previa, name="previa_cartao"),
     path("cartoes/anki.txt", views_cartoes.anki, name="cartoes_anki"),
     path("cartoes/novo/", views_cartoes.novo, name="novo_cartao"),
     path("cartoes/revisar/", views_cartoes.revisar, name="revisar_cartoes"),

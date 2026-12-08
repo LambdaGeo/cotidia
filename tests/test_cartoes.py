@@ -56,7 +56,7 @@ def test_exportar_para_anki(criar_usuario):
     assert linhas[:3] == ["#separator:tab", "#html:true", "#tags column:3"]
     frente, verso, etiquetas = linhas[3].split("\t")
     assert frente == "break the ice" and etiquetas == "dia_a_dia inglês"
-    assert verso.startswith("quebrar<br>o gelo<br><br><i>He told a &lt;joke&gt;</i>")
+    assert verso.startswith("quebrar<br>o gelo<div><i>He told a &lt;joke&gt;</i></div>")
     assert "<small>Conversação com IA · lição 3</small>" in verso
 
 
@@ -123,8 +123,8 @@ def test_modo_de_revisao(client, logado):
     dados = json.loads(re.search(r'id="dados-cartoes" type="application/json">(.*?)</script>',
                                  html, re.S).group(1))
     assert all(d.pop("id") for d in dados)
-    assert dados == [{"frente": "break the ice", "verso": "quebrar o gelo",
-                      "exemplo": "He told a joke.", "origem": "Conversação com IA"}]
+    assert dados == [{"frente": "<p>break the ice</p>\n", "verso": "<p>quebrar o gelo</p>\n",
+                      "exemplo": "<p>He told a joke.</p>\n", "origem": "Conversação com IA"}]
     assert 'value="misturado"' in html
     vazio = client.get(reverse("revisar_cartoes") + "?q=nada-disso").content.decode()
     assert "Nenhum cartão para revisar" in vazio
@@ -220,7 +220,7 @@ def test_compartilhar_texto_curto_vira_frente(client, logado):
     url = reverse("novo_cartao")
     html = client.get(url, {"text": "Suppose they were aliens",
                             "url": "https://gemini.google.com/app/123"}).content.decode()
-    assert 'value="Suppose they were aliens"' in html and 'value="gemini.google.com"' in html
+    assert "Suppose they were aliens</textarea>" in html and 'value="gemini.google.com"' in html
     # texto longo vai para o exemplo; link no fim do texto vira a referência
     longo = "x " * 150 + "https://g.co/abc"
     html = client.get(url, {"text": longo}).content.decode()
@@ -293,3 +293,19 @@ def test_cartoes_em_lote(client, logado, criar_usuario):
     client.post(url, {"r": [a.id, alheio.id], "acao": "remover", "confirmar": "1"})
     assert not Cartao.objects.filter(id=a.id).exists()
     assert Cartao.objects.filter(id=alheio.id).exists()
+
+
+def test_cartao_com_markdown_varias_linhas_e_previa(client, logado):
+    """ADR 0079: frente de várias linhas com Markdown; lista, revisão e prévia mostram a
+    formatação, sanitizada."""
+    u = logado("ana")
+    frente = 'Translate using the *The…, the…* pattern:\n\n_"Quanto mais simples, melhor"_'
+    cartoes.guardar(u, frente, "**The simpler**, the better.",
+                    "- The **earlier** I wake up\n- <script>x</script>")
+    lista = client.get(reverse("cartoes") + "?q=Translate").content.decode()
+    assert "<em>The…, the…</em>" in lista and "<strong>earlier</strong>" in lista
+    assert "<script>x</script>" not in lista
+    previa = client.post(reverse("previa_cartao"), {"frente": "**oi**", "verso": "", "exemplo": ""})
+    assert previa.json()["frente"].startswith("<p><strong>oi</strong>")
+    pagina = client.get(reverse("novo_cartao")).content.decode()
+    assert "data-previa-cartao" in pagina and 'name="frente"' in pagina

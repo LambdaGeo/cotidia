@@ -1,11 +1,11 @@
-{% extends "tracker/base.html" %}
+{% extends "tracker/base.html" %}{% load tracker_extras %}
 {% block titulo %}Apagar cartões · Cotidia{% endblock %}
 {% block conteudo %}
 <p class="meta"><a href="{{ voltar }}">← Cartões</a></p>
 <h1>Apagar {{ cartoes|length }} cart{{ cartoes|length|pluralize:"ão,ões" }}?</h1>
 <div class="cartao">
   <p style="margin-top:0">Saem da revisão e do histórico de cada um. Não tem como desfazer.</p>
-  <ul>{% for c in cartoes %}<li>{{ c.frente|truncatechars:70 }}</li>{% endfor %}</ul>
+  <ul>{% for c in cartoes %}<li>{{ c.frente|resumo:70 }}</li>{% endfor %}</ul>
   <form method="post" action="{% url 'cartoes_em_lote' %}" class="linha-ferramentas">{% csrf_token %}
     {% for c in cartoes %}<input type="hidden" name="r" value="{{ c.id }}">{% endfor %}
     <input type="hidden" name="acao" value="remover"><input type="hidden" name="confirmar" value="1">

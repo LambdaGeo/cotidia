@@ -2,6 +2,14 @@
 <p>{{ form.frente.label_tag }}{{ form.frente }}{{ form.frente.errors }}</p>
 <p>{{ form.verso.label_tag }}{{ form.verso }}</p>
 <p>{{ form.exemplo.label_tag }}{{ form.exemplo }}</p>
+{% comment %}Prévia do cartão como na revisão (ADR 0079); toque para virar.{% endcomment %}
+<div class="previa-cartao so-com-js" data-previa-cartao="{% url 'previa_cartao' %}" hidden>
+  <span class="meta">Prévia · toque para virar</span>
+  <div class="cartao-previa" role="button" tabindex="0" aria-label="Prévia do cartão: toque para virar">
+    <div class="md pc-frente"></div>
+    <div class="pc-verso" hidden><div class="md pc-significado"></div><div class="md exemplo pc-exemplo"></div></div>
+  </div>
+</div>
 <div class="grade">
   {% if not esconder_origem %}<p>{{ form.registro.label_tag }}{{ form.registro }}</p>{% endif %}
   <p>{{ form.referencia.label_tag }}{{ form.referencia }}</p>
