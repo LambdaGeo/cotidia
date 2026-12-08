@@ -347,9 +347,11 @@ class Registro(models.Model):
 
     @property
     def percentual(self) -> int | None:
-        if not self.total or self.posicao is None:
+        # Sem total não há percentual. Com total e sem posição ("0 de 322 páginas"), é 0%:
+        # devolver None aqui virava "width:None%" e a barra aparecia cheia.
+        if not self.total:
             return None
-        return min(100, round(100 * self.posicao / self.total))
+        return min(100, round(100 * (self.posicao or 0) / self.total))
 
 
 class Desafio(models.Model):

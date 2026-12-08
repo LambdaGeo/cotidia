@@ -208,3 +208,16 @@ def test_pratica_pode_ter_etapas(client, logado):
     assert r.progresso_texto == "3 de 8 unidades"
     assert (estudo.previsao(r).minutos, estudo.previsao(r).dias) == (None, None)
     assert "3 de 8 unidades" in client.get(reverse("editar_registro", args=[r.id])).content.decode()
+
+
+def test_total_sem_posicao_e_zero_por_cento(client, logado):
+    """Com total e sem posição, a barra fica vazia (antes aparecia cheia)."""
+    from tracker import servicos
+
+    ana = logado("ana")
+    r, _ = servicos.adicionar(ana, "", titulo="Mythical", tipo="livro")
+    r.total = 322
+    r.save()
+    assert r.percentual == 0
+    html = client.get("/meus/?visao=cards").content.decode()
+    assert 'style="width:0%"' in html and "width:None%" not in html
