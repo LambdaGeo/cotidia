@@ -27,3 +27,20 @@ regras de senha só depois do erro.
   Django continuam valendo sobre o único campo. Ajuda visível em cada campo.
 - **Senha esquecida**: "Fale com quem administra este Cotidia" (o app não tem e-mail).
 - Logo do topo extraído para `_logo.html`, reaproveitado na tela.
+
+## Adendo (2026-12-08): revisão de design
+
+A primeira versão (cartão com o formulário, bolinhas de "você e amigo", lista de recursos com
+ícones) ficou com cara de modelo pronto e datada. Refeita com a skill de design:
+
+- **Um elemento forte só**: o painel azul da marca, em que o símbolo do Cotidia "cresce" num
+  calendário de estudo (semanas em colunas, dias em linhas, mais cheio à direita: a constância
+  se formando), nas cores da marca. Uma única animação ao abrir (os quadrados acendem da
+  esquerda para a direita), desligada para quem prefere menos movimento.
+- **Tipografia como protagonista**: o título grande, apertado, em caixa normal, alinhado à
+  esquerda; fonte do sistema (rápida e já offline).
+- **Resto quieto**: sem cartões, bordas ou sombras; campos altos com fundo suave e cantos de
+  0,9 rem; botão principal largo; "Criar conta" virou link no fim ("Ainda não usa o Cotidia?").
+- **Celular**: o formulário sobe como uma folha branca de cantos arredondados sobre o painel.
+  **Computador**: tela dividida, painel à esquerda, formulário à direita.
+- Topo do app escondido nas telas de acesso (a marca está no painel).

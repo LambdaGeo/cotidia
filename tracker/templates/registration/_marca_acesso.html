@@ -1,19 +1,11 @@
-{% comment %}Painel da marca nas telas de entrar e criar conta (ADR 0080): o que o Cotidia é,
-em três verbos. A ilustração usa as bolinhas da semana do próprio app (você e um amigo).{% endcomment %}
-<section class="acesso-marca">
-  {% include "tracker/_logo.html" with classe="logo-grande" %}
-  <p class="acesso-nome"><span class="a">Coti</span><span class="t">dia</span></p>
-  <h1 class="acesso-frase">Anote, acompanhe, estude junto.</h1>
-  <p class="acesso-apoio">Seu diário de estudo. Constância que se vê, motivação que se divide.</p>
-  <div class="acesso-ilustracao" aria-hidden="true">
-    <span class="quem">você</span>
-    <span class="semana-amigo"><i class="feito"><b>S</b></i><i class="feito"><b>T</b></i><i class="feito"><b>Q</b></i><i><b>Q</b></i><i class="feito"><b>S</b></i><i><b>S</b></i><i><b>D</b></i></span>
-    <span class="quem">amigo</span>
-    <span class="semana-amigo"><i class="feito"><b>S</b></i><i><b>T</b></i><i class="feito"><b>Q</b></i><i class="feito"><b>Q</b></i><i class="feito"><b>S</b></i><i><b>S</b></i><i><b>D</b></i></span>
+{% comment %}Painel da marca nas telas de acesso (ADR 0080, revisão de design): o símbolo do
+Cotidia "cresce" num calendário de estudo, semanas em colunas e dias em linhas, mais cheio à
+direita, a constância se formando. É o único elemento forte da tela; o resto fica quieto.{% endcomment %}
+<section class="acesso-painel">
+  <a class="acesso-logo" href="{% url 'inicio' %}">{% include "tracker/_logo.html" with classe="logo-painel" %}<span>Cotidia</span></a>
+  <div class="acesso-texto">
+    <h1>Anote, acompanhe, estude junto.</h1>
+    <p>Seu diário de estudo. Constância que se vê, motivação que se divide.</p>
   </div>
-  <ul class="acesso-recursos">
-    <li>{% include "tracker/_icone.html" with nome="caderno" %}<span><strong>Anote</strong> o que estudou: resumos, ideias, dúvidas e cartões para revisar.</span></li>
-    <li>{% include "tracker/_icone.html" with nome="meta" %}<span><strong>Acompanhe</strong> metas, ofensiva e o progresso de cada livro ou curso.</span></li>
-    <li>{% include "tracker/_icone.html" with nome="dupla" %}<span><strong>Estude junto</strong>: desafios da semana com amigos.</span></li>
-  </ul>
+  <div class="acesso-grade" aria-hidden="true">{% for n in "003000001200021043110000000002110100442100002020320031400120003200002011020101003213013204012110011211311310321123133210031212" %}<i class="n{{ n }}" style="--i:{{ forloop.counter0 }}"></i>{% endfor %}</div>
 </section>

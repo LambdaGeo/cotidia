@@ -1,23 +1,26 @@
 {% extends "tracker/base.html" %}
 {% block titulo %}Entrar · Cotidia{% endblock %}
 {% block nav_visitante %}{% endblock %}
-{% block topo_extra %} so-marca-grande{% endblock %}
+{% block topo_extra %} sem-topo{% endblock %}
+{% block main_classe %}acesso-tela{% endblock %}
 {% block conteudo %}
 <div class="acesso">
   {% include "registration/_marca_acesso.html" %}
-  <section class="acesso-form cartao" aria-labelledby="titulo-entrar">
-    <h2 id="titulo-entrar">Entrar</h2>
-    <form class="campos" method="post">
-      {% csrf_token %}
-      {% if bloqueio %}<ul class="errorlist"><li>{{ bloqueio }}</li></ul>
-      {% elif form.errors %}<ul class="errorlist"><li>Usuário ou senha incorretos.</li></ul>{% endif %}
-      <p><label for="{{ form.username.id_for_label }}">Usuário</label>{{ form.username }}</p>
-      <p><label for="{{ form.password.id_for_label }}">Senha</label>{{ form.password }}</p>
-      <input type="hidden" name="next" value="{{ next }}">
-      <button type="submit" class="largo">Entrar</button>
-    </form>
-    {% if recursos.cadastro %}<a class="botao secundario largo" href="{% url 'cadastro' %}">Criar conta</a>{% endif %}
-    <p class="meta acesso-rodape">Esqueceu a senha? Fale com quem administra este Cotidia.</p>
+  <section class="acesso-folha" aria-labelledby="titulo-acesso">
+    <div class="acesso-form">
+      <h2 id="titulo-acesso">Entrar</h2>
+      <form class="campos" method="post">
+        {% csrf_token %}
+        {% if bloqueio %}<p class="acesso-erro" role="alert">{{ bloqueio }}</p>
+        {% elif form.errors %}<p class="acesso-erro" role="alert">Usuário ou senha incorretos. Confira e tente de novo.</p>{% endif %}
+        <p><label for="{{ form.username.id_for_label }}">Usuário</label>{{ form.username }}</p>
+        <p><label for="{{ form.password.id_for_label }}">Senha</label>{{ form.password }}</p>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="acesso-principal">Entrar</button>
+      </form>
+      {% if recursos.cadastro %}<p class="acesso-troca">Ainda não usa o Cotidia? <a href="{% url 'cadastro' %}">Criar conta</a></p>{% endif %}
+      <p class="acesso-nota">Esqueceu a senha? Fale com quem administra este Cotidia.</p>
+    </div>
   </section>
 </div>
 {% endblock %}
