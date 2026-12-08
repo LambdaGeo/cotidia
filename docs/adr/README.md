@@ -91,3 +91,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0083 | [Página do item e Caderno na nova linguagem visual](0083-item-e-caderno-sem-cartoes.md) | Aceita |
 | 0084 | [Layout no computador: Início em duas colunas e painel na horizontal](0084-layout-no-computador.md) | Aceita |
 | 0085 | [Coleções como prateleiras, com "Sem coleção" para organizar](0085-colecoes-como-prateleiras.md) | Aceita |
+| 0086 | [Posse dos dados do item: passa adiante e não trava a exclusão de contas](0086-posse-dos-dados-do-item.md) | Aceita |

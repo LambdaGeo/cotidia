@@ -1,4 +1,4 @@
-{% extends "tracker/base.html" %}
+{% extends "tracker/base.html" %}{% load tracker_extras %}
 {% block titulo %}{{ item.titulo }} · Cotidia{% endblock %}
 {% block conteudo %}
 <h1>{{ item.titulo }}</h1>
@@ -7,7 +7,7 @@
 </p>
 <p class="item-social">
   {% if item.url %}<a href="{{ item.url }}" rel="noopener nofollow" target="_blank">↗ Abrir</a>{% endif %}
-  {% if item.criado_por_id == user.id %}<a href="{% url 'editar_item' item.id %}?next={{ request.path|urlencode }}">{% include "tracker/_icone.html" with nome="editar" %} Atualizar dados</a>{% endif %}
+  {% if item|editavel_por:user %}<a href="{% url 'editar_item' item.id %}?next={{ request.path|urlencode }}">{% include "tracker/_icone.html" with nome="editar" %} Atualizar dados</a>{% endif %}
 </p>
 {% if item.lista_autores %}<p>{% for a in item.lista_autores %}<a href="{% url 'autor' a.id %}">{{ a.nome_completo }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 {% if item.onde or item.editora or item.titulo_obra %}

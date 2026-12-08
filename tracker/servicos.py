@@ -165,8 +165,20 @@ def _item_por_isbn(usuario, codigo: str, titulo: str, tipo: str | None,
     return item, True
 
 
+def responsavel_pelo_item(item: Item):
+    """Quem pode editar o item do catálogo (ADR 0086): o dono, se ainda tem o item na lista;
+    senão, quem o registrou há mais tempo. Sem ninguém com o item, ninguém edita."""
+    if item.criado_por_id and item.registros.filter(usuario_id=item.criado_por_id).exists():
+        return item.criado_por
+    mais_antigo = item.registros.order_by("criado_em", "id").select_related("usuario").first()
+    return mais_antigo.usuario if mais_antigo else None
+
+
 def pode_editar_item(usuario, item: Item) -> bool:
-    return item.criado_por_id == usuario.id
+    if not getattr(usuario, "is_authenticated", False):
+        return False
+    responsavel = responsavel_pelo_item(item)
+    return responsavel is not None and responsavel.id == usuario.id
 
 
 @transaction.atomic
@@ -184,7 +196,7 @@ def editar_item(usuario, item_id: int, *, titulo: str, tipo: str,
     except Item.DoesNotExist:
         raise NaoEncontrado("item não encontrado") from None
     if not pode_editar_item(usuario, item):
-        raise Proibido("só quem cadastrou o item pode editá-lo")
+        raise Proibido("só quem cuida deste item pode editá-lo")
     if not titulo.strip():
         raise Invalido("o título não pode ficar vazio")
     if tipo not in TipoItem.values:
@@ -572,8 +584,18 @@ def atualizar_registro(
     return r
 
 
+@transaction.atomic
 def remover_registro(usuario, registro_id: int) -> None:
-    meu_registro(usuario, registro_id).delete()
+    """Apaga só o registro da pessoa; o item fica no catálogo para quem mais o tem. Se ela era
+    a dona do item, a posse passa para quem o registrou há mais tempo (ADR 0086)."""
+    registro = meu_registro(usuario, registro_id)
+    item = registro.item
+    registro.delete()
+    if item.criado_por_id == usuario.id:
+        proximo = item.registros.order_by("criado_em", "id").first()
+        if proximo:
+            item.criado_por_id = proximo.usuario_id
+            item.save(update_fields=["criado_por"])
 
 
 # --- Social -----------------------------------------------------------------

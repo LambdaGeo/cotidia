@@ -183,7 +183,10 @@ class Item(models.Model):
     numero = models.CharField("número", max_length=30, blank=True)
     paginas = models.CharField("páginas", max_length=30, blank=True)
     edicao = models.CharField("edição", max_length=30, blank=True)
-    criado_por = models.ForeignKey(Usuario, on_delete=models.PROTECT, related_name="itens_criados")
+    # Quem cuida dos dados do item (ADR 0086). Fica vazio se a conta for apagada, e a posse
+    # passa adiante quando o dono tira o item da lista dele.
+    criado_por = models.ForeignKey(Usuario, on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name="itens_criados")
     criado_em = models.DateTimeField(auto_now_add=True)
     # Capa oficial do catálogo (Open Library, pelo ISBN), igual para todos (ADR 0044).
     capa = models.FileField(upload_to="capas/catalogo", blank=True, editable=False)

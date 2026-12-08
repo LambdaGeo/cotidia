@@ -209,10 +209,10 @@ visível nos campos e caminho para senha esquecida (H9, H10).
 
 - (Computador, Início em uma coluna: resolvido com duas colunas na ADR 0084.)
 - **Ícones**: emoji (🎯 📏 ⏱ 🍅) ao lado dos ícones de linha da navegação.
-- **Dados do item no catálogo compartilhado (a avaliar).** Só quem cadastrou o item pode
+- **Dados do item no catálogo compartilhado (a avaliar).** Só quem cuida do item pode
   editá-lo (`pode_editar_item`, também no servidor). Os outros não conseguem corrigir um título
-  ou autor errado, e o dono muda o item para todos sem que eles saibam. Se o dono sumir, ninguém
-  corrige. Há também campos demais para alguns tipos (uma prática não precisa de autores).
+  ou autor errado, e o dono muda o item para todos sem que eles saibam. (O caso do dono que
+  remove o item ou tem a conta apagada foi resolvido na ADR 0086: a posse passa adiante.) Há também campos demais para alguns tipos (uma prática não precisa de autores).
   - *Caminhos:* ajuste pessoal sobre o catálogo; atualizar da fonte (DOI ou ISBN); wiki com
     histórico; formulário por tipo.
   - *Desafios do ajuste pessoal:*

@@ -246,3 +246,11 @@ def bicho(slug: str, cor: str = "") -> str:
     from .. import avatares
 
     return avatares.svg(slug, cor)
+
+
+@register.filter
+def editavel_por(item, usuario) -> bool:
+    """O usuário pode editar os dados deste item do catálogo? (ADR 0086)"""
+    from tracker.servicos import pode_editar_item
+
+    return pode_editar_item(usuario, item)

@@ -25,7 +25,7 @@
         {% if registro.publico %}<button class="link" name="visibilidade" value="privado" type="submit">{% include "tracker/_icone.html" with nome="cadeado" %} Tornar privado</button>
         {% else %}<button class="link" name="visibilidade" value="publico" type="submit" title="Aparece no seu perfil e para quem segue você; anotações e cartões continuam só seus">{% include "tracker/_icone.html" with nome="globo" %} Tornar público</button>{% endif %}
       </form>{% endif %}
-      {% if registro.item.criado_por_id == user.id %}<a href="{% url 'editar_item' registro.item.id %}?next={{ request.path|urlencode }}">{% include "tracker/_icone.html" with nome="editar" %} Editar dados do item</a>{% endif %}
+      {% if registro.item|editavel_por:user %}<a href="{% url 'editar_item' registro.item.id %}?next={{ request.path|urlencode }}">{% include "tracker/_icone.html" with nome="editar" %} Editar dados do item</a>{% endif %}
       <a href="{% url 'remover_registro' registro.id %}" style="color:var(--erro)">{% include "tracker/_icone.html" with nome="remover" %} Remover da minha lista…</a>
     </div>
   </details>
