@@ -139,6 +139,18 @@ Organizar ›                        ← Biblioteca filtrada e em modo de seleç
 - Com 8 coleções ou mais, a página vira uma lista compacta: lombadas nas cores das capas, nome
   e uma barra dividida pela situação dos itens (verde, ciano, ocre, cinza).
 
+### 2.7.2 Seleção de vários (ADR 0089)
+
+```
+Todos 13  Quero fazer 3   (lupa) [Selecionar] [Lista ▾]     ← fora do modo
+Selecionar todos                         [Cancelar]     ← no modo, no mesmo lugar
+...
+2 selecionados        [Arquivar] [Status…] [Coleção…]  ← barra de baixo
+```
+
+- Entrar e sair pelo mesmo lugar, com palavras, e não com ☑ e ✕.
+- O mesmo cabeçalho em Biblioteca, Cartões e Sessões.
+
 ### 2.8 Página do item e Caderno (ADR 0083)
 
 ```

@@ -14,16 +14,15 @@
 {% if item %}<p style="margin:.6rem 0 0"><a class="etiqueta-filtro" href="?periodo={{ periodo }}" title="Ver todos os itens">{{ item.item.titulo|truncatechars:40 }} <span aria-hidden="true">✕</span></a></p>{% endif %}
 
 {% if grupos %}
-{% comment %}Apagar várias (ADR 0055): segurar uma sessão ou tocar em ☑.{% endcomment %}
-<div class="linha-ferramentas so-com-js" style="justify-content:flex-end;margin:.4rem 0 0"><button type="button" class="link" data-entrar-selecao>☑ Selecionar várias</button></div>
+{% comment %}Apagar várias (ADR 0055 e 0089): segurar uma sessão ou tocar em "Selecionar".{% endcomment %}
+<div class="linha-selecionar so-com-js"><button type="button" class="botao-selecionar" data-entrar-selecao>Selecionar</button></div>
+{% include "tracker/_cabecalho_selecao.html" with todos="Selecionar todas" %}
 <form id="barra-lote" class="barra-lote" method="post" action="{% url 'remover_sessoes_em_lote' %}" hidden>
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ request.get_full_path }}">
   <input type="hidden" name="acao" value=""><input type="hidden" name="valor" value="">
   <div data-ids></div>
-  <button type="button" class="link sair" data-sair-selecao aria-label="Sair da seleção">✕</button>
   <span class="contagem"><strong data-contagem>0</strong> <span data-rotulo data-um="selecionada" data-varios="selecionadas">selecionada</span></span>
-  <button type="button" class="link" data-selecionar-todos>todas</button>
   <span class="acoes-lote"><button type="button" class="perigo" data-acao="remover">{% include "tracker/_icone.html" with nome="remover" %} Apagar…</button></span>
 </form>
 <p class="meta" style="margin:.75rem 0 0">{{ total|horas }} no período</p>

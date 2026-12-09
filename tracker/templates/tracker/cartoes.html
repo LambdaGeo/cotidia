@@ -47,16 +47,15 @@
   <span style="margin-left:auto"><button type="button" class="link alternar-respostas so-com-js meta"><span class="rotulo-esconder-mostrar"></span></button> <a href="{% url 'cartoes_anki' %}?{{ request.GET.urlencode }}" class="meta" style="margin-left:1rem">Exportar para o Anki</a></span>
 </div>
 {% if cartoes %}
-{% comment %}Vários cartões: tópico ou apagar (ADR 0060). Segurar um cartão ou tocar em ☑.{% endcomment %}
-<div class="linha-ferramentas so-com-js" style="justify-content:flex-end;margin:0 0 .3rem"><button type="button" class="link alvo" data-entrar-selecao>☑ Selecionar vários</button></div>
+{% comment %}Vários cartões: tópico ou apagar (ADR 0060 e 0089). Segurar um cartão ou tocar em "Selecionar".{% endcomment %}
+<div class="linha-selecionar so-com-js"><button type="button" class="botao-selecionar" data-entrar-selecao>Selecionar</button></div>
+{% include "tracker/_cabecalho_selecao.html" %}
 <form id="barra-lote" class="barra-lote" method="post" action="{% url 'cartoes_em_lote' %}" hidden>
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ request.get_full_path }}">
   <input type="hidden" name="acao" value=""><input type="hidden" name="valor" value="">
   <div data-ids></div>
-  <button type="button" class="link sair" data-sair-selecao aria-label="Sair da seleção">✕</button>
   <span class="contagem"><strong data-contagem>0</strong> <span data-rotulo>selecionado</span></span>
-  <button type="button" class="link" data-selecionar-todos>todos</button>
   <span class="acoes-lote">
     <button type="button" class="secundario" data-abrir-painel="painel-topico" aria-expanded="false">{% include "tracker/_icone.html" with nome="topico" %} Tópico</button>
     <button type="button" class="link perigo-texto" data-acao="remover">Apagar…</button>
@@ -110,9 +109,9 @@
       campo.value = f.dataset.topico; rotular();
     }));
     campo.addEventListener("input", rotular);
-    document.querySelector("[data-sair-selecao]").addEventListener("click", () => {
-      painel.hidden = true; abrir.setAttribute("aria-expanded", "false");
-    });
+    const fechar = () => { painel.hidden = true; abrir.setAttribute("aria-expanded", "false"); };
+    document.querySelector("[data-sair-selecao]").addEventListener("click", fechar);
+    document.addEventListener("keydown", e => { if (e.key === "Escape") fechar(); });
   })();
 </script>
 {% endblock %}

@@ -215,6 +215,12 @@ visível nos campos e caminho para senha esquecida (H9, H10).
 - Estética e minimalismo (H8): autor e veículo sem cartões nem "·"; uma frase de resumo no topo.
 - Consistência (H4): "Na sua biblioteca" usa a mesma linha e a mesma ordem da Biblioteca; as contagens seguem o critério da página do item (só registros públicos).
 
+## Vigésima terceira rodada: seleção de vários (ADR 0089)
+
+- Consistência e padrões (H4): "Selecionar" vira "Cancelar" no mesmo lugar, como no iOS e no Google Fotos; o ☑ solto e o ✕ da barra de baixo saem.
+- Controle e liberdade (H3): sair pelo mesmo lugar por onde se entrou, por voltar ou por Esc; "Selecionar todos" também na Biblioteca.
+- Visibilidade do estado (H1): no modo, o topo da tela muda e fica preso ao rolar.
+
 ## Pendente
 
 - (Computador, Início em uma coluna: resolvido com duas colunas na ADR 0084.)

@@ -61,7 +61,7 @@
 </form>
 </details>
 {% if colecao_atual %}<a class="etiqueta-filtro" href="{% com colecao='' f='1' %}" title="Tirar o filtro de coleção">{{ colecao_atual.1|truncatechars:22 }} <span aria-hidden="true">✕</span></a>{% endif %}
-{% if visao != "tabela" and visao != "kanban" and registros %}<div class="selecionar-varios so-com-js"><button type="button" class="link" data-entrar-selecao title="Selecionar vários" aria-label="Selecionar vários">☑</button></div>{% endif %}
+{% if visao != "tabela" and visao != "kanban" and registros %}<button type="button" class="botao-selecionar selecionar-varios so-com-js" data-entrar-selecao>Selecionar</button>{% endif %}
 {% include "tracker/_alternar_visao.html" with com_estante=True %}
 {# No celular, a troca de visão vira um menu compacto na mesma linha da lupa (ADR 0041) #}
 <details class="menu-acoes menu-visao">
@@ -77,13 +77,13 @@
 </div>
 
 {% if visao == "estante" or visao == "cards" or not visao %}{% if registros %}
-{% comment %}Seleção de vários (ADR 0045): segurar uma capa ou tocar em "Selecionar".{% endcomment %}
+{% comment %}Seleção de vários (ADR 0045 e 0089): segurar uma capa ou tocar em "Selecionar".{% endcomment %}
+{% include "tracker/_cabecalho_selecao.html" %}
 <form id="barra-lote" class="barra-lote" method="post" action="{% url 'acao_em_lote' %}" hidden>
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ request.get_full_path }}">
   <input type="hidden" name="acao" value=""><input type="hidden" name="valor" value="">
   <div data-ids></div>
-  <button type="button" class="link sair" data-sair-selecao aria-label="Sair da seleção">✕</button>
   <span class="contagem"><strong data-contagem>0</strong> <span data-rotulo>selecionado</span></span>
   <span class="acoes-lote">
     <button type="button" class="secundario" data-acao="arquivar">{% include "tracker/_icone.html" with nome="arquivar" %} Arquivar</button>

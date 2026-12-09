@@ -165,8 +165,7 @@
       .barra-lista > .selecionar-varios { margin-left: 0; }
       .barra-lista > .menu-visao { margin-left: 0; }
     }
-    .barra-lista > .selecionar-varios button { min-height: 2.5rem; }
-    .barra-lista > .selecionar-varios { order: 1; margin: 0 0 0 auto; }
+    .barra-lista > .selecionar-varios { order: 1; margin: 0; }
     .barra { height: 8px; background: var(--linha); border-radius: 999px; overflow: hidden; margin: .35rem 0; }
     .barra span { display: block; height: 100%; background: var(--estudo); border-radius: inherit; }
     .entrada { display: grid; grid-template-columns: 2rem 1fr; gap: .25rem .75rem; }
@@ -686,7 +685,13 @@
     main a.pilula::before { content: ""; position: absolute; inset: -.5rem -.2rem; }
     @media (max-width: 30rem) { .trocar-capa { grid-template-columns: 9rem 1fr; gap: .9rem; } }
     /* Seleção de vários na Biblioteca (ADR 0045) */
-    .selecionar-varios { display: flex; justify-content: flex-end; margin: .2rem 0 -.4rem; font-size: .9rem; }
+    /* "Selecionar" vira "Cancelar" no mesmo lugar (ADR 0089) */
+    .botao-selecionar { min-height: 2.75rem; padding: 0 1rem; margin: 0; border-radius: 999px; border: 1px solid var(--linha); background: var(--cartao); color: var(--tinta); font-size: .95rem; font-weight: 600; }
+    .botao-selecionar:hover { background: var(--fundo); }
+    .linha-selecionar { display: flex; justify-content: flex-end; margin: .4rem 0 .3rem; }
+    .cabecalho-selecao { display: none; }
+    .selecionando .cabecalho-selecao { display: flex; justify-content: space-between; align-items: center; gap: .5rem; position: sticky; top: var(--altura-topo, 0); z-index: 19; margin: .4rem 0 .3rem; padding: .4rem 0; background: var(--fundo); box-shadow: 0 0 0 100vmax var(--fundo); clip-path: inset(0 -100vmax); }
+    .selecionando .barra-lista, .selecionando .linha-selecionar { display: none !important; }
     [data-selecionavel] { -webkit-touch-callout: none; }
     .selecionando [data-selecionavel] { user-select: none; -webkit-user-select: none; position: relative; cursor: pointer; }
     .selecionando [data-selecionavel]::after { content: ""; position: absolute; top: .45rem; left: .45rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 2px solid #fff; background: rgba(0,0,0,.25); box-shadow: 0 1px 3px rgba(0,0,0,.3); z-index: 2; }
@@ -695,7 +700,6 @@
     .selecionando .selecionar-varios, .selecionando .fab, .selecionando [data-entrar-selecao] { display: none !important; }
     .barra-lote { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; padding: .6rem max(.8rem, env(safe-area-inset-left)) calc(.6rem + env(safe-area-inset-bottom)); background: var(--cartao); border-top: 1px solid var(--linha); box-shadow: 0 -4px 14px rgba(0,0,0,.12); }
     .barra-lote[hidden] { display: none; }
-    .barra-lote .sair { font-size: 1.2rem; padding: .2rem .5rem; }
     .barra-lote .acoes-lote { display: flex; flex-wrap: wrap; gap: .4rem; margin-left: auto; align-items: center; }
     .barra-lote select { width: auto !important; max-width: 8.5rem; min-height: 2.4rem; margin: 0; }
     .barra-lote .acoes-lote button { margin: 0; }
@@ -1572,8 +1576,8 @@ window.addEventListener("pageshow", () => {
     campo.setAttribute("autocomplete", "off");
     pintar();
   });
-  // Seleção de vários na Biblioteca (ADR 0045): segurar uma capa (ou "Selecionar vários")
-  // entra no modo; nele, cada toque marca ou desmarca; voltar ou ✕ sai.
+  // Seleção de vários (ADR 0045 e 0089): segurar uma capa (ou "Selecionar") entra no modo;
+  // nele, cada toque marca ou desmarca; "Cancelar", voltar ou Esc sai.
   (() => {
     const barra = document.getElementById("barra-lote");
     if (!barra) return;
@@ -1593,6 +1597,8 @@ window.addEventListener("pageshow", () => {
     let ativo = false;
     const entrar = el => {
       if (!ativo) { ativo = true; raiz.classList.add("selecionando"); barra.hidden = false;
+        const topo = document.querySelector("header.topo");  // "Cancelar" fica logo abaixo dele ao rolar
+        raiz.style.setProperty("--altura-topo", (topo ? topo.offsetHeight : 0) + "px");
         history.pushState({ selecao: true }, ""); }
       if (el) alternar(el); else atualizar();
     };
@@ -1606,12 +1612,13 @@ window.addEventListener("pageshow", () => {
     if (new URLSearchParams(location.search).get("selecionar") === "1") entrar(null);
     document.querySelectorAll("[data-entrar-selecao]").forEach(b => b.addEventListener("click", () => {
       b.closest("details")?.removeAttribute("open"); entrar(null); }));
-    barra.querySelector("[data-sair-selecao]").addEventListener("click", () => sair(false));
-    barra.querySelector("[data-selecionar-todos]")?.addEventListener("click", () => {
+    document.querySelectorAll("[data-sair-selecao]").forEach(b => b.addEventListener("click", () => sair(false)));
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && ativo) sair(false); });
+    document.querySelectorAll("[data-selecionar-todos]").forEach(b => b.addEventListener("click", () => {
       document.querySelectorAll("[data-selecionavel]").forEach(el => {
         if (!marcados.has(el.dataset.selecionavel)) alternar(el);
       });
-    });
+    }));
     // Segurar ~0,5 s entra na seleção (e cancela o toque que abriria o item).
     let timer = null, origem = null, acabouDeSegurar = false;
     document.addEventListener("pointerdown", e => {

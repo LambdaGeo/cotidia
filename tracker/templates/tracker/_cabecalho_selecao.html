@@ -1,0 +1,6 @@
+{% comment %}Cabeçalho do modo de seleção (ADR 0089): toma o lugar da linha de ferramentas
+enquanto se seleciona. "Cancelar" fica onde estava "Selecionar"; fixa no topo ao rolar.{% endcomment %}
+<div class="cabecalho-selecao so-com-js">
+  <button type="button" class="link" data-selecionar-todos>{{ todos|default:"Selecionar todos" }}</button>
+  <button type="button" class="botao-selecionar" data-sair-selecao>Cancelar</button>
+</div>

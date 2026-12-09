@@ -642,3 +642,16 @@ def test_telas_de_acesso_com_marca_e_uma_senha_so(client, db):
     fraca = client.post(reverse("cadastro"), {"username": "rui", "first_name": "Rui",
                                               "password1": "12345678"})
     assert fraca.status_code == 200 and not get_user_model().objects.filter(username="rui").exists()
+
+
+def test_selecionar_vira_cancelar_no_mesmo_lugar(client, logado):
+    """ADR 0089: botão de texto "Selecionar"; no modo, "Selecionar todos" e "Cancelar" em cima."""
+    ana = logado("ana")
+    servicos.adicionar(ana, "https://a.org", titulo="A")
+    html = client.get(reverse("meus_itens") + "?f=1&visao=cards").content.decode()
+    assert "☑" not in html and "data-entrar-selecao>Selecionar</button>" in html
+    assert 'class="cabecalho-selecao' in html and "data-sair-selecao>Cancelar</button>" in html
+    assert "Selecionar todos" in html
+    barra = html[html.index('id="barra-lote"'):]
+    barra = barra[:barra.index("</form>")]
+    assert "data-sair-selecao" not in barra  # o ✕ saiu da barra de baixo
