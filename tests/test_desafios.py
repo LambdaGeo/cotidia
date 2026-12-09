@@ -81,6 +81,8 @@ def test_aceitar_recusar_encerrar_e_cartoes(client, dupla, logado):
     assert d.status == Desafio.Status.ATIVO and d.inicio is not None
     html = client.get(reverse("perfil", args=["ana"])).content.decode()
     assert "Desafio com" in html or "começa na segunda" in html
+    if "desafio-linhas" in html:  # já em andamento: Você também leva ao perfil (ADR 0091)
+        assert f'href="{reverse("perfil", args=["bia"])}" title="Ver o seu perfil">Você</a>' in html
     client.post(reverse("encerrar_desafio", args=[d.id]))
     d.refresh_from_db()
     assert d.status == Desafio.Status.ENCERRADO

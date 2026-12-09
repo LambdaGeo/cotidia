@@ -227,6 +227,12 @@ visível nos campos e caminho para senha esquecida (H9, H10).
 - Prevenção de erros (H5): o app só pergunta "Qual destes é você?" quando não dá para saber; a sugestão vem marcada, e mudar os autores de uma obra alheia não é permitido.
 - Controle e liberdade (H3): "Não sou eu" na página do autor e em Conta desfaz a ligação; ser autor não impede registrar a obra para reler.
 
+## Vigésima quinta rodada: "Você" primeiro na comparação (ADR 0091)
+
+- Consistência (H4): a comparação de minutos seguia a ordem amigo, você; o desafio e a aba Amigos, você, amigo. Agora é sempre "Você" primeiro.
+- Reconhecer em vez de lembrar (H6): ordem fixa, em vez de quem tem mais em cima, para a pessoa não ter que procurar a própria linha a cada dia; sem ranking (ADR 0077).
+- "Você" passou a ser link para o próprio perfil, como o nome do amigo.
+
 ## Pendente
 
 - (Computador, Início em uma coluna: resolvido com duas colunas na ADR 0084.)

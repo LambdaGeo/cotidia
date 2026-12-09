@@ -96,6 +96,8 @@ Seguem você
 - "Você" entra no topo da lista, em vez de um cartão separado: comparar fica mais fácil
   quando tudo está na mesma régua.
 - Linhas de desafio sem "·": "Você 0 de 3, Bruno 1 de 3. Bruno já estudou hoje".
+- Ordem fixa em todo lugar que põe você e um amigo lado a lado (lista, desafio, comparação de
+  minutos): "Você" primeiro, nunca quem tem mais (ADR 0091). Os dois nomes levam ao perfil.
 
 ### 2.7 Biblioteca (ADR 0082)
 

@@ -229,6 +229,11 @@ def test_minutos_so_entre_amigos_mutuos_que_compartilham(client, criar_usuario, 
     assert "Estudou hoje, 35 min" in client.get(reverse("feed")).content.decode()
     html = client.get(reverse("perfil", args=["ana"])).content.decode()
     assert 'class="comparacao"' in html and "você 20 min" in html and "<em>20</em>" in html
+    # Você sempre primeiro (ADR 0091), e os dois nomes levam ao perfil
+    legenda = html.split('class="legenda-comparacao"')[1].split("</div>")[0]
+    meu = f'href="{reverse("perfil", args=["bia"])}">Você</a>'
+    dele = f'href="{reverse("perfil", args=["ana"])}">'
+    assert meu in legenda and dele in legenda and legenda.index(meu) < legenda.index(dele)
     # sem reciprocidade de quem olha: quem não compartilha não vê os dos outros
     Perfil.objects.filter(usuario=bia).update(compartilhar_minutos=False)
     assert ana_na_lista().minutos_hoje is None

@@ -53,15 +53,16 @@ está estudando com progresso; por último, coleções. Sem minutos nem conteúd
   <p class="meta quando">{{ semana.quando|capfirst }}{% if semana.minutos_hoje %}; hoje, {{ semana.minutos_hoje|horas }}{% endif %}</p>
   {% if comparacao %}
   {% with nome=perfil.usuario.first_name|default:perfil.usuario.username %}
-  {% comment %}Você × amigo em minutos por dia (ADR 0077): só entre amigos mútuos que compartilham.{% endcomment %}
-  <div class="comparacao" role="img" aria-label="Minutos por dia nesta semana. {% for letra, d, m, futuro in comparacao.dias %}{% if not futuro %}{{ forloop.counter|dia_da_semana }}: {{ nome }} {{ d|horas }}, você {{ m|horas }}. {% endif %}{% endfor %}Total: {{ nome }} {{ comparacao.total_dele|horas }}, você {{ comparacao.total_meu|horas }}.">
+  {% comment %}Você × amigo em minutos por dia (ADR 0077): só entre amigos mútuos que compartilham.
+  Você sempre primeiro, nas barras e na legenda, e os dois nomes levam ao perfil (ADR 0091).{% endcomment %}
+  <div class="comparacao" role="img" aria-label="Minutos por dia nesta semana. {% for letra, d, m, futuro in comparacao.dias %}{% if not futuro %}{{ forloop.counter|dia_da_semana }}: você {{ m|horas }}, {{ nome }} {{ d|horas }}. {% endif %}{% endfor %}Total: você {{ comparacao.total_meu|horas }}, {{ nome }} {{ comparacao.total_dele|horas }}.">
     {% for letra, d, m, futuro in comparacao.dias %}<div class="dia{% if futuro %} futuro{% endif %}">
-      <div class="barras" aria-hidden="true"><i class="dele" style="height:{% widthratio d comparacao.maximo 100 %}%">{% if d %}<em>{{ d }}</em>{% endif %}</i><i class="meu" style="height:{% widthratio m comparacao.maximo 100 %}%">{% if m %}<em>{{ m }}</em>{% endif %}</i></div>
+      <div class="barras" aria-hidden="true"><i class="meu" style="height:{% widthratio m comparacao.maximo 100 %}%">{% if m %}<em>{{ m }}</em>{% endif %}</i><i class="dele" style="height:{% widthratio d comparacao.maximo 100 %}%">{% if d %}<em>{{ d }}</em>{% endif %}</i></div>
       <b>{{ letra }}</b></div>{% endfor %}
   </div>
   <div class="legenda-comparacao">
-    <span><i class="dele"></i>{{ nome }}</span><strong>{{ comparacao.total_dele|horas }}</strong>
-    <span><i class="meu"></i>Você</span><strong>{{ comparacao.total_meu|horas }}</strong>
+    <span><i class="meu"></i><a href="{% url 'perfil' request.user.username %}">Você</a></span><strong>{{ comparacao.total_meu|horas }}</strong>
+    <span><i class="dele"></i><a href="{% url 'perfil' perfil.usuario.username %}">{{ nome }}</a></span><strong>{{ comparacao.total_dele|horas }}</strong>
   </div>
   <p class="meta" style="margin:.3rem 0 0">Minutos por dia; total da semana ao lado.</p>
   {% endwith %}

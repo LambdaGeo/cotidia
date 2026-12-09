@@ -33,7 +33,7 @@ amigo. No Início e na aba Amigos aparece em uma linha (_desafio_linha.html).{% 
   <strong>{% if a.juntos %}Fazendo juntos com{% elif a.rotulo_tipo %}Desafio de {{ a.rotulo_tipo }} com{% else %}Desafio com{% endif %} <a href="{{ url_parceiro }}">{{ nome }}</a></strong>
   <p class="meta" style="margin:.15rem 0 0">{% if a.juntos %}{{ a.meu_registro.item.titulo }}, {% endif %}{{ dias }} dias por semana, cada um{% if a.sequencia %}. {{ a.sequencia }} semana{{ a.sequencia|pluralize }} seguida{{ a.sequencia|pluralize }}{% endif %}</p>
   <div class="desafio-linhas">
-    <span class="quem">Você</span>
+    <a class="quem" href="{% url 'perfil' request.user.username %}" title="Ver o seu perfil">Você</a>
     <span class="semana-amigo" role="img" aria-label="Você: {{ a.meu_n }} de {{ dias }} dias">{% for letra, eu, ele, estado in a.letras %}<i class="{% if eu %}feito{% endif %} {{ estado }}"><b>{{ letra }}</b></i>{% endfor %}</span>
     <span class="meta">{{ a.meu_n }} de {{ dias }}</span>
     {% if a.por_item %}{% include "tracker/_desafio_item.html" with r=a.meu_registro juntos=a.juntos %}{% endif %}
