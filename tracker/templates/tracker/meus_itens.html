@@ -41,7 +41,9 @@
 </details>
 <details class="painel-filtros busca" data-ativos="{% if texto or topico_atual %}1{% else %}0{% endif %}"{% if texto or topico_atual %} open{% endif %}>
   <summary aria-label="Buscar e filtrar por tópico">{% include "tracker/_icone.html" with nome="lupa" %}{% if texto or topico_atual %} <span class="ativo">{{ texto|default:topico_atual|truncatechars:18 }}</span>{% endif %}</summary>
-<form class="filtros" method="get">
+</details>
+{# Os campos ficam fora do <details>: a lupa não sai da linha quando a busca abre (ADR 0089, adendo) #}
+<form class="filtros busca-campos" method="get">
   <input type="hidden" name="f" value="1">
   {% if status_atual %}<input type="hidden" name="status" value="{{ status_atual }}">{% endif %}
   {% if tipo_atual %}<input type="hidden" name="tipo" value="{{ tipo_atual }}">{% endif %}
@@ -59,7 +61,6 @@
   <button class="secundario" type="submit">Filtrar</button>
   {% if texto or topico_atual %}<a href="{% com q='' topico='' f='1' %}">limpar</a>{% endif %}
 </form>
-</details>
 {% if colecao_atual %}<a class="etiqueta-filtro" href="{% com colecao='' f='1' %}" title="Tirar o filtro de coleção">{{ colecao_atual.1|truncatechars:22 }} <span aria-hidden="true">✕</span></a>{% endif %}
 {% if visao != "tabela" and visao != "kanban" and registros %}<button type="button" class="botao-selecionar selecionar-varios so-com-js" data-entrar-selecao>Selecionar</button>{% endif %}
 {% include "tracker/_alternar_visao.html" with com_estante=True %}

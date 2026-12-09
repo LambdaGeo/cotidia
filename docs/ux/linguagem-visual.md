@@ -151,6 +151,7 @@ Selecionar todos                         [Cancelar]     ← no modo, no mesmo lu
 - Entrar e sair pelo mesmo lugar, com palavras, e não com ☑ e ✕.
 - O mesmo cabeçalho em Biblioteca, Cartões e Sessões.
 - Na Lista, a linha marcada ganha fundo azul-claro, sem borda; na Estante, a capa marcada tem borda.
+- Abrir a busca não mexe na linha: a lupa fica no lugar, destacada, e os campos abrem embaixo.
 
 ### 2.7.3 Publicações (ADR 0090)
 

@@ -49,3 +49,11 @@ Na Lista, as linhas ficam coladas, e a borda azul de uma linha marcada encostava
 vizinha. Agora a linha marcada ganha fundo azul-claro (`--acento-claro`), sem borda, como já
 era em Sessões e como fazem o Gmail e o Drive. O círculo com ✓ continua. Na Estante, onde as
 capas ficam separadas, a borda continua.
+
+## Adendo (2026-12-09): a lupa não sai da linha
+
+Ao abrir a busca, a lupa e os campos, que estavam no mesmo `<details>`, pulavam juntos para uma
+linha própria; a lupa ficava sozinha acima dos campos e o "Selecionar" ia parar entre os filtros
+de status. Agora os campos ficam fora do `<details>`: a lupa fica no lugar (destacada em
+azul-claro enquanto a busca está aberta) e só os campos abrem numa linha inteira embaixo, via
+`:has(details.busca[open])`. Sem JavaScript, continua funcionando. Vale no computador e no celular.
