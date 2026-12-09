@@ -5,7 +5,7 @@ from conftest import DOI_TOMLIN
 from django.urls import reverse
 
 from tracker import catalogo, colecoes, crossref, servicos
-from tracker.models import Autor, TipoItem, Veiculo
+from tracker.models import Autor, Registro, TipoItem, Veiculo
 from tracker.normalizacao import chave_autor, chave_texto, separar_nome
 
 
@@ -165,3 +165,71 @@ def test_item_do_crossref_tem_autor_como_entidade(criar_usuario):
     u = criar_usuario("ana")
     r, _ = servicos.adicionar(u, DOI_TOMLIN)
     assert r.item.lista_autores[0].sobrenome == "Tomlin"
+
+
+# --- Página do autor e do veículo (ADR 0088) ---------------------------------
+
+
+def _autor_com_itens(criar_usuario):
+    ana, bia, caio = criar_usuario("ana"), criar_usuario("bia"), criar_usuario("caio")
+    meu, _ = servicos.adicionar(ana, "", titulo="Meu livro", visibilidade="privado",
+                                autores=["Câmara, Gilberto", "Costa, Sérgio"])
+    deles, _ = servicos.adicionar(bia, "", titulo="Livro da Bia", visibilidade="publico",
+                                  autores=["Câmara, Gilberto"])
+    deles.avaliacao = 4
+    deles.save()
+    # Um registro privado do mesmo item não entra em nenhum número.
+    Registro.objects.create(usuario=caio, item=deles.item, visibilidade="privado", avaliacao=1)
+    return ana, bia, Autor.objects.get(sobrenome="Câmara"), meu, deles
+
+
+def test_autor_separa_os_meus_do_catalogo(client, criar_usuario):
+    ana, _, autor, meu, deles = _autor_com_itens(criar_usuario)
+    client.force_login(ana)
+    v = client.get(reverse("autor", args=[autor.id])).context["v"]
+    assert [r.id for r in v.meus] == [meu.id]
+    assert [i.id for i in v.outros] == [deles.item.id]  # o meu não se repete no catálogo
+    assert v.total == 2
+
+
+def test_autor_conta_so_registros_publicos(client, criar_usuario):
+    ana, _, autor, _, deles = _autor_com_itens(criar_usuario)
+    client.force_login(ana)
+    resposta = client.get(reverse("autor", args=[autor.id]))
+    item = resposta.context["v"].outros[0]
+    assert (item.pessoas, item.media, item.avaliacoes) == (1, 4, 1)
+    html = resposta.content.decode()
+    assert "Na sua biblioteca" in html and "Escreveu com" in html and "Sérgio Costa" in html
+
+
+def test_autor_para_visitante_mostra_so_o_publico(client, criar_usuario):
+    _, _, autor, _, _ = _autor_com_itens(criar_usuario)
+    resposta = client.get(reverse("autor", args=[autor.id]))
+    v = resposta.context["v"]
+    assert v.meus == [] and [i.titulo for i in v.outros] == ["Livro da Bia"]
+    assert "Meu livro" not in resposta.content.decode()
+    # o coautor só aparece em item privado: não pode ser revelado
+    assert v.coautores == []
+
+
+def test_autor_sem_itens_visiveis(client, criar_usuario):
+    ana = criar_usuario("ana")
+    servicos.adicionar(ana, "", titulo="Segredo", visibilidade="privado", autores=["Lima, Rui"])
+    autor = Autor.objects.get()
+    html = client.get(reverse("autor", args=[autor.id])).content.decode()
+    assert "Nenhum item público deste autor ainda." in html and "Segredo" not in html
+
+
+def test_nome_do_autor_e_link_no_meu_item(client, criar_usuario):
+    ana, _, autor, meu, _ = _autor_com_itens(criar_usuario)
+    client.force_login(ana)
+    html = client.get(reverse("editar_registro", args=[meu.id])).content.decode()
+    assert f'href="{reverse("autor", args=[autor.id])}"' in html
+
+
+def test_pagina_de_veiculo_usa_a_vitrine(client, criar_usuario):
+    ana = criar_usuario("ana")
+    r, _ = servicos.adicionar(ana, "https://www.youtube.com/watch?v=abc", visibilidade="publico")
+    client.force_login(ana)
+    resposta = client.get(reverse("veiculo", args=[r.item.onde.id]))
+    assert [x.id for x in resposta.context["v"].meus] == [r.id]

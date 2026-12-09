@@ -365,6 +365,16 @@
        de estudo; no celular, o formulário sobe como uma folha branca sobre o painel. */
     header.topo.sem-topo { display: none; }
     main.acesso-tela { max-width: none; padding: 0; margin: 0; }
+    /* Páginas de autor e de veículo (ADR 0088) ------------------------------------------ */
+    .vitrine-resumo { margin: .2rem 0 .4rem; }
+    .secao-vitrine, .vitrine-lado { margin-top: 1.8rem; }
+    .vitrine-social { margin-top: .2rem; }
+    .coautores { list-style: none; padding: 0; margin: .3rem 0 0; }
+    .coautores li { padding: .45rem 0; border-bottom: 1px solid var(--linha); }
+    @media (min-width: 56rem) {
+      .vitrine-colunas:has(.vitrine-lado) { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); column-gap: 3rem; align-items: start; }
+      .vitrine-lado { margin-top: 0; padding-top: 4.2rem; }
+    }
     /* Computador (ADR 0084) ------------------------------------------------------------ */
     .inicio-colunas, .col-dia, .col-lado { display: contents; }
     @media (max-width: 55.99rem) {

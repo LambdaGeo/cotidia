@@ -161,6 +161,26 @@ de estudo    dias em 6 meses
 - Os "·" das telas principais viraram frases ("Nos últimos 12 meses, 85 dias com estudo e
   48h04 no total.").
 
+### 2.8.1 Página do autor e do veículo (ADR 0088)
+
+```
+Gilberto Câmara
+Citado como Câmara, Gilberto. ORCID ↗
+3 itens no catálogo, de 1996 a 2005.
+
+Na sua biblioteca  1               ← só se houver; mesma linha e ordem da Biblioteca
+No catálogo  2
+▌Bancos de Dados Geográficos
+  Livro de Marco Casanova, Gilberto Câmara, 2005
+  2 pessoas estudam. ★ 4,5 em 2 avaliações.
+
+Escreveu com                       ← no computador, coluna à direita
+Marco Casanova  2 itens
+```
+
+- O nome do autor é link no cabeçalho do item; nas listas e capas, não (um alvo de toque por linha).
+- Pessoas e avaliações contam só registros públicos.
+
 ### 2.9 Computador (ADR 0084)
 
 ```

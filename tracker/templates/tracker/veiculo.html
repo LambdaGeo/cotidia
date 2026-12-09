@@ -1,9 +1,9 @@
 {% extends "tracker/base.html" %}
 {% block titulo %}{{ veiculo.nome }} · Cotidia{% endblock %}
 {% block conteudo %}
+{% comment %}Página do veículo (ADR 0088): o mesmo modelo da página do autor.{% endcomment %}
 <h1>{{ veiculo.nome }}</h1>
-<p class="meta">{{ veiculo.get_categoria_display }}{% if veiculo.site %} · <a href="{{ veiculo.site }}" rel="noopener nofollow">site</a>{% endif %}</p>
-<h2>No catálogo ({{ itens|length }})</h2>
-{% include "tracker/_lista_itens.html" %}
-<p class="meta">Aparecem os itens que alguém registrou como público, e os seus.</p>
+<p class="meta item-sub">{{ veiculo.get_categoria_display }}{% if veiculo.site %}. <a href="{{ veiculo.site }}" rel="noopener nofollow">Site ↗</a>{% endif %}</p>
+{% include "tracker/_vitrine_resumo.html" %}
+{% include "tracker/_vitrine.html" with vazio="Nenhum item público deste veículo ainda." %}
 {% endblock %}

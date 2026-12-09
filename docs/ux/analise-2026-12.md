@@ -209,6 +209,12 @@ visível nos campos e caminho para senha esquecida (H9, H10).
 
 - Visibilidade do estado (H1) e controle do usuário (H3): a lista abre pelo que está em andamento; em espera e concluídos vão para o fim, e editar um item não o leva mais para o topo.
 
+## Vigésima segunda rodada: página do autor (ADR 0088)
+
+- Controle e liberdade (H3), navegação: o nome do autor no cabeçalho do item vira link; da página do autor se chega aos coautores.
+- Estética e minimalismo (H8): autor e veículo sem cartões nem "·"; uma frase de resumo no topo.
+- Consistência (H4): "Na sua biblioteca" usa a mesma linha e a mesma ordem da Biblioteca; as contagens seguem o critério da página do item (só registros públicos).
+
 ## Pendente
 
 - (Computador, Início em uma coluna: resolvido com duas colunas na ADR 0084.)

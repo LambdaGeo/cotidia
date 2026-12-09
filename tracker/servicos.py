@@ -8,7 +8,7 @@ pede um registro que não é seu, respondemos "não encontrado", para não revel
 que ele existe.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 
 from django.contrib.auth import get_user_model
@@ -19,6 +19,8 @@ from django.db.models import (
     Count,
     F,
     IntegerField,
+    Max,
+    Min,
     Q,
     QuerySet,
     Sum,
@@ -31,6 +33,7 @@ from django.utils import timezone
 from . import catalogo, crossref, oembed, recursos
 from . import isbn as isbn_mod
 from .models import (
+    Autor,
     Item,
     Medida,
     Perfil,
@@ -245,6 +248,59 @@ def avaliacoes_publicas(item: Item) -> Avaliacoes:
         visibilidade=Visibilidade.PUBLICO, avaliacao__isnull=False
     ).aggregate(media=Avg("avaliacao"), total=Count("id"))
     return Avaliacoes(round(r["media"], 2) if r["media"] is not None else None, r["total"])
+
+
+# --- Páginas de autor e de veículo (ADR 0088) -------------------------------
+
+_PUBLICO = Q(registros__visibilidade=Visibilidade.PUBLICO)
+
+
+@dataclass
+class Vitrine:
+    """O que as páginas de autor e de veículo mostram."""
+
+    total: int = 0
+    primeiro_ano: int | None = None
+    ultimo_ano: int | None = None
+    meus: list[Registro] = field(default_factory=list)  # do leitor, na ordem da Biblioteca
+    outros: list[Item] = field(default_factory=list)  # com pessoas, media e avaliacoes
+    coautores: list[Autor] = field(default_factory=list)  # com n (itens em comum)
+
+
+def vitrine(qs: QuerySet[Item], leitor, autor: Autor | None = None) -> Vitrine:
+    """Separa os itens visíveis em "na sua biblioteca" e "no catálogo".
+
+    Pessoas e avaliações contam só registros públicos, como na página do item: um
+    registro privado não entra em número nenhum."""
+    ids = list(catalogo.itens_visiveis(qs, leitor).values_list("id", flat=True))
+    v = Vitrine(total=len(ids))
+    if not ids:
+        return v
+    anos = Item.objects.filter(id__in=ids).aggregate(a=Min("ano"), b=Max("ano"))
+    v.primeiro_ano, v.ultimo_ano = anos["a"], anos["b"]
+    meus_ids: set[int] = set()
+    if leitor is not None:
+        v.meus = list(ordem_padrao(
+            Registro.objects.filter(usuario=leitor, item_id__in=ids)
+            .select_related("item", "item__onde").prefetch_related("item__autorias__autor")
+            .annotate(status_ordem=_ORDEM_STATUS)))
+        meus_ids = {r.item_id for r in v.meus}
+    v.outros = list(
+        Item.objects.filter(id__in=set(ids) - meus_ids)
+        .annotate(
+            pessoas=Count("registros__usuario", filter=_PUBLICO, distinct=True),
+            media=Avg("registros__avaliacao", filter=_PUBLICO),
+            avaliacoes=Count("registros", distinct=True,
+                             filter=_PUBLICO & Q(registros__avaliacao__isnull=False)),
+        )
+        .select_related("onde").prefetch_related("autorias__autor")
+        .order_by(F("ano").desc(nulls_last=True), "titulo"))
+    if autor is not None:
+        v.coautores = list(
+            Autor.objects.filter(autorias__item_id__in=ids).exclude(id=autor.id)
+            .annotate(n=Count("autorias__item", distinct=True))
+            .order_by("-n", "sobrenome", "nome")[:12])
+    return v
 
 
 # --- Registros --------------------------------------------------------------

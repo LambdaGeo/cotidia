@@ -93,3 +93,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0085 | [Coleções como prateleiras, com "Sem coleção" para organizar](0085-colecoes-como-prateleiras.md) | Aceita |
 | 0086 | [Posse dos dados do item: passa adiante e não trava a exclusão de contas](0086-posse-dos-dados-do-item.md) | Aceita |
 | 0087 | [Ordem da lista de itens: por status e, em cada grupo, os cadastrados mais recentes](0087-ordem-da-lista-de-itens.md) | Aceita |
+| 0088 | [Página do autor (e do veículo) na nova linguagem visual](0088-pagina-do-autor.md) | Aceita |

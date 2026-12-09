@@ -31,7 +31,7 @@
   </details>
 </div>
 {% if registro.arquivado %}<p class="pilula">arquivado</p>{% endif %}
-<p class="meta item-sub">{{ registro.item.get_tipo_display }}{% if registro.item.autores %} de {{ registro.item.autores }}{% endif %}{% if registro.item.ano %}, {{ registro.item.ano }}{% endif %}</p>
+<p class="meta item-sub">{{ registro.item.get_tipo_display }}{% with autores=registro.item.lista_autores %}{% if autores %} de {% for a in autores %}<a href="{% url 'autor' a.id %}">{{ a.nome_completo }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% endwith %}{% if registro.item.ano %}, {{ registro.item.ano }}{% endif %}</p>
 {% if recursos.social %}<p class="item-social">
   <a href="#detalhes" class="visibilidade-item" title="Mudar em Detalhes ou no menu ⋯">{% if registro.publico %}{% include "tracker/_icone.html" with nome="globo" %} Público{% else %}{% include "tracker/_icone.html" with nome="cadeado" %} Privado{% endif %}</a>
   <a href="{% url 'item' registro.item.id %}">{% include "tracker/_icone.html" with nome="dupla" %} Quem mais estuda</a>

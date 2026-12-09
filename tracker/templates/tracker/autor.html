@@ -1,9 +1,22 @@
 {% extends "tracker/base.html" %}
 {% block titulo %}{{ autor.nome_completo }} · Cotidia{% endblock %}
 {% block conteudo %}
+{% comment %}Página do autor (ADR 0088): sem cartões nem "·". Não diz "Autor", porque a mesma
+tabela guarda instrutores e palestrantes.{% endcomment %}
+<div class="vitrine-colunas">
+<div class="vitrine-principal">
 <h1>{{ autor.nome_completo }}</h1>
-<p class="meta">Autor · citado como “{{ autor.nome_citacao }}”{% if autor.orcid %} · <a href="https://orcid.org/{{ autor.orcid }}" rel="noopener nofollow">ORCID {{ autor.orcid }}</a>{% endif %}</p>
-<h2>No catálogo ({{ itens|length }})</h2>
-{% include "tracker/_lista_itens.html" %}
-<p class="meta">Aparecem os itens que alguém registrou como público, e os seus.</p>
+<p class="meta item-sub">Citado como {{ autor.nome_citacao }}{% if autor.orcid %}. <a href="https://orcid.org/{{ autor.orcid }}" rel="noopener nofollow">ORCID ↗</a>{% endif %}</p>
+{% include "tracker/_vitrine_resumo.html" %}
+{% include "tracker/_vitrine.html" with vazio="Nenhum item público deste autor ainda." %}
+</div>
+{% if v.coautores %}
+<aside class="vitrine-lado">
+  <h2 class="titulo-secao">Escreveu com</h2>
+  <ul class="coautores">
+    {% for c in v.coautores %}<li><a href="{% url 'autor' c.id %}">{{ c.nome_completo }}</a> <span class="meta"><span class="num">{{ c.n }}</span> ite{{ c.n|pluralize:"m,ns" }}</span></li>{% endfor %}
+  </ul>
+</aside>
+{% endif %}
+</div>
 {% endblock %}

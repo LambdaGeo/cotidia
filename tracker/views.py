@@ -1535,18 +1535,15 @@ def sugestoes(request, tabela):
 def pagina_autor(request, autor_id):
     autor = get_object_or_404(Autor, id=autor_id)
     leitor = request.user if request.user.is_authenticated else None
-    itens = catalogo.itens_visiveis(Item.objects.filter(autorias__autor=autor), leitor)
-    return render(request, "tracker/autor.html",
-                  {"autor": autor, "itens": itens.order_by("-ano", "titulo")})
+    v = servicos.vitrine(Item.objects.filter(autorias__autor=autor), leitor, autor=autor)
+    return render(request, "tracker/autor.html", {"autor": autor, "v": v})
 
 
 def pagina_veiculo(request, veiculo_id):
     veiculo = get_object_or_404(Veiculo, id=veiculo_id)
     leitor = request.user if request.user.is_authenticated else None
-    qs = Item.objects.filter(Q(onde=veiculo) | Q(editora=veiculo))
-    itens = catalogo.itens_visiveis(qs, leitor)
-    return render(request, "tracker/veiculo.html",
-                  {"veiculo": veiculo, "itens": itens.order_by("-ano", "titulo")})
+    v = servicos.vitrine(Item.objects.filter(Q(onde=veiculo) | Q(editora=veiculo)), leitor)
+    return render(request, "tracker/veiculo.html", {"veiculo": veiculo, "v": v})
 
 
 # --- Exportação e importação (ADR 0018) --------------------------------------

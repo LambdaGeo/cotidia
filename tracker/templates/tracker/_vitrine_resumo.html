@@ -1,0 +1,1 @@
+{% if v.total %}<p class="vitrine-resumo"><span class="num">{{ v.total }}</span> ite{{ v.total|pluralize:"m,ns" }} no catálogo{% if v.primeiro_ano and v.primeiro_ano != v.ultimo_ano %}, de <span class="num">{{ v.primeiro_ano }}</span> a <span class="num">{{ v.ultimo_ano }}</span>{% elif v.primeiro_ano %}, de <span class="num">{{ v.primeiro_ano }}</span>{% endif %}.</p>{% endif %}

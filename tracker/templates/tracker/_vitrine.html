@@ -1,0 +1,27 @@
+{% load tracker_extras %}{% comment %}Itens de um autor ou veículo (ADR 0088). Variáveis: v (servicos.Vitrine),
+vazio (frase do estado vazio). Os seus primeiro, na ordem da Biblioteca; depois o resto do
+catálogo, com quantas pessoas estudam e a média, contando só registros públicos.{% endcomment %}
+{% if v.meus %}
+<section class="secao-vitrine">
+  <h2 class="titulo-secao">Na sua biblioteca <span class="meta num">{{ v.meus|length }}</span></h2>
+  {% for r in v.meus %}{% include "tracker/_registro.html" with r=r editavel=True %}{% endfor %}
+</section>
+{% endif %}
+{% if v.outros or not v.meus %}
+<section class="secao-vitrine">
+  <h2 class="titulo-secao">No catálogo{% if v.outros %} <span class="meta num">{{ v.outros|length }}</span>{% endif %}</h2>
+  {% for i in v.outros %}
+  <article class="registro">
+    <span class="registro-lombada" style="--capa:{{ i.titulo|cor_capa }}" aria-hidden="true"></span>
+    <div class="registro-corpo">
+      <h3><a href="{% url 'item' i.id %}">{{ i.titulo }}</a></h3>
+      <p class="meta">{{ i.get_tipo_display }}{% if i.autores %} de {{ i.autores|truncatechars:90 }}{% endif %}{% if i.onde %}, {{ i.onde.nome }}{% endif %}{% if i.ano %}, {{ i.ano }}{% endif %}</p>
+      {% if recursos.social and i.pessoas %}<p class="meta vitrine-social"><span class="num">{{ i.pessoas }}</span> pessoa{{ i.pessoas|pluralize }} estuda{{ i.pessoas|pluralize:"m" }}{% if i.media is not None %}. <span class="estrelas" aria-hidden="true">★</span> <span class="num">{{ i.media|floatformat:1 }}</span> em {{ i.avaliacoes }} avaliaç{{ i.avaliacoes|pluralize:"ão,ões" }}{% endif %}.</p>{% endif %}
+    </div>
+  </article>
+  {% empty %}
+  {% if not v.meus %}<p class="vazio">{{ vazio }}</p>{% endif %}
+  {% endfor %}
+</section>
+{% endif %}
+<p class="meta">Aparecem os itens que alguém registrou como público, e os seus.</p>
