@@ -718,6 +718,8 @@
     .selecionando .lista-sessoes .sessao-linha, .selecionando article.cartao-aprendido { padding-left: 2.8rem !important; }
     .selecionando article.cartao-aprendido::after { top: 50%; transform: translateY(-50%); left: .7rem; border-color: var(--linha); }
     .selecionando .lista-sessoes .sessao-linha.marcado { outline: none; background: var(--acento-claro); }
+    /* Na Lista as linhas ficam coladas: fundo em vez de borda, para não encostar (ADR 0089, adendo) */
+    .selecionando article.registro.marcado { outline: none; border-radius: 8px; background: var(--acento-claro); box-shadow: 0 0 0 .4rem var(--acento-claro); }
     .selecionando .lista-sessoes .sessao-linha::after { top: 50%; transform: translateY(-50%); left: .7rem; border-color: var(--linha); }
     /* Grupos de cartões (ADR 0049) */
     .abas-agrupar { display: flex; align-items: center; gap: .3rem; margin: .6rem 0 .3rem; }

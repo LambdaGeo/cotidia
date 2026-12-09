@@ -42,3 +42,10 @@ Opção 1, escolhida pelo autor.
   que deixa claro que se está selecionando. As três telas usam o mesmo cabeçalho.
 - Negativas: o botão de texto ocupa mais espaço que o ☑ na linha da Biblioteca no computador.
 - Opção 3 descartada: caixas sempre visíveis poluem a lista para uma ação rara.
+
+## Adendo (2026-12-09): fundo em vez de borda na Lista
+
+Na Lista, as linhas ficam coladas, e a borda azul de uma linha marcada encostava na da
+vizinha. Agora a linha marcada ganha fundo azul-claro (`--acento-claro`), sem borda, como já
+era em Sessões e como fazem o Gmail e o Drive. O círculo com ✓ continua. Na Estante, onde as
+capas ficam separadas, a borda continua.

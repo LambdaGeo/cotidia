@@ -150,6 +150,7 @@ Selecionar todos                         [Cancelar]     ← no modo, no mesmo lu
 
 - Entrar e sair pelo mesmo lugar, com palavras, e não com ☑ e ✕.
 - O mesmo cabeçalho em Biblioteca, Cartões e Sessões.
+- Na Lista, a linha marcada ganha fundo azul-claro, sem borda; na Estante, a capa marcada tem borda.
 
 ### 2.8 Página do item e Caderno (ADR 0083)
 
