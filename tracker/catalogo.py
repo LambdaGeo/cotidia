@@ -16,6 +16,7 @@ from .models import (
     Autoria,
     CategoriaVeiculo,
     Item,
+    Perfil,
     Veiculo,
     Visibilidade,
 )
@@ -132,8 +133,10 @@ def categoria_padrao(tipo: str) -> str:
 
 def itens_visiveis(qs: QuerySet[Item], leitor) -> QuerySet[Item]:
     """Só itens que alguém registrou como público, mais os do próprio leitor.
-    Um item que só existe em registros privados de outra pessoa não aparece (ADR 0021)."""
-    filtro = Q(registros__visibilidade=Visibilidade.PUBLICO)
+    Um item que só existe em registros privados de outra pessoa não aparece (ADR 0021).
+    Obras de um autor ligado a uma pessoa ("Sou eu", ADR 0090) são publicações: aparecem."""
+    filtro = (Q(registros__visibilidade=Visibilidade.PUBLICO)
+              | Q(autorias__autor__perfil__isnull=False))
     if leitor is not None:
         filtro |= Q(registros__usuario=leitor)
     return qs.filter(filtro).distinct().prefetch_related("autorias__autor").select_related("onde")
@@ -156,6 +159,9 @@ def mesclar_autores(destino: Autor, origens: list[Autor]) -> int:
                 autoria.autor = destino
                 autoria.save(update_fields=["autor"])
                 movidas += 1
+        # Quem estava ligado à grafia apagada passa para o destino, se ele estiver livre.
+        if not Perfil.objects.filter(autor=destino).exists():
+            Perfil.objects.filter(autor=origem).update(autor=destino)
         origem.delete()
     return movidas
 

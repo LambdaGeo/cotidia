@@ -221,6 +221,12 @@ visível nos campos e caminho para senha esquecida (H9, H10).
 - Controle e liberdade (H3): sair pelo mesmo lugar por onde se entrou, por voltar ou por Esc; "Selecionar todos" também na Biblioteca.
 - Visibilidade do estado (H1): no modo, o topo da tela muda e fica preso ao rolar.
 
+## Vigésima quarta rodada: minhas publicações (ADR 0090)
+
+- Correspondência com o mundo real (H2): a obra que a pessoa escreveu não passa por "Quero fazer" nem "Concluído"; vai para "Publicações", como num currículo.
+- Prevenção de erros (H5): o app só pergunta "Qual destes é você?" quando não dá para saber; a sugestão vem marcada, e mudar os autores de uma obra alheia não é permitido.
+- Controle e liberdade (H3): "Não sou eu" na página do autor e em Conta desfaz a ligação; ser autor não impede registrar a obra para reler.
+
 ## Pendente
 
 - (Computador, Início em uma coluna: resolvido com duas colunas na ADR 0084.)

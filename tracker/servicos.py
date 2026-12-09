@@ -169,9 +169,12 @@ def _item_por_isbn(usuario, codigo: str, titulo: str, tipo: str | None,
 
 
 def responsavel_pelo_item(item: Item):
-    """Quem pode editar o item do catálogo (ADR 0086): o dono, se ainda tem o item na lista;
-    senão, quem o registrou há mais tempo. Sem ninguém com o item, ninguém edita."""
-    if item.criado_por_id and item.registros.filter(usuario_id=item.criado_por_id).exists():
+    """Quem pode editar o item do catálogo (ADR 0086): o dono, se ainda tem o item na lista
+    ou se é autor dele (ADR 0090); senão, quem o registrou há mais tempo. Sem ninguém com o
+    item, ninguém edita."""
+    if item.criado_por_id and (
+            item.registros.filter(usuario_id=item.criado_por_id).exists()
+            or item.autorias.filter(autor__perfil__usuario_id=item.criado_por_id).exists()):
         return item.criado_por
     mais_antigo = item.registros.order_by("criado_em", "id").select_related("usuario").first()
     return mais_antigo.usuario if mais_antigo else None

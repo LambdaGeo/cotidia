@@ -40,6 +40,20 @@ revisão de 06/12 separou perfil público de preferências). Um formulário só,
   </section>
 </form>
 
+{% comment %}Minhas publicações (ADR 0090).{% endcomment %}
+<section class="cartao" id="publicacoes">
+  <h2 class="titulo-cartao">Minhas publicações</h2>
+  {% if meu_autor %}
+  <form method="post" action="{% url 'nao_sou_eu' %}">{% csrf_token %}
+    <p style="margin-top:0">No catálogo, você é <a href="{% url 'autor' meu_autor.id %}">{{ meu_autor.nome_completo }}</a>. As obras desse autor aparecem {% if recursos.social %}no seu perfil e {% endif %}na página do autor, sem status nem tempo de estudo.</p>
+    <p class="ajuda">Para cadastrar uma obra, use o "+ Novo" e marque "Eu escrevi".</p>
+    <button type="submit" class="secundario">Não sou eu</button>
+  </form>
+  {% else %}
+  <p style="margin-top:0">Escreveu artigos ou livros? No "+ Novo", marque "Eu escrevi": a obra vai para as suas publicações, sem status de leitura. Se ela já está no catálogo, abra a página do autor com o seu nome e toque em "Sou eu".</p>
+  {% endif %}
+</section>
+
 <section class="cartao">
   <h2 class="titulo-cartao">Backup</h2>
   <p style="margin-top:0">Baixe tudo o que é seu, ou só algumas coleções: em JSON, para guardar ou importar em outra conta, ou em Markdown, para ler no GitHub, MkDocs ou Obsidian.</p>

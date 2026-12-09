@@ -1,0 +1,18 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}Sou autor · {{ item.titulo }} · Cotidia{% endblock %}
+{% block conteudo %}
+{% comment %}"Qual destes é você?" (ADR 0090): liga a pessoa a um autor da obra, sem registro.{% endcomment %}
+<h1>Qual destes é você?</h1>
+<p class="meta item-sub"><a href="{% url 'item' item.id %}">{{ item.titulo }}</a>{% if item.ano %}, {{ item.ano }}{% endif %}</p>
+<form method="post" class="campos">{% csrf_token %}
+  <fieldset class="sem-borda escolha-autor" aria-label="Seu nome entre os autores">
+    {% for a in item.lista_autores %}
+    <p><label><input type="radio" name="autor" value="{{ a.id }}"{% if a == sugerido %} checked{% endif %}> {{ a.nome_completo }} <span class="meta">({{ a.nome_citacao }})</span></label></p>
+    {% endfor %}
+    {% if pode_mudar %}<p><label><input type="radio" name="autor" value=""{% if not sugerido %} checked{% endif %}> Não estou na lista: me incluir como autor</label></p>{% endif %}
+  </fieldset>
+  {% if meu_autor %}<p class="ajuda">No catálogo, você é {{ meu_autor.nome_citacao }}. Se seu nome aparece aqui escrito de outro jeito, escolha-o: nesta obra, ele passa a ser o seu.</p>
+  {% else %}<p class="ajuda">As obras do autor escolhido passam a ser suas publicações{% if recursos.social %} e aparecem no seu perfil{% endif %}. Dá para desfazer em Conta.</p>{% endif %}
+  <div class="linha"><button type="submit">Confirmar</button><a class="botao secundario" href="{% url 'item' item.id %}">Agora não</a></div>
+</form>
+{% endblock %}

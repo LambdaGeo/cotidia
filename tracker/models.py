@@ -679,6 +679,10 @@ class Perfil(models.Model):
     # Competição leve (ADR 0077): minutos de hoje e da semana, só entre amigos mútuos que
     # também compartilham. Desligado por padrão.
     compartilhar_minutos = models.BooleanField("compartilhar meus minutos", default=False)
+    # Minhas publicações (ADR 0090): o autor do catálogo que é esta pessoa. Um autor só pode
+    # ser de uma pessoa; apagar o autor (mesclagem no admin) só desfaz a ligação.
+    autor = models.OneToOneField(Autor, on_delete=models.SET_NULL, null=True, blank=True,
+                                 related_name="perfil")
 
     class Meta:
         verbose_name = "perfil"

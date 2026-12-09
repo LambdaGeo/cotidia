@@ -63,7 +63,10 @@ class AdicionarForm(forms.Form):
         widget=forms.Textarea(attrs={"rows": 2, "placeholder": "um por linha: Sobrenome, Nome"}),
         help_text="Com DOI ou ISBN, vêm sozinhos. Um por linha; prefira “Sobrenome, Nome”.",
     )
-    status = forms.ChoiceField(choices=Status.choices, initial=Status.QUERO_ESTUDAR)
+    # "Eu escrevi" (ADR 0090) vem como status=escrevi: a obra vai para as publicações, sem
+    # registro. É uma caixa depois do status, então ganha dele quando marcada.
+    status = forms.CharField(widget=forms.Select(choices=Status.choices),
+                             initial=Status.QUERO_ESTUDAR)
     visibilidade = forms.ChoiceField(choices=Visibilidade.choices, initial=Visibilidade.PRIVADO)
     topicos = forms.CharField(
         label="Tópicos",
@@ -73,6 +76,12 @@ class AdicionarForm(forms.Form):
     # Atalho "E-book": já cria o registro medindo em % ou posições do Kindle.
     medida = forms.ChoiceField(required=False, choices=[
         ("", "conforme o tipo"), ("percentual", "porcentagem"), ("posicoes", "posições do Kindle")])
+
+    def clean_status(self):
+        status = self.cleaned_data["status"]
+        if status not in [*Status.values, "escrevi"]:
+            raise forms.ValidationError("status inválido")
+        return status
 
     def clean(self):
         d = super().clean()

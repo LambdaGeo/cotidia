@@ -152,6 +152,21 @@ Selecionar todos                         [Cancelar]     ← no modo, no mesmo lu
 - O mesmo cabeçalho em Biblioteca, Cartões e Sessões.
 - Na Lista, a linha marcada ganha fundo azul-claro, sem borda; na Estante, a capa marcada tem borda.
 
+### 2.7.3 Publicações (ADR 0090)
+
+```
+Publicações 3                      ← perfil, logo abaixo da bio e dos interesses
+[lombada] Programação funcional com Haskell
+          Livro de Sérgio Souza Costa, 2024
+Ver como autor, com coautores
+```
+
+- A mesma linha do catálogo da página do autor (`_obra.html`): lombada, título, "Tipo de
+  Autores, onde, ano". Sem status, progresso nem tempo: obra escrita não é leitura.
+- "Eu escrevi" é uma caixa no fim do "+ Novo", com uma linha de ajuda; não vira um atalho a mais.
+- Na página do autor, uma linha discreta (`meta`) diz quem ele é no Cotidia; "Sou eu" e "Não
+  sou eu" são botões com aparência de link.
+
 ### 2.8 Página do item e Caderno (ADR 0083)
 
 ```

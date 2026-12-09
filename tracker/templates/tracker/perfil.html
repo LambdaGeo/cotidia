@@ -26,6 +26,16 @@ e a constância em números. Nada de anotações, cartões ou itens privados.{% 
 {% if bio %}<p>{{ bio }}</p>{% endif %}
 {% if interesses %}<div class="linha" style="margin-bottom:1rem">{% for i in interesses %}<span class="pilula">{{ i }}</span>{% endfor %}</div>{% endif %}
 
+{% comment %}Minhas publicações (ADR 0090): obras do autor ligado a esta pessoa, sem status
+nem tempo de estudo.{% endcomment %}
+{% if publicacoes %}
+<section class="secao-vitrine publicacoes" aria-labelledby="titulo-publicacoes">
+  <h2 class="titulo-secao" id="titulo-publicacoes">Publicações <span class="meta num">{{ publicacoes|length }}</span></h2>
+  {% for i in publicacoes %}{% include "tracker/_obra.html" with i=i %}{% endfor %}
+  <p class="meta"><a href="{% url 'autor' autor_ligado.id %}">Ver como autor, com coautores</a></p>
+</section>
+{% endif %}
+
 {% if semana %}
 {% comment %}Página do amigo (ADR 0076, adendo): a semana, a constância, os hábitos e o que
 está estudando com progresso; por último, coleções. Sem minutos nem conteúdo.{% endcomment %}

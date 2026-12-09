@@ -27,6 +27,7 @@ from . import (
     exportar_md,
     exportar_sessoes,
     portabilidade,
+    publicacoes,
     servicos,
 )
 from .forms import (
@@ -272,6 +273,8 @@ def adicionar(request):
         except (ValueError, colecoes.NaoEncontrado):
             raise Http404 from None
     voltar = reverse("colecao", args=[colecao.id]) if colecao else reverse("meus_itens")
+    if form.is_valid() and form.cleaned_data["status"] == publicacoes.ESCREVI:
+        return _adicionar_obra(request, form.cleaned_data, voltar)
     if form.is_valid():
         d = form.cleaned_data
         try:
@@ -312,6 +315,69 @@ def adicionar(request):
     erros = form.non_field_errors()
     messages.error(request, erros[0] if erros else "Confira os campos do formulário.")
     return redirect(voltar)
+
+
+def _adicionar_obra(request, d, voltar):
+    """"Eu escrevi" (ADR 0090): cadastra a obra no catálogo, sem registro, e liga a pessoa
+    como autora. Se não dá para saber qual dos autores é ela, pergunta."""
+    try:
+        item, _ = servicos.obter_ou_criar_item(
+            request.user, d["doi_ou_url"], d["titulo"], d["tipo"] or None,
+            catalogo.autores_de_texto(d["autores"]))
+    except servicos.Invalido as e:
+        messages.error(request, str(e))
+        return redirect(f"{voltar}?{urlencode({'doi_ou_url': d['doi_ou_url']})}#novo")
+    if item.isbn and not item.capa:
+        from . import capas
+
+        capas.buscar_capa_oficial(item)
+    if publicacoes.assumir_sem_perguntar(request.user, item) is None:
+        return redirect("sou_autor", item.id)
+    messages.success(request, f"“{item.titulo}” está nas suas publicações.")
+    return redirect("item", item.id)
+
+
+@login_required
+def sou_autor(request, item_id):
+    """"Sou autor desta obra": qual dos autores é você (ADR 0090)."""
+    item = get_object_or_404(Item, id=item_id)
+    if request.method == "POST":
+        escolha = request.POST.get("autor", "")
+        try:
+            publicacoes.marcar_autoria(
+                request.user, item.id, int(escolha) if escolha.isdigit() else None)
+        except servicos.Invalido as e:
+            messages.error(request, str(e))
+        else:
+            messages.success(request, f"“{item.titulo}” está nas suas publicações.")
+            return redirect("item", item.id)
+    sugerido = publicacoes.sugestao(request.user, item)
+    return render(request, "tracker/sou_autor.html", {
+        "item": item, "sugerido": sugerido, "meu_autor": publicacoes.meu_autor(request.user),
+        "pode_mudar": publicacoes.pode_mudar_autoria(request.user, item)})
+
+
+@login_required
+@require_POST
+def sou_eu(request, autor_id):
+    try:
+        autor = publicacoes.sou_eu(request.user, autor_id)
+    except servicos.NaoEncontrado:
+        raise Http404 from None
+    except servicos.Invalido as e:
+        messages.error(request, str(e))
+    else:
+        messages.success(request, f"Pronto: as obras de {autor.nome_completo} são suas "
+                                  "publicações.")
+    return redirect("autor", autor_id)
+
+
+@login_required
+@require_POST
+def nao_sou_eu(request):
+    publicacoes.nao_sou_eu(request.user)
+    messages.success(request, "Ligação desfeita. Suas obras continuam no catálogo.")
+    return redirect(_voltar_para(request, reverse("conta")))
 
 
 def _com_tipos(form, usuario):
@@ -532,6 +598,8 @@ def detalhe_item(request, item_id):
             "avaliacoes": servicos.avaliacoes_publicas(item),
             "publicos": publicos,
             "meu": meu,
+            "sou_autor": (publicacoes.meu_autor(request.user) in item.lista_autores
+                          if request.user.is_authenticated else False),
         },
     )
 
@@ -612,7 +680,7 @@ def conta(request):
     from . import avatares
     return render(request, "tracker/conta.html", {
         "form": form, "bichos": avatares.BICHOS, "cores": avatares.CORES,
-        "perfil": perfil})
+        "perfil": perfil, "meu_autor": publicacoes.meu_autor(request.user)})
 
 
 @require_POST
@@ -747,6 +815,8 @@ def perfil(request, username):
             "bio": dados.bio,
             "interesses": [i for i in dados.interesses.split(", ") if i],
             "dados": dados,
+            "publicacoes": publicacoes.publicacoes(p.usuario),
+            "autor_ligado": publicacoes.meu_autor(p.usuario),
             "constancia": constancia,
             "n_concluidos_publicos": sum(1 for r in p.registros if r.status == Status.CONCLUIDO),
             "semana": semana,
@@ -1536,7 +1606,12 @@ def pagina_autor(request, autor_id):
     autor = get_object_or_404(Autor, id=autor_id)
     leitor = request.user if request.user.is_authenticated else None
     v = servicos.vitrine(Item.objects.filter(autorias__autor=autor), leitor, autor=autor)
-    return render(request, "tracker/autor.html", {"autor": autor, "v": v})
+    dono = publicacoes.dono_do_autor(autor)
+    # "Sou eu" (ADR 0090): só para quem ainda não está ligado a um autor, e autor livre.
+    pode_ser_eu = (leitor is not None and dono is None
+                   and publicacoes.meu_autor(leitor) is None)
+    return render(request, "tracker/autor.html", {
+        "autor": autor, "v": v, "dono": dono, "pode_ser_eu": pode_ser_eu})
 
 
 def pagina_veiculo(request, veiculo_id):

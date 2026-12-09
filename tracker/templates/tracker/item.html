@@ -22,12 +22,16 @@
     <span class="estrelas">★</span> {{ avaliacoes.media }} de 5 em {{ avaliacoes.total }} avaliaç{{ avaliacoes.total|pluralize:"ão,ões" }} pública{{ avaliacoes.total|pluralize }}
   {% else %}<span class="meta">Ainda sem avaliações públicas.</span>{% endif %}
 </p>
+{% comment %}Minhas publicações (ADR 0090): ser autor não cria registro; dá para registrar a
+obra para reler, como qualquer item.{% endcomment %}
+{% if sou_autor %}<p class="meta">Você é autor desta obra; ela está nas suas publicações.</p>
+{% elif user.is_authenticated %}<p class="meta"><a href="{% url 'sou_autor' item.id %}">Sou autor desta obra</a></p>{% endif %}
 {% if meu %}
   <p><a class="botao" href="{% url 'editar_registro' meu.id %}">Meu registro: {{ meu.get_status_display }}</a></p>
 {% elif user.is_authenticated %}
   <form method="post" action="{% url 'quero_estudar' item.id %}">
     {% csrf_token %}
-    <button type="submit">Quero fazer</button>
+    <button type="submit"{% if sou_autor %} class="secundario"{% endif %}>Quero fazer</button>
   </form>
 {% endif %}
 
