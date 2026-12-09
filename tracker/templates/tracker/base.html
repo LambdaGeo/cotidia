@@ -517,8 +517,10 @@
     .legenda-comparacao { display: grid; grid-template-columns: 1fr auto; gap: .15rem .6rem; font-size: .9rem; }
     .legenda-comparacao span { display: flex; align-items: center; gap: .45rem; }
     .legenda-comparacao i { width: .7rem; height: .7rem; border-radius: 50%; display: inline-block; }
-    .legenda-comparacao strong { text-align: right; }
-    .legenda-comparacao a { color: var(--acento); text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; }
+    .legenda-comparacao strong { text-align: right; align-self: center; }
+    .legenda-comparacao a { color: var(--tinta); text-decoration: none; min-height: 28px; padding-block: 0; display: inline-flex; align-items: center; }
+    .comparacao .barras i.tem { min-height: 3px; }
+    .comparacao .barras i.cortada::after { content: ""; position: absolute; left: -1px; right: -1px; top: 9px; height: 3px; background: var(--fundo); transform: skewY(-25deg); }
     .desafio-linhas { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .4rem .6rem; margin: .7rem 0 .3rem; }
     .desafio-linhas .quem { font-size: .9rem; font-weight: 600; max-width: 6.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .desafio .desafio-estado { margin: .3rem 0 .2rem; }

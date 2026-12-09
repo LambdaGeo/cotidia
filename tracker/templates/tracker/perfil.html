@@ -56,8 +56,8 @@ está estudando com progresso; por último, coleções. Sem minutos nem conteúd
   {% comment %}Você × amigo em minutos por dia (ADR 0077): só entre amigos mútuos que compartilham.
   Você sempre primeiro, nas barras e na legenda, e os dois nomes levam ao perfil (ADR 0091).{% endcomment %}
   <div class="comparacao" role="img" aria-label="Minutos por dia nesta semana. {% for letra, d, m, futuro in comparacao.dias %}{% if not futuro %}{{ forloop.counter|dia_da_semana }}: você {{ m|horas }}, {{ nome }} {{ d|horas }}. {% endif %}{% endfor %}Total: você {{ comparacao.total_meu|horas }}, {{ nome }} {{ comparacao.total_dele|horas }}.">
-    {% for letra, d, m, futuro in comparacao.dias %}<div class="dia{% if futuro %} futuro{% endif %}">
-      <div class="barras" aria-hidden="true"><i class="meu" style="height:{% widthratio m comparacao.maximo 100 %}%">{% if m %}<em>{{ m }}</em>{% endif %}</i><i class="dele" style="height:{% widthratio d comparacao.maximo 100 %}%">{% if d %}<em>{{ d }}</em>{% endif %}</i></div>
+    {% for letra, m, d, futuro in comparacao.barras %}<div class="dia{% if futuro %} futuro{% endif %}">
+      <div class="barras" aria-hidden="true">{% include "tracker/_barra_comparacao.html" with b=m quem="meu" %}{% include "tracker/_barra_comparacao.html" with b=d quem="dele" %}</div>
       <b>{{ letra }}</b></div>{% endfor %}
   </div>
   <div class="legenda-comparacao">

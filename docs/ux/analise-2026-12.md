@@ -233,6 +233,11 @@ visível nos campos e caminho para senha esquecida (H9, H10).
 - Reconhecer em vez de lembrar (H6): ordem fixa, em vez de quem tem mais em cima, para a pessoa não ter que procurar a própria linha a cada dia; sem ranking (ADR 0077).
 - "Você" passou a ser link para o próprio perfil, como o nome do amigo.
 
+## Vigésima sexta rodada: escala da comparação (ADR 0092)
+
+- Visibilidade (H1): um dia de 140 min apagava os dias de 3, 6 e 10. Agora todo dia com estudo tem barra visível, e um dia fora da curva é cortado com quebra e número real.
+- Consistência (H4): na legenda, o texto fica na cor de texto e a bolinha identifica a pessoa; o azul do link se confundia com a série do amigo.
+
 ## Pendente
 
 - (Computador, Início em uma coluna: resolvido com duas colunas na ADR 0084.)

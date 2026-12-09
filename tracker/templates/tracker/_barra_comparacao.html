@@ -1,0 +1,2 @@
+{% comment %}Uma barra da comparação de minutos (ADR 0092): dia com estudo tem altura mínima; a barra
+cortada leva a quebra no topo e o número real em cima.{% endcomment %}<i class="{{ quem }}{% if b.minutos %} tem{% endif %}{% if b.cortada %} cortada{% endif %}" style="height:{{ b.altura }}%">{% if b.minutos %}<em>{{ b.minutos }}</em>{% endif %}</i>

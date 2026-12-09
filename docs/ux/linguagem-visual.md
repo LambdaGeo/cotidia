@@ -98,6 +98,9 @@ Seguem você
 - Linhas de desafio sem "·": "Você 0 de 3, Bruno 1 de 3. Bruno já estudou hoje".
 - Ordem fixa em todo lugar que põe você e um amigo lado a lado (lista, desafio, comparação de
   minutos): "Você" primeiro, nunca quem tem mais (ADR 0091). Os dois nomes levam ao perfil.
+- Gráficos de barra: sempre a partir do zero e lineares. Dia com valor tem altura mínima; um
+  valor fora da curva (mais de 3× o segundo) é cortado com quebra diagonal e o número escrito
+  em cima (ADR 0092). Texto de legenda na cor de texto; a cor fica só na bolinha.
 
 ### 2.7 Biblioteca (ADR 0082)
 

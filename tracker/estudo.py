@@ -592,15 +592,43 @@ class Comparacao:
         return sum(self.meus)
 
     @property
-    def maximo(self) -> int:
-        return max([*self.dele, *self.meus, 1])
-
-    @property
     def dias(self) -> list[tuple[str, int, int, bool]]:
         """(letra, minutos dele, meus minutos, futuro) de seg a dom."""
         return [(letra, d, m, i > self.hoje)
                 for i, (letra, d, m) in enumerate(zip(self.letras, self.dele, self.meus,
                                                       strict=True))]
+
+    @property
+    def escala(self) -> int:
+        """Minutos que valem a altura toda (ADR 0092). Se o maior dia passa de 3× o segundo
+        maior, a escala segue o segundo (× 1,5) e a barra maior é cortada no topo."""
+        valores = sorted([*self.dele, *self.meus], reverse=True)
+        maior, segundo = valores[0], valores[1]
+        if segundo and maior > 3 * segundo:
+            return segundo * 3 // 2
+        return max(maior, 1)
+
+    @property
+    def barras(self) -> list[tuple[str, "Barra", "Barra", bool]]:
+        """(letra, barra minha, barra dele, futuro) de seg a dom, com a altura já em %."""
+        escala = self.escala
+        return [(letra, Barra.de(m, escala), Barra.de(d, escala), futuro)
+                for letra, d, m, futuro in self.dias]
+
+
+@dataclass(frozen=True)
+class Barra:
+    """Uma barra da comparação: altura em %, cortada se passa da escala (ADR 0092)."""
+
+    minutos: int
+    altura: int
+    cortada: bool
+
+    @classmethod
+    def de(cls, minutos: int, escala: int) -> "Barra":
+        if minutos > escala:
+            return cls(minutos, 100, True)
+        return cls(minutos, round(100 * minutos / escala), False)
 
 
 def comparacao(visitante, dono, hoje: date | None = None) -> Comparacao | None:

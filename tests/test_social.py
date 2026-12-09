@@ -234,6 +234,19 @@ def test_minutos_so_entre_amigos_mutuos_que_compartilham(client, criar_usuario, 
     meu = f'href="{reverse("perfil", args=["bia"])}">Você</a>'
     dele = f'href="{reverse("perfil", args=["ana"])}">'
     assert meu in legenda and dele in legenda and legenda.index(meu) < legenda.index(dele)
+    # escala (ADR 0092): sem dia fora da curva, linear a partir do zero
+    from tracker.estudo import Comparacao
+    c = Comparacao(letras="STQQSSD", dele=[0, 0, 10, 0, 0, 0, 0],
+                   meus=[6, 20, 3, 0, 0, 0, 0], hoje=2)
+    assert c.escala == 20 and not any(b.cortada for _, m, d, _ in c.barras for b in (m, d))
+    # um dia com mais de 3× o segundo: a escala segue o segundo e a barra maior é cortada
+    c.meus[1] = 140
+    assert c.escala == 15
+    _, m, d, _ = c.barras[1]
+    assert m.cortada and m.altura == 100 and m.minutos == 140 and not d.minutos
+    _, m, d, _ = c.barras[2]
+    assert d.altura == 67 and m.altura == 20 and not d.cortada
+    assert 'class="meu tem" style="height:' in html  # dia com estudo tem altura mínima
     # sem reciprocidade de quem olha: quem não compartilha não vê os dos outros
     Perfil.objects.filter(usuario=bia).update(compartilhar_minutos=False)
     assert ana_na_lista().minutos_hoje is None
