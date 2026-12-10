@@ -58,6 +58,9 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Comprime as páginas (HTML de 150 KB vira 30 KB). O uvicorn e o "tailscale serve" não
+    # comprimem; o Django já embaralha o tamanho contra o ataque BREACH (ADR 0097).
+    "django.middleware.gzip.GZipMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -148,6 +151,17 @@ MEDIA_ROOT = Path(os.environ.get("AT_MIDIA") or _ARQUIVO_BANCO.parent / "midia")
 MEDIA_URL = "/midia/"  # não é servido direto: cada imagem passa por uma view que confere o dono
 # No desktop não há collectstatic: o WhiteNoise acha os arquivos nos apps.
 WHITENOISE_USE_FINDERS = DEBUG or _DESKTOP
+# No servidor (imagem Docker), os estáticos ganham o hash do conteúdo no nome e versões
+# comprimidas: o navegador guarda o CSS por um ano e só baixa de novo quando ele muda
+# (ADR 0097). Liga quando o collectstatic roda com AT_ESTATICOS_COM_HASH=1 ou quando o
+# manifesto que ele gera já existe; sem ele (desenvolvimento, testes, desktop), nomes simples.
+if not _DESKTOP and (os.environ.get("AT_ESTATICOS_COM_HASH") == "1"
+                     or (STATIC_ROOT / "staticfiles.json").exists()):
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

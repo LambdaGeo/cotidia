@@ -6,7 +6,7 @@
 {% if item_filtro %}<p class="meta">Só <strong>{{ item_filtro.item.titulo|truncatechars:50 }}</strong>. <a href="{% url 'caderno' %}">Ver tudo</a></p>{% endif %}
 
 {% if not entradas %}
-<p class="vazio">{% if periodo or item_filtro %}Nenhuma anotação neste recorte.{% else %}Aqui ficam as anotações das suas sessões, de todos os itens. Durante uma sessão, toque em ✎ na barra do cronômetro e escreva, ou use os atalhos Destaque, Ideia, Dúvida.{% endif %}</p>
+<p class="vazio">{% if periodo != "tudo" or item_filtro %}Nenhuma anotação neste recorte.{% else %}Aqui ficam as anotações das suas sessões, de todos os itens. Durante uma sessão, toque em ✎ na barra do cronômetro e escreva, ou use os atalhos Destaque, Ideia, Dúvida.{% endif %}</p>
 {% else %}
 <nav class="faixa faixa-status" aria-label="O que ver">
   <a href="?periodo={{ periodo }}" class="{% if not filtro %}ativa{% endif %}">Tudo <span>{{ entradas|length }}</span></a>
@@ -16,8 +16,8 @@
 </nav>
 <div class="linha" style="margin:.3rem 0 .6rem;font-size:.9rem">
   <span class="meta">Período:</span>
-  {% for v, r in "90:3 meses,365:1 ano,:tudo"|pares %}<a href="?{% if filtro %}ver={{ request.GET.ver }}&amp;{% endif %}periodo={{ v }}"{% if periodo == v %} aria-current="true" style="font-weight:600"{% endif %}>{{ r }}</a>{% endfor %}
-  <a class="meta" href="{% url 'caderno_md' %}?{{ request.GET.urlencode }}" style="margin-left:auto" download>Baixar .md</a>
+  {% for v, r in periodos %}<a href="?{% if filtro %}ver={{ request.GET.ver }}&amp;{% endif %}periodo={{ v }}"{% if periodo == v %} aria-current="true" style="font-weight:600"{% endif %}>{{ r }}</a>{% endfor %}
+  <a class="meta" href="{% url 'caderno_md' %}?{{ request.GET.urlencode }}&amp;periodo={{ periodo }}" style="margin-left:auto" download>Baixar .md</a>
 </div>
 
 {% if filtro %}

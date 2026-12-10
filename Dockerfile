@@ -32,7 +32,7 @@ COPY tracker tracker
 COPY docker/entrada.sh /entrada.sh
 
 # Arquivos estáticos (admin etc.) gerados na imagem; o WhiteNoise os serve.
-RUN AT_DEBUG=1 python manage.py collectstatic --noinput -v0
+RUN AT_DEBUG=1 AT_ESTATICOS_COM_HASH=1 python manage.py collectstatic --noinput -v0
 
 # Sem root dentro do container.
 RUN useradd --create-home --uid 1000 app && mkdir /data && chown app:app /data \

@@ -102,3 +102,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0094 | [Notificação fixa do cronômetro no Android, com Pausar e Parar](0094-notificacao-fixa-do-cronometro.md) | Aceita |
 | 0095 | [PostgreSQL opcional no servidor, SQLite continua o padrão](0095-postgresql-opcional-no-servidor.md) | Aceita |
 | 0096 | [Papéis com grupos do Django: curadoria e moderação; item escondido é 404](0096-papeis-curadoria-e-moderacao.md) | Aceita |
+| 0097 | [Desempenho com muitos dados: tópicos por página, Caderno em 3 meses, CSS em arquivo e gzip](0097-desempenho-com-muitos-dados.md) | Aceita |

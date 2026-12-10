@@ -280,3 +280,6 @@ visível nos campos e caminho para senha esquecida (H9, H10).
     ajuste e catálogo, aplicado nas telas principais.
 - (Criar item com três entradas: resolvido pelo + contextual da ADR 0064.)
 - (Cartões agrupados por tópico ou fonte: feito na ADR 0049.)
+- **Desempenho com muitos dados (ADR 0097).** A Biblioteca não pagina: com 600 itens, gera
+  10 mil elementos e leva 3,7 s no celular. Amigos faz 2 consultas por pessoa seguida e
+  Coleções, 4 por coleção (ainda abaixo de 0,2 s).

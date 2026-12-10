@@ -325,16 +325,23 @@ def definir_topicos(registro: Registro, nomes: list[str]) -> None:
 
 
 def topicos_em_uso(usuario, limite: int = 200) -> list[str]:
-    """Tópicos que a pessoa já usa (em itens e cartões), os mais usados primeiro."""
-    from django.db.models import Count, Q
+    """Tópicos que a pessoa já usa (em itens e cartões), os mais usados primeiro.
 
-    qs = (Topico.objects
-          .filter(Q(registros__usuario=usuario) | Q(cartoes__usuario=usuario))
-          .annotate(n_reg=Count("registros", filter=Q(registros__usuario=usuario),
-                                distinct=True),
-                    n_cart=Count("cartoes", filter=Q(cartoes__usuario=usuario), distinct=True))
-          .distinct())
-    return [t.nome for t in sorted(qs, key=lambda t: (-(t.n_reg + t.n_cart), t.nome))[:limite]]
+    Conta itens e cartões em duas consultas separadas: juntar as duas ligações numa só
+    multiplica as linhas e fica lenta com milhares de itens (ADR 0097)."""
+    from collections import Counter
+
+    from django.db.models import Count
+
+    from .models import Cartao
+
+    contagem: Counter = Counter()
+    for ligacao, dono in ((Registro.topicos.through, "registro__usuario"),
+                          (Cartao.topicos.through, "cartao__usuario")):
+        for linha in (ligacao.objects.filter(**{dono: usuario})
+                      .values("topico__nome").annotate(n=Count("id"))):
+            contagem[linha["topico__nome"]] += linha["n"]
+    return [n for n, _ in sorted(contagem.items(), key=lambda x: (-x[1], x[0]))[:limite]]
 
 
 def topicos_do_contexto(usuario, registro_id: int | None) -> list[str]:
@@ -362,11 +369,15 @@ def topicos_do_contexto(usuario, registro_id: int | None) -> list[str]:
     return [n for n, _ in sorted(contagem.items(), key=lambda x: (-x[1], x[0]))]
 
 
-def topicos_sugeridos(usuario, registro_id: int | None = None) -> list[str]:
-    """Para o campo de tópicos: primeiro os do contexto do item, depois os mais usados."""
+def topicos_sugeridos(usuario, registro_id: int | None = None,
+                      em_uso: list[str] | None = None) -> list[str]:
+    """Para o campo de tópicos: primeiro os do contexto do item, depois os mais usados.
+    em_uso: a lista de topicos_em_uso já calculada, quando a página tem vários campos."""
     ctx = topicos_do_contexto(usuario, registro_id)
     vistos = set(ctx)
-    return ctx + [n for n in topicos_em_uso(usuario) if n not in vistos]
+    if em_uso is None:
+        em_uso = topicos_em_uso(usuario)
+    return ctx + [n for n in em_uso if n not in vistos]
 
 
 def topicos_de_texto(texto: str) -> list[str]:

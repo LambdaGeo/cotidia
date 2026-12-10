@@ -218,10 +218,15 @@ def topicos_sugeridos(context, registro=None):
     """Tópicos já usados pela pessoa logada, os do contexto do item primeiro."""
     from tracker import servicos
 
-    usuario = getattr(context.get("request"), "user", None)
+    request = context.get("request")
+    usuario = getattr(request, "user", None)
     if not usuario or not usuario.is_authenticated:
         return []
-    return servicos.topicos_sugeridos(usuario, getattr(registro, "id", None))
+    # Uma coleção tem um campo por entrada: os mais usados saem uma vez por página (ADR 0097).
+    em_uso = getattr(request, "_topicos_em_uso", None)
+    if em_uso is None:
+        em_uso = request._topicos_em_uso = servicos.topicos_em_uso(usuario)
+    return servicos.topicos_sugeridos(usuario, getattr(registro, "id", None), em_uso)
 
 
 @register.simple_tag
