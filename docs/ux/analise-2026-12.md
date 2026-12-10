@@ -260,6 +260,11 @@ administra), e a página do link tem um campo só, com o olho, igual ao cadastro
 - Prevenção de erros / segurança: sai a capa por link, a única rota em que o servidor buscava um endereço digitado.
 - Estética e minimalismo (H8): o menu do item perde "Trocar capa"; sobra "Buscar capa oficial", só quando faz sentido.
 
+## Trigésima rodada: lombada com volume (ADR 0101)
+
+- Correspondência com o mundo real (H2): a lombada parece um livro (luz cilíndrica, vincos, nervuras), não uma etiqueta de cor.
+- Estética e minimalismo (H8): o título vertical ficou de fora, porque no celular saía cortado e repetia o título ao lado.
+
 ## Pendente
 
 - (Computador, Início em uma coluna: resolvido com duas colunas na ADR 0084.)

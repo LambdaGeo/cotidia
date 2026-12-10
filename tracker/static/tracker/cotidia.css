@@ -20,7 +20,15 @@ h1 { font-size: 1.5rem; margin: .25rem 0 1rem; }
 h2 { font-size: 1.1rem; margin: 1.75rem 0 .5rem; }
 .cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: 1rem 1.1rem; margin-bottom: .75rem; }
 .registro { display: flex; gap: .85rem; padding: .9rem 0; border-bottom: 1px solid var(--linha); }
-.registro-lombada { flex: none; width: 2.4rem; height: 3.6rem; border-radius: 2px 4px 4px 2px; background: var(--capa, #3d4b5c); box-shadow: inset 3px 0 0 rgb(0 0 0 / .2); overflow: hidden; }
+/* Lombada com volume (ADR 0101): só gradientes por cima da cor, sem imagem. Da frente para
+   trás: nervuras (duas faixas de sombra e luz), vincos de dobra perto das bordas e a luz
+   cilíndrica (bordas escuras, brilho fora do centro). */
+.registro-lombada { flex: none; width: 2.4rem; height: 3.6rem; border-radius: 2px 4px 4px 2px; overflow: hidden;
+  background:
+    linear-gradient(180deg, transparent 20%, rgb(0 0 0 / .35) 20% 22%, rgb(255 255 255 / .22) 22% 24%, transparent 24% 76%, rgb(0 0 0 / .35) 76% 78%, rgb(255 255 255 / .22) 78% 80%, transparent 80%),
+    linear-gradient(90deg, transparent 9%, rgb(0 0 0 / .3) 9% 11%, transparent 11% 89%, rgb(0 0 0 / .3) 89% 91%, transparent 91%),
+    var(--volume),
+    var(--capa, #3d4b5c); }
 .registro-corpo { flex: 1; min-width: 0; }
 .registro h3 { font-size: 1.02rem; margin: 0 0 .15rem; }
 .registro h3 a { color: var(--tinta); text-decoration: none; }
@@ -54,9 +62,10 @@ h2 { font-size: 1.1rem; margin: 1.75rem 0 .5rem; }
 .linha-colecao { display: flex; align-items: center; gap: .9rem; padding: .85rem 0; border-bottom: 1px solid var(--linha); color: var(--tinta); text-decoration: none; }
 .linha-colecao:last-child { border-bottom: 0; }
 .lombadas { flex: none; display: flex; gap: 2px; width: 3.6rem; height: 3.2rem; align-items: flex-end; }
-.lombadas i { flex: 1; max-width: .7rem; height: 100%; border-radius: 1px 2px 2px 1px; background: var(--capa, #3d4b5c); }
+.lombadas i { flex: 1; max-width: .7rem; height: 100%; border-radius: 1px 2px 2px 1px; background: var(--volume), var(--capa, #3d4b5c); }
 .lombadas i:nth-child(2n) { height: 88%; } .lombadas i:nth-child(3n) { height: 94%; }
 .lombadas i.vazia { max-width: none; border: 1.5px dashed var(--linha); background: none; }
+:root { --volume: linear-gradient(90deg, rgb(0 0 0 / .38) 0%, rgb(255 255 255 / .16) 28%, rgb(255 255 255 / .06) 45%, rgb(0 0 0 / .12) 75%, rgb(0 0 0 / .42) 100%); }
 .lc-corpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .3rem; }
 .lc-nome { display: flex; align-items: center; gap: .4rem; }
 .lc-nome strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -106,3 +106,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0098 | [Limite de tentativas de login por conta e por endereço, com o IP real atrás do Tailscale](0098-limite-de-tentativas-de-login.md) | Aceita |
 | 0099 | [Senha esquecida: link de uso único gerado pelo administrador, sem e-mail](0099-link-de-senha-gerado-pelo-admin.md) | Aceita |
 | 0100 | [Capa: sai a foto pessoal, e a lombada ganha a cor da capa oficial](0100-capa-sem-foto-pessoal-e-lombada-pela-cor.md) | Aceita |
+| 0101 | [Lombada com volume: luz cilíndrica, vincos e nervuras em CSS](0101-lombada-com-volume.md) | Aceita |
