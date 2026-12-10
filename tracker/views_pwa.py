@@ -72,6 +72,31 @@ self.addEventListener("fetch", e => {{
   if (e.request.mode !== "navigate") return;
   e.respondWith(fetch(e.request).catch(() => caches.match(OFFLINE)));
 }});
+// Avisos do cronômetro (ADR 0093). Todo push mostra uma notificação: o Safari do iPhone
+// cancela a assinatura de quem recebe push sem mostrar nada.
+self.addEventListener("push", e => {{
+  let d = {{}};
+  try {{ d = e.data ? e.data.json() : {{}}; }} catch (_) {{}}
+  e.waitUntil(self.registration.showNotification(d.titulo || "Cotidia", {{
+    body: d.corpo || "", tag: d.etiqueta || "cronometro", renotify: true,
+    icon: {json.dumps(static("tracker/icones/icone-192.png"))},
+    badge: {json.dumps(static("tracker/icones/selo-96.png"))},
+    lang: "pt-BR", data: {{ url: d.url || "/" }},
+  }}));
+}});
+// Tocar no aviso: volta para o Cotidia aberto ou abre um novo.
+self.addEventListener("notificationclick", e => {{
+  e.notification.close();
+  const destino = (e.notification.data && e.notification.data.url) || "/";
+  const url = new URL(destino, self.location.origin).href;
+  e.waitUntil(clients.matchAll({{ type: "window", includeUncontrolled: true }}).then(cs => {{
+    for (const c of cs) {{
+      if (new URL(c.url).origin === self.location.origin && "focus" in c)
+        return c.focus().then(() => c.navigate(c.url)).catch(() => null);  // recarrega a barra
+    }}
+    return clients.openWindow(url);
+  }}));
+}});
 """
     resposta = HttpResponse(codigo, content_type="application/javascript; charset=utf-8")
     resposta["Cache-Control"] = "no-cache"

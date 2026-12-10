@@ -144,6 +144,12 @@ Para usar no celular e em qualquer lugar sem expor o app na internet: o servidor
 
 **Pela VPN da UFMA, em vez do Tailscale:** publique a porta no IP interno da VM (`AT_PUBLICAR=10.x.x.x:8000`, `AT_HOSTS=10.x.x.x`, `AT_HTTPS=0`) e feche o cadastro com `AT_CADASTRO=0`, porque qualquer pessoa conectada à VPN alcança a página; crie sua conta com `createsuperuser`. O login recusa novas tentativas depois de 5 senhas erradas seguidas para o mesmo usuário, por 15 minutos (`AT_LOGIN_TENTATIVAS`, `AT_LOGIN_BLOQUEIO_MINUTOS`).
 
+**Avisos do cronômetro (notificações, ADR 0093):** para o celular avisar o fim do bloco, o fim da pausa e o cronômetro esquecido mesmo com a tela apagada, gere as chaves e cole no `.env`:
+```
+docker compose run --rm web python manage.py gerar_vapid
+```
+Ponha seu e-mail em `AT_VAPID_CONTATO=mailto:...` e rode `docker compose up -d`. Depois, em **Conta → Avisos do cronômetro**, toque em **Ativar neste aparelho** (no iPhone, só com o app na tela de início, iOS 16.4+). Precisa de HTTPS (o Tailscale dá; pela VPN em `http`, não funciona) e de saída da VM para a internet (serviços de push do Google e da Apple). Sem as chaves, os avisos simplesmente não aparecem.
+
 **Backup:** no Docker, o app grava sozinho uma cópia do banco por dia em `/data/backups` (guarda 30; `AT_BACKUPS` e `AT_BACKUPS_GUARDADOS`), e `docker compose exec web python manage.py backup` grava uma na hora. Isso protege de erros e exclusões; contra perda da VM, copie de vez em quando para fora: `docker compose cp web:/data/backups ./backups`. A exportação JSON em **Conta → Exportar** também serve.ai precisaria de endereço público e OAuth.
 
 ## Rodar sem Docker (desenvolvimento)

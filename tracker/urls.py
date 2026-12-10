@@ -2,7 +2,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path
 from django.views.generic import RedirectView
 
-from . import views, views_caderno, views_cartoes, views_desktop, views_pwa
+from . import views, views_avisos, views_caderno, views_cartoes, views_desktop, views_pwa
 from .login import EntrarComLimite
 from .recursos import requer_recurso
 
@@ -85,6 +85,9 @@ urlpatterns = [
     path("cronometro/parar/", views.parar_cronometro, name="parar_cronometro"),
     path("cronometro/pausa/", views.pausar_cronometro, name="pausar_cronometro"),
     path("cronometro/nota/", views.anotar_cronometro, name="anotar_cronometro"),
+    path("avisos/assinar/", views_avisos.assinar, name="avisos_assinar"),
+    path("avisos/cancelar/", views_avisos.cancelar, name="avisos_cancelar"),
+    path("avisos/testar/", views_avisos.testar, name="avisos_testar"),
     path("progresso/sessoes/", views.sessoes, name="sessoes"),
     path("progresso/metas/<int:meta_id>/remover/", views.remover_meta_recorte,
          name="remover_meta_recorte"),

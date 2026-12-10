@@ -517,6 +517,8 @@ class Cronometro(models.Model):
     # tempo estudado é sempre (agora ou pausado_em) - inicio.
     inicio = models.DateTimeField()
     pausado_em = models.DateTimeField(null=True, blank=True)
+    # Avisos por push já enviados nesta sessão (chaves separadas por espaço, ADR 0093).
+    avisos_enviados = models.CharField(max_length=255, blank=True, default="")
 
     @property
     def pausado(self) -> bool:
@@ -551,6 +553,20 @@ class Cronometro(models.Model):
 
         fim = self.pausado_em or agora or timezone.now()
         return max(int((fim - self.inicio).total_seconds()), 0)
+
+
+class Assinatura(models.Model):
+    """Um aparelho que aceitou receber avisos do cronômetro por Web Push (ADR 0093)."""
+
+    usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="assinaturas")
+    endpoint = models.URLField(max_length=1000, unique=True)
+    p256dh = models.CharField(max_length=200)
+    auth = models.CharField(max_length=100)
+    aparelho = models.CharField(max_length=80, blank=True)  # ex.: "Android · Chrome"
+    criada_em = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return f"{self.usuario} · {self.aparelho or 'aparelho'}"
 
 
 class TipoMeta(models.TextChoices):

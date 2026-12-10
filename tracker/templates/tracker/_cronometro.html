@@ -72,6 +72,9 @@ concluído · pausa do foco. Tudo funciona sem JavaScript; o JS só conta o temp
 
   {% if c.esquecido and not encerrando %}
   <p class="aviso-esquecido">⏰ Ligado há {{ c.minutos|horas }}. Ainda estudando? Se não, toque em <strong>Parar</strong> e ajuste os minutos.</p>
+  {% elif recursos.avisos and not encerrando %}{# Só aparece (via JS) se o aparelho aceita push e ainda não decidiu (ADR 0093) #}
+  <p class="convite-avisos" data-avisos-convite hidden>Quer um aviso {% if foco %}quando o bloco acabar{% else %}se esquecer o cronômetro ligado{% endif %}, mesmo com a tela apagada?
+    <span class="convite-acoes"><button class="link" type="button" data-avisos-ativar>Ativar avisos</button><button class="link" type="button" data-avisos-agora-nao>Agora não</button></span></p>
   {% endif %}
 </div></div>
 <script>

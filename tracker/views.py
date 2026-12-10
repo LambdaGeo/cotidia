@@ -18,6 +18,7 @@ from django.utils.text import slugify
 from django.views.decorators.http import require_POST
 
 from . import (
+    avisos,
     cartoes,
     catalogo,
     colecoes,
@@ -680,7 +681,8 @@ def conta(request):
     from . import avatares
     return render(request, "tracker/conta.html", {
         "form": form, "bichos": avatares.BICHOS, "cores": avatares.CORES,
-        "perfil": perfil, "meu_autor": publicacoes.meu_autor(request.user)})
+        "perfil": perfil, "meu_autor": publicacoes.meu_autor(request.user),
+        "aparelhos_com_aviso": request.user.assinaturas.count()})
 
 
 @require_POST
@@ -1408,6 +1410,7 @@ def pausar_cronometro(request):
         estudo.pausar_cronometro(request.user)
         if acao == "encerrar":
             request.session["encerrando"] = True
+            avisos.suprimir_pausa(request.user)  # quem tocou em Parar não está numa pausa
         else:
             request.session.pop("encerrando", None)
     return _voltar(request, reverse("progresso"))

@@ -14,4 +14,7 @@ def cronometro(request):
 
 def recursos(request):
     """O que está ligado neste modo (ADR 0022): os templates escondem o resto."""
-    return {"recursos": settings.RECURSOS}
+    dados = {"recursos": settings.RECURSOS}
+    if settings.RECURSOS.get("avisos"):  # chave pública dos avisos por push (ADR 0093)
+        dados["vapid_publica"] = settings.VAPID_PUBLICA
+    return dados

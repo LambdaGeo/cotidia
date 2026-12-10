@@ -230,6 +230,17 @@ Continuar                             11 cartões para revisar hoje
   tamanho fixo à direita.
 - O celular continua com a mesma ordem de leitura.
 
+### 2.10 Avisos do cronômetro (ADR 0093)
+
+- **Convite na barra:** usa a mesma faixa clara do aviso de esquecido, dentro da cor da
+  barra (foco, rodando ou pausada). "Ativar avisos" em azul de link e negrito; "Agora não"
+  em cinza, para ter menos peso. Some quando a barra fica compacta.
+- **Notificação:** ícone do app e, na barra do Android, um selo monocromático com a grade
+  de quadrados da logo (`selo-96.png`). Títulos curtos, sem emoji: "Bloco 2 concluído",
+  "A pausa acabou", "Ainda estudando?", "Sessão ainda não salva".
+- **Conta:** seção própria, com o estado do aparelho em texto suave e um botão só por vez
+  (ativar ou desativar).
+
 ## 3. Fundamentos
 
 ### 3.1 Cor como informação, não como enfeite

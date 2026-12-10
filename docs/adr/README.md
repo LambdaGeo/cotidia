@@ -98,3 +98,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0090 | [Minhas publicações: a pessoa se liga a um autor, sem status de leitura](0090-minhas-publicacoes.md) | Aceita |
 | 0091 | [Comparação e desafio no perfil do amigo: "Você" sempre primeiro e com link](0091-voce-primeiro-na-comparacao.md) | Aceita |
 | 0092 | [Escala da comparação de minutos: altura mínima e teto com quebra](0092-escala-da-comparacao.md) | Aceita |
+| 0093 | [Avisos do cronômetro por Web Push, calculados pelo servidor](0093-avisos-do-cronometro-por-push.md) | Aceita |

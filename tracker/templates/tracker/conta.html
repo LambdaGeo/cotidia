@@ -54,6 +54,20 @@ revisão de 06/12 separou perfil público de preferências). Um formulário só,
   {% endif %}
 </section>
 
+{% if recursos.avisos %}{% comment %}Avisos do cronômetro por push (ADR 0093).{% endcomment %}
+<section class="cartao" id="avisos" data-avisos>
+  <h2 class="titulo-cartao">Avisos do cronômetro</h2>
+  <p style="margin-top:0">Mesmo com a tela apagada, o aparelho avisa quando o bloco de foco ou a pausa acaba, quando o cronômetro fica ligado por 2 horas e quando uma sessão parada passa 30 minutos sem ser salva.</p>
+  <p data-avisos-estado class="meta">Este aparelho precisa de JavaScript para receber avisos.</p>
+  <div class="linha">
+    <button type="button" data-avisos-ativar hidden>Ativar neste aparelho</button>
+    <button type="button" class="secundario" data-avisos-desativar hidden>Desativar neste aparelho</button>
+    {% if aparelhos_com_aviso %}<form method="post" action="{% url 'avisos_testar' %}" style="margin:0">{% csrf_token %}<button type="submit" class="secundario">Enviar um aviso de teste</button></form>{% endif %}
+  </div>
+  {% if aparelhos_com_aviso %}<p class="ajuda">Ligados em {{ aparelhos_com_aviso }} aparelho{{ aparelhos_com_aviso|pluralize }}.</p>{% endif %}
+</section>
+{% endif %}
+
 <section class="cartao">
   <h2 class="titulo-cartao">Backup</h2>
   <p style="margin-top:0">Baixe tudo o que é seu, ou só algumas coleções: em JSON, para guardar ou importar em outra conta, ou em Markdown, para ler no GitHub, MkDocs ou Obsidian.</p>

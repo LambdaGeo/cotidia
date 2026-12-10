@@ -21,6 +21,12 @@ RECURSOS = {
     "login": not _DESKTOP,     # telas de entrar e sair
     "desktop": _DESKTOP,       # acesso local, configurações, sincronização, espelho
 }
+# Avisos do cronômetro por Web Push (ADR 0093). Sem as chaves VAPID, ficam desligados.
+# Gere com: python manage.py gerar_vapid
+VAPID_PUBLICA = os.environ.get("AT_VAPID_PUBLICA", "")
+VAPID_PRIVADA = os.environ.get("AT_VAPID_PRIVADA", "")
+VAPID_CONTATO = os.environ.get("AT_VAPID_CONTATO", "")  # mailto:voce@exemplo.org
+RECURSOS["avisos"] = not _DESKTOP and bool(VAPID_PUBLICA and VAPID_PRIVADA and VAPID_CONTATO)
 # Segredo da janela do app desktop, gerado pelo lançador a cada execução.
 SEGREDO_JANELA = os.environ.get("AT_SEGREDO_JANELA", "")
 if _DESKTOP and len(SEGREDO_JANELA) < 32:

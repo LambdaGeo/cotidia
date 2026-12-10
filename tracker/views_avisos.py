@@ -1,0 +1,51 @@
+"""Avisos do cronômetro por Web Push (ADR 0093): ligar e desligar por aparelho."""
+
+import json
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse, JsonResponse
+from django.shortcuts import redirect
+from django.views.decorators.http import require_POST
+
+from . import avisos
+from .recursos import requer_recurso
+
+
+def _json(request) -> dict:
+    try:
+        dados = json.loads(request.body or b"{}")
+    except ValueError:
+        return {}
+    return dados if isinstance(dados, dict) else {}
+
+
+@require_POST
+@requer_recurso("avisos")
+@login_required
+def assinar(request):
+    dados = _json(request)
+    try:
+        avisos.assinar(request.user, dados.get("assinatura") or {}, str(dados.get("aparelho", "")))
+    except avisos.AssinaturaInvalida as e:
+        return JsonResponse({"erro": str(e)}, status=400)
+    return HttpResponse(status=204)
+
+
+@require_POST
+@requer_recurso("avisos")
+@login_required
+def cancelar(request):
+    avisos.cancelar(request.user, str(_json(request).get("endpoint", "")))
+    return HttpResponse(status=204)
+
+
+@require_POST
+@requer_recurso("avisos")
+@login_required
+def testar(request):
+    if avisos.testar(request.user):
+        messages.success(request, "Aviso de teste enviado. Ele chega em alguns segundos.")
+    else:
+        messages.error(request, "Nenhum aparelho recebeu o aviso. Desative e ative de novo.")
+    return redirect("conta")

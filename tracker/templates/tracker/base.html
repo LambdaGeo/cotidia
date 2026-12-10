@@ -834,7 +834,12 @@
     .cronometro.em-foco { background: #ffe9e3; border-bottom-color: #f5b9a8; }
     .cronometro .form-pausa { display: flex; gap: .4rem; }
     .cronometro .tempo-sessao input { width: 5rem; display: inline-block; }
-    .aviso-esquecido { flex: 1 1 100%; order: 7; margin: 0; padding: .5rem .75rem; border-radius: 8px; background: rgb(255 255 255 / .7); font-size: .92rem; }
+    /* Convite para os avisos por push (ADR 0093): mesma faixa do aviso de esquecido. */
+    .convite-avisos[hidden] { display: none; }
+    .convite-avisos .convite-acoes { display: flex; gap: 1.25rem; margin-top: .3rem; }
+    .convite-avisos .convite-acoes button { min-height: 2.25rem; font-weight: 600; }
+    .convite-avisos .convite-acoes button + button { color: var(--suave); font-weight: 400; }
+    .aviso-esquecido, .convite-avisos { flex: 1 1 100%; order: 7; margin: 0; padding: .5rem .75rem; border-radius: 8px; background: rgb(255 255 255 / .7); font-size: .92rem; }
     /* Com JavaScript, somem os controles que só servem sem ele (e vice-versa). */
     .js .so-sem-js, .sem-js .so-com-js { display: none !important; }
     /* Abas do item */
@@ -979,7 +984,7 @@
     /* Barra do cronômetro fixa; ao rolar, fica compacta (tempo + Parar) */
     .cronometro { position: sticky; top: 0; z-index: 22; }
     .cronometro.compacta .dentro { padding: .35rem 1rem; }
-    .cronometro.compacta .form-pausa, .cronometro.compacta details.anotar:not([open]), .cronometro.compacta .aviso-esquecido { display: none; }
+    .cronometro.compacta .form-pausa, .cronometro.compacta details.anotar:not([open]), .cronometro.compacta .aviso-esquecido, .cronometro.compacta .convite-avisos { display: none; }
     .cronometro.compacta .dentro > span .meta, .cronometro.compacta .dentro > span .onde { display: none; }
     .cronometro.compacta form.form-parar { margin-left: auto; }
     /* ↗ do site/app do item: ícone discreto, fora do texto que é cortado (ADR 0066) */
@@ -987,7 +992,7 @@
     .cronometro .abrir-externo .icone { width: 1.25rem; height: 1.25rem; }
     /* A barra numa linha só, também no computador: o título é cortado, os botões não descem */
     .cronometro .dentro { flex-wrap: nowrap; }
-    .cronometro .dentro:has(details.anotar[open], .encerrar, .aviso-esquecido) { flex-wrap: wrap; }
+    .cronometro .dentro:has(details.anotar[open], .encerrar, .aviso-esquecido, .convite-avisos:not([hidden])) { flex-wrap: wrap; }
     .cronometro .dentro > span:first-child { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     /* Celular: a barra numa linha só (ADR 0051) */
     @media (max-width: 40rem) {
@@ -1106,7 +1111,7 @@
       :where(html:not([data-tema="claro"])) a.abrir-link { color: var(--acento); }
       :where(html:not([data-tema="claro"])) .fab { color: #0d1117; }
       :where(html:not([data-tema="claro"])) .cronometro.em-foco { background: #3a2420; border-bottom-color: #6b3a2e; }
-      :where(html:not([data-tema="claro"])) .aviso-esquecido { background: rgb(0 0 0 / .25); }
+      :where(html:not([data-tema="claro"])) :is(.aviso-esquecido, .convite-avisos) { background: rgb(0 0 0 / .25); }
       :where(html:not([data-tema="claro"])) .etiqueta-filtro { color: #0d1117; }
       :where(html:not([data-tema="claro"])) .faixa a.ativa, :where(html:not([data-tema="claro"])) .faixa a.ativa span { color: #0d1117; }
       html:not([data-tema="claro"]) { --tinta: #e6e9ed; --suave: #9aa5b1; --linha: #2c333c; --fundo: #12161b; --cartao: #1a1f26;
@@ -1143,7 +1148,7 @@
       :where(html[data-tema="escuro"]) a.abrir-link { color: var(--acento); }
       :where(html[data-tema="escuro"]) .fab { color: #0d1117; }
       :where(html[data-tema="escuro"]) .cronometro.em-foco { background: #3a2420; border-bottom-color: #6b3a2e; }
-      :where(html[data-tema="escuro"]) .aviso-esquecido { background: rgb(0 0 0 / .25); }
+      :where(html[data-tema="escuro"]) :is(.aviso-esquecido, .convite-avisos) { background: rgb(0 0 0 / .25); }
       :where(html[data-tema="escuro"]) .etiqueta-filtro { color: #0d1117; }
       :where(html[data-tema="escuro"]) .faixa a.ativa, :where(html[data-tema="escuro"]) .faixa a.ativa span { color: #0d1117; }
       html[data-tema="escuro"] { --tinta: #e6e9ed; --suave: #9aa5b1; --linha: #2c333c; --fundo: #12161b; --cartao: #1a1f26;
@@ -1263,6 +1268,93 @@
 if ("serviceWorker" in navigator && window.isSecureContext) {
   navigator.serviceWorker.register("{% url 'service_worker' %}", { scope: "/" }).catch(() => {});
 }
+</script>{% endif %}
+{% if recursos.avisos and user.is_authenticated %}<script>
+// Avisos do cronômetro por push (ADR 0093): o convite na barra e a seção em Conta.
+(function () {
+  const CHAVE = "{{ vapid_publica }}", CSRF = "{{ csrf_token }}";
+  const URL_ASSINAR = "{% url 'avisos_assinar' %}", URL_CANCELAR = "{% url 'avisos_cancelar' %}";
+  const AGORA_NAO = "cotidia-avisos-agora-nao";
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const instalado = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const suporta = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && window.isSecureContext;
+  const bytes = b64 => {
+    const s = atob((b64 + "=".repeat((4 - b64.length % 4) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
+    return Uint8Array.from(s, c => c.charCodeAt(0));
+  };
+  const aparelho = () => (/Android/.test(navigator.userAgent) ? "Android" : ios ? "iPhone ou iPad" : "Computador")
+    + (/Firefox\//.test(navigator.userAgent) ? " · Firefox" : /Edg\//.test(navigator.userAgent) ? " · Edge" : /Chrome\//.test(navigator.userAgent) ? " · Chrome" : / Safari\//.test(navigator.userAgent) ? " · Safari" : "");
+  const enviar = (url, dados) => fetch(url, { method: "POST", credentials: "same-origin",
+    headers: { "Content-Type": "application/json", "X-CSRFToken": CSRF }, body: JSON.stringify(dados) });
+  const assinaturaAtual = () => suporta
+    ? navigator.serviceWorker.ready.then(r => r.pushManager.getSubscription()) : Promise.resolve(null);
+
+  // O pedido de permissão precisa sair de um toque (exigência do iPhone).
+  async function ativar() {
+    if (await Notification.requestPermission() !== "granted") return false;
+    const reg = await navigator.serviceWorker.ready;
+    const a = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(CHAVE) });
+    const r = await enviar(URL_ASSINAR, { assinatura: a.toJSON(), aparelho: aparelho() });
+    return r.ok;
+  }
+  async function desativar() {
+    const a = await assinaturaAtual();
+    if (a) { await enviar(URL_CANCELAR, { endpoint: a.endpoint }); await a.unsubscribe(); }
+  }
+
+  // Com o app aberto, o aviso do cronômetro já está na tela: fecha o da bandeja.
+  const fecharAvisos = () => suporta && navigator.serviceWorker.ready
+    .then(r => r.getNotifications({ tag: "cronometro" })).then(ns => ns.forEach(n => n.close())).catch(() => {});
+  if (document.visibilityState === "visible") fecharAvisos();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") fecharAvisos(); });
+
+  // Convite na barra do cronômetro: só onde dá para ativar e ninguém decidiu ainda.
+  const convite = document.querySelector("[data-avisos-convite]");
+  if (convite && suporta && Notification.permission === "default" && !localStorage.getItem(AGORA_NAO)) {
+    assinaturaAtual().then(a => { if (!a) convite.hidden = false; }).catch(() => {});
+    convite.querySelector("[data-avisos-ativar]").addEventListener("click", async () => {
+      convite.textContent = "Ativando…";
+      try { convite.textContent = await ativar() ? "Avisos ligados neste aparelho." : "Sem permissão: os avisos ficam desligados."; }
+      catch (e) { convite.textContent = "Não foi possível ativar os avisos agora."; }
+    });
+    convite.querySelector("[data-avisos-agora-nao]").addEventListener("click", () => {
+      localStorage.setItem(AGORA_NAO, "1"); convite.hidden = true;
+    });
+  }
+
+  // Seção em Conta: o estado deste aparelho e os botões.
+  const secao = document.querySelector("[data-avisos]");
+  if (secao) {
+    const estado = secao.querySelector("[data-avisos-estado]");
+    const bAtivar = secao.querySelector("[data-avisos-ativar]"), bDesativar = secao.querySelector("[data-avisos-desativar]");
+    const mostrar = async () => {
+      bAtivar.hidden = bDesativar.hidden = true;
+      if (!suporta) {
+        estado.textContent = ios && !instalado
+          ? "No iPhone, os avisos só funcionam com o Cotidia na tela de início: no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início (iOS 16.4 ou mais novo)."
+          : "Este navegador não recebe avisos.";
+        return;
+      }
+      if (Notification.permission === "denied") {
+        estado.textContent = "Os avisos estão bloqueados para o Cotidia nas configurações do navegador.";
+        return;
+      }
+      const a = await assinaturaAtual().catch(() => null);
+      estado.textContent = a ? "Ligados neste aparelho." : "Desligados neste aparelho.";
+      (a ? bDesativar : bAtivar).hidden = false;
+    };
+    bAtivar.addEventListener("click", async () => {
+      estado.textContent = "Ativando…";
+      try { if (await ativar()) { localStorage.removeItem(AGORA_NAO); location.reload(); return; } }
+      catch (e) { estado.textContent = "Não foi possível ativar os avisos agora."; return; }
+      mostrar();
+    });
+    bDesativar.addEventListener("click", async () => {
+      await desativar().catch(() => {}); location.reload();
+    });
+    mostrar();
+  }
+})();
 </script>{% endif %}
 <script>
 // Menu da conta: fecha ao clicar fora ou com Esc.

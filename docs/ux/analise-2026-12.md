@@ -238,6 +238,13 @@ visível nos campos e caminho para senha esquecida (H9, H10).
 - Visibilidade (H1): um dia de 140 min apagava os dias de 3, 6 e 10. Agora todo dia com estudo tem barra visível, e um dia fora da curva é cortado com quebra e número real.
 - Consistência (H4): na legenda, o texto fica na cor de texto e a bolinha identifica a pessoa; o azul do link se confundia com a série do amigo.
 
+## Vigésima sétima rodada: avisos do cronômetro (ADR 0093)
+
+- Visibilidade do estado (H1): com a tela apagada, o fim do bloco, o fim da pausa, o cronômetro esquecido e a sessão parada sem salvar agora chegam como notificação, e não só quando a pessoa volta ao app.
+- Controle e liberdade (H3): o convite na barra tem "Agora não", e Conta liga e desliga por aparelho. O pedido de permissão do navegador só aparece depois de um toque de quem quer.
+- Ajuda e documentação (H10): onde não dá para ativar (iPhone fora da tela de início, permissão bloqueada), Conta explica o motivo e o caminho.
+- Estética e minimalismo (H8): o convite usa a mesma faixa do aviso de esquecido, some quando a barra fica compacta e não volta depois de "Agora não".
+
 ## Pendente
 
 - (Computador, Início em uma coluna: resolvido com duas colunas na ADR 0084.)
