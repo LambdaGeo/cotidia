@@ -245,6 +245,12 @@ visível nos campos e caminho para senha esquecida (H9, H10).
 - Ajuda e documentação (H10): onde não dá para ativar (iPhone fora da tela de início, permissão bloqueada), Conta explica o motivo e o caminho.
 - Estética e minimalismo (H8): o convite usa a mesma faixa do aviso de esquecido, some quando a barra fica compacta e não volta depois de "Agora não".
 
+## Vigésima oitava rodada: notificação fixa no Android (ADR 0094)
+
+- Visibilidade do estado (H1): fora do app, a notificação mostra que o cronômetro está ligado e até quando ("Foco até 10:25"), já que contagem ao vivo não é possível em sites.
+- Flexibilidade e eficiência (H7): pausar, continuar, próximo bloco e parar sem abrir o app.
+- Prevenção de erros (H5): "Parar e salvar" diz o que faz; botão de notificação velha não mexe em outra sessão; a sessão salva pode ser corrigida depois.
+
 ## Pendente
 
 - (Computador, Início em uma coluna: resolvido com duas colunas na ADR 0084.)

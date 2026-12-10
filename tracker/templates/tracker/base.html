@@ -1232,6 +1232,7 @@
   </div></header>
   {% endwith %}
   {% if cronometro %}{% include "tracker/_cronometro.html" %}{% endif %}
+  {% if recursos.avisos and cronometro and not request.session.encerrando %}{{ cronometro|notificacao_fixa|json_script:"notificacao-fixa" }}{% endif %}
   <main class="{% if visao == 'tabela' or visao == 'kanban' %}largo{% endif %}{% block main_classe %}{% endblock %}">
     {% if messages %}
       <ul class="mensagens">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>
@@ -1307,6 +1308,29 @@ if ("serviceWorker" in navigator && window.isSecureContext) {
     .then(r => r.getNotifications({ tag: "cronometro" })).then(ns => ns.forEach(n => n.close())).catch(() => {});
   if (document.visibilityState === "visible") fecharAvisos();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") fecharAvisos(); });
+
+  // Notificação fixa (Android, ADR 0094): ao sair do app com o cronômetro ligado, uma
+  // notificação silenciosa com o estado e os botões Pausar/Parar. Ao voltar, ela fecha
+  // (fecharAvisos); se um botão mudou o cronômetro, a página recarrega.
+  const dadosFixa = document.getElementById("notificacao-fixa");
+  if (dadosFixa && suporta && /Android/.test(navigator.userAgent)) {
+    const fixa = JSON.parse(dadosFixa.textContent);
+    let ativa = false;
+    assinaturaAtual().then(a => { ativa = !!a; }).catch(() => {});
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "hidden" || !ativa || Notification.permission !== "granted") return;
+      const sw = navigator.serviceWorker.controller;
+      if (sw) sw.postMessage({ tipo: "fixa", notificacao: fixa });
+    });
+  }
+  let recarregar = false;
+  if (suporta) navigator.serviceWorker.addEventListener("message", e => {
+    if (!e.data || e.data.tipo !== "cronometro-mudou") return;
+    if (document.visibilityState === "visible") location.reload(); else recarregar = true;
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (recarregar && document.visibilityState === "visible") location.reload();
+  });
 
   // Convite na barra do cronômetro: só onde dá para ativar e ninguém decidiu ainda.
   const convite = document.querySelector("[data-avisos-convite]");

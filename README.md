@@ -148,7 +148,7 @@ Para usar no celular e em qualquer lugar sem expor o app na internet: o servidor
 ```
 docker compose run --rm web python manage.py gerar_vapid
 ```
-Ponha seu e-mail em `AT_VAPID_CONTATO=mailto:...` e rode `docker compose up -d`. Depois, em **Conta → Avisos do cronômetro**, toque em **Ativar neste aparelho** (no iPhone, só com o app na tela de início, iOS 16.4+). Precisa de HTTPS (o Tailscale dá; pela VPN em `http`, não funciona) e de saída da VM para a internet (serviços de push do Google e da Apple). Sem as chaves, os avisos simplesmente não aparecem.
+Ponha seu e-mail em `AT_VAPID_CONTATO=mailto:...` e rode `docker compose up -d`. Depois, em **Conta → Avisos do cronômetro**, toque em **Ativar neste aparelho** (no iPhone, só com o app na tela de início, iOS 16.4+). Precisa de HTTPS (o Tailscale dá; pela VPN em `http`, não funciona) e de saída da VM para a internet (serviços de push do Google e da Apple). Sem as chaves, os avisos simplesmente não aparecem. No Android, com os avisos ligados, sair do app com o cronômetro rodando deixa uma notificação fixa ("Foco até 10:25") com **Pausar** e **Parar e salvar** (ADR 0094).
 
 **Backup:** no Docker, o app grava sozinho uma cópia do banco por dia em `/data/backups` (guarda 30; `AT_BACKUPS` e `AT_BACKUPS_GUARDADOS`), e `docker compose exec web python manage.py backup` grava uma na hora. Isso protege de erros e exclusões; contra perda da VM, copie de vez em quando para fora: `docker compose cp web:/data/backups ./backups`. A exportação JSON em **Conta → Exportar** também serve.ai precisaria de endereço público e OAuth.
 

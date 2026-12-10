@@ -240,6 +240,8 @@ Continuar                             11 cartões para revisar hoje
   "A pausa acabou", "Ainda estudando?", "Sessão ainda não salva".
 - **Conta:** seção própria, com o estado do aparelho em texto suave e um botão só por vez
   (ativar ou desativar).
+- **Notificação fixa (Android, ADR 0094):** silenciosa, com horário fixo no título ("Foco até
+  10:25", "Pausa até 10:30") e no máximo dois botões, sempre com "Parar e salvar" por último.
 
 ## 3. Fundamentos
 

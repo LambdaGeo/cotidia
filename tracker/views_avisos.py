@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from . import avisos
@@ -49,3 +50,17 @@ def testar(request):
     else:
         messages.error(request, "Nenhum aparelho recebeu o aviso. Desative e ative de novo.")
     return redirect("conta")
+
+
+@csrf_exempt  # vem do service worker, sem token CSRF; o token assinado faz esse papel
+@require_POST
+@requer_recurso("avisos")
+def acao(request):
+    """Botões da notificação fixa (ADR 0094)."""
+    dados = _json(request)
+    try:
+        resposta = avisos.agir_pela_notificacao(str(dados.get("token", "")),
+                                                str(dados.get("acao", "")))
+    except avisos.TokenInvalido as e:
+        return JsonResponse({"erro": str(e)}, status=403)
+    return JsonResponse(resposta)

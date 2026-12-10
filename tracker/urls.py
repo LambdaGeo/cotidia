@@ -88,6 +88,7 @@ urlpatterns = [
     path("avisos/assinar/", views_avisos.assinar, name="avisos_assinar"),
     path("avisos/cancelar/", views_avisos.cancelar, name="avisos_cancelar"),
     path("avisos/testar/", views_avisos.testar, name="avisos_testar"),
+    path("avisos/acao/", views_avisos.acao, name="avisos_acao"),
     path("progresso/sessoes/", views.sessoes, name="sessoes"),
     path("progresso/metas/<int:meta_id>/remover/", views.remover_meta_recorte,
          name="remover_meta_recorte"),

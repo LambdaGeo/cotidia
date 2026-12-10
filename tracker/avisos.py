@@ -20,10 +20,12 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from django.conf import settings
+from django.core import signing
 from django.db import close_old_connections
 from django.urls import reverse
 from django.utils import timezone
 
+from . import estudo
 from .estudo import FOCO_PAUSA, horas
 from .models import Assinatura, Cronometro
 
@@ -99,6 +101,82 @@ def suprimir_pausa(usuario) -> None:
     c = Cronometro.objects.filter(usuario=usuario).first()
     if c and c.foco_minutos:
         _marcar(c, f"pausa:{c.foco_minutos}")
+
+
+# --- Notificação fixa (Android, ADR 0094) -------------------------------------
+#
+# Enquanto o cronômetro roda, a página mostra (ao sair do app) uma notificação silenciosa
+# com o estado e dois botões. Os botões agem pelo service worker, que não tem o token CSRF:
+# cada notificação leva um token assinado, válido só para aquele cronômetro.
+
+SAL_ACAO = "tracker.avisos.acao"
+TOKEN_VALIDADE = 12 * 3600
+ACOES = {"pausar", "retomar", "mais_foco", "parar"}
+
+
+class TokenInvalido(Exception):
+    pass
+
+
+def _hora(dt: datetime) -> str:
+    return timezone.localtime(dt).strftime("%H:%M")
+
+
+def notificacao_fixa(c: Cronometro, agora: datetime | None = None) -> dict:
+    """Título, texto e botões da notificação fixa, conforme o estado do cronômetro."""
+    agora = agora or timezone.now()
+    item = _titulo_item(c)
+    minutos = c.segundos(agora) // 60
+    parar = {"action": "parar", "title": "Parar e salvar"}
+    timestamp = None
+    if c.foco_minutos and not c.pausado:
+        restante = c.foco_minutos * 60 - c.segundos(agora)
+        if restante > 0:
+            titulo = f"Foco até {_hora(agora + timedelta(seconds=restante))}"
+            corpo = f"Bloco {c.foco_bloco} em {item}"
+            acoes = [{"action": "pausar", "title": "Pausar"}, parar]
+        else:
+            titulo, corpo = f"Bloco {c.foco_bloco} concluído", f"{horas(minutos)} de foco em {item}"
+            acoes = [{"action": "pausar", "title": "Pausa de 5 min"}, parar]
+    elif c.foco_minutos:
+        fim_pausa = c.pausado_em + timedelta(minutes=FOCO_PAUSA)
+        titulo = (f"Pausa até {_hora(fim_pausa)}" if fim_pausa > agora
+                  else "A pausa acabou")
+        corpo = f"{horas(minutos)} de foco em {item}"
+        acoes = [{"action": "mais_foco", "title": "Próximo bloco"}, parar]
+    elif c.pausado:
+        titulo, corpo = "Cronômetro pausado", f"{horas(max(minutos, 0))} em {item}"
+        acoes = [{"action": "retomar", "title": "Continuar"}, parar]
+    else:
+        titulo, corpo = f"Estudando {item}", "O tempo continua contando."
+        acoes = [{"action": "pausar", "title": "Pausar"}, parar]
+        timestamp = int(c.inicio.timestamp() * 1000)  # o Android mostra "há 40 min"
+    return {"titulo": titulo, "corpo": corpo, "acoes": acoes, "etiqueta": ETIQUETA,
+            "url": reverse("inicio"), "timestamp": timestamp,
+            "token": signing.dumps({"u": c.usuario_id, "c": c.pk}, salt=SAL_ACAO)}
+
+
+def agir_pela_notificacao(token: str, acao: str) -> dict:
+    """Aplica o botão tocado e devolve a notificação seguinte (ou o resumo do fim)."""
+    if acao not in ACOES:
+        raise TokenInvalido("ação desconhecida")
+    try:
+        dados = signing.loads(token, salt=SAL_ACAO, max_age=TOKEN_VALIDADE)
+    except signing.BadSignature as e:
+        raise TokenInvalido("token inválido") from e
+    c = Cronometro.objects.select_related("usuario").filter(
+        pk=dados.get("c"), usuario_id=dados.get("u")).first()
+    if not c:  # já parado ou outra sessão: o botão é de uma notificação velha
+        return {"fim": "Este cronômetro já foi encerrado."}
+    u = c.usuario
+    if acao == "parar":
+        s = estudo.parar_cronometro(u)
+        if not s:
+            return {"fim": "Cronômetro parado (menos de 1 minuto, nada registrado)."}
+        return {"fim": f"Sessão de {horas(s.minutos)} salva em {s.registro.item.titulo}."}
+    {"pausar": estudo.pausar_cronometro, "retomar": estudo.retomar_cronometro,
+     "mais_foco": estudo.mais_um_bloco}[acao](u)
+    return {"notificacao": notificacao_fixa(estudo.cronometro_ativo(u))}
 
 
 # --- Envio ------------------------------------------------------------------

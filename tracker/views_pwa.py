@@ -79,13 +79,42 @@ self.addEventListener("push", e => {{
   try {{ d = e.data ? e.data.json() : {{}}; }} catch (_) {{}}
   e.waitUntil(self.registration.showNotification(d.titulo || "Cotidia", {{
     body: d.corpo || "", tag: d.etiqueta || "cronometro", renotify: true,
-    icon: {json.dumps(static("tracker/icones/icone-192.png"))},
-    badge: {json.dumps(static("tracker/icones/selo-96.png"))},
-    lang: "pt-BR", data: {{ url: d.url || "/" }},
+    icon: ICONE, badge: SELO, lang: "pt-BR", data: {{ url: d.url || "/" }},
   }}));
 }});
+// Botões da notificação fixa (ADR 0094): age no servidor com o token assinado e troca a
+// notificação pelo novo estado; as páginas abertas recarregam quando voltarem à tela.
+const ICONE = {json.dumps(static("tracker/icones/icone-192.png"))};
+const SELO = {json.dumps(static("tracker/icones/selo-96.png"))};
+function mostrarFixa(n) {{
+  const opcoes = {{ body: n.corpo, tag: n.etiqueta, silent: true, renotify: false,
+    icon: ICONE, badge: SELO, lang: "pt-BR", actions: n.acoes || [],
+    data: {{ url: n.url, token: n.token, fixa: true }} }};
+  if (n.timestamp) opcoes.timestamp = n.timestamp;
+  return self.registration.showNotification(n.titulo, opcoes);
+}}
+self.addEventListener("message", e => {{
+  if (e.data && e.data.tipo === "fixa") e.waitUntil(mostrarFixa(e.data.notificacao));
+}});
+async function agir(notificacao, acao) {{
+  const dados = notificacao.data || {{}};
+  let r = {{}};
+  try {{
+    const resp = await fetch({json.dumps(reverse("avisos_acao"))}, {{ method: "POST",
+      headers: {{ "Content-Type": "application/json" }}, credentials: "same-origin",
+      body: JSON.stringify({{ token: dados.token, acao }}) }});
+    r = await resp.json();
+  }} catch (_) {{ r = {{ fim: "Sem conexão: abra o Cotidia para continuar." }}; }}
+  if (r.notificacao) await mostrarFixa(r.notificacao);
+  else await self.registration.showNotification(r.fim ? "Cotidia" : "Não deu certo", {{
+    body: r.fim || r.erro || "", tag: notificacao.tag, silent: true, icon: ICONE, badge: SELO,
+    lang: "pt-BR", data: {{ url: dados.url || "/" }} }});
+  const cs = await clients.matchAll({{ type: "window", includeUncontrolled: true }});
+  cs.forEach(c => c.postMessage({{ tipo: "cronometro-mudou" }}));
+}}
 // Tocar no aviso: volta para o Cotidia aberto ou abre um novo.
 self.addEventListener("notificationclick", e => {{
+  if (e.action) {{ e.waitUntil(agir(e.notification, e.action)); return; }}
   e.notification.close();
   const destino = (e.notification.data && e.notification.data.url) || "/";
   const url = new URL(destino, self.location.origin).href;

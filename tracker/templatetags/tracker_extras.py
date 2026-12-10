@@ -254,3 +254,11 @@ def editavel_por(item, usuario) -> bool:
     from tracker.servicos import pode_editar_item
 
     return pode_editar_item(usuario, item)
+
+
+@register.filter
+def notificacao_fixa(cronometro) -> dict:
+    """Conteúdo da notificação fixa do cronômetro (ADR 0094)."""
+    from ..avisos import notificacao_fixa as fixa
+
+    return fixa(cronometro)

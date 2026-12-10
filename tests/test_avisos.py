@@ -256,3 +256,87 @@ def test_service_worker_mostra_os_avisos(client, db):
     js = client.get(reverse("service_worker")).content.decode()
     assert 'addEventListener("push"' in js and "showNotification" in js
     assert "notificationclick" in js and "selo-96.png" in js
+
+
+# --- Notificação fixa (Android, ADR 0094) ---------------------------------------------
+
+
+def _hora(dt):
+    return timezone.localtime(dt).strftime("%H:%M")
+
+
+def test_fixa_no_foco_mostra_ate_quando(ana):
+    u, r = ana
+    t0 = timezone.now()
+    c = estudo.iniciar_cronometro(u, r.id, agora=t0, foco=True)
+    n = avisos.notificacao_fixa(c, t0 + timedelta(minutes=5))
+    assert n["titulo"] == f"Foco até {_hora(t0 + timedelta(minutes=25))}"
+    assert [a["action"] for a in n["acoes"]] == ["pausar", "parar"]
+    assert n["etiqueta"] == avisos.ETIQUETA and n["token"]
+
+
+def test_fixa_em_cada_estado(ana):
+    u, r = ana
+    t0 = timezone.now()
+    c = estudo.iniciar_cronometro(u, r.id, agora=t0, foco=True)
+    assert avisos.notificacao_fixa(c, t0 + timedelta(minutes=26))["titulo"] == "Bloco 1 concluído"
+    c = estudo.pausar_cronometro(u, agora=t0 + timedelta(minutes=26))
+    n = avisos.notificacao_fixa(c, t0 + timedelta(minutes=27))
+    assert n["titulo"] == f"Pausa até {_hora(t0 + timedelta(minutes=31))}"
+    assert n["acoes"][0]["action"] == "mais_foco"
+    estudo.descartar_cronometro(u)
+    c = estudo.iniciar_cronometro(u, r.id, agora=t0)
+    n = avisos.notificacao_fixa(c, t0 + timedelta(minutes=10))
+    assert n["titulo"].startswith("Estudando") and n["timestamp"]
+    c = estudo.pausar_cronometro(u, agora=t0 + timedelta(minutes=10))
+    n = avisos.notificacao_fixa(c, t0 + timedelta(minutes=11))
+    assert n["titulo"] == "Cronômetro pausado" and n["acoes"][0]["action"] == "retomar"
+
+
+def _acao(client, token, acao):
+    return client.post(reverse("avisos_acao"), json.dumps({"token": token, "acao": acao}),
+                       content_type="application/json")
+
+
+def test_botoes_da_notificacao_pausam_e_salvam(com_avisos, ana, criar_usuario):
+    from django.test import Client
+
+    u, r = ana
+    c = estudo.iniciar_cronometro(u, r.id, agora=timezone.now() - timedelta(minutes=40))
+    token = avisos.notificacao_fixa(c)["token"]
+    sw = Client(enforce_csrf_checks=True)  # o service worker não manda token CSRF nem precisa
+    resp = _acao(sw, token, "pausar")
+    assert resp.status_code == 200
+    assert resp.json()["notificacao"]["titulo"] == "Cronômetro pausado"
+    assert Cronometro.objects.get(usuario=u).pausado
+    resp = _acao(sw, token, "parar")
+    assert "Sessão de 40 min salva" in resp.json()["fim"]
+    assert u.sessoes.get().minutos == 40 and not Cronometro.objects.exists()
+    # Botão de uma notificação velha: nada acontece.
+    assert "já foi encerrado" in _acao(sw, token, "pausar").json()["fim"]
+
+
+def test_token_de_outra_sessao_ou_falso_nao_vale(com_avisos, ana, client):
+    u, r = ana
+    c = estudo.iniciar_cronometro(u, r.id)
+    velho = avisos.notificacao_fixa(c)["token"]
+    estudo.iniciar_cronometro(u, r.id)  # nova sessão, outro cronômetro
+    assert "já foi encerrado" in _acao(client, velho, "pausar").json()["fim"]
+    assert not Cronometro.objects.get(usuario=u).pausado
+    assert _acao(client, velho + "x", "pausar").status_code == 403
+    assert _acao(client, velho, "apagar").status_code == 403
+
+
+def test_pagina_traz_a_notificacao_fixa(com_avisos, client, logado):
+    u = logado("ana")
+    r, _ = servicos.adicionar(u, DOI_TOMLIN)
+    estudo.iniciar_cronometro(u, r.id, foco=True)
+    html = client.get(reverse("inicio")).content.decode()
+    assert 'id="notificacao-fixa"' in html and "Foco at" in html
+    client.post(reverse("pausar_cronometro"), {"acao": "encerrar"})
+    assert 'id="notificacao-fixa"' not in client.get(reverse("inicio")).content.decode()
+
+
+def test_service_worker_trata_os_botoes(client, db):
+    js = client.get(reverse("service_worker")).content.decode()
+    assert "e.action" in js and "/avisos/acao/" in js and "cronometro-mudou" in js
