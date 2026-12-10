@@ -47,7 +47,7 @@ um resumo em frase e a atividade da semana. No fim, "Sem coleção", discreta, p
 
 {% if soltos and compacta %}
   <a class="linha-colecao sem-colecao" href="{% url 'meus_itens' %}?colecao={{ sem_colecao }}&amp;visao=estante&amp;selecionar=1">
-    <span class="lombadas" aria-hidden="true">{% for reg in soltos|slice:":5" %}<i style="--capa:{{ reg.item.titulo|cor_capa }}"></i>{% endfor %}</span>
+    <span class="lombadas" aria-hidden="true">{% for reg in soltos|slice:":5" %}<i style="--capa:{{ reg.item|cor_lombada }}"></i>{% endfor %}</span>
     <span class="lc-corpo"><strong>Sem coleção</strong><span class="meta">{{ n_soltos }} ite{{ n_soltos|pluralize:"m,ns" }} fora de coleções. Organizar ›</span></span>
   </a>
 {% elif soltos %}

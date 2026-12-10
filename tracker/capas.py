@@ -1,22 +1,17 @@
-"""Capas (ADR 0044): a capa gerada continua o padrão; por cima dela pode haver a capa
-oficial do catálogo (Open Library, pelo ISBN) e a capa que a pessoa escolheu (foto ou
-galeria, ou link da internet). Toda imagem é cortada em 2:3 e guardada pequena
-(WebP 300×450, ~30 KB)."""
+"""Capas (ADR 0044, 0100): a capa gerada continua o padrão; por cima dela pode haver a capa
+oficial do catálogo (Open Library, pelo ISBN). A foto pessoal saiu (ADR 0100). Toda imagem é
+cortada em 2:3 e guardada pequena (WebP 300×450, ~30 KB), e dela sai a cor da lombada."""
 
 import hashlib
 import io
-import ipaddress
-import re
-import socket
 from collections import Counter
-from urllib.parse import urljoin, urlparse
 
 import httpx
 from django.core.files.base import ContentFile
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from .models import Item
-from .servicos import Invalido, meu_registro
+from .servicos import Invalido
 
 LARGURA, ALTURA = 300, 450
 MAX_BYTES = 10 * 1024 * 1024
@@ -77,6 +72,42 @@ def processar(dados: bytes) -> bytes:
     return saida.getvalue()
 
 
+# A lombada precisa se destacar do fundo claro da página: contraste de pelo menos 3:1 com o
+# branco, o mínimo da WCAG para componentes de interface (1.4.11). Uma capa clara demais
+# (branca, amarela, ciano vivo) tem a cor escurecida até chegar lá, sem mudar o matiz.
+CONTRASTE_MINIMO = 3.0
+
+
+def _luminancia(rgb) -> float:
+    def canal(c):
+        c /= 255
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (canal(c) for c in rgb)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contraste_com_branco(rgb) -> float:
+    return 1.05 / (_luminancia(rgb) + 0.05)
+
+
+def cor_da_lombada(dados: bytes) -> str:
+    """A cor que mais ocupa a capa (#rrggbb), escurecida se for clara demais para lombada."""
+    try:
+        img = Image.open(io.BytesIO(dados)).convert("RGB")
+    except (UnidentifiedImageError, OSError):
+        return ""
+    paleta = img.resize((60, 90)).quantize(colors=6, method=Image.Quantize.MEDIANCUT)
+    contagem = sorted(paleta.getcolors() or [], reverse=True)
+    if not contagem:
+        return ""
+    cores = paleta.getpalette()
+    indice = contagem[0][1]
+    rgb = tuple(cores[indice * 3:indice * 3 + 3])
+    while contraste_com_branco(rgb) < CONTRASTE_MINIMO:
+        rgb = tuple(int(c * 0.9) for c in rgb)
+    return "#{:02x}{:02x}{:02x}".format(*rgb)
+
+
 def _nome(prefixo: str, dados: bytes) -> str:
     return f"{prefixo}-{hashlib.sha256(dados).hexdigest()[:12]}.webp"
 
@@ -86,24 +117,6 @@ def _trocar(campo, nome: str, dados: bytes) -> None:
     campo.save(nome, ContentFile(dados), save=True)
     if antigo and antigo != campo.name:
         campo.storage.delete(antigo)
-
-
-def definir_capa_propria(usuario, registro_id: int, dados: bytes):
-    """A capa que a pessoa escolheu para o próprio registro."""
-    r = meu_registro(usuario, registro_id)
-    webp = processar(dados)
-    _trocar(r.capa, _nome(f"r{r.id}", webp), webp)
-    return r
-
-
-def remover_capa_propria(usuario, registro_id: int):
-    r = meu_registro(usuario, registro_id)
-    if r.capa:
-        nome = r.capa.name
-        r.capa = ""
-        r.save(update_fields=["capa"])
-        r.capa.storage.delete(nome)
-    return r
 
 
 def baixar_openlibrary(isbn: str) -> bytes | None:
@@ -132,80 +145,6 @@ def buscar_capa_oficial(item: Item) -> bool:
     except Invalido:
         return False
     _trocar(item.capa, _nome(f"i{item.id}", webp), webp)
+    item.cor_capa = cor_da_lombada(webp)
+    item.save(update_fields=["cor_capa"])
     return True
-
-
-# --- Capa por link da internet --------------------------------------------------------
-# O servidor baixa a imagem; por isso só endereços públicos (nada de localhost, rede
-# interna da VM ou metadados de nuvem), no máximo 3 redirecionamentos, cada um conferido.
-
-
-MAX_REDIRECIONAMENTOS = 3
-
-
-def endereco_publico(host: str) -> bool:
-    """True só se todos os IPs do host forem públicos."""
-    if not host:
-        return False
-    try:
-        infos = socket.getaddrinfo(host, None)
-    except (socket.gaierror, UnicodeError):
-        return False
-    for info in infos:
-        ip = ipaddress.ip_address(info[4][0].split("%")[0])
-        if not ip.is_global or ip.is_multicast:
-            return False
-    return bool(infos)
-
-
-def _requisitar(url: str) -> tuple[int, dict, bytes]:
-    """GET sem seguir redirecionamentos, lendo no máximo MAX_BYTES + 1."""
-    with httpx.Client(timeout=8.0, follow_redirects=False,
-                      headers={"User-Agent": "Mozilla/5.0 (Cotidia)"}) as cliente:
-        with cliente.stream("GET", url) as resp:
-            corpo = b""
-            for parte in resp.iter_bytes():
-                corpo += parte
-                if len(corpo) > MAX_BYTES:
-                    break
-            return resp.status_code, dict(resp.headers), corpo
-
-
-def _og_image(pagina: str) -> str:
-    m = re.search(r"""<meta[^>]+property=["']og:image(?::url)?["'][^>]+content=["']([^"']+)["']"""
-                  r"""|<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']""",
-                  pagina, re.I)
-    return (m.group(1) or m.group(2)).strip() if m else ""
-
-
-def baixar_imagem(url: str, _pagina_ja_lida: bool = False) -> bytes:
-    """Baixa a imagem do link (ou a og:image, se o link for de uma página)."""
-    for _ in range(MAX_REDIRECIONAMENTOS + 1):
-        partes = urlparse(url)
-        if partes.scheme not in ("http", "https"):
-            raise Invalido("use um link http(s)")
-        if not endereco_publico(partes.hostname or ""):
-            raise Invalido("esse endereço não é permitido")
-        try:
-            status, cabecalhos, corpo = _requisitar(url)
-        except httpx.HTTPError as e:
-            raise Invalido("não foi possível baixar o link") from e
-        if status in (301, 302, 303, 307, 308) and cabecalhos.get("location"):
-            url = urljoin(url, cabecalhos["location"])
-            continue
-        if status != 200:
-            raise Invalido(f"o link respondeu {status}")
-        tipo = cabecalhos.get("content-type", "").lower()
-        if tipo.startswith("image/"):
-            return corpo
-        if "html" in tipo and not _pagina_ja_lida:
-            imagem = _og_image(corpo[:300_000].decode("utf-8", "replace"))
-            if imagem:
-                return baixar_imagem(urljoin(url, imagem), _pagina_ja_lida=True)
-            raise Invalido("a página não indica uma imagem; copie o link da própria imagem")
-        raise Invalido("o link não é de uma imagem")
-    raise Invalido("redirecionamentos demais")
-
-
-def capa_por_link(usuario, registro_id: int, url: str):
-    return definir_capa_propria(usuario, registro_id, baixar_imagem(url.strip()))

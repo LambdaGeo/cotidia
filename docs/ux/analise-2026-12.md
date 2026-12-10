@@ -254,6 +254,12 @@ administra), e a página do link tem um campo só, com o olho, igual ao cadastro
 - Flexibilidade e eficiência (H7): pausar, continuar, próximo bloco e parar sem abrir o app.
 - Prevenção de erros (H5): "Parar e salvar" diz o que faz; botão de notificação velha não mexe em outra sessão; a sessão salva pode ser corrigida depois.
 
+## Vigésima nona rodada: lombada e capa (ADR 0100)
+
+- Consistência (H4): com foto, a Lista mostrava a frente da capa e as Coleções, uma cor sorteada; agora as duas usam a cor tirada da capa oficial.
+- Prevenção de erros / segurança: sai a capa por link, a única rota em que o servidor buscava um endereço digitado.
+- Estética e minimalismo (H8): o menu do item perde "Trocar capa"; sobra "Buscar capa oficial", só quando faz sentido.
+
 ## Pendente
 
 - (Computador, Início em uma coluna: resolvido com duas colunas na ADR 0084.)

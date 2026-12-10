@@ -1,8 +1,7 @@
-"""Capas (ADR 0044): gerada por padrão; oficial pelo ISBN; pessoal por foto ou galeria."""
+"""Capas (ADR 0044, 0100): gerada por padrão; oficial pelo ISBN, que dá a cor da lombada."""
 
 import io
 
-from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from PIL import Image
 
@@ -28,36 +27,25 @@ def test_processar_corta_em_2_por_3_e_recusa_o_que_nao_e_imagem():
         raise AssertionError("deveria recusar")
 
 
-def test_capa_pessoal_so_o_dono_ve_e_volta_a_gerada(client, logado, criar_usuario):
+def test_sem_foto_pessoal(client, logado):
+    """A foto pessoal saiu (ADR 0100): nem a tela de trocar capa nem a rota da imagem."""
+    from django.urls import NoReverseMatch
+
     ana = logado("ana")
     r, _ = servicos.adicionar(ana, "https://livro.org", titulo="Meu livro", tipo="livro")
-    url = reverse("trocar_capa", args=[r.id])
-    assert "capa gerada" in client.get(url).content.decode()
-    client.post(url, {"acao": "enviar",
-                      "imagem": SimpleUploadedFile("foto.jpg", _imagem(), "image/jpeg")})
-    r.refresh_from_db()
-    assert r.capa and r.capa_url.startswith(reverse("capa_registro", args=[r.id]))
-    resp = client.get(reverse("capa_registro", args=[r.id]))
-    assert resp.status_code == 200 and resp["Content-Type"] == "image/webp"
-    assert r.capa_url in client.get(reverse("meus_itens") + "?f=1&visao=estante").content.decode()
-    # outra pessoa não vê a capa pessoal
-    client.logout()
-    client.force_login(criar_usuario("bia"))
-    assert client.get(reverse("capa_registro", args=[r.id])).status_code == 404
-    client.force_login(ana)
-    caminho = r.capa.path
-    client.post(url, {"acao": "remover"})
-    r.refresh_from_db()
-    assert not r.capa and r.capa_url == ""
-    import os
-    assert not os.path.exists(caminho)  # o arquivo antigo sai do disco
-    erro = client.post(url, {"acao": "enviar",
-                             "imagem": SimpleUploadedFile("x.jpg", b"texto", "image/jpeg")},
-                       follow=True)
-    assert "não é uma imagem" in erro.content.decode()
+    for nome in ("trocar_capa", "capa_registro"):
+        try:
+            reverse(nome, args=[r.id])
+        except NoReverseMatch:
+            pass
+        else:
+            raise AssertionError(nome)
+    assert not hasattr(r, "capa") and r.capa_url == ""
+    pagina = client.get(reverse("editar_registro", args=[r.id])).content.decode()
+    assert "Trocar capa" not in pagina and "Buscar capa oficial" not in pagina  # sem ISBN
 
 
-def test_capa_oficial_pelo_isbn_ao_cadastrar(client, logado, monkeypatch):
+def test_capa_oficial_pelo_isbn_ao_cadastrar_da_a_cor_da_lombada(client, logado, monkeypatch):
     chamadas = []
     monkeypatch.setattr(capas, "baixar_openlibrary",
                         lambda isbn: chamadas.append(isbn) or _imagem((20, 90, 160)))
@@ -68,55 +56,53 @@ def test_capa_oficial_pelo_isbn_ao_cadastrar(client, logado, monkeypatch):
     r.refresh_from_db()
     assert r.capa_url.startswith(reverse("capa_item", args=[item.id]))
     assert client.get(reverse("capa_item", args=[item.id])).status_code == 200
-    # a capa pessoal vence a oficial; remover a pessoal volta à oficial
-    url = reverse("trocar_capa", args=[r.id])
-    client.post(url, {"acao": "enviar",
-                      "imagem": SimpleUploadedFile("f.png", _imagem(formato="PNG"), "image/png")})
-    r.refresh_from_db()
-    assert r.capa_url.startswith(reverse("capa_registro", args=[r.id]))
-    assert "Voltar à capa oficial" in client.get(url).content.decode()
-    client.post(url, {"acao": "oficial"})
-    r.refresh_from_db()
-    assert not r.capa and r.capa_url.startswith(reverse("capa_item", args=[item.id]))
+    # a lombada da Lista usa a cor da capa, não a foto em miniatura
+    assert item.cor_capa.startswith("#")
+    lista = client.get(reverse("meus_itens") + "?f=1&visao=lista").content.decode()
+    assert f"--capa:{item.cor_capa}" in lista and 'registro-lombada foto' not in lista
+    estante = client.get(reverse("meus_itens") + "?f=1&visao=estante").content.decode()
+    assert r.capa_url in estante  # a Estante continua mostrando a frente
+    # já tem capa: o menu não oferece buscar de novo
+    assert "Buscar capa oficial" not in client.get(
+        reverse("editar_registro", args=[r.id])).content.decode()
 
 
-def test_capa_por_link_baixa_imagem_ou_og_image_e_bloqueia_rede_interna(client, logado,
-                                                                         monkeypatch):
-    respostas = {
-        "https://loja.example/livro": (200, {"content-type": "text/html"},
-                                       b'<meta property="og:image" content="/capa.jpg">'),
-        "https://loja.example/capa.jpg": (200, {"content-type": "image/jpeg"}, _imagem()),
-        "https://curto.example/x": (302, {"location": "https://loja.example/capa.jpg"}, b""),
-        "https://mal.example/x": (302, {"location": "http://169.254.169.254/latest"}, b""),
-        "https://texto.example/a.txt": (200, {"content-type": "text/plain"}, b"oi"),
-    }
-    monkeypatch.setattr(capas, "_requisitar", lambda url: respostas[url])
-    monkeypatch.setattr(capas, "endereco_publico",
-                        lambda host: host.endswith(".example"))
-    assert len(capas.baixar_imagem("https://loja.example/livro")) > 1000  # via og:image
-    assert len(capas.baixar_imagem("https://curto.example/x")) > 1000  # redirecionamento
-    for url, erro in [("https://mal.example/x", "não é permitido"),
-                      ("http://localhost:8000/admin", "não é permitido"),
-                      ("file:///etc/passwd", "http(s)"),
-                      ("https://texto.example/a.txt", "não é de uma imagem")]:
-        try:
-            capas.baixar_imagem(url)
-        except servicos.Invalido as e:
-            assert erro in str(e), (url, e)
-        else:
-            raise AssertionError(url)
+def test_buscar_capa_oficial_depois(client, logado, monkeypatch):
     ana = logado("ana")
-    r, _ = servicos.adicionar(ana, "https://livro.org", titulo="L", tipo="livro")
-    client.post(reverse("trocar_capa", args=[r.id]),
-                {"acao": "link", "url": "https://loja.example/livro"})
-    r.refresh_from_db()
-    assert r.capa
+    r, _ = servicos.adicionar(ana, "978-85-7522-805-0")  # conftest: Open Library sem capa
+    editar = reverse("editar_registro", args=[r.id])
+    assert "Buscar capa oficial" in client.get(editar).content.decode()
+    url = reverse("buscar_capa_oficial", args=[r.id])
+    assert client.get(url).status_code == 405
+    assert "Não achamos" in client.post(url, follow=True).content.decode()
+    monkeypatch.setattr(capas, "baixar_openlibrary", lambda isbn: _imagem((240, 240, 240)))
+    client.post(url)
+    item = Item.objects.get(id=r.item_id)
+    assert item.capa and item.cor_capa
 
 
-def test_endereco_publico_recusa_rede_interna():
-    for host in ("localhost", "127.0.0.1", "10.0.0.5", "192.168.1.1", "169.254.169.254",
-                 "100.64.0.1", "::1", ""):
-        assert not capas.endereco_publico(host), host
+def test_cor_da_lombada_pega_a_cor_que_mais_ocupa_e_escurece_as_claras():
+    capa = Image.new("RGB", (300, 450), (13, 92, 99))
+    capa.paste((250, 250, 250), (0, 0, 300, 100))  # faixa clara menor
+    buf = io.BytesIO()
+    capa.save(buf, "PNG")
+    cor = capas.cor_da_lombada(buf.getvalue())
+    rgb = tuple(int(cor[i:i + 2], 16) for i in (1, 3, 5))
+    assert all(abs(a - b) <= 8 for a, b in zip(rgb, (13, 92, 99), strict=True)), cor
+    for clara in ((255, 255, 255), (255, 230, 0), (0, 200, 230)):
+        cor = capas.cor_da_lombada(_imagem(clara))
+        rgb = tuple(int(cor[i:i + 2], 16) for i in (1, 3, 5))
+        assert capas.contraste_com_branco(rgb) >= capas.CONTRASTE_MINIMO, (clara, cor)
+    assert capas.cor_da_lombada(b"nada") == ""
+
+
+def test_lombada_sem_capa_usa_a_cor_do_titulo():
+    from tracker.templatetags.tracker_extras import cor_capa, cor_lombada
+
+    item = Item(titulo="Livro sem capa")
+    assert cor_lombada(item) == cor_capa("Livro sem capa")
+    item.cor_capa = "#123456"
+    assert cor_lombada(item) == "#123456"
 
 
 def test_logo_quadrado_vai_inteiro_sobre_a_cor_da_borda():

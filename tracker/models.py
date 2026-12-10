@@ -190,6 +190,8 @@ class Item(models.Model):
     criado_em = models.DateTimeField(auto_now_add=True)
     # Capa oficial do catálogo (Open Library, pelo ISBN), igual para todos (ADR 0044).
     capa = models.FileField(upload_to="capas/catalogo", blank=True, editable=False)
+    # Cor da lombada tirada da capa oficial (ADR 0100); vazia = a cor gerada pelo título.
+    cor_capa = models.CharField(max_length=7, blank=True, editable=False)
 
     class Meta:
         verbose_name = "item"
@@ -289,8 +291,6 @@ class Registro(models.Model):
         choices=[(n, "todo dia" if n == 7 else f"{n}× por semana") for n in range(1, 8)])
     # Fora da lista de itens (sem mudar o status nem o histórico); continua nas coleções.
     arquivado = models.BooleanField(default=False, db_index=True)
-    # Capa escolhida pela pessoa (foto ou galeria); só ela vê (ADR 0044).
-    capa = models.FileField(upload_to="capas/pessoais", blank=True, editable=False)
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
 
@@ -327,12 +327,9 @@ class Registro(models.Model):
 
     @property
     def capa_url(self) -> str:
-        """A imagem da capa: a da pessoa, senão a oficial; vazio = capa gerada."""
+        """A imagem da capa oficial; vazio = capa gerada (ADR 0044, 0100)."""
         from django.urls import reverse
 
-        if self.capa:
-            versao = self.capa.name.rsplit("/", 1)[-1]
-            return f"{reverse('capa_registro', args=[self.id])}?v={versao}"
         if self.item.capa:
             versao = self.item.capa.name.rsplit("/", 1)[-1]
             return f"{reverse('capa_item', args=[self.item_id])}?v={versao}"
@@ -705,13 +702,6 @@ class Perfil(models.Model):
         # Papel de moderação (ADR 0096). Fica no Perfil porque é sobre o que as pessoas
         # publicam; a fila de denúncias ainda não existe.
         permissions = [("moderar_conteudo", "Pode moderar o conteúdo público")]
-
-
-@receiver(models.signals.post_delete, sender=Registro)
-def _apagar_capa_do_registro(sender, instance, **kwargs):
-    """Ao remover o registro, a capa pessoal sai junto do disco (ADR 0044)."""
-    if instance.capa:
-        instance.capa.storage.delete(instance.capa.name)
 
 
 @receiver(models.signals.post_delete, sender=Item)

@@ -1133,37 +1133,18 @@ def progresso_do_item(request, registro_id):
 
 
 @login_required
-def trocar_capa(request, registro_id):
-    """Trocar a capa (ADR 0044): foto ou galeria, capa oficial pelo ISBN, ou voltar à gerada."""
+@require_POST
+def buscar_capa_oficial(request, registro_id):
+    """Busca de novo a capa oficial pelo ISBN (ADR 0044, 0100): para o ISBN corrigido depois
+    ou a Open Library que estava fora do ar no cadastro."""
     from . import capas
 
     registro = _meu_registro_ou_404(request, registro_id)
-    if request.method == "POST":
-        acao = request.POST.get("acao")
-        try:
-            if acao == "enviar" and request.FILES.get("imagem"):
-                capas.definir_capa_propria(request.user, registro_id,
-                                           request.FILES["imagem"].read(capas.MAX_BYTES + 1))
-                messages.success(request, "Capa trocada.")
-            elif acao == "link" and request.POST.get("url", "").strip():
-                capas.capa_por_link(request.user, registro_id, request.POST["url"])
-                messages.success(request, "Capa trocada pela imagem do link.")
-            elif acao == "oficial":
-                if capas.buscar_capa_oficial(registro.item):
-                    capas.remover_capa_propria(request.user, registro_id)
-                    messages.success(request, "Capa oficial aplicada.")
-                else:
-                    messages.info(request, "Não achamos capa oficial para este ISBN.")
-            elif acao == "remover":
-                capas.remover_capa_propria(request.user, registro_id)
-                messages.success(request, "Capa pessoal removida.")
-            else:
-                messages.error(request, "Escolha uma imagem.")
-        except servicos.Invalido as e:
-            messages.error(request, f"Capa não trocada: {e}.")
-        return redirect("trocar_capa", registro_id)
-    registro.refresh_from_db()
-    return render(request, "tracker/trocar_capa.html", {"r": registro})
+    if capas.buscar_capa_oficial(registro.item):
+        messages.success(request, "Capa oficial aplicada.")
+    else:
+        messages.info(request, "Não achamos capa oficial para este ISBN.")
+    return redirect("editar_registro", registro_id)
 
 
 def _servir_capa(arquivo):
@@ -1175,15 +1156,6 @@ def _servir_capa(arquivo):
         raise Http404 from None
     resp["Cache-Control"] = "private, max-age=31536000, immutable"  # o nome muda com a imagem
     return resp
-
-
-@login_required
-def capa_registro(request, registro_id):
-    """Capa pessoal: só o dono vê."""
-    registro = _meu_registro_ou_404(request, registro_id)
-    if not registro.capa:
-        raise Http404
-    return _servir_capa(registro.capa)
 
 
 @login_required

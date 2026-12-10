@@ -120,6 +120,12 @@ def cor_capa(titulo) -> str:
     return CORES_CAPA[h % len(CORES_CAPA)]
 
 
+@register.filter
+def cor_lombada(item) -> str:
+    """A cor da lombada: a tirada da capa oficial, senão a gerada pelo título (ADR 0100)."""
+    return getattr(item, "cor_capa", "") or cor_capa(getattr(item, "titulo", item))
+
+
 _ICONES = {"livro": "📖", "artigo": "📄", "pratica": "🔁", "curso": "🎓", "video": "▶",
            "podcast": "🎧", "palestra": "🎤", "capitulo": "📑", "tese": "🎓",
            "documentacao": "📘", "repositorio": "⌨"}

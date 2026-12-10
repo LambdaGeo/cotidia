@@ -1,7 +1,7 @@
 {% load tracker_extras %}{% comment %}Coleção em uma linha, para quem tem muitas (ADR 0085): lombadas nas cores das capas,
 nome, barra dividida pela situação dos itens e a atividade da semana.{% endcomment %}{% with c=r.colecao %}
 <a class="linha-colecao" href="{% url 'colecao' c.id %}">
-  <span class="lombadas" aria-hidden="true">{% for reg in r.capas %}<i style="--capa:{{ reg.item.titulo|cor_capa }}"></i>{% empty %}<i class="vazia"></i>{% endfor %}</span>
+  <span class="lombadas" aria-hidden="true">{% for reg in r.capas %}<i style="--capa:{{ reg.item|cor_lombada }}"></i>{% empty %}<i class="vazia"></i>{% endfor %}</span>
   <span class="lc-corpo">
     <span class="lc-nome"><strong>{{ c.nome }}</strong>{% if recursos.social and c.publica %}<span class="publico" title="Coleção pública">{% include "tracker/_icone.html" with nome="globo" %}<span class="sr">Pública</span></span>{% endif %}</span>
     {% if r.n_itens %}<span class="barra-dividida" role="img" aria-label="{% for cl, rot, pct in r.partes %}{{ pct }}% {{ rot }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% for cl, rot, pct in r.partes %}<i class="{{ cl }}" style="width:{{ pct }}%"></i>{% endfor %}</span>{% endif %}

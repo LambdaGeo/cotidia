@@ -21,7 +21,6 @@ h2 { font-size: 1.1rem; margin: 1.75rem 0 .5rem; }
 .cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: 1rem 1.1rem; margin-bottom: .75rem; }
 .registro { display: flex; gap: .85rem; padding: .9rem 0; border-bottom: 1px solid var(--linha); }
 .registro-lombada { flex: none; width: 2.4rem; height: 3.6rem; border-radius: 2px 4px 4px 2px; background: var(--capa, #3d4b5c); box-shadow: inset 3px 0 0 rgb(0 0 0 / .2); overflow: hidden; }
-.registro-lombada.foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .registro-corpo { flex: 1; min-width: 0; }
 .registro h3 { font-size: 1.02rem; margin: 0 0 .15rem; }
 .registro h3 a { color: var(--tinta); text-decoration: none; }
@@ -642,15 +641,7 @@ details.painel-filtros.busca[open] > summary { background: var(--acento-claro); 
 .capa.capa-foto { padding: 0; overflow: hidden; background: var(--linha); }
 .capa.capa-foto::before, .capa.capa-foto::after { display: none; }
 .capa.capa-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.trocar-capa { display: grid; grid-template-columns: minmax(8rem, 11rem) 1fr; gap: 1.2rem; align-items: start; }
-.previa-capa { display: block; }
-.opcoes-capa { display: grid; gap: .8rem; }
-.opcoes-capa form { margin: 0; }
-.capa-link label { display: block; font-weight: 600; margin-bottom: .3rem; }
-.capa-link .linha-campo { display: flex; gap: .4rem; }
-.capa-link .linha-campo input { flex: 1; min-width: 0; }
-.opcoes-capa label.botao { display: inline-block; cursor: pointer; }
-.js .opcoes-capa input[type=file], .js .escolher-arquivo input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.js .escolher-arquivo input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .escolher-arquivo { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
 html:not(.js) .escolher-arquivo label.botao, html:not(.js) #nome-arquivo { display: none; }
 .titulo-cartao { font-size: 1.05rem; margin: 0 0 .7rem; }
@@ -673,7 +664,6 @@ main details > summary.meta { padding-block: .55rem; }
 .cont-item a.titulo { padding-block: .3rem; }
 main a.pilula { position: relative; }
 main a.pilula::before { content: ""; position: absolute; inset: -.5rem -.2rem; }
-@media (max-width: 30rem) { .trocar-capa { grid-template-columns: 9rem 1fr; gap: .9rem; } }
 /* Seleção de vários na Biblioteca (ADR 0045) */
 /* "Selecionar" vira "Cancelar" no mesmo lugar (ADR 0089) */
 .botao-selecionar { min-height: 2.75rem; padding: 0 1rem; margin: 0; border-radius: 999px; border: 1px solid var(--linha); background: var(--cartao); color: var(--tinta); font-size: .95rem; font-weight: 600; }

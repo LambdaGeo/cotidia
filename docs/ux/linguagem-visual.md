@@ -110,6 +110,10 @@ Seguem você
   o status em texto.
 - **A visão Lista** (antes "Cards") usa linhas com uma **lombada** na cor da capa: o mesmo livro
   tem a mesma cor na estante e na lista, e o olho o reconhece nas duas.
+- **A lombada é sempre uma cor, nunca uma foto (ADR 0100).** Com capa oficial, a cor é a que
+  mais ocupa a capa, escurecida até ter 3:1 de contraste com o branco; sem capa, é a cor gerada
+  pelo título. A mesma cor aparece na Lista, no catálogo do autor e nas Coleções. A frente da
+  capa só aparece na Estante e nas prateleiras de Coleções. Não há capa pessoal.
 - **Ordem (ADR 0087)**: Em andamento, Quero fazer, Em espera e Concluído; em cada grupo, os
   cadastrados mais recentes primeiro. Vale para Lista, Estante e Tabela sem coluna escolhida.
 

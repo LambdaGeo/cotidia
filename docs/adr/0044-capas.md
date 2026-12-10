@@ -1,6 +1,6 @@
 # 0044: Capas: gerada por padrão, oficial pelo ISBN, pessoal por foto
 
-- Status: aceito
+- Status: aceito; a capa pessoal saiu na ADR 0100
 - Data: 2026-12-04
 
 ## Contexto

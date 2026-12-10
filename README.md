@@ -13,7 +13,7 @@ Versão 0.6: Django, com páginas web, coleções, tempo de estudo, ofensiva e c
 | Interface | Endereço | Para quê |
 |---|---|---|
 | Início | `/` | o que fazer hoje: hábitos que faltam (▶ e ✓ feito), cartões para revisar, continuar e a semana numa linha |
-| Biblioteca → Itens | `/meus/` | seus itens, com abas por tipo, filtro por status, tópico, coleção ou texto, e visões estante (capa oficial pelo ISBN ou foto sua, em ⋯ → Trocar capa), cards, tabela e kanban; "+" adiciona livro, e-book, prática, artigo ou outro item |
+| Biblioteca → Itens | `/meus/` | seus itens, com abas por tipo, filtro por status, tópico, coleção ou texto, e visões estante (capa oficial pelo ISBN, que também dá a cor da lombada na lista), lista, tabela e kanban; "+" adiciona livro, e-book, prática, artigo ou outro item |
 | Item (seu) | `/meus/<id>/` | abas **Estudo** (cronômetro, sessões, hábito), **Anotações** (Markdown, status, tópicos, diário de leitura) e **Cartões** |
 | Cartões | `/cartoes/` | o que você aprendeu, com revisão espaçada em rodadas e exportação para o Anki |
 | Biblioteca → Coleções | `/colecoes/` | trilhas de estudo (em ordem, com progresso) e projetos: recursos de um artigo, TCC, software ou disciplina, com situação (em avaliação, em uso, descartada), nota de uso e exportação BibTeX |
