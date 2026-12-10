@@ -2,7 +2,7 @@
 {% comment %}Linha de lista, não cartão (ADR 0082): à esquerda a lombada na cor da capa (a cor tirada da
 capa oficial, senão a gerada pelo título; ADR 0100), ao lado título, uma frase de metadados sem "·", e o status em texto colorido.{% endcomment %}
 <article class="registro"{% if selecionavel %} data-selecionavel="{{ r.id }}"{% endif %}>
-  <span class="registro-lombada" style="--capa:{{ r.item|cor_lombada }}" aria-hidden="true"></span>
+  <span class="registro-lombada {{ r.item|forma_lombada }}" style="--capa:{{ r.item|cor_lombada }}" aria-hidden="true"></span>
   <div class="registro-corpo">
   <h3><a href="{% if editavel %}{% url 'editar_registro' r.id %}{% else %}{% url 'item' r.item.id %}{% endif %}">{{ r.item.titulo }}</a></h3>
   <p class="meta">{{ r.item.get_tipo_display }}{% if r.item.autores %} de {{ r.item.autores|truncatechars:90 }}{% endif %}{% if r.item.onde %}, {{ r.item.onde.nome }}{% endif %}{% if r.item.ano %}, {{ r.item.ano }}{% endif %}{% if mostrar_dono and recursos.social %}. Na biblioteca de <a href="{% url 'perfil' r.usuario.username %}">@{{ r.usuario.username }}</a>{% endif %}</p>

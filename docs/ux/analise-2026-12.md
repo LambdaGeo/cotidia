@@ -265,6 +265,11 @@ administra), e a página do link tem um campo só, com o olho, igual ao cadastro
 - Correspondência com o mundo real (H2): a lombada parece um livro (luz cilíndrica, vincos, nervuras), não uma etiqueta de cor.
 - Estética e minimalismo (H8): o título vertical ficou de fora, porque no celular saía cortado e repetia o título ao lado.
 
+## Trigésima primeira rodada: forma da lombada pelo tipo (ADR 0102)
+
+- Reconhecer em vez de lembrar (H6): o tipo do item se vê pela forma da lombada, sem ler a linha de metadados, até nas Coleções.
+- Correspondência com o mundo real (H2): nem tudo é livro; artigo é folha grampeada, palestra é estojo, prática é caderno de espiral.
+
 ## Pendente
 
 - (Computador, Início em uma coluna: resolvido com duas colunas na ADR 0084.)

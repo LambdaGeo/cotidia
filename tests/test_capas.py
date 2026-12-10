@@ -124,3 +124,18 @@ def test_logo_quadrado_vai_inteiro_sobre_a_cor_da_borda():
     linha = [capa.getpixel((x, 210)) for x in range(300)]
     vermelhos = [x for x, (r, g, b) in enumerate(linha) if r > 200 and b < 80]
     assert vermelhos and vermelhos[0] > 30 and vermelhos[-1] < 270
+
+
+def test_forma_da_lombada_pelo_tipo(client, logado):
+    """ADR 0102: livro encadernado, artigo folha, palestra estojo, prática espiral."""
+    from tracker.templatetags.tracker_extras import forma_lombada
+
+    assert forma_lombada(Item(tipo="livro")) == "" and forma_lombada(Item(tipo="tese")) == ""
+    assert forma_lombada(Item(tipo="artigo")) == "forma-folha"
+    assert forma_lombada(Item(tipo="podcast")) == "forma-estojo"
+    assert forma_lombada(Item(tipo="repositorio")) == "forma-espiral"
+    assert forma_lombada(Item(tipo="outro")) == "forma-simples"
+    ana = logado("ana")
+    servicos.adicionar(ana, "https://palestra.org/x", titulo="Simple Made Easy", tipo="palestra")
+    lista = client.get(reverse("meus_itens") + "?f=1").content.decode()
+    assert 'class="registro-lombada forma-estojo"' in lista

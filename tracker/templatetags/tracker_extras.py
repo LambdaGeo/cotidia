@@ -120,6 +120,19 @@ def cor_capa(titulo) -> str:
     return CORES_CAPA[h % len(CORES_CAPA)]
 
 
+# Forma da lombada pelo tipo (ADR 0102): livro e tese ficam encadernados (sem classe).
+_FORMAS = {"artigo": "folha", "capitulo": "folha", "documentacao": "folha",
+           "video": "estojo", "palestra": "estojo", "podcast": "estojo", "curso": "estojo",
+           "pratica": "espiral", "repositorio": "espiral", "outro": "simples"}
+
+
+@register.filter
+def forma_lombada(item) -> str:
+    """Classe CSS da forma da lombada ("forma-folha"...), vazia para livro e tese."""
+    forma = _FORMAS.get(getattr(item, "tipo", ""))
+    return f"forma-{forma}" if forma else ""
+
+
 @register.filter
 def cor_lombada(item) -> str:
     """A cor da lombada: a tirada da capa oficial, senão a gerada pelo título (ADR 0100)."""
