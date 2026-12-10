@@ -144,7 +144,7 @@ Para usar no celular e em qualquer lugar sem expor o app na internet: o servidor
 5. `sudo tailscale serve --bg 8000`. Na primeira vez, ele pede para ligar HTTPS no painel do Tailscale.
 6. Abra `https://vm-ufma.tail1234.ts.net` no celular (com o Tailscale ligado). No navegador, *Adicionar à tela inicial* cria o ícone.
 
-**Pela VPN da UFMA, em vez do Tailscale:** publique a porta no IP interno da VM (`AT_PUBLICAR=10.x.x.x:8000`, `AT_HOSTS=10.x.x.x`, `AT_HTTPS=0`) e feche o cadastro com `AT_CADASTRO=0`, porque qualquer pessoa conectada à VPN alcança a página; crie sua conta com `createsuperuser`. O login recusa novas tentativas depois de 5 senhas erradas seguidas para o mesmo usuário, por 15 minutos (`AT_LOGIN_TENTATIVAS`, `AT_LOGIN_BLOQUEIO_MINUTOS`).
+**Pela VPN da UFMA, em vez do Tailscale:** publique a porta no IP interno da VM (`AT_PUBLICAR=10.x.x.x:8000`, `AT_HOSTS=10.x.x.x`, `AT_HTTPS=0`) e feche o cadastro com `AT_CADASTRO=0`, porque qualquer pessoa conectada à VPN alcança a página; crie sua conta com `createsuperuser`. O login pausa por 15 minutos depois de 5 senhas erradas para a mesma conta no mesmo endereço, 20 para a conta vindas de qualquer endereço ou 50 de um mesmo endereço em contas diferentes (`AT_LOGIN_TENTATIVAS`, `AT_LOGIN_TENTATIVAS_CONTA`, `AT_LOGIN_TENTATIVAS_IP`, `AT_LOGIN_BLOQUEIO_MINUTOS`; ADR 0098). Atrás do `tailscale serve` ou do Funnel, cada pessoa conta pelo próprio endereço; com outro proxy, ponha o endereço dele em `AT_PROXIES_CONFIAVEIS`.
 
 **Avisos do cronômetro (notificações, ADR 0093):** para o celular avisar o fim do bloco, o fim da pausa e o cronômetro esquecido mesmo com a tela apagada, gere as chaves e cole no `.env`:
 ```

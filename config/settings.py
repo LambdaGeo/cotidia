@@ -130,9 +130,18 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LOGIN_URL = "entrar"
-# Limite de tentativas de login erradas (por usuário e por endereço), em memória.
+# Limite de tentativas de login erradas, em memória (ADR 0098): por conta neste endereço,
+# por conta em qualquer endereço e por endereço em qualquer conta.
 LOGIN_TENTATIVAS = int(os.environ.get("AT_LOGIN_TENTATIVAS", "5"))
+LOGIN_TENTATIVAS_CONTA = int(
+    os.environ.get("AT_LOGIN_TENTATIVAS_CONTA", str(LOGIN_TENTATIVAS * 4)))
+LOGIN_TENTATIVAS_IP = int(os.environ.get("AT_LOGIN_TENTATIVAS_IP", "50"))
 LOGIN_BLOQUEIO_MINUTOS = int(os.environ.get("AT_LOGIN_BLOQUEIO_MINUTOS", "15"))
+# Proxies cujo X-Forwarded-For vale como endereço do cliente (endereços ou redes). O
+# padrão cobre o `tailscale serve` na mesma máquina, que chega ao container pela rede do
+# Docker (172.16.0.0/12) ou pelo loopback.
+PROXIES_CONFIAVEIS = os.environ.get(
+    "AT_PROXIES_CONFIAVEIS", "127.0.0.0/8,::1,172.16.0.0/12").split(",")
 # Backup diário do banco (servidor). Vazio desliga; no Docker é /data/backups.
 BACKUPS_DIR = os.environ.get("AT_BACKUPS", "")
 BACKUPS_GUARDADOS = int(os.environ.get("AT_BACKUPS_GUARDADOS", "30"))

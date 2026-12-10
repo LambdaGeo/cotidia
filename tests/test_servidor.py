@@ -30,8 +30,10 @@ def test_limite_de_tentativas_de_login(client, criar_usuario):
     criar_usuario("ana")
     criar_usuario("bia")
     url = reverse("entrar")
-    for _ in range(3):
+    for _ in range(2):
         assert client.post(url, {"username": "ana", "password": "errada"}).status_code == 200
+    # o terceiro erro já mostra o bloqueio, e a senha certa não passa enquanto durar
+    assert client.post(url, {"username": "ana", "password": "errada"}).status_code == 429
     bloqueado = client.post(url, {"username": "ana", "password": SENHA})
     assert bloqueado.status_code == 429 and "Muitas tentativas" in bloqueado.content.decode()
     # outra conta não é afetada pelo bloqueio da primeira
@@ -49,6 +51,81 @@ def test_acerto_zera_a_contagem(client, criar_usuario):
     for _ in range(2):
         client.post(url, {"username": "ana", "password": "errada"})
     assert client.post(url, {"username": "ana", "password": SENHA}).status_code == 302
+
+
+@override_settings(LOGIN_TENTATIVAS=3)
+def test_aviso_das_tentativas_que_restam(client, criar_usuario):
+    criar_usuario("ana")
+    url = reverse("entrar")
+    primeira = client.post(url, {"username": "ana", "password": "errada"}).content.decode()
+    assert "Restam 2 tentativas" in primeira
+    segunda = client.post(url, {"username": "ana", "password": "errada"}).content.decode()
+    assert "Mais uma tentativa errada" in segunda
+    terceira = client.post(url, {"username": "ana", "password": "errada"})
+    assert terceira.status_code == 429 and "pausado até às" in terceira.content.decode()
+
+
+@override_settings(LOGIN_TENTATIVAS=2, LOGIN_TENTATIVAS_CONTA=3)
+def test_conta_bloqueada_mesmo_trocando_de_endereco(client, criar_usuario):
+    criar_usuario("ana")
+    url = reverse("entrar")
+    for ip in ("203.0.113.1", "203.0.113.2", "203.0.113.3"):
+        client.post(url, {"username": "ana", "password": "errada"}, REMOTE_ADDR=ip)
+    resp = client.post(url, {"username": "ana", "password": SENHA}, REMOTE_ADDR="203.0.113.9")
+    assert resp.status_code == 429 and "esta conta" in resp.content.decode()
+
+
+@override_settings(LOGIN_TENTATIVAS_IP=4)
+def test_endereco_bloqueado_ao_testar_muitas_contas(client, criar_usuario):
+    criar_usuario("ana")
+    url = reverse("entrar")
+    for nome in ("a", "b", "c", "d"):
+        client.post(url, {"username": nome, "password": "x"}, REMOTE_ADDR="203.0.113.1")
+    resp = client.post(url, {"username": "ana", "password": SENHA}, REMOTE_ADDR="203.0.113.1")
+    assert resp.status_code == 429 and "desta rede" in resp.content.decode()
+    # outro endereço entra normalmente
+    ok = client.post(url, {"username": "ana", "password": SENHA}, REMOTE_ADDR="203.0.113.2")
+    assert ok.status_code == 302
+
+
+@override_settings(LOGIN_TENTATIVAS=2)
+def test_atras_do_tailscale_cada_aluno_conta_pelo_proprio_ip(client, criar_usuario):
+    """O `tailscale serve` conecta pela rede do Docker e põe o IP real no X-Forwarded-For."""
+    criar_usuario("ana")
+    url = reverse("entrar")
+    proxy = {"REMOTE_ADDR": "172.18.0.1"}
+    for _ in range(2):
+        client.post(url, {"username": "ana", "password": "errada"},
+                    HTTP_X_FORWARDED_FOR="198.51.100.7", **proxy)
+    bloqueado = client.post(url, {"username": "ana", "password": SENHA},
+                            HTTP_X_FORWARDED_FOR="198.51.100.7", **proxy)
+    assert bloqueado.status_code == 429
+    # a mesma conta, de outro aluno/endereço, ainda entra
+    ok = client.post(url, {"username": "ana", "password": SENHA},
+                     HTTP_X_FORWARDED_FOR="198.51.100.8", **proxy)
+    assert ok.status_code == 302
+
+
+def test_ip_do_cliente_so_confia_no_proxy(rf):
+    from tracker.login import ip_do_cliente
+
+    # quem conecta direto não escolhe o próprio endereço
+    direto = rf.get("/", REMOTE_ADDR="203.0.113.5", HTTP_X_FORWARDED_FOR="1.2.3.4")
+    assert ip_do_cliente(direto) == "203.0.113.5"
+    # atrás do proxy, vale o último endereço não confiável; o resto o cliente pode forjar
+    proxy = rf.get("/", REMOTE_ADDR="127.0.0.1",
+                   HTTP_X_FORWARDED_FOR="1.2.3.4, 198.51.100.7, 172.18.0.1")
+    assert ip_do_cliente(proxy) == "198.51.100.7"
+    lixo = rf.get("/", REMOTE_ADDR="127.0.0.1", HTTP_X_FORWARDED_FOR="nada")
+    assert ip_do_cliente(lixo) == "127.0.0.1"
+
+
+def test_admin_entra_pela_tela_com_limite(client, db):
+    resp = client.get("/admin/")
+    assert resp.status_code == 302
+    seguinte = client.get(resp["Location"])
+    assert seguinte.status_code == 302
+    assert seguinte["Location"] == reverse("entrar") + "?next=/admin/"
 
 
 def _banco(caminho):
