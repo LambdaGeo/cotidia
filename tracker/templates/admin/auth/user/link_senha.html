@@ -1,0 +1,43 @@
+{% extends "admin/base_site.html" %}
+{% load admin_urls %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+<a href="{% url 'admin:index' %}">Início</a>
+&rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+&rsaquo; <a href="{% url opts|admin_urlname:'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+&rsaquo; <a href="{% url opts|admin_urlname:'change' conta.pk|admin_urlquote %}">{{ conta }}</a>
+&rsaquo; Link para criar senha nova
+</div>
+{% endblock %}
+{% block content %}
+<div id="content-main">
+{% if not conta.is_active %}
+  <p class="errornote">Esta conta está desativada. Marque “Ativo” na conta antes de gerar o link.</p>
+{% elif link %}
+  <p><strong>Este link é secreto.</strong> Quem o abrir cria a senha da conta <strong>{{ conta.get_username }}</strong> e entra nela. Mande só para a pessoa dona da conta, em mensagem direta, nunca num grupo.</p>
+  <p><input type="text" id="link-senha" value="{{ link }}" readonly style="width:100%;max-width:60em;font-family:monospace" aria-label="Link para criar senha nova">
+  <button type="button" class="button" id="copiar-link">Copiar</button></p>
+  <ul>
+    <li>Vale uma vez só: depois que a pessoa cria a senha nova, o link para de funcionar.</li>
+    <li>Vence em {{ horas }} horas. Se vencer, gere outro aqui.</li>
+    <li>Um link gerado antes continua valendo até ser usado ou vencer. Gerar outro não cancela o anterior.</li>
+    <li>Esta página não guarda o link: ao sair dela, ele não aparece mais em lugar nenhum.</li>
+  </ul>
+  <script>
+  document.getElementById("copiar-link").addEventListener("click", function () {
+    var campo = document.getElementById("link-senha");
+    campo.select();
+    var feito = function () { document.getElementById("copiar-link").textContent = "Copiado"; };
+    if (navigator.clipboard) { navigator.clipboard.writeText(campo.value).then(feito); }
+    else { document.execCommand("copy"); feito(); }
+  });
+  </script>
+{% else %}
+  <p>Gera um link para a conta <strong>{{ conta.get_username }}</strong>{% if conta.get_full_name %} ({{ conta.get_full_name }}){% endif %} criar uma senha nova, sem e-mail. Você manda o link à pessoa pelo canal que preferir.</p>
+  <p>O link é secreto, vale uma vez só e vence em {{ horas }} horas. A senha atual continua valendo até a pessoa criar a nova.</p>
+  <form method="post">{% csrf_token %}
+    <input type="submit" value="Gerar link" class="default">
+  </form>
+{% endif %}
+</div>
+{% endblock %}

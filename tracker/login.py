@@ -112,6 +112,15 @@ def limpar(request) -> None:
     cache.delete_many([f"login-falhas:{c}" for c in chaves])
 
 
+def liberar_conta(request, username: str) -> None:
+    """A senha foi redefinida por um link do administrador (ADR 0099): tira a pausa da conta
+    e a deste endereço com ela. As pausas da conta em outros endereços expiram sozinhas."""
+    usuario = username.strip().lower()[:150]
+    ip = ip_do_cliente(request)
+    chaves = [f"u:{usuario}", f"u:{usuario}:ip:{ip}"]
+    cache.delete_many([f"login-{tipo}:{c}" for c in chaves for tipo in ("falhas", "bloqueio")])
+
+
 def mensagem_de_bloqueio(tipo: str, fim: float) -> str:
     hora = timezone.localtime(dt.datetime.fromtimestamp(fim, tz=dt.UTC))
     quando = f"às {hora:%H:%M}"
@@ -119,8 +128,8 @@ def mensagem_de_bloqueio(tipo: str, fim: float) -> str:
         return ("Muitas tentativas de login erradas vieram desta rede. Por segurança, o login "
                 f"daqui está pausado até {quando}.")
     return ("Muitas tentativas erradas para esta conta. Por segurança, o login dela está "
-            f"pausado até {quando}. Se esqueceu a senha, fale com quem administra este "
-            "Cotidia.")
+            f"pausado até {quando}. Se esqueceu a senha, peça a quem administra este "
+            "Cotidia um link para criar uma nova.")
 
 
 class EntrarComLimite(LoginView):

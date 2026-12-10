@@ -173,6 +173,9 @@ e ilustração com as bolinhas da semana; botões em largura total (Fitts); topo
 distraem (H8); mostrar senha com o olho (Jakob) e cadastro com um campo de senha só; ajuda
 visível nos campos e caminho para senha esquecida (H9, H10).
 
+Senha esquecida (ADR 0099): a tela de entrar diz o que fazer (pedir um link a quem
+administra), e a página do link tem um campo só, com o olho, igual ao cadastro (H9, H10).
+
 ## Décima sexta rodada: revisão de design, Início e Progresso (ADR 0081)
 
 - Estética e design minimalista (Nielsen 8): seções sem cartões, rótulos sem caixa alta, emojis trocados por ícones.

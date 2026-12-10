@@ -104,3 +104,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0096 | [Papéis com grupos do Django: curadoria e moderação; item escondido é 404](0096-papeis-curadoria-e-moderacao.md) | Aceita |
 | 0097 | [Desempenho com muitos dados: tópicos por página, Caderno em 3 meses, CSS em arquivo e gzip](0097-desempenho-com-muitos-dados.md) | Aceita |
 | 0098 | [Limite de tentativas de login por conta e por endereço, com o IP real atrás do Tailscale](0098-limite-de-tentativas-de-login.md) | Aceita |
+| 0099 | [Senha esquecida: link de uso único gerado pelo administrador, sem e-mail](0099-link-de-senha-gerado-pelo-admin.md) | Aceita |

@@ -2,7 +2,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path
 from django.views.generic import RedirectView
 
-from . import views, views_avisos, views_caderno, views_cartoes, views_desktop, views_pwa
+from . import senha, views, views_avisos, views_caderno, views_cartoes, views_desktop, views_pwa
 from .login import EntrarComLimite
 from .recursos import requer_recurso
 
@@ -15,6 +15,7 @@ urlpatterns = [
     path("sair/", requer_recurso("login")(auth_views.LogoutView.as_view()), name="sair"),
     path("desktop/configuracoes/", views_desktop.configuracoes, name="desktop_configuracoes"),
     path("desktop/encerrar/", views_desktop.encerrar, name="desktop_encerrar"),
+    path("senha/nova/", senha.nova_senha, name="nova_senha"),
     path("cadastro/", views.cadastro, name="cadastro"),
     path("boas-vindas/", views.boas_vindas, name="boas_vindas"),
     path("passos/ocultar/", views.ocultar_passos, name="ocultar_passos"),

@@ -1,0 +1,47 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}Criar senha nova · Cotidia{% endblock %}
+{% block nav_visitante %}{% endblock %}
+{% block topo_extra %} sem-topo{% endblock %}
+{% block main_classe %}acesso-tela{% endblock %}
+{% block conteudo %}
+<div class="acesso">
+  {% include "registration/_marca_acesso.html" %}
+  <section class="acesso-folha" aria-labelledby="titulo-acesso">
+    <div class="acesso-form">
+      <h2 id="titulo-acesso">Criar senha nova</h2>
+      {% if invalido %}
+      <p class="acesso-erro" role="alert">Este link não vale mais. Ele serve uma vez só e vence depois de alguns dias. Peça outro a quem administra este Cotidia.</p>
+      <p class="acesso-troca"><a href="{% url 'entrar' %}">Voltar para Entrar</a></p>
+      {% elif abrindo %}
+      {# O código vem depois do "#" e nunca chega ao servidor pela barra de endereço (ADR 0099). #}
+      <form class="campos" method="post" id="form-codigo">
+        {% csrf_token %}
+        <input type="hidden" name="codigo" id="codigo">
+        <p class="acesso-nota" id="abrindo-aviso">Abrindo o link…</p>
+        <noscript><p class="acesso-erro">Esta página precisa de JavaScript para ler o link. Ative-o e abra o link de novo.</p></noscript>
+      </form>
+      <script>
+      (function () {
+        var codigo = location.hash.slice(1);
+        if (!codigo) {
+          document.getElementById("abrindo-aviso").textContent = "Abra esta página pelo link completo que recebeu de quem administra este Cotidia.";
+          return;
+        }
+        history.replaceState(null, "", location.pathname);
+        document.getElementById("codigo").value = codigo;
+        document.getElementById("form-codigo").submit();
+      })();
+      </script>
+      {% else %}
+      <form class="campos" method="post">
+        {% csrf_token %}
+        <p class="acesso-nota">Conta <strong>{{ usuario.get_username }}</strong>. Escolha a senha que vai usar daqui em diante.</p>
+        {% if form.non_field_errors %}<p class="acesso-erro" role="alert">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+        {% with campo=form.senha %}<p><label for="{{ campo.id_for_label }}">{{ campo.label }}</label>{{ campo }}<span class="ajuda">{{ campo.help_text }}</span>{{ campo.errors }}</p>{% endwith %}
+        <button type="submit" class="acesso-principal">Salvar e entrar</button>
+      </form>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

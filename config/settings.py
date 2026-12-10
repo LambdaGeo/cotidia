@@ -142,6 +142,9 @@ LOGIN_BLOQUEIO_MINUTOS = int(os.environ.get("AT_LOGIN_BLOQUEIO_MINUTOS", "15"))
 # Docker (172.16.0.0/12) ou pelo loopback.
 PROXIES_CONFIAVEIS = os.environ.get(
     "AT_PROXIES_CONFIAVEIS", "127.0.0.0/8,::1,172.16.0.0/12").split(",")
+# Validade do link de redefinição de senha que o administrador gera no /admin (ADR 0099).
+# O Django guarda em segundos; aqui se configura em horas.
+PASSWORD_RESET_TIMEOUT = int(os.environ.get("AT_LINK_SENHA_HORAS", "72")) * 3600
 # Backup diário do banco (servidor). Vazio desliga; no Docker é /data/backups.
 BACKUPS_DIR = os.environ.get("AT_BACKUPS", "")
 BACKUPS_GUARDADOS = int(os.environ.get("AT_BACKUPS_GUARDADOS", "30"))

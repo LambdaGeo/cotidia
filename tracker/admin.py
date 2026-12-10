@@ -1,6 +1,14 @@
+from django.conf import settings
 from django.contrib import admin
+from django.contrib.admin.utils import unquote
+from django.contrib.auth import get_user_model
+from django.contrib.auth.admin import UserAdmin
+from django.core.exceptions import PermissionDenied
+from django.http import Http404
+from django.template.response import TemplateResponse
+from django.urls import path
 
-from . import catalogo
+from . import catalogo, senha
 from .models import (
     Autor,
     Autoria,
@@ -16,6 +24,7 @@ from .models import (
     Topico,
     Veiculo,
 )
+from .recursos import ligado
 
 
 class AutoriaInline(admin.TabularInline):
@@ -122,3 +131,46 @@ class MetaRecorteAdmin(admin.ModelAdmin):
 @admin.register(Perfil)
 class PerfilAdmin(admin.ModelAdmin):
     list_display = ["usuario", "visibilidade_padrao", "bio"]
+
+
+# --- Conta: link de redefinição de senha (ADR 0099) -------------------------------------
+
+User = get_user_model()
+
+
+class ContaAdmin(UserAdmin):
+    """O admin de usuários do Django, com o botão "Gerar link para criar senha nova"."""
+
+    change_form_template = "admin/auth/user/change_form_cotidia.html"
+
+    def get_urls(self):
+        return [
+            path("<path:object_id>/link-senha/", self.admin_site.admin_view(self.link_senha),
+                 name="auth_user_link_senha"),
+            *super().get_urls(),
+        ]
+
+    def link_senha(self, request, object_id):
+        # Só superusuário: o link entra na conta da pessoa, e o papel de curadoria ou
+        # moderação não deve poder fazer isso (ADR 0096).
+        if not request.user.is_superuser or not ligado("login"):
+            raise PermissionDenied
+        conta = self.get_object(request, unquote(object_id))
+        if conta is None:
+            raise Http404
+        contexto = {
+            **self.admin_site.each_context(request),
+            "opts": self.opts,
+            "conta": conta,
+            "title": f"Link para criar senha nova: {conta.get_username()}",
+            "horas": settings.PASSWORD_RESET_TIMEOUT // 3600,
+        }
+        if request.method == "POST" and conta.is_active:
+            contexto["link"] = senha.link_para(request, conta)
+            # Fica no histórico da conta quem gerou e quando; o link, não.
+            self.log_change(request, conta, "Gerou link para criar senha nova.")
+        return TemplateResponse(request, "admin/auth/user/link_senha.html", contexto)
+
+
+admin.site.unregister(User)
+admin.site.register(User, ContaAdmin)
