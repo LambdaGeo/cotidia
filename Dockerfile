@@ -1,4 +1,5 @@
-# Cotidia: Django numa única imagem. O banco SQLite fica em /data (volume).
+# Cotidia: Django numa única imagem. O banco SQLite fica em /data (volume); com
+# compose.postgres.yaml, o banco é um PostgreSQL ao lado e /data guarda mídia e backups.
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -12,12 +13,18 @@ WORKDIR /app
 # Dependências primeiro: mudar só o código não reinstala tudo.
 # O secret "ca" é opcional: serve para redes com proxy que intercepta HTTPS
 # (docker build --secret id=ca,src=certificado.crt). Sem ele, nada muda.
+# pg_dump para o backup diário quando o banco é PostgreSQL (ADR 0095). A versão do
+# cliente precisa ser igual ou maior que a do servidor em compose.postgres.yaml.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY pyproject.toml README.md ./
 RUN --mount=type=secret,id=ca \
     if [ -f /run/secrets/ca ]; then export PIP_CERT=/run/secrets/ca; fi \
     && mkdir config tracker desktop \
     && touch config/__init__.py tracker/__init__.py desktop/__init__.py \
-    && pip install . && rm -rf config tracker desktop build *.egg-info
+    && pip install ".[postgres]" && rm -rf config tracker desktop build *.egg-info
 
 COPY manage.py ./
 COPY config config

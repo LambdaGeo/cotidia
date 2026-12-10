@@ -33,11 +33,19 @@ def situacao_para_secoes(apps, schema_editor):
             e.save(update_fields=["secao", "nota"])
 
 
+def checar_chaves_agora(apps, schema_editor):
+    """No PostgreSQL, as chaves estrangeiras criadas acima só são conferidas no fim da
+    transação, e ele não deixa alterar a tabela com essa conferência pendente (ADR 0095)."""
+    if schema_editor.connection.vendor == "postgresql":
+        schema_editor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+
+
 class Migration(migrations.Migration):
     dependencies = [("tracker", "0034_rotulo_trilha")]
 
     operations = [
         migrations.RunPython(situacao_para_secoes, migrations.RunPython.noop),
+        migrations.RunPython(checar_chaves_agora, migrations.RunPython.noop),
         migrations.RemoveField(model_name="colecao", name="tipo"),
         migrations.RemoveField(model_name="entrada", name="situacao"),
     ]

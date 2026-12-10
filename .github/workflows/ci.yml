@@ -26,6 +26,32 @@ jobs:
       - name: Dependências vulneráveis (pip-audit)
         run: pip-audit
 
+  postgres:
+    # Os mesmos testes com PostgreSQL (ADR 0095): pega o que só o SQLite aceita.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: cotidia
+          POSTGRES_PASSWORD: cotidia
+          POSTGRES_DB: cotidia
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cotidia" --health-interval 5s
+          --health-timeout 3s --health-retries 10
+    env:
+      AT_BANCO_URL: postgres://cotidia:cotidia@localhost:5432/cotidia
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar
+        run: pip install -e ".[dev,postgres]"
+      - name: Testes (pytest)
+        run: pytest -q
+
   imagem:
     runs-on: ubuntu-latest
     steps:

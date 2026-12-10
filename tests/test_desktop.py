@@ -197,7 +197,9 @@ def test_espelho_no_obsidian(criar_usuario, tmp_path):
     assert (pasta / "minha nota.md").exists()  # nota da pessoa nunca é apagada
 
 
-def test_tarefas_espelham_e_enviam(criar_usuario, tmp_path):
+def test_tarefas_espelham_e_enviam(transactional_db, criar_usuario, tmp_path):
+    # As tarefas rodam noutra thread, com outra conexão: os dados precisam estar gravados.
+    # (No SQLite em memória dos testes a conexão é compartilhada; no PostgreSQL, não.)
     u = criar_usuario("ana")
     colecoes.criar_colecao(u, "Trilha")
     local, drive, cofre = tmp_path / "local", tmp_path / "drive", tmp_path / "cofre"

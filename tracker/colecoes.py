@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 from django.db import transaction
-from django.db.models import Count, Max, Q, QuerySet, Sum
+from django.db.models import Count, F, Max, Q, QuerySet, Sum
 from django.utils import timezone
 
 from .models import (
@@ -66,10 +66,15 @@ def colecao_visivel(leitor, colecao_id: int) -> Colecao:
     return c
 
 
+# Entradas sem seção vêm antes das seções. O SQLite já põe NULL primeiro; o PostgreSQL
+# põe por último, então a regra fica explícita (ADR 0095).
+SEM_SECAO_PRIMEIRO = (F("secao__ordem").asc(nulls_first=True), F("secao_id").asc(nulls_first=True))
+
+
 def entradas_visiveis(colecao: Colecao, leitor) -> QuerySet[Entrada]:
     qs = (colecao.entradas.select_related("registro__item", "registro__item__onde", "secao")
           .prefetch_related("registro__topicos", "registro__item__autorias__autor")
-          .order_by("secao__ordem", "secao_id", "ordem", "adicionada_em"))
+          .order_by(*SEM_SECAO_PRIMEIRO, "ordem", "adicionada_em"))
     if leitor != colecao.usuario:
         qs = qs.filter(registro__visibilidade=Visibilidade.PUBLICO)
     return qs
@@ -139,7 +144,7 @@ def resumo(colecao: Colecao, hoje: date | None = None, capas: int = 10) -> Resum
     ativos = colecao.entradas.filter(registro__arquivado=False)
     contagem = dict(ativos.values_list("registro__status").annotate(n=Count("id")))
     regs = [e.registro for e in ativos.select_related("registro__item", "secao")
-            .order_by("secao__ordem", "ordem", "id")[:capas]]
+            .order_by(SEM_SECAO_PRIMEIRO[0], "ordem", "id")[:capas]]
     return Resumo(colecao, regs, ativos.count(), contagem.get(Status.ESTUDANDO, 0),
                   contagem.get(Status.CONCLUIDO, 0), contagem.get(Status.QUERO_ESTUDAR, 0),
                   atividade(colecao, hoje), contagem.get(Status.PAUSADO, 0))

@@ -100,3 +100,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0092 | [Escala da comparação de minutos: altura mínima e teto com quebra](0092-escala-da-comparacao.md) | Aceita |
 | 0093 | [Avisos do cronômetro por Web Push, calculados pelo servidor](0093-avisos-do-cronometro-por-push.md) | Aceita |
 | 0094 | [Notificação fixa do cronômetro no Android, com Pausar e Parar](0094-notificacao-fixa-do-cronometro.md) | Aceita |
+| 0095 | [PostgreSQL opcional no servidor, SQLite continua o padrão](0095-postgresql-opcional-no-servidor.md) | Aceita |

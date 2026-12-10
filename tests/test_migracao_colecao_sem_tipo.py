@@ -8,8 +8,18 @@ ANTES = [("tracker", "0034_rotulo_trilha")]
 DEPOIS = [("tracker", "0035_colecao_sem_tipo")]
 
 
+@pytest.fixture
+def volta_ao_fim():
+    """Deixa o banco na última migração: sem isso, a limpeza do PostgreSQL esbarra nas
+    tabelas antigas (ex.: tokens, que a 0038 apaga) que ainda apontam para auth_user."""
+    yield
+    ex = MigrationExecutor(connection)
+    ex.loader.build_graph()
+    ex.migrate(ex.loader.graph.leaf_nodes())
+
+
 @pytest.mark.django_db(transaction=True)
-def test_situacao_vira_secoes():
+def test_situacao_vira_secoes(volta_ao_fim):
     ex = MigrationExecutor(connection)
     ex.migrate(ANTES)
     apps = ex.loader.project_state(ANTES).apps

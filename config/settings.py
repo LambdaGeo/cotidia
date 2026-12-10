@@ -89,12 +89,32 @@ TEMPLATES = [
     },
 ]
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": os.environ.get("AT_BANCO", BASE_DIR / "academic_tracker.db"),
+# Banco (ADR 0095). Padrão: um arquivo SQLite em AT_BANCO, sem servidor nenhum (o app
+# desktop e o Docker simples). Com AT_BANCO_URL=postgres://usuario:senha@host:5432/nome,
+# o servidor usa PostgreSQL; AT_BANCO continua dizendo onde ficam a mídia e os backups.
+_ARQUIVO_BANCO = Path(os.environ.get("AT_BANCO") or BASE_DIR / "academic_tracker.db")
+
+
+def _banco(url: str) -> dict:
+    if not url:
+        return {"ENGINE": "django.db.backends.sqlite3", "NAME": _ARQUIVO_BANCO}
+    from urllib.parse import unquote, urlsplit
+
+    partes = urlsplit(url)
+    if partes.scheme not in ("postgres", "postgresql"):
+        raise RuntimeError(f"AT_BANCO_URL: esquema {partes.scheme!r} não suportado (use postgres://)")
+    return {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": unquote(partes.path.lstrip("/")),
+        "USER": unquote(partes.username or ""),
+        "PASSWORD": unquote(partes.password or ""),
+        "HOST": partes.hostname or "",
+        "PORT": str(partes.port or ""),
     }
-}
+
+
+DATABASES = {"default": _banco(os.environ.get("AT_BANCO_URL", ""))}
+POSTGRES = DATABASES["default"]["ENGINE"].endswith("postgresql")
 
 PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.Argon2PasswordHasher",
@@ -124,7 +144,7 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 # Imagens enviadas (capas, ADR 0044): ao lado do banco, para irem junto no volume /data.
-MEDIA_ROOT = Path(os.environ.get("AT_MIDIA") or Path(DATABASES["default"]["NAME"]).parent / "midia")
+MEDIA_ROOT = Path(os.environ.get("AT_MIDIA") or _ARQUIVO_BANCO.parent / "midia")
 MEDIA_URL = "/midia/"  # não é servido direto: cada imagem passa por uma view que confere o dono
 # No desktop não há collectstatic: o WhiteNoise acha os arquivos nos apps.
 WHITENOISE_USE_FINDERS = DEBUG or _DESKTOP

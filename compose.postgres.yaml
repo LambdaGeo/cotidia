@@ -1,0 +1,31 @@
+# PostgreSQL no lugar do SQLite (ADR 0095). Para ligar, ponha no .env:
+#   COMPOSE_FILE=compose.yaml:compose.postgres.yaml
+#   AT_PG_SENHA=...   (gere com: openssl rand -hex 24)
+# e rode docker compose up -d --build. Para trazer os dados de um SQLite que já existia,
+# veja "Migrar do SQLite para o PostgreSQL" no README.
+services:
+  db:
+    # Mantenha a versão em dia com o pg_dump da imagem web (veja o Dockerfile).
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: cotidia
+      POSTGRES_USER: cotidia
+      POSTGRES_PASSWORD: ${AT_PG_SENHA:?defina AT_PG_SENHA no .env}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cotidia -d cotidia"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  web:
+    environment:
+      AT_BANCO_URL: postgres://cotidia:${AT_PG_SENHA}@db:5432/cotidia
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres:

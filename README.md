@@ -85,7 +85,7 @@ Para rodar o modo desktop a partir do código: `pip install -e ".[desktop]"` e `
 
 ## Rodar com Docker (recomendado para testar em outra máquina)
 
-Só precisa do Docker. O banco SQLite fica num volume (`dados`), então sobrevive a `docker compose down` e a atualizações da imagem.
+Só precisa do Docker. O banco SQLite fica num volume (`dados`), então sobrevive a `docker compose down` e a atualizações da imagem. Para um servidor usado todo dia, dá para trocar por PostgreSQL (veja [Migrar do SQLite para o PostgreSQL](#migrar-do-sqlite-para-o-postgresql)).
 
 ```bash
 git clone https://github.com/lambdageo-edu/academic-tracker && cd academic-tracker
@@ -107,7 +107,7 @@ Abra http://localhost:8000. Para acessar de outro computador da rede, inclua o I
 |---|---|
 | Ver os logs | `docker compose logs -f web` |
 | Atualizar depois de um `git pull` | `docker compose up -d --build` (as migrações rodam sozinhas) |
-| Backup do banco | `docker compose cp web:/data/academic_tracker.db ./backup.db` |
+| Backup do banco | `docker compose exec web python manage.py backup` e `docker compose cp web:/data/backups ./backups` |
 | Parar | `docker compose down` (os dados ficam no volume) |
 | Apagar tudo, inclusive os dados | `docker compose down -v` |
 
@@ -150,7 +150,32 @@ docker compose run --rm web python manage.py gerar_vapid
 ```
 Ponha seu e-mail em `AT_VAPID_CONTATO=mailto:...` e rode `docker compose up -d`. Depois, em **Conta → Avisos do cronômetro**, toque em **Ativar neste aparelho** (no iPhone, só com o app na tela de início, iOS 16.4+). Precisa de HTTPS (o Tailscale dá; pela VPN em `http`, não funciona) e de saída da VM para a internet (serviços de push do Google e da Apple). Sem as chaves, os avisos simplesmente não aparecem. No Android, com os avisos ligados, sair do app com o cronômetro rodando deixa uma notificação fixa ("Foco até 10:25") com **Pausar** e **Parar e salvar** (ADR 0094).
 
-**Backup:** no Docker, o app grava sozinho uma cópia do banco por dia em `/data/backups` (guarda 30; `AT_BACKUPS` e `AT_BACKUPS_GUARDADOS`), e `docker compose exec web python manage.py backup` grava uma na hora. Isso protege de erros e exclusões; contra perda da VM, copie de vez em quando para fora: `docker compose cp web:/data/backups ./backups`. A exportação JSON em **Conta → Exportar** também serve.ai precisaria de endereço público e OAuth.
+**Backup:** no Docker, o app grava sozinho uma cópia do banco por dia em `/data/backups` (guarda 30; `AT_BACKUPS` e `AT_BACKUPS_GUARDADOS`), e `docker compose exec web python manage.py backup` grava uma na hora. Isso protege de erros e exclusões; contra perda da VM, copie de vez em quando para fora: `docker compose cp web:/data/backups ./backups`. A exportação JSON em **Conta → Exportar** também serve. Com PostgreSQL, os backups são arquivos `.dump` do `pg_dump`; para restaurar um: `docker compose exec -T db pg_restore -U cotidia -d cotidia --clean --if-exists < backups/academic_tracker-AAAA-MM-DD.dump`.
+
+### Migrar do SQLite para o PostgreSQL
+
+O SQLite continua o padrão (e é o do app desktop). No servidor, o PostgreSQL aguenta melhor o uso simultâneo do celular, do computador e dos avisos (ADR 0095). A cópia leva tudo: contas e senhas, itens, coleções, sessões, cartões. As capas continuam em `/data/midia`, e o arquivo SQLite fica intacto em `/data`, para voltar atrás se preciso.
+
+```bash
+cd academic-tracker && git pull
+docker compose up -d --build            # ainda no SQLite: aplica as migrações novas
+docker compose exec web python manage.py backup          # cópia do SQLite em /data/backups
+docker compose cp web:/data/academic_tracker.db ./antes-do-postgres.db   # e uma fora da VM
+
+# Liga o PostgreSQL no .env
+echo "COMPOSE_FILE=compose.yaml:compose.postgres.yaml" >> .env
+echo "AT_PG_SENHA=$(openssl rand -hex 24)" >> .env
+
+docker compose stop web                 # ninguém escreve durante a cópia
+docker compose run --rm web python manage.py copiar_do_sqlite /data/academic_tracker.db
+docker compose up -d
+```
+
+O `copiar_do_sqlite` cria as tabelas, copia e mostra quantos registros de cada tipo foram, conferindo que as contagens batem dos dois lados; termina com `Pronto: N registros copiados, contagens iguais.` Ele se recusa a copiar para um banco que já tenha dados. Depois, entre no app e confira se está tudo lá.
+
+**Para voltar ao SQLite:** apague as linhas `COMPOSE_FILE` e `AT_PG_SENHA` do `.env` e rode `docker compose up -d`. O que foi feito depois da troca fica só no PostgreSQL (leve com Conta → Exportar e Importar).
+
+**Guarde a `AT_PG_SENHA`:** ela está só no `.env`, e o volume `postgres` só abre com ela.
 
 ## Rodar sem Docker (desenvolvimento)
 
@@ -172,7 +197,8 @@ Abra http://localhost:8000. O banco é um arquivo SQLite (`academic_tracker.db`)
 | `AT_CHAVE_SECRETA` | chave de desenvolvimento | `SECRET_KEY` do Django; obrigatória com `AT_DEBUG=0` |
 | `AT_HOSTS` | `127.0.0.1,localhost` | hosts aceitos |
 | `AT_ORIGENS_CONFIAVEIS` | vazio | origens para CSRF, ex. `https://tracker.exemplo.org` |
-| `AT_BANCO` | `academic_tracker.db` | caminho do arquivo SQLite |
+| `AT_BANCO` | `academic_tracker.db` | caminho do arquivo SQLite (a pasta dele guarda também a mídia) |
+| `AT_BANCO_URL` | vazio | `postgres://usuario:senha@host:5432/nome` usa PostgreSQL (`pip install -e ".[postgres]"`) |
 
 ## Assistentes de IA (MCP)
 

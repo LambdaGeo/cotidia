@@ -30,7 +30,7 @@ A ideia nasceu no TCC de Carlos Eduardo Ferreira Silva e Daniel Tavares de Souza
 
 ## 2. Restrições
 
-- Python 3.12+, Django 5, SQLite ([0002](adr/0002-django-e-sqlite.md)).
+- Python 3.12+, Django 5, SQLite ([0002](adr/0002-django-e-sqlite.md)); no servidor, PostgreSQL opcional ([0095](adr/0095-postgresql-opcional-no-servidor.md)).
 - Software livre; sem dependência de serviço pago. O Crossref é opcional (o sistema funciona se ele falhar).
 - Interface em português do Brasil, fuso `America/Fortaleza`.
 - Deve rodar num computador comum e num servidor pequeno, via Docker ([0016](adr/0016-docker-imagem-unica.md)).
