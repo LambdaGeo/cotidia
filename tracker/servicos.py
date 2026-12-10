@@ -30,7 +30,7 @@ from django.db.models import (
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
-from . import catalogo, crossref, oembed, recursos
+from . import catalogo, crossref, oembed, papeis, recursos
 from . import isbn as isbn_mod
 from .models import (
     Autor,
@@ -183,6 +183,8 @@ def responsavel_pelo_item(item: Item):
 def pode_editar_item(usuario, item: Item) -> bool:
     if not getattr(usuario, "is_authenticated", False):
         return False
+    if papeis.e_curador(usuario):  # Curadoria do catálogo (ADR 0096)
+        return True
     responsavel = responsavel_pelo_item(item)
     return responsavel is not None and responsavel.id == usuario.id
 
@@ -231,12 +233,20 @@ def editar_item(usuario, item_id: int, *, titulo: str, tipo: str,
     return item
 
 
-def buscar_itens(texto: str, limite: int = 20) -> QuerySet[Item]:
-    t = texto.strip()
-    return Item.objects.filter(
-        Q(titulo__icontains=t) | Q(doi__icontains=t) | Q(isbn=t.replace("-", ""))
-        | Q(autorias__autor__sobrenome__icontains=t) | Q(autorias__autor__nome__icontains=t)
-    ).distinct().prefetch_related("autorias__autor")[:limite]
+def item_visivel(leitor, item_id: int) -> Item:
+    """O item, se `leitor` pode vê-lo (ADR 0096): alguém o registrou como público, é uma
+    publicação, ou o leitor o tem na lista. A curadoria vê o catálogo inteiro. Um item que
+    só existe em registros privados de outra pessoa é "não encontrado", como se não existisse.
+    Quem cadastrou o item também o vê, mesmo sem tê-lo na lista ("Eu escrevi", ADR 0090)."""
+    leitor = leitor if getattr(leitor, "is_authenticated", False) else None
+    qs = Item.objects.filter(id=item_id)
+    if leitor is not None and (papeis.e_curador(leitor) or qs.filter(criado_por=leitor).exists()):
+        item = qs.first()
+    else:
+        item = catalogo.itens_visiveis(qs, leitor).first()
+    if item is None:
+        raise NaoEncontrado("item não encontrado")
+    return item
 
 
 @dataclass

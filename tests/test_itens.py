@@ -1,7 +1,7 @@
 from django.urls import reverse
 
 from tracker import servicos
-from tracker.models import Item
+from tracker.models import Item, Visibilidade
 
 
 def test_tipo_escolhido_no_cadastro(client, logado):
@@ -25,7 +25,8 @@ def test_quem_cadastrou_corrige_o_item(client, logado):
 
 def test_outra_pessoa_nao_corrige(client, criar_usuario, logado):
     ana = criar_usuario("ana")
-    r, _ = servicos.adicionar(ana, "https://x.org/aula", titulo="Aula")
+    r, _ = servicos.adicionar(ana, "https://x.org/aula", titulo="Aula",
+                              visibilidade=Visibilidade.PUBLICO)
     logado("bia")
     url = reverse("editar_item", args=[r.item_id])
     assert client.get(url).status_code == 403

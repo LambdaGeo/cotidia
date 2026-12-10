@@ -8,6 +8,12 @@ class TrackerConfig(AppConfig):
     verbose_name = "Cotidia"
 
     def ready(self) -> None:
+        from django.db.models.signals import post_migrate
+
+        from . import papeis
+
+        # Papéis (ADR 0096): os grupos existem em todo banco, depois de cada migrate.
+        post_migrate.connect(papeis.garantir_grupos, sender=self)
         if settings.RECURSOS.get("desktop"):
             from . import desktop
 

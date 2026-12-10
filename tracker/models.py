@@ -702,6 +702,9 @@ class Perfil(models.Model):
 
     class Meta:
         verbose_name = "perfil"
+        # Papel de moderação (ADR 0096). Fica no Perfil porque é sobre o que as pessoas
+        # publicam; a fila de denúncias ainda não existe.
+        permissions = [("moderar_conteudo", "Pode moderar o conteúdo público")]
 
 
 @receiver(models.signals.post_delete, sender=Registro)

@@ -20,9 +20,12 @@ from pathlib import Path
 
 from django.apps import apps
 from django.conf import settings
+from django.contrib.auth.models import Group
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection
+
+from tracker import papeis
 
 # Recriados pelo migrate no destino; os demais apontam para eles por chave natural.
 FORA = ["contenttypes", "auth.permission"]
@@ -77,7 +80,12 @@ class Command(BaseCommand):
 
         self.stdout.write(f"Criando as tabelas no {connection.vendor}…")
         call_command("migrate", interactive=False, verbosity=0)
-        if ja_tem := contagens():
+        ja_tem = contagens()
+        # Os grupos dos papéis (ADR 0096) nascem com o migrate; o loaddata os reaproveita
+        # pelo nome.
+        if set(Group.objects.values_list("name", flat=True)) <= set(papeis.PERMISSOES):
+            ja_tem.pop("auth.group", None)
+        if ja_tem:
             lista = ", ".join(f"{r}: {n}" for r, n in sorted(ja_tem.items()))
             raise CommandError(f"o banco de destino já tem dados ({lista}); use um banco vazio")
 

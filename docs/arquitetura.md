@@ -107,7 +107,8 @@ Um único processo serve as páginas; o ciclo de vida ASGI liga o backup diário
 | `views_cartoes.py` | Páginas dos cartões: lista, revisão, resposta (`POST`), Anki |
 | `views.py`, `urls.py`, `forms.py`, `templates/` | Interface web; só traduzem HTTP ↔ serviços. Cada aba tem um + que cria o que ela mostra (ADR 0064) |
 | `contexto.py`, `templatetags/` | Dados comuns a todas as páginas (cronômetro), filtros de template |
-| `admin.py` | Admin do Django |
+| `admin.py` | Admin do Django (sem as notas dos registros e das sessões) |
+| `papeis.py` | Papéis com grupos do Django: Curadoria e Moderação (ADR 0096) |
 
 ### 5.3 Modelo de dados
 
@@ -137,7 +138,7 @@ erDiagram
 ```
 
 - **Item** é o catálogo compartilhado; **Registro** é a relação pessoal com ele ([0006](adr/0006-catalogo-compartilhado-e-registro-pessoal.md)).
-- **Autor** e **Veiculo** (periódico, evento, editora, plataforma, instituição, organização) são tabelas compartilhadas; uma chave normalizada impede variações de grafia. Qualquer pessoa logada cria, só o admin edita e mescla; as páginas de autor e veículo mostram só itens com registro público, mais os do leitor ([0021](adr/0021-autores-e-veiculos.md)).
+- **Autor** e **Veiculo** (periódico, evento, editora, plataforma, instituição, organização) são tabelas compartilhadas; uma chave normalizada impede variações de grafia. Qualquer pessoa logada cria, só a curadoria e o admin editam e mesclam ([0096](adr/0096-papeis-curadoria-e-moderacao.md)); as páginas de autor e veículo mostram só itens com registro público, mais os do leitor ([0021](adr/0021-autores-e-veiculos.md)).
 - **Cartao** guarda o que se aprendeu, opcionalmente ligado ao registro de onde veio; `caixa` e `proxima_revisao` agendam a revisão espaçada ([0027](adr/0027-cartoes.md)).
 - **Entrada** liga um registro a uma coleção, com ordem, nota de contexto e seção ([0010](adr/0010-colecoes-trilhas-e-projetos.md), [0059](adr/0059-colecao-sem-tipo.md)).
 - Restrições no banco: um registro por pessoa e item; uma entrada por coleção e registro; ninguém segue a si mesmo; avaliação até 5.
@@ -248,6 +249,7 @@ Ver o [índice de ADRs](adr/README.md).
 |---|---|---|
 | Privacidade | Uma pessoa troca o id na URL para o registro privado de outra | 404, idêntico a id inexistente |
 | Privacidade | Um visitante abre uma coleção pública com itens privados | Vê só os itens públicos, também no BibTeX |
+| Privacidade | Alguém troca o id na URL para um item que só outra pessoa tem, em privado | 404, também na capa e em "Quero estudar" |
 | Segurança | Uma nota pública contém `<script>` | Exibida como texto, sem executar |
 | Atrito | Cadastro por DOI | Título, autores, ano e tipo preenchidos em até 5 s |
 | Operação | Máquina nova com Docker | Rodando com quatro comandos (README) |
@@ -259,10 +261,10 @@ Ver o [índice de ADRs](adr/README.md).
 |---|---|---|
 | SQLite com muitas escritas simultâneas | Bloqueios sob uso intenso | Trocar para PostgreSQL ao abrir para turmas grandes |
 | Sem integração com assistentes de IA | O MCP saiu (ADR 0074) | Voltar do ramo `mcp-arquivado`, com OAuth, quando houver servidor público |
-| Catálogo editável só pelo autor do item | Erros em itens de quem saiu ficam sem correção | Moderação pelo admin |
+| Catálogo editável só pelo responsável pelo item | Erros que ele não corrige ficam no catálogo | Grupo Curadoria corrige qualquer item (ADR 0096) |
 | Menu do topo com 9 links | Quebra em duas linhas | Agrupar perfil, conta e IA num menu |
 | Autores e veículos sem moderação prévia | Duplicatas que a chave não pega ("Tomlin, Dana" × "Tomlin, C. Dana") | Mesclar pelo admin; ORCID quando houver |
-| Sem moderação de conteúdo público | Abuso se o sistema for aberto a qualquer pessoa | Cadastro por convite ou moderação antes de abrir |
+| Sem moderação de conteúdo público | Abuso se o sistema for aberto a qualquer pessoa | Cadastro por convite; o grupo Moderação já existe (ADR 0096), falta a fila de denúncias |
 
 ## 12. Glossário
 

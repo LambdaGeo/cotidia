@@ -64,11 +64,14 @@ class VeiculoAdmin(admin.ModelAdmin):
     actions = [mesclar_veiculos]
 
 
+# As notas são da pessoa, mesmo num registro público (ADR 0096): o admin não as mostra nem
+# busca nelas. Vale também para a nota das sessões.
 @admin.register(Registro)
 class RegistroAdmin(admin.ModelAdmin):
     list_display = ["item", "usuario", "status", "avaliacao", "visibilidade", "atualizado_em"]
     list_filter = ["status", "visibilidade", "topicos"]
-    search_fields = ["item__titulo", "usuario__username", "notas"]
+    search_fields = ["item__titulo", "usuario__username"]
+    exclude = ["notas"]
     autocomplete_fields = ["item"]
     filter_horizontal = ["topicos"]
 
@@ -99,10 +102,11 @@ class ColecaoAdmin(admin.ModelAdmin):
 
 @admin.register(Sessao)
 class SessaoAdmin(admin.ModelAdmin):
-    list_display = ["data", "usuario", "registro", "minutos", "nota"]
+    list_display = ["data", "usuario", "registro", "minutos"]
     list_filter = ["data"]
     date_hierarchy = "data"
-    search_fields = ["registro__item__titulo", "nota"]
+    search_fields = ["registro__item__titulo"]
+    exclude = ["nota"]
 
 
 @admin.register(MetaEstudo)

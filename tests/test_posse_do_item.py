@@ -33,8 +33,9 @@ def test_ex_dono_nao_ve_o_link_na_pagina_publica(client, criar_usuario):
     ana, bia, _, r_ana, item = _dois_com_o_mesmo_item(criar_usuario)
     servicos.remover_registro(ana, r_ana.id)
     client.force_login(ana)
-    assert "Atualizar dados" not in client.get(f"/item/{item.id}/").content.decode()
-    assert client.get(f"/item/{item.id}/editar/").status_code == 403
+    # Bia e Caio têm o item em privado: para Ana, ele nem aparece mais (ADR 0096).
+    assert client.get(f"/item/{item.id}/").status_code == 404
+    assert client.get(f"/item/{item.id}/editar/").status_code == 404
     client.force_login(bia)
     assert "Atualizar dados" in client.get(f"/item/{item.id}/").content.decode()
 

@@ -258,7 +258,8 @@ visível nos campos e caminho para senha esquecida (H9, H10).
 - **Dados do item no catálogo compartilhado (a avaliar).** Só quem cuida do item pode
   editá-lo (`pode_editar_item`, também no servidor). Os outros não conseguem corrigir um título
   ou autor errado, e o dono muda o item para todos sem que eles saibam. (O caso do dono que
-  remove o item ou tem a conta apagada foi resolvido na ADR 0086: a posse passa adiante.) Há também campos demais para alguns tipos (uma prática não precisa de autores).
+  remove o item ou tem a conta apagada foi resolvido na ADR 0086: a posse passa adiante. Desde
+  a ADR 0096, quem está no grupo Curadoria também corrige qualquer item.) Há também campos demais para alguns tipos (uma prática não precisa de autores).
   - *Caminhos:* ajuste pessoal sobre o catálogo; atualizar da fonte (DOI ou ISBN); wiki com
     histórico; formulário por tipo.
   - *Desafios do ajuste pessoal:*

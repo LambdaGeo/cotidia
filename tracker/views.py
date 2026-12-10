@@ -256,6 +256,7 @@ def visibilidade_registro(request, registro_id):
 @login_required
 @require_POST
 def quero_estudar(request, item_id):
+    _404(servicos.item_visivel, request.user, item_id)
     registro, criado = _404(servicos.registrar_item, request.user, item_id)
     if criado:
         messages.success(request, f"“{registro.item.titulo}” adicionado à sua lista.")
@@ -341,7 +342,7 @@ def _adicionar_obra(request, d, voltar):
 @login_required
 def sou_autor(request, item_id):
     """"Sou autor desta obra": qual dos autores é você (ADR 0090)."""
-    item = get_object_or_404(Item, id=item_id)
+    item = _404(servicos.item_visivel, request.user, item_id)
     if request.method == "POST":
         escolha = request.POST.get("autor", "")
         try:
@@ -584,7 +585,7 @@ def remover_registro(request, registro_id):
 
 
 def detalhe_item(request, item_id):
-    item = get_object_or_404(Item, id=item_id)
+    item = _404(servicos.item_visivel, request.user, item_id)
     publicos = item.registros.filter(visibilidade=Visibilidade.PUBLICO).select_related("usuario")
     meu = (
         item.registros.filter(usuario=request.user).first()
@@ -607,7 +608,7 @@ def detalhe_item(request, item_id):
 
 @login_required
 def editar_item(request, item_id):
-    item = get_object_or_404(Item, id=item_id)
+    item = _404(servicos.item_visivel, request.user, item_id)
     if not servicos.pode_editar_item(request.user, item):
         raise PermissionDenied
     # Voltar e Salvar levam ao mesmo lugar: de onde veio, senão o meu item, senão a página
@@ -1187,8 +1188,8 @@ def capa_registro(request, registro_id):
 
 @login_required
 def capa_item(request, item_id):
-    """Capa oficial do catálogo: qualquer pessoa logada."""
-    item = get_object_or_404(Item, id=item_id)
+    """Capa oficial do catálogo: qualquer pessoa logada, se pode ver o item (ADR 0096)."""
+    item = _404(servicos.item_visivel, request.user, item_id)
     if not item.capa:
         raise Http404
     return _servir_capa(item.capa)
