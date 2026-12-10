@@ -11,7 +11,8 @@ de 0,12 s, mas o volume cresce com o uso. Para saber o que quebra primeiro, gera
 falsos de alguns anos de uso (15 mil itens no catálogo, 300 pessoas; numa conta, 600 itens,
 5 mil sessões, 1.500 cartões e 30 coleções de 40 entradas) num PostgreSQL e medimos 22
 páginas: consultas, tempo no servidor, tamanho do HTML e, no Lighthouse, o celular em 4G
-lento. Os scripts ficam fora do repositório, com os resultados (pasta `desempenho` do projeto).
+lento. Os scripts estão em `scripts/desempenho`, e o método, em
+[docs/desempenho.md](../desempenho.md).
 
 Os quatro problemas encontrados:
 

@@ -47,6 +47,7 @@ ignore = ["E402"]  # config/asgi.py importa depois de configurar o Django
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101", "S105", "S106"]
+"scripts/*" = ["S311"]  # dados falsos para medir desempenho
 
 [build-system]
 requires = ["setuptools>=69"]

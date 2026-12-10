@@ -61,6 +61,8 @@ Registros e coleções são **privados por padrão**. Em **Conta**, dá para faz
 
 - [Arquitetura](docs/arquitetura.md): visão geral no modelo arc42, com diagramas C4, modelo de dados, segurança e riscos.
 - [Linguagem visual](docs/ux/linguagem-visual.md): cores com função, tipografia e os fundamentos de design.
+- [Desempenho](docs/desempenho.md): como medimos com dados de anos de uso, o que mudou e como medir de novo (`scripts/desempenho`).
+- [Migração do SQLite para o PostgreSQL](docs/migracao-sqlite-postgres.md): a rotina passo a passo, a conferência e como voltar.
 - [Decisões de arquitetura (ADRs)](docs/adr/README.md): o porquê de cada escolha, no formato MADR. Toda decisão nova ganha um ADR.
 
 ## App desktop (uso pessoal, sem instalar nada)
@@ -150,7 +152,7 @@ docker compose run --rm web python manage.py gerar_vapid
 ```
 Ponha seu e-mail em `AT_VAPID_CONTATO=mailto:...` e rode `docker compose up -d`. Depois, em **Conta → Avisos do cronômetro**, toque em **Ativar neste aparelho** (no iPhone, só com o app na tela de início, iOS 16.4+). Precisa de HTTPS (o Tailscale dá; pela VPN em `http`, não funciona) e de saída da VM para a internet (serviços de push do Google e da Apple). Sem as chaves, os avisos simplesmente não aparecem. No Android, com os avisos ligados, sair do app com o cronômetro rodando deixa uma notificação fixa ("Foco até 10:25") com **Pausar** e **Parar e salvar** (ADR 0094).
 
-**Backup:** no Docker, o app grava sozinho uma cópia do banco por dia em `/data/backups` (guarda 30; `AT_BACKUPS` e `AT_BACKUPS_GUARDADOS`), e `docker compose exec web python manage.py backup` grava uma na hora. Isso protege de erros e exclusões; contra perda da VM, copie de vez em quando para fora: `docker compose cp web:/data/backups ./backups`. A exportação JSON em **Conta → Exportar** também serve. Com PostgreSQL, os backups são arquivos `.dump` do `pg_dump`; para restaurar um: `docker compose exec -T db pg_restore -U cotidia -d cotidia --clean --if-exists < backups/academic_tracker-AAAA-MM-DD.dump`.
+**Backup:** no Docker, o app grava sozinho uma cópia do banco por dia em `/data/backups` (guarda 30; `AT_BACKUPS` e `AT_BACKUPS_GUARDADOS`), e `docker compose exec web python manage.py backup` grava uma na hora. Isso protege de erros e exclusões; contra perda da VM, copie de vez em quando para fora: `docker compose exec -T web tar -C /data -cf - backups | tar -xf -` (o `docker compose cp` também serve, mas na VM deu *permission denied*). A exportação JSON em **Conta → Exportar** também serve. Com PostgreSQL, os backups são arquivos `.dump` do `pg_dump`; para restaurar um: `docker compose exec -T db pg_restore -U cotidia -d cotidia --clean --if-exists < backups/academic_tracker-AAAA-MM-DD.dump`.
 
 ### Migrar do SQLite para o PostgreSQL
 
@@ -160,7 +162,7 @@ O SQLite continua o padrão (e é o do app desktop). No servidor, o PostgreSQL a
 cd academic-tracker && git pull
 docker compose up -d --build            # ainda no SQLite: aplica as migrações novas
 docker compose exec web python manage.py backup          # cópia do SQLite em /data/backups
-docker compose cp web:/data/academic_tracker.db ./antes-do-postgres.db   # e uma fora da VM
+docker compose exec -T web cat /data/academic_tracker.db > antes-do-postgres.db   # e uma fora do volume
 
 # Liga o PostgreSQL no .env
 echo "COMPOSE_FILE=compose.yaml:compose.postgres.yaml" >> .env
@@ -176,6 +178,8 @@ O `copiar_do_sqlite` cria as tabelas, copia e mostra quantos registros de cada t
 **Para voltar ao SQLite:** apague as linhas `COMPOSE_FILE` e `AT_PG_SENHA` do `.env` e rode `docker compose up -d`. O que foi feito depois da troca fica só no PostgreSQL (leve com Conta → Exportar e Importar).
 
 **Guarde a `AT_PG_SENHA`:** ela está só no `.env`, e o volume `postgres` só abre com ela.
+
+A rotina completa, com a conferência depois da troca e o que aconteceu na primeira migração da VM, está em [docs/migracao-sqlite-postgres.md](docs/migracao-sqlite-postgres.md).
 
 ## Rodar sem Docker (desenvolvimento)
 
@@ -224,6 +228,7 @@ tracker/
   admin.py         configuração do /admin/
   templates/       HTML
 tests/             pytest-django; test_privacidade.py guarda a regra principal
+scripts/desempenho dados falsos e medição de páginas (docs/desempenho.md)
 ```
 
 ## Qualidade e segurança
