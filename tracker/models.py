@@ -249,7 +249,7 @@ class Medida(models.TextChoices):
     """Unidade escolhida pela pessoa; vazio usa a do tipo (ADR 0024/0025)."""
 
     PADRAO = "", "conforme o tipo"
-    PERCENTUAL = "percentual", "porcentagem (e-book)"
+    PERCENTUAL = "percentual", "porcentagem"
     POSICOES = "posicoes", "posições do Kindle"
     PAGINAS = "paginas", "páginas"
     CAPITULOS = "capitulos", "capítulos"
@@ -281,8 +281,11 @@ class Registro(models.Model):
     # Progresso dentro do item (ADR 0024): unidade conforme o tipo (páginas, aulas…).
     posicao = models.PositiveIntegerField("onde parei", null=True, blank=True)
     total = models.PositiveIntegerField(null=True, blank=True)
-    medida = models.CharField("medir em", max_length=12, choices=Medida.choices, blank=True,
-                              help_text="Para e-books, use porcentagem ou posições do Kindle.")
+    medida = models.CharField(
+        "medir em", max_length=12, choices=Medida.choices, blank=True,
+        help_text="Porcentagem serve para e-books e cursos que mostram o avanço em %; "
+                  "no Kindle, há também posições.",
+    )
     iniciado_em = models.DateField("início", null=True, blank=True)
     concluido_em = models.DateField("conclusão", null=True, blank=True)
     # Hábito (práticas): em quantos dias da semana quero praticar; 7 = todo dia.

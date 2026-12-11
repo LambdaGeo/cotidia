@@ -88,6 +88,11 @@ def test_ebook_em_porcentagem(criar_usuario):
         servicos.atualizar_registro(u, r.id, medida="paginas-de-ouro")
 
 
+def test_porcentagem_sem_e_book_no_rotulo():
+    from tracker.models import Medida
+    assert Medida.PERCENTUAL.label == "porcentagem"
+
+
 def test_formulario_de_registro_com_medida(client, logado):
     u = logado("ana")
     r, _ = servicos.adicionar(u, "", titulo="Kindle", tipo="livro")
