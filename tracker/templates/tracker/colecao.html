@@ -12,16 +12,19 @@
     </div>
   </details>
 </div>
-{% if recursos.social or not eh_dono %}<div class="linha" style="margin-bottom:.75rem">
-  {% if recursos.social %}{% if colecao.publica %}<span class="pilula publico">pública</span>{% else %}<span class="meta">só você vê</span>{% endif %}{% endif %}
-  {% if not eh_dono %}<span class="meta">por <a href="{% url 'perfil' colecao.usuario.username %}">@{{ colecao.usuario.username }}</a></span>{% endif %}
-
-</div>{% endif %}
+{% comment %}Página da coleção na linguagem visual (ADR 0103): visibilidade com ícone, resumo em frase e a
+barra dividida pela situação dos itens, como na lista compacta de Coleções.{% endcomment %}
+{% if recursos.social or not eh_dono %}<p class="item-social">
+  {% if recursos.social and eh_dono %}{% if colecao.publica %}<span>{% include "tracker/_icone.html" with nome="globo" %} Pública</span>{% else %}<span>{% include "tracker/_icone.html" with nome="cadeado" %} Só você vê</span>{% endif %}{% endif %}
+  {% if not eh_dono %}<span>De <a href="{% url 'perfil' colecao.usuario.username %}">@{{ colecao.usuario.username }}</a></span>{% endif %}
+</p>{% endif %}
 {% if colecao.descricao %}<p>{{ colecao.descricao|linebreaksbr }}</p>{% endif %}
 
-{% if progresso.total >= 3 %}
-  {% if progresso.concluidos %}<div class="barra"><span style="width:{{ progresso.percentual }}%"></span></div>{% endif %}
-  <p class="meta">{{ progresso.concluidos }} de {{ progresso.total }} concluídos ({{ progresso.percentual }}%)</p>
+{% if resumo.n_itens %}
+<div class="colecao-resumo">
+  <span class="barra-dividida" role="img" aria-label="{% for cl, rot, pct in resumo.partes %}{{ pct }}% {{ rot }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% for cl, rot, pct in resumo.partes %}<i class="{{ cl }}" style="width:{{ pct }}%"></i>{% endfor %}</span>
+  <p class="meta">{{ resumo.n_itens }} ite{{ resumo.n_itens|pluralize:"m,ns" }}{% if resumo.andamento or resumo.concluidos %}: {% if resumo.concluidos %}<span class="cumprida">{{ resumo.concluidos }} concluído{{ resumo.concluidos|pluralize }}</span>{% endif %}{% if resumo.andamento and resumo.concluidos %}, {% endif %}{% if resumo.andamento %}{{ resumo.andamento }} em andamento{% endif %}{% endif %}.{% if resumo.atividade.minutos_semana %} <strong class="tinta num">{{ resumo.atividade.minutos_semana|horas }}</strong> nesta semana.{% endif %}</p>
+</div>
 {% endif %}
 
 <div class="barra-lista">{% include "tracker/_alternar_visao.html" %}{% include "tracker/_menu_visao.html" %}</div>
@@ -42,9 +45,9 @@
   {% for g in grupos %}{% for e in g.entradas %}
     <tr>
       <td class="meta">{{ e.numero }}</td>
-      <td class="titulo"><a href="{% if eh_dono %}{% url 'editar_registro' e.registro.id %}{% else %}{% url 'item' e.registro.item.id %}{% endif %}">{{ e.registro.item.titulo|truncatechars:70 }}</a>{% if eh_dono and recursos.social and e.registro.publico %} <span class="pilula publico">público</span>{% endif %}<div class="meta">{{ e.registro.item.get_tipo_display }}{% if e.registro.item.ano %} · {{ e.registro.item.ano }}{% endif %}</div></td>
+      <td class="titulo"><a href="{% if eh_dono %}{% url 'editar_registro' e.registro.id %}{% else %}{% url 'item' e.registro.item.id %}{% endif %}">{{ e.registro.item.titulo|truncatechars:70 }}</a><div class="meta">{{ e.registro.item.get_tipo_display }}{% if e.registro.item.ano %}, {{ e.registro.item.ano }}{% endif %}{% if eh_dono and recursos.social and e.registro.publico %}. Público{% endif %}</div></td>
       {% if tem_secoes %}<td>{% if g.secao %}{{ g.secao.nome }}{% else %}<span class="meta">–</span>{% endif %}</td>{% endif %}
-      <td><span class="pilula status-{{ e.registro.status }}">{{ e.registro.get_status_display }}</span></td>
+      <td><span class="status-texto status-{{ e.registro.status }}">{{ e.registro.get_status_display }}</span></td>
       <td class="meta">{{ e.nota|resumo:120 }}</td>
     </tr>
   {% endfor %}{% empty %}
@@ -71,9 +74,9 @@
         </form>
         <form class="linha" method="post" action="{% url 'editar_secao' g.secao.id %}">
           {% csrf_token %}
-          <button class="link" name="acao" value="subir">↑ subir</button>
-          <button class="link" name="acao" value="descer">↓ descer</button>
-          <button class="link" name="acao" value="excluir" style="color:var(--erro)">excluir seção</button>
+          <button class="link" name="acao" value="subir">↑ Subir</button>
+          <button class="link" name="acao" value="descer">↓ Descer</button>
+          <button class="link" name="acao" value="excluir" style="color:var(--erro)">Excluir seção</button>
         </form>
       </details>
       {% endif %}
@@ -84,17 +87,21 @@
   {% else %}<section>{% endif %}
 
   {% for e in g.entradas %}
-  <article class="cartao entrada" id="entrada-{{ e.id }}">
-    <div class="num">{{ e.numero }}</div>
-    <div>
-      <h3 style="font-size:1.02rem;margin:0 0 .2rem"><a href="{% if eh_dono %}{% url 'editar_registro' e.registro.id %}{% else %}{% url 'item' e.registro.item.id %}{% endif %}">{{ e.registro.item.titulo }}</a></h3>
-      <div class="meta">{{ e.registro.item.get_tipo_display }}{% if e.registro.item.autores %} · {{ e.registro.item.autores|truncatechars:80 }}{% endif %}{% if e.registro.item.ano %} · {{ e.registro.item.ano }}{% endif %}</div>
-      <div class="linha">
-        <span class="pilula status-{{ e.registro.status }}">{{ e.registro.get_status_display }}</span>
-        {% if eh_dono and e.registro.arquivado %} <span class="pilula">arquivado</span>{% endif %}
-        {% if eh_dono and recursos.social and e.registro.publico %}<span class="pilula publico">público</span>{% endif %}
-        {% if eh_dono %}{% for t in e.registro.topicos.all %}<a class="pilula topico" href="{% url 'meus_itens' %}?topico={{ t.nome|urlencode }}">{{ t.nome }}</a>{% endfor %}{% endif %}
+  {% comment %}Linha igual à da Lista (ADR 0082, 0103): número da trilha, lombada na cor da capa, frase de
+  metadados e status em texto. O ⋯ guarda ordem, seção, nota e tópicos.{% endcomment %}
+  <article class="entrada registro" id="entrada-{{ e.id }}">
+    <span class="entrada-num num" aria-label="Posição {{ e.numero }}">{{ e.numero }}</span>
+    <span class="registro-lombada {{ e.registro.item|forma_lombada }}" style="--capa:{{ e.registro.item|cor_lombada }}" aria-hidden="true"></span>
+    <div class="registro-corpo">
+      <h3><a href="{% if eh_dono %}{% url 'editar_registro' e.registro.id %}{% else %}{% url 'item' e.registro.item.id %}{% endif %}">{{ e.registro.item.titulo }}</a></h3>
+      <p class="meta">{{ e.registro.item.get_tipo_display }}{% if e.registro.item.autores %} de {{ e.registro.item.autores|truncatechars:80 }}{% endif %}{% if e.registro.item.ano %}, {{ e.registro.item.ano }}{% endif %}</p>
+      <div class="linha registro-estado">
+        <span class="status-texto status-{{ e.registro.status }}">{{ e.registro.get_status_display }}</span>
+        {% if eh_dono and e.registro.arquivado %}<span class="meta">Arquivado</span>{% endif %}
+        {% if eh_dono and recursos.social and e.registro.publico %}<span class="meta publico">{% include "tracker/_icone.html" with nome="globo" %} Público</span>{% endif %}
       </div>
+      {% if eh_dono and e.registro.topicos.all %}<div class="linha">{% for t in e.registro.topicos.all %}<a class="pilula topico" href="{% url 'meus_itens' %}?topico={{ t.nome|urlencode }}">{{ t.nome }}</a>{% endfor %}</div>{% endif %}
+      {% if e.registro.total and e.registro.status != "concluido" %}<div class="progresso-item"><div class="barra fina"><span style="width:{{ e.registro.percentual }}%"></span></div><span class="meta">{{ e.registro.progresso_texto }}</span></div>{% endif %}
       {% if e.nota %}<div class="contexto md">{{ e.nota|markdown }}</div>{% endif %}
       {% if eh_dono %}
         <details class="opcoes-entrada">
@@ -124,7 +131,7 @@
     </div>
   </article>
   {% empty %}
-    <p class="meta">Vazia. Use o ⋯ de um item para trazê-lo para cá.</p>
+    <p class="meta">Seção vazia. Use o ⋯ de um item para trazê-lo para cá.</p>
   {% endfor %}
   </section>
 {% empty %}
@@ -135,7 +142,7 @@
 {% if n_arquivados %}<p class="meta" style="text-align:center">{% if com_arquivados %}<a href="?visao={{ visao }}">Ocultar os arquivados</a>{% else %}<a href="?visao={{ visao }}&amp;arquivados=1">Mostrar {{ n_arquivados }} arquivado{{ n_arquivados|pluralize }}</a>{% endif %}</p>{% endif %}
 
 {% if eh_dono %}
-  <div class="cartao" id="novo-item">
+  <div class="secao-item" id="novo-item">
     <details class="recolhivel" id="novo" style="margin-top:0;border-top:0;padding-top:0"{% if vazia and not disponiveis %} open{% endif %}>
       <summary>Novo item nesta coleção</summary>
       <div style="margin-top:.6rem">{% include "tracker/_novo_item.html" with form=novo_item_form botao="Criar e adicionar" %}</div>

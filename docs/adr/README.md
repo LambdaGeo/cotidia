@@ -108,3 +108,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0100 | [Capa: sai a foto pessoal, e a lombada ganha a cor da capa oficial](0100-capa-sem-foto-pessoal-e-lombada-pela-cor.md) | Aceita |
 | 0101 | [Lombada com volume: luz cilíndrica, vincos e nervuras em CSS](0101-lombada-com-volume.md) | Aceita |
 | 0102 | [Lombada pela forma do tipo: livro, folha, estojo e espiral](0102-lombada-pela-forma-do-tipo.md) | Aceita |
+| 0103 | [Telas secundárias na linguagem visual: coleção, Kanban, Tabela, Continuar e Sessões](0103-telas-secundarias-na-linguagem-visual.md) | Aceita |

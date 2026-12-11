@@ -270,6 +270,32 @@ administra), e a página do link tem um campo só, com o olho, igual ao cadastro
 - Reconhecer em vez de lembrar (H6): o tipo do item se vê pela forma da lombada, sem ler a linha de metadados, até nas Coleções.
 - Correspondência com o mundo real (H2): nem tudo é livro; artigo é folha grampeada, palestra é estojo, prática é caderno de espiral.
 
+## Trigésima segunda rodada: avaliação geral depois das ADRs 0087 a 0102 (10/12)
+
+Percorridas cerca de 30 telas no celular (claro e escuro) e no computador. As telas principais
+(Início, Biblioteca em estante e lista, Coleções, item, Caderno, Progresso, Amigos, autor,
+entrar) estão coerentes, e a lombada por tipo (ADR 0102) ajuda a reconhecer o item de relance.
+Telas secundárias ficaram para trás:
+
+- Consistência (H4): página da coleção, Kanban, Tabela, Continuar e Sessões ainda com cartões,
+  pílulas e "·". **Resolvido na ADR 0103.**
+- Estética e minimalismo (H8): o Kanban tinha um seletor "mover para" em cada cartão.
+  **Resolvido na ADR 0103** (⋯ com os status).
+- Visibilidade (H1): a Tabela cortava o status no celular e o Continuar cortava o título.
+  **Resolvido na ADR 0103.**
+- Pendentes desta rodada:
+  - **Perfil sem estudo.** O painel azul aparece grande com "0" e a grade vazia, e logo depois
+    vem o calendário vazio. Um estado vazio curto bastaria.
+  - **Página pública do item.** Não tem capa nem dados (ano, editora, DOI), e o botão azul
+    "Meu registro: Em andamento" parece a ação principal, mas é só um link.
+  - **"+ Novo" no Início.** Leva para a Biblioteca rolada até o painel, trocando de aba sem
+    pedir; uma folha por cima da tela atual seria melhor.
+  - **Minha conta.** Formulários em cartões, rótulos com ":" e cores do avatar sem nome para
+    leitor de tela.
+  - **Rótulos de revelação** com maiúscula e minúscula misturadas ("alterar progresso", "Mudar
+    ou criar meta").
+  - **`/meus/adicionar/`** aberto direto no navegador mostra a página em branco.
+
 ## Pendente
 
 - (Computador, Início em uma coluna: resolvido com duas colunas na ADR 0084.)

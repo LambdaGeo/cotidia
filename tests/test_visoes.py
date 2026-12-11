@@ -63,14 +63,14 @@ def test_tempo_soma_sem_duplicar_com_filtro_de_topico(itens):
 def test_tabela_e_lembrada(client, itens):
     ana, *_ = itens
     html = client.get(reverse("meus_itens") + "?visao=tabela&ordem=-tempo").content.decode()
-    assert '<table class="dados">' in html and "2h" in html
-    html = html[html.index('<table class="dados">'):]  # depois do bloco Continuar
+    assert '<table class="dados' in html and "2h" in html
+    html = html[html.index('<table class="dados'):]  # depois do bloco Continuar
     assert html.index("Banco de dados") < html.index("Compiladores")
     # sem parâmetro, a última escolha vale
-    assert '<table class="dados">' in client.get(reverse("meus_itens")).content.decode()
+    assert '<table class="dados' in client.get(reverse("meus_itens")).content.decode()
     assert servicos.perfil_de(ana).visoes == {"meus": "tabela"}
     client.get(reverse("meus_itens") + "?visao=cards")
-    assert '<table class="dados">' not in client.get(reverse("meus_itens")).content.decode()
+    assert '<table class="dados' not in client.get(reverse("meus_itens")).content.decode()
 
 
 def test_visao_invalida_nao_e_salva(client, itens):
@@ -85,12 +85,12 @@ def test_tabela_da_colecao(client, itens, criar_usuario):
     s = colecoes.criar_secao(ana, c.id, "Introdução")
     colecoes.adicionar_a_colecao(ana, c.id, a.id, "base teórica", secao_id=s.id)
     html = client.get(reverse("colecao", args=[c.id]) + "?visao=tabela").content.decode()
-    assert '<table class="dados">' in html and "Introdução" in html and "base teórica" in html
+    assert '<table class="dados' in html and "Introdução" in html and "base teórica" in html
     assert servicos.perfil_de(ana).visoes == {f"colecao:{c.id}": "tabela"}
     # visitante pode ver em tabela, mas nada é salvo para ele nem para a dona
     client.logout()
     html = client.get(reverse("colecao", args=[c.id]) + "?visao=tabela").content.decode()
-    assert '<table class="dados">' in html and "Banco de dados" not in html
+    assert '<table class="dados' in html and "Banco de dados" not in html
 
 
 def test_kanban_meus_itens(client, itens):

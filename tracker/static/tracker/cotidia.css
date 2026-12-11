@@ -1188,3 +1188,59 @@ html[data-tema="escuro"] { color-scheme: dark; }
   :where(html[data-tema="escuro"]) details.menu-conta .painel { box-shadow: 0 8px 24px rgb(0 0 0 / .5); }
   :where(html[data-tema="escuro"]) .calendario { --c0: #222a33; --c1: #12404a; --c2: #11707d; --c3: #1fa9bc; --c4: #6fe3f0; }
 }
+
+/* Página da coleção na linguagem visual (ADR 0103): linhas como na Lista, número da trilha discreto. */
+.entrada.registro { display: flex; gap: .75rem; }
+.entrada-num { flex: none; width: 1.1rem; text-align: right; color: var(--suave); font-size: .85rem; font-weight: 600; padding-top: .15rem; }
+.colecao-resumo { margin: .2rem 0 1rem; }
+.colecao-resumo .barra-dividida { height: 8px; }
+.colecao-resumo .meta { margin: .45rem 0 0; }
+#novo-item .recolhivel:first-child { margin-top: 0; }
+
+/* Kanban na linguagem visual (ADR 0103): cartão com lombada, título em tinta e ⋯ para mover. */
+.kanban .coluna header { min-height: 1.6rem; }
+.kanban .coluna header .status-texto { font-size: .9rem; }
+.kcard { display: flex; gap: .65rem; align-items: flex-start; position: relative; padding: .7rem .6rem .7rem .7rem; box-shadow: none; }
+.kcard .registro-lombada { width: 1.5rem; height: 2.3rem; }
+.kcorpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
+.ktitulo { color: var(--tinta); font-weight: 650; text-decoration: none; line-height: 1.3; }
+.kcorpo .barra { margin: .35rem 0 0; }
+.kmover { flex: none; margin: -.35rem -.25rem 0 0; }
+.kmover > summary { list-style: none; width: 2.2rem; height: 2.2rem; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--suave); font-size: 1.2rem; }
+.kmover > summary::-webkit-details-marker { display: none; }
+.kmover[open] > summary { background: var(--fundo); color: var(--acento); }
+.kmover form { position: absolute; z-index: 5; right: .4rem; top: 2.6rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: .55rem .8rem; display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; box-shadow: 0 6px 18px rgb(0 0 0 / .14); min-width: 10rem; }
+.kmover form .meta { font-size: .78rem; }
+.kmover form button.link { padding: .15rem 0; font-size: .92rem; }
+
+/* Tabela da Biblioteca (ADR 0103): status em texto; no celular, só as colunas que costumam ter dado. */
+.tabela-biblioteca .publico { color: var(--suave); display: inline-flex; vertical-align: -2px; }
+.tabela-biblioteca .status-texto { white-space: nowrap; }
+.tabela-biblioteca .tipo-celular { display: none; }
+@media (max-width: 40rem) {
+  .tabela-biblioteca .tipo-celular { display: block; }
+  .tabela-biblioteca th:nth-child(2), .tabela-biblioteca td:nth-child(2),
+  .tabela-biblioteca th:nth-child(4), .tabela-biblioteca td:nth-child(4),
+  .tabela-biblioteca th:nth-child(7), .tabela-biblioteca td:nth-child(7),
+  .tabela-biblioteca th:nth-child(8), .tabela-biblioteca td:nth-child(8) { display: none; }
+}
+
+/* Continuar como lista (ADR 0103), no padrão de Hábitos de hoje. */
+.lista-continuar { list-style: none; margin: .3rem 0 0; padding: 0; }
+.lista-continuar li { display: flex; align-items: center; gap: .75rem; padding: .7rem 0; border-bottom: 1px solid var(--linha); }
+.lista-continuar li:last-child { border-bottom: 0; }
+.lista-continuar .registro-lombada { width: 1.6rem; height: 2.4rem; }
+.lista-continuar .lc-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
+.lista-continuar .titulo { color: var(--tinta); font-weight: 600; text-decoration: none; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lista-continuar .meta { font-size: .85rem; }
+.lista-continuar form { margin: 0; }
+
+/* Sessões sem cartões (ADR 0103): linhas finas e a lombada do item, como na Lista e no Continuar. */
+.lista-sessoes { background: none; border: 0; border-radius: 0; overflow: visible; }
+.lista-sessoes .sessao-linha { padding: .7rem 0; border-top: 0; border-bottom: 1px solid var(--linha); background: none; align-items: flex-start; }
+.lista-sessoes .sessao-linha:last-child { border-bottom: 0; }
+.lista-sessoes .sessao-linha:hover { background: none; }
+.lista-sessoes .sessao-linha:hover strong { color: var(--acento); }
+.sessao-linha .registro-lombada { width: 1.4rem; height: 2.1rem; }
+.dia-sessoes { border-bottom: 1px solid var(--linha); padding-bottom: .3rem; }
+.dia-sessoes h2 .meta { font-weight: 600; }

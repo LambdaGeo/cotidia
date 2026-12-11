@@ -3,28 +3,11 @@
 <div class="kanban" data-kanban>
 {% for valor, rotulo, cartoes in colunas %}
   <section class="coluna" data-valor="{{ valor }}" aria-label="{{ rotulo }}">
-    <header><span class="pilula status-{{ valor }}">{{ rotulo }}</span> <span class="meta" data-contagem>{{ cartoes|length }}</span></header>
+    <header><span class="status-texto status-{{ valor }}">{{ rotulo }}</span> <span class="meta num" data-contagem>{{ cartoes|length }}</span></header>
     <div class="cartoes" data-cartoes>
     {% for c in cartoes %}
-      {% if modo == "registro" %}{% with r=c %}
-      <article class="cartao kcard" {% if editavel %}draggable="true"{% endif %} data-acao="{% url 'mudar_status' r.id %}" data-campo="status">
-        <a href="{% url 'editar_registro' r.id %}"><strong>{{ r.item.titulo|truncatechars:70 }}</strong></a>{% if recursos.social and r.publico %} <span class="pilula publico" title="Aparece no seu perfil">público</span>{% endif %}
-        <div class="meta">{{ r.item.get_tipo_display }}{% if r.avaliacao is not None %} · <span class="estrelas">{{ r.avaliacao }}★</span>{% endif %}{% if tempos|de:r.id %} · ⏱ {{ tempos|de:r.id|horas }}{% endif %}</div>
-        {% if r.total %}<div class="barra fina" title="{{ r.progresso_texto }}"><span style="width:{{ r.percentual }}%"></span></div>{% endif %}
-        {% if r.topicos.all %}<div class="linha">{% for t in r.topicos.all %}<span class="pilula">{{ t.nome }}</span>{% endfor %}</div>{% endif %}
-        {% if editavel %}{% include "tracker/_mover.html" with campo="status" atual=r.status opcoes=opcoes_status url_nome="mudar_status" alvo=r.id %}{% endif %}
-      </article>
-      {% endwith %}{% else %}{% with e=c r=c.registro %}
-      <article class="cartao kcard" {% if editavel %}draggable="true"{% endif %}
-        data-acao="{% url 'mudar_status' r.id %}" data-campo="status">
-        <a href="{% if editavel %}{% url 'editar_registro' r.id %}{% else %}{% url 'item' r.item.id %}{% endif %}"><strong>{{ r.item.titulo|truncatechars:70 }}</strong></a>{% if editavel and recursos.social and r.publico %} <span class="pilula publico" title="Aparece no seu perfil">público</span>{% endif %}
-        <div class="meta">{{ r.item.get_tipo_display }}{% if e.secao %} · {{ e.secao.nome }}{% endif %}</div>
-        {% if e.nota %}<p class="contexto">{{ e.nota|resumo:140 }}</p>{% endif %}
-        {% if editavel %}
-          {% include "tracker/_mover.html" with campo="status" atual=r.status opcoes=opcoes_status url_nome="mudar_status" alvo=r.id %}
-        {% endif %}
-      </article>
-      {% endwith %}{% endif %}
+      {% if modo == "registro" %}{% with r=c e=None %}{% include "tracker/_kcard.html" %}{% endwith %}
+      {% else %}{% with e=c r=c.registro %}{% include "tracker/_kcard.html" %}{% endwith %}{% endif %}
     {% empty %}
       <p class="meta vazio-coluna">vazio</p>
     {% endfor %}
@@ -35,7 +18,7 @@
 {% if editavel %}
 <script>
 (function () {
-  // Arrastar e soltar no computador; o menu "mover para…" funciona em qualquer tela.
+  // Arrastar e soltar no computador; o ⋯ de cada cartão (Mover para) funciona em qualquer tela.
   var quadro = document.querySelector("[data-kanban]");
   if (!quadro) return;
   var csrf = (document.querySelector("input[name=csrfmiddlewaretoken]") || {}).value;
@@ -71,7 +54,6 @@
       .then(function (r) {
         if (!r.ok) throw new Error(r.status);
         col.querySelector("[data-cartoes]").prepend(cartao);
-        var sel = cartao.querySelector("select"); if (sel) sel.value = col.dataset.valor;
         [origem, col].forEach(function (c) {
           var n = c.querySelectorAll(".kcard").length;
           c.querySelector("[data-contagem]").textContent = n;

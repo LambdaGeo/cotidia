@@ -26,15 +26,17 @@
   <span class="acoes-lote"><button type="button" class="perigo" data-acao="remover">{% include "tracker/_icone.html" with nome="remover" %} Apagar…</button></span>
 </form>
 <p class="meta" style="margin:.75rem 0 0">{{ total|horas }} no período</p>
+{% comment %}Sessões sem cartões (ADR 0103): o dia é o título, cada sessão uma linha com a lombada do item.{% endcomment %}
 {% for dia, lista, minutos in grupos %}
 <section class="dia-sessoes">
   <h2><span>{% if dia == hoje %}Hoje{% elif dia|quando == "ontem" %}Ontem{% else %}{{ dia|date:"D, d/m"|capfirst }}{% endif %}</span> <span class="meta">{{ minutos|horas }}</span></h2>
   <div class="lista-sessoes">
   {% for s in lista %}
   <a class="sessao-linha" href="{% url 'editar_sessao' s.id %}?next={{ request.get_full_path|urlencode }}" title="Editar esta sessão" data-selecionavel="{{ s.id }}">
+    <span class="registro-lombada {{ s.registro.item|forma_lombada }}" style="--capa:{{ s.registro.item|cor_lombada }}" aria-hidden="true"></span>
     <span class="o-que">
       <strong>{{ s.registro.item.titulo|truncatechars:60 }}</strong>
-      <span class="meta">{{ s.minutos|horas }}{% if s.inicio %} · {{ s.inicio|time:"H:i" }}–{{ s|fim_sessao|time:"H:i" }}{% endif %}{% if s.posicao is not None %} · até {{ s.posicao }} {{ s.registro.unidade }}{% endif %}</span>
+      <span class="meta">{{ s.minutos|horas }}{% if s.inicio %}, das {{ s.inicio|time:"H:i" }} às {{ s|fim_sessao|time:"H:i" }}{% endif %}{% if s.posicao is not None %}, até {{ s.posicao }} {{ s.registro.unidade }}{% endif %}</span>
       {% if s.nota %}{% with r=s.nota|resumo_da_nota %}{% if r %}<span class="trecho-nota resumo-nota">{% include "tracker/_icone_nota.html" with tipo="resumo" %} {{ r|truncatechars:110 }}</span>{% else %}<span class="trecho-nota">{{ s.nota|resumo:110 }}</span>{% endif %}{% endwith %}{% endif %}
     </span>
   </a>

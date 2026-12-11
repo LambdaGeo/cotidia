@@ -1,0 +1,11 @@
+{% comment %}Mover um cartão do Kanban para outra coluna (ADR 0103): um ⋯ que abre os outros status como
+botões. Um toque abre, outro move; funciona sem JS (details e formulário). No computador, arrastar continua.{% endcomment %}
+<details class="kmover">
+  <summary aria-label="Mover {{ titulo }} para outra coluna" title="Mover para outra coluna">⋯</summary>
+  <form method="post" action="{% url 'mudar_status' alvo %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <span class="meta">Mover para</span>
+    {% for v, rot in opcoes_status %}{% if v != atual %}<button class="link" name="status" value="{{ v }}">{{ rot }}</button>{% endif %}{% endfor %}
+  </form>
+</details>

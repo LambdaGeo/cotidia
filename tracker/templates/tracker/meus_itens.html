@@ -112,7 +112,7 @@
 </div>
 {% elif visao == "tabela" %}
 <div class="tabela-rolagem">
-<table class="dados">
+<table class="dados tabela-biblioteca">
   <thead><tr>
     {% coluna "titulo" "Título" %}{% coluna "tipo" "Tipo" %}{% coluna "status" "Status" %}
     {% coluna "avaliacao" "Nota" %}{% coluna "tempo" "Tempo" %}<th scope="col">Progresso</th><th scope="col">Tópicos</th>{% coluna "adicionado" "Adicionado" True %}{% coluna "atualizado" "Atualizado" True %}
@@ -120,9 +120,9 @@
   <tbody>
   {% for r in registros %}
     <tr>
-      <td class="titulo"><a href="{% url 'editar_registro' r.id %}">{{ r.item.titulo|truncatechars:80 }}</a>{% if recursos.social and r.publico %} <span class="pilula publico" title="Aparece no seu perfil">público</span>{% endif %}</td>
+      <td class="titulo"><a href="{% url 'editar_registro' r.id %}">{{ r.item.titulo|truncatechars:80 }}</a>{% if recursos.social and r.publico %} <span class="publico" title="Público: aparece no seu perfil">{% include "tracker/_icone.html" with nome="globo" %}<span class="sr">Público</span></span>{% endif %}<div class="meta tipo-celular">{{ r.item.get_tipo_display }}</div></td>
       <td>{{ r.item.get_tipo_display }}</td>
-      <td><span class="pilula status-{{ r.status }}">{{ r.get_status_display }}</span></td>
+      <td><span class="status-texto status-{{ r.status }}">{{ r.get_status_display }}</span></td>
       <td class="tempo">{% if r.avaliacao is not None %}<span class="estrelas" title="{{ r.avaliacao }} de 5">{{ r.avaliacao }}★</span>{% else %}<span class="meta">–</span>{% endif %}</td>
       <td class="tempo">{% if r.tempo %}{{ r.tempo|horas }}{% else %}<span class="meta">–</span>{% endif %}</td>
       <td class="tempo">{% if r.total %}<span title="{{ r.progresso_texto }}">{{ r.percentual }}%</span>{% else %}<span class="meta">–</span>{% endif %}</td>

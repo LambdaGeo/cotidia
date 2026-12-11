@@ -1,0 +1,12 @@
+{% load tracker_extras %}{% comment %}Cartão do Kanban (ADR 0103): lombada na cor da capa, título, uma frase de metadados sem "·" e a
+barra de progresso. Variáveis: r (Registro), e (Entrada da coleção ou None), editavel.{% endcomment %}
+<article class="cartao kcard" {% if editavel %}draggable="true"{% endif %} data-acao="{% url 'mudar_status' r.id %}" data-campo="status">
+  <span class="registro-lombada {{ r.item|forma_lombada }}" style="--capa:{{ r.item|cor_lombada }}" aria-hidden="true"></span>
+  <div class="kcorpo">
+    <a class="ktitulo" href="{% if editavel %}{% url 'editar_registro' r.id %}{% else %}{% url 'item' r.item.id %}{% endif %}">{{ r.item.titulo|truncatechars:70 }}</a>
+    <span class="meta">{{ r.item.get_tipo_display }}{% if e and e.secao %}, {{ e.secao.nome }}{% endif %}{% if not e %}{% with t=tempos|de:r.id %}{% if t %}, {{ t|horas }} de estudo{% endif %}{% endwith %}{% endif %}{% if editavel and recursos.social and r.publico %}. Público{% endif %}</span>
+    {% if r.total and r.status != "concluido" %}<div class="barra fina" title="{{ r.progresso_texto }}"><span style="width:{{ r.percentual }}%"></span></div>{% endif %}
+    {% if e and e.nota %}<p class="contexto">{{ e.nota|resumo:140 }}</p>{% endif %}
+  </div>
+  {% if editavel %}{% include "tracker/_mover_menu.html" with alvo=r.id atual=r.status titulo=r.item.titulo %}{% endif %}
+</article>

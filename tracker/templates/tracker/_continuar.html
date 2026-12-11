@@ -1,20 +1,23 @@
 {% load tracker_extras %}{# Retomar o estudo com um toque. Variável: continuar (estudo.para_continuar) #}
-<section class="continuar" aria-label="Continuar estudando">
-  <h2 class="titulo-secao">Continuar</h2>
-  <div class="faixa-continuar">
+{% comment %}Continuar como lista, no mesmo padrão de Hábitos de hoje (ADR 0103): lombada na cor da capa, título
+inteiro, quando foi a última sessão e o botão redondo de começar. Antes eram cartões que cortavam o título.{% endcomment %}
+<section class="continuar" aria-labelledby="titulo-continuar">
+  <h2 class="titulo-secao" id="titulo-continuar">Continuar</h2>
+  <ul class="lista-continuar">
   {% for c in continuar %}
-  <div class="cont-item">
-    <a href="{% url 'editar_registro' c.registro.id %}" class="titulo">{{ c.registro.item.titulo|truncatechars:48 }}</a>
-    <div class="rodape">
+  <li>
+    <span class="registro-lombada {{ c.registro.item|forma_lombada }}" style="--capa:{{ c.registro.item|cor_lombada }}" aria-hidden="true"></span>
+    <span class="lc-texto">
+      <a href="{% url 'editar_registro' c.registro.id %}" class="titulo">{{ c.registro.item.titulo }}</a>
       {% if c.semana %}{% include "tracker/_semana.html" with semana=c.semana %}
-      {% else %}<span class="meta">{% if c.ultima %}{{ c.ultima|quando|capfirst }}{% if c.minutos_semana %}, {{ c.minutos_semana|horas }} na semana{% endif %}{% else %}Sem sessão{% endif %}</span>{% endif %}
-      {% if cronometro.registro_id == c.registro.id %}<span class="pilula status-estudando">rodando</span>
-      {% else %}<form method="post" action="{% url 'iniciar_cronometro' c.registro.id %}">
-        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <button type="submit" title="Começar agora" aria-label="Começar agora: {{ c.registro.item.titulo }}">⏱</button>
-      </form>{% endif %}
-    </div>
-  </div>
+      {% else %}<span class="meta">{% if c.ultima %}{% with q=c.ultima|quando %}Última sessão {% if q|slice:":1" in "0123456789" %}em {% endif %}{{ q }}{% endwith %}{% if c.minutos_semana %}; {{ c.minutos_semana|horas }} nesta semana{% endif %}{% else %}Nenhuma sessão ainda{% endif %}{% if c.registro.total and c.registro.status != "concluido" %}. {{ c.registro.percentual }}%{% endif %}</span>{% endif %}
+    </span>
+    {% if cronometro.registro_id == c.registro.id %}<span class="status-texto status-estudando">Rodando</span>
+    {% else %}<form method="post" action="{% url 'iniciar_cronometro' c.registro.id %}">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" class="redondo" title="Começar agora" aria-label="Começar agora: {{ c.registro.item.titulo }}">{% include "tracker/_icone.html" with nome="tocar" %}</button>
+    </form>{% endif %}
+  </li>
   {% endfor %}
-  </div>
+  </ul>
 </section>

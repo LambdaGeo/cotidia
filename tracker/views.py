@@ -954,6 +954,7 @@ def detalhe_colecao(request, colecao_id):
         "colecao": c,
         "eh_dono": eh_dono,
         "progresso": colecoes.progresso(entradas),
+        "resumo": colecoes.resumo(c),
         "tem_referencias": entradas.filter(registro__item__tipo__in=colecoes.TIPOS_BIBTEX).exists(),
         "n_arquivados": n_arquivados,
         "com_arquivados": com_arquivados,

@@ -225,6 +225,15 @@ Marco Casanova  2 itens
 - O nome do autor é link no cabeçalho do item; nas listas e capas, não (um alvo de toque por linha).
 - Pessoas e avaliações contam só registros públicos.
 
+### 2.8.2 Telas secundárias (ADR 0103)
+
+A lombada passou a identificar o item em todas as listas: página da coleção, Kanban, Continuar
+e Sessões, além da Biblioteca e das Coleções. Nessas telas:
+
+- o status vem em texto colorido, nunca em pílula;
+- os metadados formam uma frase;
+- o mover do Kanban é um ⋯ com os status, sem um seletor em cada cartão.
+
 ### 2.9 Computador (ADR 0084)
 
 ```
