@@ -310,6 +310,13 @@ Telas secundárias ficaram para trás:
 - Reconhecer em vez de lembrar (H6): a meta do hábito saiu do menu ⋯ e fica à vista em todo
   item em andamento; antes, num curso, parecia não existir.
 
+## Trigésima sexta rodada: edição de prática (ADR 0108)
+
+- Estética e minimalismo (H8): na prática, "Dados do item" mostra título, tipo, plataforma e
+  link; ano e autores, que não dizem nada de um Duolingo, ficam escondidos (sem apagar dados).
+- Correspondência com o mundo real (H2): "Onde" vira "Plataforma" e "URL" vira "Link do app ou
+  site".
+
 ## Pendente
 
 - (Computador, Início em uma coluna: resolvido com duas colunas na ADR 0084.)

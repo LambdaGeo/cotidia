@@ -116,6 +116,7 @@ ROTULOS_POR_TIPO = {
     "podcast": ("Apresentadores", "Plataforma"),
     "documentacao": ("Autores", "Organização"),
     "repositorio": ("Mantenedores", "Plataforma"),
+    "pratica": ("Autores", "Plataforma"),  # autores ficam escondidos na edição (ADR 0108)
     "outro": ("Autores", "Onde"),
 }
 

@@ -763,6 +763,7 @@ html.so-frente .rotulo-esconder-mostrar::before { content: "mostrar respostas"; 
 .revisao .lado-primeiro select { width: auto; margin: 0; min-height: 2.4rem; padding: .2rem .5rem; font-size: .9rem; }
 @media (max-width: 40rem) { .revisao .flashcard { min-height: max(18rem, calc(100dvh - 30rem)); } }
 .revisao [hidden] { display: none !important; }
+#form-item [hidden] { display: none !important; } /* .grade escondida por tipo (ADR 0108) */
 .revisao-topo { margin-bottom: .2rem; }
 .flashcard { display: flex; flex-direction: column; justify-content: center; gap: 1rem; width: 100%; min-height: 18rem; margin-top: .8rem; padding: 1.5rem; border: 1px solid var(--linha); border-radius: 16px; background: var(--cartao); color: var(--tinta); text-align: center; box-shadow: 0 2px 10px rgb(0 0 0 / .06); font-weight: 400; transition: border-color .2s, box-shadow .2s; }
 .flashcard:hover { border-color: var(--acento); }

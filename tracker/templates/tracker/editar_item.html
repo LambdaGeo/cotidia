@@ -12,11 +12,11 @@
   <p>{{ form.titulo.label_tag }}{{ form.titulo }}{{ form.titulo.errors }}</p>
   <div class="grade">
     <p>{{ form.tipo.label_tag }}{{ form.tipo }}</p>
-    <p>{{ form.ano.label_tag }}{{ form.ano }}{{ form.ano.errors }}</p>
+    <p data-ocultar="pratica">{{ form.ano.label_tag }}{{ form.ano }}{{ form.ano.errors }}</p>
     <p data-mostrar="tese">{{ form.grau.label_tag }}{{ form.grau }}<span class="ajuda">{{ form.grau.help_text }}</span></p>
   </div>
 
-  <div class="campo-nota">
+  <div class="campo-nota" data-ocultar="pratica">
     <label for="id_autores" data-rotulo="autores">Autores:</label>
     {{ form.autores }}
     <div class="inline" style="margin-top:.35rem">
@@ -49,7 +49,7 @@
     <p data-mostrar="livro capitulo">{{ form.isbn.label_tag }}{{ form.isbn }}{{ form.isbn.errors }}</p>
     <p data-mostrar="livro capitulo">{{ form.paginas_total.label_tag }}{{ form.paginas_total }}<span class="ajuda">{{ form.paginas_total.help_text }}</span></p>
   </div>
-  <p>{{ form.url.label_tag }}{{ form.url }}{{ form.url.errors }}</p>
+  <p><label for="id_url" data-rotulo="url">URL:</label>{{ form.url }}{{ form.url.errors }}</p>
   {% if item.doi %}<p class="meta">DOI {{ item.doi }} (não editável)</p>{% endif %}
   <button type="submit">Salvar</button>
 </form>
@@ -70,6 +70,11 @@
     form.querySelectorAll("[data-mostrar]").forEach(function (el) {
       el.hidden = el.dataset.mostrar.split(" ").indexOf(t) < 0;
     });
+    // Escondido continua no formulário: os dados ficam guardados se o tipo mudar.
+    form.querySelectorAll("[data-ocultar]").forEach(function (el) {
+      el.hidden = el.dataset.ocultar.split(" ").indexOf(t) >= 0;
+    });
+    form.querySelector("[data-rotulo=url]").textContent = t === "pratica" ? "Link do app ou site:" : "URL:";
     if (!categoriaTocada && !document.getElementById("id_onde").value) categoria.value = categorias[t];
   }
   tipo.addEventListener("change", aplicarTipo); aplicarTipo();
