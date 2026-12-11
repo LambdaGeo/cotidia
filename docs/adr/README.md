@@ -110,3 +110,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0102 | [Lombada pela forma do tipo: livro, folha, estojo e espiral](0102-lombada-pela-forma-do-tipo.md) | Aceita |
 | 0103 | [Telas secundárias na linguagem visual: coleção, Kanban, Tabela, Continuar e Sessões](0103-telas-secundarias-na-linguagem-visual.md) | Aceita |
 | 0104 | [Frente da capa pela forma do tipo](0104-frente-da-capa-pela-forma-do-tipo.md) | Aceita |
+| 0105 | [Notas sempre privadas; no perfil, a atividade; e um botão Compartilhar](0105-notas-sempre-privadas-e-atividade-no-perfil.md) | Aceita (implementação pendente) |

@@ -335,3 +335,16 @@ Telas secundárias ficaram para trás:
 - **Desempenho com muitos dados (ADR 0097).** A Biblioteca não pagina: com 600 itens, gera
   10 mil elementos e leva 3,7 s no celular. Amigos faz 2 consultas por pessoa seguida e
   Coleções, 4 por coleção (ainda abaixo de 0,2 s).
+
+## Trigésima quarta rodada: o que aparece no perfil público (ADR 0105, planejada)
+
+- Consistência (H4): o "Tornar público" prometia "anotações e cartões continuam só seus", mas a
+  nota do item aparecia no perfil, no Feed, em Amigos e na página do item. A nota passa a ser
+  sempre privada.
+- Visibilidade do estado (H1): no lugar da nota, a atividade do item ("Estudou hoje; 3 dias
+  nesta semana"), no nível do dia, sob "Mostrar minha constância".
+- Flexibilidade (H7): botão Compartilhar no topo do item da Biblioteca, com texto pronto e link,
+  para quem quer comentar em outra rede.
+- Motivo principal: curadoria e moderação, sem texto livre impróprio nem imagens no perfil
+  público.
+- Pendente: implementar a ADR 0105.
