@@ -1,0 +1,20 @@
+{% extends "tracker/base.html" %}{% load tracker_extras %}
+{% block titulo %}Indicar a um amigo · Cotidia{% endblock %}
+{% block conteudo %}
+{% comment %}Indicar o item a amigos (ADR 0111). Sem campo de mensagem de propósito: nada para moderar.{% endcomment %}
+<p class="meta"><a href="{% url 'editar_registro' registro.id %}">← {{ registro.item.titulo|truncatechars:60 }}</a></p>
+<h1>Indicar a um amigo</h1>
+<p class="meta">Seus amigos recebem só <strong>“{{ user.first_name|default:user.username }} indicou {{ registro.item.titulo }}”</strong>, com os botões Quero estudar e Dispensar. Sem mensagem, sem suas anotações e sem dizer em que ponto você está.</p>
+{% if opcoes %}
+<form method="post" class="cartao campos">{% csrf_token %}
+  <fieldset style="border:0;padding:0;margin:0 0 .8rem"><legend style="font-weight:600;margin-bottom:.3rem">Para quem</legend>
+  <ul class="lista-escolha-amigo">
+    {% for o in opcoes %}{% with u=o.usuario %}<li{% if o.indicado_em %} class="ja-indicado"{% endif %}><label><input type="checkbox" name="amigos" value="{{ u.username }}"{% if o.indicado_em %} checked disabled{% endif %}>{% avatar u "medio" %}<span><strong>{{ u.first_name|default:u.username }}</strong><span class="meta" style="display:block">{% if o.indicado_em %}Já indicado em {{ o.indicado_em|date:"d/m" }}{% else %}@{{ u.username }}{% endif %}</span></span></label></li>{% endwith %}{% endfor %}
+  </ul></fieldset>
+  {% if podem %}<button type="submit">Indicar</button>{% endif %}
+  <p class="ajuda">Só aparecem amigos que se seguem nos dois sentidos. Cada amigo recebe o mesmo item uma vez só, e você não fica sabendo se ele aceitou.</p>
+</form>
+{% else %}
+<p class="vazio">Indicações são entre amigos que se seguem nos dois sentidos. <a href="{% url 'pessoas' %}">Encontre pessoas</a> e peça para seguirem você de volta.</p>
+{% endif %}
+{% endblock %}

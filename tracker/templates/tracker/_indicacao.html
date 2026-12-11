@@ -1,0 +1,15 @@
+{% load tracker_extras %}{% comment %}Indicação de um amigo (ADR 0111): só quem indicou e o item, sem mensagem.
+Quem indicou não fica sabendo da resposta.{% endcomment %}
+{% with i=r.indicacao item=r.indicacao.item %}
+<div class="cartao indicacao">
+  <span class="registro-lombada {{ item|forma_lombada }}" style="--capa:{{ item|cor_lombada }}" aria-hidden="true"></span>
+  <div class="indicacao-texto">
+    <p><strong>{{ i.de.first_name|default:i.de.username }}</strong> indicou {% if r.meu %}<a href="{% url 'editar_registro' r.meu.id %}">{{ item.titulo }}</a>{% else %}<a href="{% url 'item' item.id %}">{{ item.titulo }}</a>{% endif %}</p>
+    <p class="meta">{% if r.meu %}Já está na sua biblioteca: {{ r.meu.get_status_display }}{% else %}{{ item.get_tipo_display }}{% with autores=item.lista_autores %}{% if autores %} de {% for a in autores %}{{ a.nome_completo }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% endwith %}{% if item.ano %}, {{ item.ano }}{% endif %}{% endif %}</p>
+    <form method="post" action="{% url 'responder_indicacao' i.id %}" class="linha-ferramentas">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+      {% if r.meu %}<button type="submit" name="quero" value="0" class="secundario">Ok, tirar daqui</button>
+      {% else %}<button type="submit" name="quero" value="1">Quero estudar</button><button type="submit" name="quero" value="0" class="secundario">Dispensar</button>{% endif %}
+    </form>
+  </div>
+</div>
+{% endwith %}

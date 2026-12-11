@@ -268,6 +268,14 @@ Continuar                             11 cartões para revisar hoje
 - **Notificação fixa (Android, ADR 0094):** silenciosa, com horário fixo no título ("Foco até
   10:25", "Pausa até 10:30") e no máximo dois botões, sempre com "Parar e salvar" por último.
 
+### 2.11 Indicações (ADR 0111)
+
+- **Cartão de indicação:** o mesmo fundo azul-claro do convite de desafio, com a lombada do
+  item à esquerda. Uma linha "Fulano indicou *título*", uma linha cinza com tipo, autores e ano,
+  e os botões (o primário "Quero estudar" e o secundário "Dispensar").
+- **Selo na navegação:** número branco num círculo vermelho (`--erro`). No celular fica sobre o
+  ícone de Amigos; no computador, depois da palavra. Só aparece quando há algo para responder.
+
 ## 3. Fundamentos
 
 ### 3.1 Cor como informação, não como enfeite

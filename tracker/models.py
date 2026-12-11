@@ -399,6 +399,37 @@ class Desafio(models.Model):
         return f"{self.proponente} × {self.convidado}: {self.dias} dias ({self.status})"
 
 
+class Indicacao(models.Model):
+    """Um amigo indica um item a outro (ADR 0111). Sem texto livre: não há o que moderar.
+    Quem indica não fica sabendo da resposta; ela só tira a indicação da tela de quem recebeu."""
+
+    class Estado(models.TextChoices):
+        NOVA = "nova", "Nova"
+        ACEITA = "aceita", "Quis estudar"
+        DISPENSADA = "dispensada", "Dispensada"
+
+    de = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="indicacoes_feitas")
+    para = models.ForeignKey(Usuario, on_delete=models.CASCADE,
+                             related_name="indicacoes_recebidas")
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="indicacoes")
+    estado = models.CharField(max_length=10, choices=Estado.choices, default=Estado.NOVA)
+    criada_em = models.DateTimeField(auto_now_add=True)
+    respondida_em = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "indicação"
+        verbose_name_plural = "indicações"
+        ordering = ["-criada_em"]
+        constraints = [
+            models.UniqueConstraint(fields=["de", "para", "item"], name="indica_uma_vez"),
+            models.CheckConstraint(condition=~models.Q(de=models.F("para")),
+                                   name="nao_indica_a_si"),
+        ]
+
+    def __str__(self):
+        return f"{self.de} → {self.para}: {self.item_id} ({self.estado})"
+
+
 class Seguir(models.Model):
     seguidor = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="seguindo")
     seguido = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="seguidores")

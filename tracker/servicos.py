@@ -34,6 +34,7 @@ from . import catalogo, crossref, oembed, papeis, recursos
 from . import isbn as isbn_mod
 from .models import (
     Autor,
+    Indicacao,
     Item,
     Medida,
     Perfil,
@@ -237,10 +238,12 @@ def item_visivel(leitor, item_id: int) -> Item:
     """O item, se `leitor` pode vê-lo (ADR 0096): alguém o registrou como público, é uma
     publicação, ou o leitor o tem na lista. A curadoria vê o catálogo inteiro. Um item que
     só existe em registros privados de outra pessoa é "não encontrado", como se não existisse.
-    Quem cadastrou o item também o vê, mesmo sem tê-lo na lista ("Eu escrevi", ADR 0090)."""
+    Quem cadastrou o item também o vê, mesmo sem tê-lo na lista ("Eu escrevi", ADR 0090),
+    e quem o recebeu como indicação de um amigo (ADR 0111)."""
     leitor = leitor if getattr(leitor, "is_authenticated", False) else None
     qs = Item.objects.filter(id=item_id)
-    if leitor is not None and (papeis.e_curador(leitor) or qs.filter(criado_por=leitor).exists()):
+    if leitor is not None and (papeis.e_curador(leitor) or qs.filter(criado_por=leitor).exists()
+                               or Indicacao.objects.filter(para=leitor, item_id=item_id).exists()):
         item = qs.first()
     else:
         item = catalogo.itens_visiveis(qs, leitor).first()

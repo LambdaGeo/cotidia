@@ -22,6 +22,13 @@ amigos e caderno à direita. No celular as colunas somem (display: contents) e a
 
 {% if continuar %}{% include "tracker/_continuar.html" %}{% endif %}
 </div><div class="col-lado">
+{% if indicacoes %}
+<section class="secao-inicio" aria-labelledby="titulo-indicacoes">
+  <h2 id="titulo-indicacoes" class="titulo-secao">Indicado para você</h2>
+  {% for r in indicacoes|slice:":3" %}{% include "tracker/_indicacao.html" %}{% endfor %}
+  {% if indicacoes|length > 3 %}<a class="alvo" href="{% url 'feed' %}#indicacoes">Mais indicações em Amigos ›</a>{% endif %}
+</section>
+{% endif %}
 {% if desafios %}
 <section class="secao-inicio" aria-labelledby="titulo-amigos">
   <h2 id="titulo-amigos" class="titulo-secao">Com amigos</h2>

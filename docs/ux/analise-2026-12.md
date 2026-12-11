@@ -371,3 +371,13 @@ Telas secundárias ficaram para trás:
 - Motivo principal: curadoria e moderação, sem texto livre impróprio nem imagens no perfil
   público.
 - Pendente: implementar a ADR 0105.
+
+## Trigésima quinta rodada: indicar um item a um amigo (ADR 0111)
+
+- Flexibilidade (H7): dá para mandar um item a amigos pelo menu ⋯ do item, sem ter de torná-lo
+  público e esperar que o achem no perfil.
+- Prevenção de erros (H5): sem campo de mensagem, não há texto para moderar; o mesmo item vai
+  uma vez para cada amigo, e quem já recebeu aparece apagado.
+- Visibilidade do estado (H1): selo com o número de indicações novas no item Amigos da
+  navegação; o cartão diz quando o item já está na biblioteca.
+- Privacidade: quem indica não fica sabendo da resposta.

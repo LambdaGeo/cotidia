@@ -33,7 +33,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-6"/></svg><span>Progresso</span></a>
       {% if recursos.social %}
       <a href="{% url 'feed' %}"{% if n == 'feed' %} aria-current="page"{% endif %}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19c.8-3.2 3-5 6-5s5.2 1.8 6 5M16 5.5a3 3 0 0 1 0 5.5M18 14c1.6.7 2.6 2.4 3 5"/></svg><span>Amigos</span></a>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19c.8-3.2 3-5 6-5s5.2 1.8 6 5M16 5.5a3 3 0 0 1 0 5.5M18 14c1.6.7 2.6 2.4 3 5"/></svg><span>Amigos</span>{% with n=n_indicacoes %}{% if n %}<span class="selo-nav" aria-label="{{ n }} indicaç{{ n|pluralize:"ão,ões" }} nova{{ n|pluralize }}">{{ n }}</span>{% endif %}{% endwith %}</a>
       {% endif %}
     </nav>
     <details class="menu-conta">

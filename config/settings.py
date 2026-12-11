@@ -87,6 +87,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "tracker.contexto.cronometro",
                 "tracker.contexto.recursos",
+                "tracker.contexto.indicacoes",
             ],
         },
     },

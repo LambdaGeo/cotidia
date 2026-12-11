@@ -19,6 +19,7 @@
       {% else %}<a href="{% url 'colecoes' %}#nova">{% include "tracker/_icone.html" with nome="colecao" %} Criar uma coleção…</a>{% endif %}
       <a href="#topicos" onclick="this.closest('details').open = false; document.querySelector('.editar-topicos').open = true">{% include "tracker/_icone.html" with nome="topico" %} Tópicos</a>
       {% if registro.item.isbn and not registro.item.capa %}<form method="post" action="{% url 'buscar_capa_oficial' registro.id %}">{% csrf_token %}<button class="link" type="submit">{% include "tracker/_icone.html" with nome="capa" %} Buscar capa oficial</button></form>{% endif %}
+      {% if recursos.social %}<a href="{% url 'indicar' registro.id %}">{% include "tracker/_icone.html" with nome="indicar" %} Indicar a um amigo</a>{% endif %}
       {% if recursos.social %}<a href="{% url 'fazer_junto' registro.id %}">{% include "tracker/_icone.html" with nome="dupla" %} Fazer junto com um amigo</a>{% endif %}
       {% if recursos.social %}<form method="post" action="{% url 'visibilidade_registro' registro.id %}">{% csrf_token %}
         {% if registro.publico %}<button class="link" name="visibilidade" value="privado" type="submit">{% include "tracker/_icone.html" with nome="cadeado" %} Tornar privado</button>

@@ -27,6 +27,7 @@ from . import (
     estudo,
     exportar_md,
     exportar_sessoes,
+    indicacoes,
     portabilidade,
     publicacoes,
     servicos,
@@ -81,6 +82,9 @@ def inicio(request):
         "continuar": estudo.para_continuar(request.user),
         "cartoes_hoje": cartoes.para_hoje(request.user).count(),
         "desafios": desafios.andamentos(request.user) if settings.RECURSOS["social"] else [],
+        # Indicações de amigos (ADR 0111): as mais novas; o resto fica na aba Amigos.
+        "indicacoes": (indicacoes.recebidas(request.user, indicacoes.NO_INICIO + 1)
+                       if settings.RECURSOS["social"] else []),
         # Última anotação dos últimos 3 dias: o Caderno no Início (ADR 0061).
         "ultima_nota": diario.ultima_anotacao(request.user, hoje - timedelta(days=2)),
         "ofensiva": of,
@@ -744,6 +748,38 @@ def fazer_junto(request, registro_id):
         "registro": registro, "amigos": desafios.amigos_mutuos(request.user)})
 
 
+@requer_recurso("social")
+@login_required
+def indicar(request, registro_id):
+    """Indicar o item a amigos (ADR 0111): só o título, sem mensagem."""
+    registro, opcoes = _404(indicacoes.opcoes, request.user, registro_id)
+    if request.method == "POST":
+        try:
+            n = indicacoes.indicar(request.user, registro.id, request.POST.getlist("amigos"))
+        except servicos.Invalido as e:
+            messages.error(request, str(e))
+            return redirect("indicar", registro.id)
+        if n:
+            messages.success(request, f"Indicação enviada a {n} amigo{'s' if n > 1 else ''}.")
+        else:
+            messages.info(request, "Quem você marcou já tinha recebido este item.")
+        return redirect("editar_registro", registro.id)
+    return render(request, "tracker/indicar.html", {
+        "registro": registro, "opcoes": opcoes,
+        "podem": [o for o in opcoes if not o.indicado_em]})
+
+
+@require_POST
+@requer_recurso("social")
+@login_required
+def responder_indicacao(request, indicacao_id):
+    quero = request.POST.get("quero") == "1"
+    registro = _404(indicacoes.responder, request.user, indicacao_id, quero)
+    if quero and registro:
+        messages.success(request, f"“{registro.item.titulo}” está na sua biblioteca.")
+    return _voltar(request, reverse("feed"))
+
+
 @require_POST
 @requer_recurso("social")
 @login_required
@@ -789,6 +825,7 @@ def feed(request):
         "n_seguidores": request.user.seguidores.count(),
         "amigos": estudo.amigos(request.user),
         "desafios": desafios.andamentos(request.user),
+        "indicacoes": indicacoes.recebidas(request.user),
         "registros": servicos.feed(request.user, limite=20),
     })
 
