@@ -56,6 +56,13 @@ h2 { font-size: 1.1rem; margin: 1.75rem 0 .5rem; }
 .capa-mini .mini-barra { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgb(0 0 0 / .35); }
 .capa-mini .mini-barra::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--p); background: var(--estudo); }
 .capa-mini .mini-feito { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--cumprida); }
+/* Frente pela forma do tipo, versão reduzida (ADR 0104) */
+.capa-mini.forma-folha { border-radius: 1px; box-shadow: none; clip-path: polygon(0 0, calc(100% - .6rem) 0, 100% .6rem, 100% 100%, 0 100%);
+  background: linear-gradient(225deg, transparent .42rem, rgb(0 0 0 / .32) .43rem .6rem, transparent .6rem), var(--capa, #3d4b5c); }
+.capa-mini.forma-estojo { border-radius: 7px; box-shadow: inset 0 0 0 3px rgb(0 0 0 / .18); }
+.capa-mini.forma-espiral { border-radius: 2px 4px 4px 2px; box-shadow: none; padding-left: .75rem;
+  background: radial-gradient(circle, var(--fundo, #f4f6f8) 0 .1rem, rgb(0 0 0 / .35) .11rem .14rem, transparent .15rem) .03rem .25rem / .4rem .6rem repeat-y, var(--capa, #3d4b5c); }
+.capa-mini.forma-simples { border-radius: 4px; box-shadow: none; }
 .capa-mini.mais { background: none; box-shadow: inset 0 0 0 1.5px var(--linha); color: var(--suave); font-weight: 650; align-items: center; justify-content: center; padding: 0; }
 .faixa-vazia { display: block; padding: 1.1rem; border: 1.5px dashed var(--linha); border-radius: 8px; color: var(--suave); text-decoration: none; text-align: center; font-size: .9rem; }
 .sem-colecao h2 { color: var(--suave); font-weight: 650; }
@@ -835,6 +842,26 @@ details.painel-filtros.busca > summary { min-width: 2.75rem; min-height: 2.5rem;
 .capa-status.status-estudando { color: var(--tinta); }
 .capa-progresso { display: flex; align-items: center; gap: .45rem; font-size: .78rem; color: var(--suave); }
 .capa-progresso .barra { flex: 1; margin: 0; }
+/* Frente pela forma do tipo, a mesma da lombada (ADR 0102, 0104). Livro e tese ficam como acima.
+   Folha: cantos retos, sem dobradiça, grampo e canto dobrado (recorte, vale no tema escuro).
+   Estojo: cantos redondos e aro, sem etiqueta. Espiral: furos na borda. Outro: só a cor. */
+.capa.forma-folha { border-radius: 2px; box-shadow: none;
+  clip-path: polygon(0 0, calc(100% - 1.4rem) 0, 100% 1.4rem, 100% 100%, 0 100%);
+  background:
+    linear-gradient(225deg, transparent .99rem, rgb(0 0 0 / .32) 1rem 1.4rem, transparent 1.4rem),
+    linear-gradient(135deg, transparent 45%, rgb(255 255 255 / .75) 45% 55%, transparent 55%) .35rem .35rem / 1.1rem 1.1rem no-repeat,
+    linear-gradient(180deg, rgb(255 255 255 / .08), rgb(0 0 0 / .08)),
+    var(--capa, #3d4b5c); }
+.capa.forma-folha .capa-tipo { margin-left: 1rem; }
+.capa.forma-estojo { border-radius: 12px;
+  box-shadow: inset 0 0 0 5px rgb(0 0 0 / .18), inset 0 0 0 6px rgb(255 255 255 / .12), 0 1px 2px rgb(0 0 0 / .2); }
+.capa.forma-espiral { border-radius: 3px 6px 6px 3px; padding-left: 1.6rem; box-shadow: 0 1px 2px rgb(0 0 0 / .2);
+  background:
+    radial-gradient(circle, var(--fundo, #f4f6f8) 0 .2rem, rgb(0 0 0 / .35) .21rem .27rem, transparent .28rem) .1rem .5rem / .75rem 1.2rem repeat-y,
+    linear-gradient(90deg, transparent .85rem, rgb(0 0 0 / .18) .85rem .95rem, transparent .95rem),
+    var(--capa, #3d4b5c); }
+.capa.forma-espiral::after { left: 1.6rem; }
+.capa.forma-simples { border-radius: 6px; box-shadow: 0 1px 2px rgb(0 0 0 / .2); }
 form.comecar { display: flex; gap: .5rem; }
 form.comecar .largo { flex: 1 1 auto; width: auto; white-space: nowrap; }
 form.comecar .foco { flex: 0 0 auto; min-height: 3rem; }
@@ -912,6 +939,18 @@ details.menu-filtro .painel-filtro .fichas a.ativa { background: var(--acento); 
   .estante .capa-tipo { font-size: .6rem; }
   .estante .capa::after { left: .7rem; right: .45rem; bottom: 1.9rem; }
   .estante .capa-status { font-size: .72rem; }
+  .estante .capa.forma-folha { clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 1rem, 100% 100%, 0 100%);
+    background:
+      linear-gradient(225deg, transparent .7rem, rgb(0 0 0 / .32) .71rem 1rem, transparent 1rem),
+      linear-gradient(135deg, transparent 45%, rgb(255 255 255 / .75) 45% 55%, transparent 55%) .25rem .25rem / .8rem .8rem no-repeat,
+      linear-gradient(180deg, rgb(255 255 255 / .08), rgb(0 0 0 / .08)), var(--capa, #3d4b5c); }
+  .estante .capa.forma-folha .capa-tipo { margin-left: .7rem; }
+  .estante .capa.forma-estojo { border-radius: 9px; }
+  .estante .capa.forma-espiral { padding-left: 1.2rem;
+    background:
+      radial-gradient(circle, var(--fundo, #f4f6f8) 0 .15rem, rgb(0 0 0 / .35) .16rem .21rem, transparent .22rem) .05rem .4rem / .55rem 1rem repeat-y,
+      linear-gradient(90deg, transparent .62rem, rgb(0 0 0 / .18) .62rem .7rem, transparent .7rem), var(--capa, #3d4b5c); }
+  .estante .capa.forma-espiral::after { left: 1.2rem; }
   /* espaço para o botão + não cobrir o fim da lista */
   body.com-abas main:has(.fab) { padding-bottom: 10rem; }
 }

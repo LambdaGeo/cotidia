@@ -120,6 +120,9 @@ Seguem você
 - **A forma da lombada diz o tipo (ADR 0102)**: encadernado (livro, tese), folha grampeada
   com canto dobrado (artigo, capítulo, documentação), estojo com etiqueta (vídeo, palestra,
   podcast, curso) e caderno de espiral (prática, repositório). "Outro" fica só com a luz.
+- **A frente da capa gerada tem a mesma forma (ADR 0104)**: livro com dobradiça, folha de
+  cantos retos com grampo e canto dobrado, estojo de cantos redondos com aro (sem etiqueta) e
+  caderno com furos na borda. Vale na Estante e nas capas pequenas das Coleções.
 - **Ordem (ADR 0087)**: Em andamento, Quero fazer, Em espera e Concluído; em cada grupo, os
   cadastrados mais recentes primeiro. Vale para Lista, Estante e Tabela sem coluna escolhida.
 

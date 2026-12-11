@@ -139,3 +139,13 @@ def test_forma_da_lombada_pelo_tipo(client, logado):
     servicos.adicionar(ana, "https://palestra.org/x", titulo="Simple Made Easy", tipo="palestra")
     lista = client.get(reverse("meus_itens") + "?f=1").content.decode()
     assert 'class="registro-lombada forma-estojo"' in lista
+
+
+def test_frente_da_capa_tem_a_forma_do_tipo(client, logado):
+    """ADR 0104: a capa gerada na Estante leva a mesma classe de forma da lombada."""
+    ana = logado("ana")
+    servicos.adicionar(ana, "https://artigo.org/x", titulo="Why FP Matters", tipo="artigo")
+    servicos.adicionar(ana, "https://livro.org/y", titulo="SICP", tipo="livro")
+    estante = client.get(reverse("meus_itens") + "?f=1&visao=estante").content.decode()
+    assert 'class="capa forma-folha"' in estante
+    assert 'class="capa"' in estante  # livro continua encadernado, sem classe

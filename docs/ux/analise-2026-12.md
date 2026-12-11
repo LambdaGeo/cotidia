@@ -296,6 +296,13 @@ Telas secundárias ficaram para trás:
     ou criar meta").
   - **`/meus/adicionar/`** aberto direto no navegador mostra a página em branco.
 
+## Trigésima terceira rodada: frente da capa pela forma do tipo (ADR 0104)
+
+- Consistência (H4): a frente na Estante agora tem a mesma forma da lombada; antes, podcast e
+  prática pareciam livros.
+- Estética e minimalismo (H8): a etiqueta branca no estojo foi testada e descartada, porque
+  pesava mais que as outras capas da grade.
+
 ## Pendente
 
 - (Computador, Início em uma coluna: resolvido com duas colunas na ADR 0084.)
