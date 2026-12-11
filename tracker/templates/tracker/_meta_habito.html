@@ -1,5 +1,5 @@
-{# Meta do hábito (dias por semana). Livros e cursos: fica no fim da aba (ADR 0060). #}
-  <details class="meta-habito{% if via_fab %} via-fab{% endif %}" id="meta-habito">
+{# Meta do hábito (dias por semana): à vista em todo item em andamento (ADR 0107). #}
+  <details class="meta-habito" id="meta-habito">
     <summary class="meta">{% if registro.meta_semanal %}Meta: <strong>{% if registro.meta_semanal == 7 %}todo dia{% else %}{{ registro.meta_semanal }}× por semana{% endif %}</strong> <span class="link-falso">Alterar</span>{% else %}definir meta do hábito (ex.: todo dia){% endif %}</summary>
     <form class="inline" method="post" action="{% url 'meta_do_habito' registro.id %}">
       {% csrf_token %}

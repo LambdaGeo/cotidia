@@ -75,6 +75,7 @@ urlpatterns = [
     path("meus/<int:registro_id>/topicos/", views.topicos_do_registro, name="topicos_do_registro"),
     path("meus/<int:registro_id>/feito/", views.feito_hoje, name="feito_hoje"),
     path("meus/<int:registro_id>/meta/", views.meta_do_habito, name="meta_do_habito"),
+    path("meus/<int:registro_id>/prazo/", views.meta_de_prazo, name="meta_de_prazo"),
     path("meus/<int:registro_id>/capa/", views.buscar_capa_oficial, name="buscar_capa_oficial"),
     path("meus/lote/", views.acao_em_lote, name="acao_em_lote"),
     path("meus/lote/remover/", views.remover_em_lote, name="remover_em_lote"),

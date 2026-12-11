@@ -112,3 +112,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0104 | [Frente da capa pela forma do tipo](0104-frente-da-capa-pela-forma-do-tipo.md) | Aceita |
 | 0105 | [Notas sempre privadas; no perfil, a atividade; e um botão Compartilhar](0105-notas-sempre-privadas-e-atividade-no-perfil.md) | Aceita (implementação pendente) |
 | 0106 | ["Medir em: porcentagem", sem "(e-book)"](0106-porcentagem-sem-e-book.md) | Aceita |
+| 0107 | [Meta "terminar até" e metas à vista no item](0107-meta-de-prazo-e-metas-a-vista.md) | Aceita |

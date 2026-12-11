@@ -431,6 +431,7 @@ def editar_registro(request, registro_id):
             form.fields[campo].widget.attrs["form"] = "form-registro"
     tempo_total = estudo.minutos_por_registro(request.user).get(registro.id, 0)
     semana = estudo.semanas([registro])[registro.id] if registro.meta_semanal else None
+    previsao = estudo.previsao(registro)
     tem_sessao = registro.sessoes.exists()
     automatico = request.headers.get("X-Salvamento") == "automatico"
     if request.method == "POST" and form.is_valid():
@@ -462,7 +463,9 @@ def editar_registro(request, registro_id):
             "sessoes": estudo.sessoes_do_registro(request.user, registro.id),
             "diario": registro.sessoes.exclude(nota="").order_by("-data", "-id"),
             "tempo_total": tempo_total,
-            "previsao": estudo.previsao(registro),
+            "previsao": previsao,
+            "prazo": estudo.prazo(registro, previsao),
+            "hoje": timezone.localdate(),
             "semana": semana,
             "forca": estudo.forca_do_habito(registro),
             "calendario": estudo.calendario(request.user, dias=182, registro_id=registro.id)
@@ -1182,6 +1185,25 @@ def meta_do_habito(request, registro_id):
     else:
         messages.success(request, f"Meta: {meta}× por semana." if meta
                          else "Meta do hábito removida.")
+    return redirect("editar_registro", registro_id)
+
+
+@login_required
+@require_POST
+def meta_de_prazo(request, registro_id):
+    """Define ou tira a meta "terminar até" do item (ADR 0107)."""
+    _meu_registro_ou_404(request, registro_id)
+    valor = request.POST.get("terminar_ate") or ""
+    try:
+        data = date.fromisoformat(valor) if valor else None
+        servicos.atualizar_registro(request.user, registro_id, terminar_ate=data)
+    except ValueError:
+        messages.error(request, "Data inválida.")
+    except servicos.Invalido as e:
+        messages.error(request, f"Não deu para salvar: {e}.")
+    else:
+        messages.success(request, f"Meta: terminar até {data:%d/%m/%Y}." if data
+                         else "Meta de prazo removida.")
     return redirect("editar_registro", registro_id)
 
 

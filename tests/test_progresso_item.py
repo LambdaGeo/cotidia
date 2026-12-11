@@ -221,3 +221,56 @@ def test_total_sem_posicao_e_zero_por_cento(client, logado):
     assert r.percentual == 0
     html = client.get("/meus/?visao=cards").content.decode()
     assert 'style="width:0%"' in html and "width:None%" not in html
+
+
+def test_meta_de_prazo_mostra_ritmo_necessario(client, logado):
+    """ADR 0107: curso em % com "terminar até" mostra quanto avançar por semana."""
+    ana = logado("ana")
+    r, _ = servicos.adicionar(ana, "", titulo="Busuu", tipo="curso", status="estudando")
+    servicos.atualizar_registro(ana, r.id, medida="percentual", posicao=49)
+    url = reverse("editar_registro", args=[r.id])
+    html = client.get(url).content.decode()
+    # as duas metas à vista, sem passar pelo menu ⋯
+    assert "definir meta do hábito" in html and "definir prazo" in html
+    assert "Meta do hábito…" not in html
+    prazo = HOJE + timedelta(days=51)
+    client.post(reverse("meta_de_prazo", args=[r.id]), {"terminar_ate": prazo.isoformat()})
+    r = servicos.meu_registro(ana, r.id)
+    assert r.terminar_ate == prazo
+    p = estudo.prazo(r, estudo.previsao(r))
+    assert p.restante == 51 and p.por_semana == 7 and p.por_dia is None and p.folga is None
+    html = client.get(url).content.decode()
+    assert "uns <strong>7% por semana</strong>" in html
+    assert f"terminar até {prazo:%d/%m/%Y}" in html
+    # prazo no passado é recusado; vazio tira a meta
+    client.post(reverse("meta_de_prazo", args=[r.id]),
+                {"terminar_ate": (HOJE - timedelta(days=1)).isoformat()})
+    assert servicos.meu_registro(ana, r.id).terminar_ate == prazo
+    client.post(reverse("meta_de_prazo", args=[r.id]), {"terminar_ate": ""})
+    assert servicos.meu_registro(ana, r.id).terminar_ate is None
+
+
+def test_prazo_por_dia_vencido_e_ritmo(criar_usuario):
+    u = criar_usuario("ana")
+    r = _livro(u, status="estudando")
+    r.total, r.posicao = 100, 40
+    r.terminar_ate = HOJE + timedelta(days=6)
+    p = estudo.prazo(r, estudo.previsao(r, HOJE), HOJE)
+    assert p.por_dia == 10 and p.por_semana is None
+    r.terminar_ate = HOJE - timedelta(days=2)
+    assert estudo.prazo(r, estudo.previsao(r, HOJE), HOJE).vencido
+    # com ritmo medido: termina em 60 dias; prazo em 30 → atrasado
+    r.terminar_ate = HOJE + timedelta(days=30)
+    p = estudo.prazo(r, estudo.Previsao(60, None, 60), HOJE)
+    assert p.atrasado and p.folga == -30
+    r.status = "concluido"
+    assert estudo.prazo(r, None, HOJE) is None
+
+
+def test_prazo_vai_e_volta_na_exportacao(criar_usuario):
+    ana, bia = criar_usuario("ana"), criar_usuario("bia")
+    r = _livro(ana, status="estudando")
+    prazo = HOJE + timedelta(days=90)
+    servicos.atualizar_registro(ana, r.id, terminar_ate=prazo)
+    portabilidade.importar(bia, portabilidade.exportar(ana))
+    assert Registro.objects.get(usuario=bia).terminar_ate == prazo

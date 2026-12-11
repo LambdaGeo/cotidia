@@ -637,6 +637,7 @@ def atualizar_registro(
     iniciado_em=_MANTER,
     concluido_em=_MANTER,
     meta_semanal=_MANTER,
+    terminar_ate=_MANTER,
 ) -> Registro:
     r = meu_registro(usuario, registro_id)
     _validar_avaliacao(avaliacao)
@@ -657,9 +658,11 @@ def atualizar_registro(
         r.medida = medida
     if meta_semanal is not _MANTER and meta_semanal is not None and not 1 <= meta_semanal <= 7:
         raise Invalido("a meta é de 1 a 7 dias por semana")
+    if terminar_ate not in (_MANTER, None) and terminar_ate < timezone.localdate():
+        raise Invalido("o prazo não pode ser no passado")
     for campo, valor in (("posicao", posicao), ("total", total),
                          ("iniciado_em", iniciado_em), ("concluido_em", concluido_em),
-                         ("meta_semanal", meta_semanal)):
+                         ("meta_semanal", meta_semanal), ("terminar_ate", terminar_ate)):
         if valor is not _MANTER:
             setattr(r, campo, valor)
     if r.medida == Medida.PERCENTUAL:

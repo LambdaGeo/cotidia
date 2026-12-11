@@ -988,6 +988,8 @@ details.meta-habito > summary, details.ajuste-progresso > summary { cursor: poin
 article.entrada { scroll-margin-top: 6rem; }
 .tinta { color: var(--tinta); }
 details.meta-habito form { margin-top: .5rem; }
+details.meta-habito + details.meta-prazo { margin-top: 0; }
+.item-progresso .prazo.atrasado strong { color: var(--erro); }
 details.feito-agora > summary { list-style: none; cursor: pointer; }
 details.feito-agora > summary::-webkit-details-marker { display: none; }
 details.feito-agora[open] > summary { display: none; }

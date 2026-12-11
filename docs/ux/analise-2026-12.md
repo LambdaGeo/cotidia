@@ -303,6 +303,13 @@ Telas secundárias ficaram para trás:
 - Estética e minimalismo (H8): a etiqueta branca no estojo foi testada e descartada, porque
   pesava mais que as outras capas da grade.
 
+## Trigésima quinta rodada: metas do item (ADR 0107)
+
+- Visibilidade do estado (H1): com prazo, o item diz quanto avançar por semana e se o ritmo de
+  agora chega lá.
+- Reconhecer em vez de lembrar (H6): a meta do hábito saiu do menu ⋯ e fica à vista em todo
+  item em andamento; antes, num curso, parecia não existir.
+
 ## Pendente
 
 - (Computador, Início em uma coluna: resolvido com duas colunas na ADR 0084.)

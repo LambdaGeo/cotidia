@@ -908,6 +908,44 @@ def previsao(r: Registro, hoje: date | None = None) -> Previsao | None:
     return Previsao(restante, minutos, dias)
 
 
+@dataclass
+class Prazo:
+    """Meta "terminar até" (ADR 0107): quanto é preciso avançar para chegar no prazo."""
+
+    data: date
+    dias: int  # dias até o prazo; 0 é hoje, negativo já passou
+    restante: int | None  # o que falta, na unidade do item; None sem progresso medido
+    por_semana: int | None  # ritmo necessário, arredondado para cima
+    por_dia: int | None  # só quando faltam menos de duas semanas
+    folga: int | None  # no ritmo atual: dias antes do prazo (+) ou depois (-)
+
+    @property
+    def vencido(self) -> bool:
+        return self.dias < 0
+
+    @property
+    def atrasado(self) -> bool:
+        return self.folga is not None and self.folga < 0
+
+
+def prazo(r: Registro, prev: Previsao | None = None,
+          hoje: date | None = None) -> Prazo | None:
+    """Ritmo necessário para terminar até r.terminar_ate. Usa a previsão (ritmo medido),
+    quando há, para dizer se a pessoa está no ritmo."""
+    if not r.terminar_ate or r.status == Status.CONCLUIDO:
+        return None
+    hoje = hoje or timezone.localdate()
+    dias = (r.terminar_ate - hoje).days
+    restante = prev.restante if prev else None
+    por_semana = por_dia = folga = None
+    if restante and dias > 0:
+        por_semana = -(-restante * 7 // dias) if dias >= 7 else None
+        por_dia = -(-restante // dias) if dias < 14 else None
+    if prev and prev.dias:
+        folga = (r.terminar_ate - (hoje + timedelta(days=prev.dias))).days
+    return Prazo(r.terminar_ate, dias, restante, por_semana, por_dia, folga)
+
+
 # --- Calendário de constância ----------------------------------------------------
 
 

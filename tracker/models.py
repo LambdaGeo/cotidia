@@ -292,6 +292,8 @@ class Registro(models.Model):
     meta_semanal = models.PositiveSmallIntegerField(
         "meta do hábito", null=True, blank=True,
         choices=[(n, "todo dia" if n == 7 else f"{n}× por semana") for n in range(1, 8)])
+    # Meta de prazo (ADR 0107): terminar até esta data; a página mostra o ritmo necessário.
+    terminar_ate = models.DateField("terminar até", null=True, blank=True)
     # Fora da lista de itens (sem mudar o status nem o histórico); continua nas coleções.
     arquivado = models.BooleanField(default=False, db_index=True)
     criado_em = models.DateTimeField(auto_now_add=True)

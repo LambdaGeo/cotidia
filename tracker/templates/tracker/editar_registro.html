@@ -10,7 +10,6 @@
       {% comment %}Ações menos frequentes do estudo moram aqui, não em recolhíveis na aba (análise de 06/12).{% endcomment %}
       <a href="{% url 'lancar_sessao_geral' %}?item={{ registro.id }}&amp;next={{ request.path|urlencode }}">{% include "tracker/_icone.html" with nome="mais" %} Lançar uma sessão feita</a>
       {% if sessoes %}<a href="{% url 'sessoes' %}?item={{ registro.id }}&amp;periodo=tres">{% include "tracker/_icone.html" with nome="foco" %} Sessões deste item</a>{% endif %}
-      {% if not registro.meta_semanal and not registro.eh_pratica %}<a href="#meta-habito" onclick="this.closest('details').open = false; setTimeout(abrirAlvo)">{% include "tracker/_icone.html" with nome="meta" %} Meta do hábito…</a>{% endif %}
       <hr>
       <form method="post" action="{% url 'arquivar_registro' registro.id %}">{% csrf_token %}
         {% if registro.arquivado %}<button class="link" name="acao" value="desarquivar" type="submit">{% include "tracker/_icone.html" with nome="arquivar" %} Desarquivar</button>
@@ -65,6 +64,7 @@ logo abaixo, o que fazer (começar, foco) e uma linha de números.{% endcomment 
     <p class="ip-numero"><span class="num">{{ registro.percentual }}%</span><span class="ip-texto">{{ registro.progresso_texto }}</span></p>
     <div class="barra"><span style="width:{{ registro.percentual }}%"></span></div>
     {% if previsao %}<p class="meta">Faltam {{ previsao.restante|quantidade:registro }}{% if previsao.minutos %}, cerca de {{ previsao.minutos|horas }} de estudo{% endif %}.{% if previsao.dias %} No seu ritmo, termina em uns {{ previsao.dias }} dia{{ previsao.dias|pluralize }} ({{ previsao.termino|date:"d/m" }}).{% endif %}</p>{% endif %}
+    {% if prazo %}<p class="meta prazo{% if prazo.atrasado or prazo.vencido %} atrasado{% endif %}">{% if prazo.vencido %}O prazo era {{ prazo.data|date:"d/m" }}. Que tal marcar uma nova data?{% elif prazo.dias == 0 %}O prazo é hoje.{% elif prazo.por_dia %}Para terminar até {{ prazo.data|date:"d/m" }}: uns <strong>{{ prazo.por_dia|quantidade:registro }} por dia</strong>.{% elif prazo.por_semana %}Para terminar até {{ prazo.data|date:"d/m" }}: uns <strong>{{ prazo.por_semana|quantidade:registro }} por semana</strong>.{% endif %}{% if not prazo.vencido and prazo.folga is not None %}{% if prazo.atrasado %} No ritmo de agora, passa do prazo.{% else %} No ritmo de agora, você chega.{% endif %}{% endif %}</p>{% endif %}
   </div>
   {% endif %}
   {% if cronometro.registro_id != registro.id %}
@@ -88,7 +88,9 @@ logo abaixo, o que fazer (começar, foco) e uma linha de números.{% endcomment 
     <span class="meta"><strong class="tinta num">{{ semana.feitos }} de {{ semana.meta }}</strong> nesta semana{% if semana.cumprida %}, <span class="cumprida">cumprida</span>{% endif %}</span>
   </div>
   {% endif %}
-  {% if registro.meta_semanal or registro.eh_pratica %}{% include "tracker/_meta_habito.html" %}{% endif %}
+  {% comment %}Metas à vista em todo item em andamento (ADR 0107), e não mais no menu ⋯.{% endcomment %}
+  {% if registro.meta_semanal or registro.eh_pratica or registro.status != "concluido" %}{% include "tracker/_meta_habito.html" %}{% endif %}
+  {% if registro.terminar_ate or registro.total and registro.status != "concluido" %}{% include "tracker/_meta_prazo.html" %}{% endif %}
   {% comment %}Progresso na aba Estudo, junto da barra (antes ficava em Anotações → Mais detalhes).{% endcomment %}
   {% comment %}Prática também pode ter etapas: "seção 3 de 8" no Duolingo (ADR 0053).{% endcomment %}
   <details class="ajuste-progresso">
@@ -120,7 +122,6 @@ logo abaixo, o que fazer (começar, foco) e uma linha de números.{% endcomment 
     {% include "tracker/_calendario_svg.html" with c=calendario rotulo="Calendário deste item nos últimos 6 meses" %}
   </div>
   {% endif %}
-  {% if not registro.meta_semanal and not registro.eh_pratica %}{% include "tracker/_meta_habito.html" with via_fab=True %}{% endif %}
 </div>
 {% comment %}Ficha do item à vista na aba Estudo, e não mais recolhida em Anotações (ADR 0075). Os campos
 pertencem a #form-registro (atributo form) e entram no mesmo salvamento automático.{% endcomment %}

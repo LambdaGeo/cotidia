@@ -578,8 +578,8 @@ def test_mais_contextual_em_cada_aba(client, logado):
 
 
 def test_acoes_do_estudo_no_menu_do_item(client, logado):
-    """Lançar sessão, sessões e meta do hábito moram no ⋯ do item (análise de 06/12);
-    lançar pela página geral aceita "parei em"."""
+    """Lançar sessão e sessões moram no ⋯ do item (análise de 06/12); a meta do hábito saiu
+    de lá e fica à vista na aba (ADR 0107). Lançar pela página geral aceita "parei em"."""
     from tracker import estudo
     from tracker.models import Sessao
 
@@ -589,7 +589,8 @@ def test_acoes_do_estudo_no_menu_do_item(client, logado):
     estudo.registrar_sessao(ana, r.id, 20)
     html = client.get(reverse("editar_registro", args=[r.id])).content.decode()
     assert f'{reverse("lancar_sessao_geral")}?item={r.id}' in html
-    assert f'{reverse("sessoes")}?item={r.id}' in html and 'href="#meta-habito"' in html
+    assert f'{reverse("sessoes")}?item={r.id}' in html and 'href="#meta-habito"' not in html
+    assert "definir meta do hábito" in html and "definir prazo" in html
     assert "<summary>Lançar uma sessão feita</summary>" not in html
     client.post(reverse("lancar_sessao_geral"), {"registro": r.id, "minutos": 15, "posicao": 40})
     assert Sessao.objects.filter(registro=r, minutos=15, posicao=40).exists()

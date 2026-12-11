@@ -123,6 +123,7 @@ def exportar(usuario, colecao_ids: list[int] | None = None) -> dict:
             "posicao": r.posicao, "total": r.total, "medida": r.medida,
             "iniciado_em": _iso(r.iniciado_em), "concluido_em": _iso(r.concluido_em),
             "arquivado": r.arquivado, "meta_semanal": r.meta_semanal,
+            "terminar_ate": _iso(r.terminar_ate),
             "criado_em": _iso(r.criado_em), "atualizado_em": _iso(r.atualizado_em),
         } for r in registros],
         "sessoes": [{"item": ref[s.registro.item_id], "data": s.data.isoformat(),
@@ -208,6 +209,16 @@ def _data(valor, onde: str) -> dt.date | None:
         return None
     try:
         return min(dt.date.fromisoformat(str(valor)[:10]), timezone.localdate())
+    except ValueError:
+        raise ArquivoInvalido(f"{onde}: data inválida ({valor!r})") from None
+
+
+def _prazo(valor, onde: str) -> dt.date | None:
+    """Meta de prazo (ADR 0107): data futura, então sem o limite de hoje de _data."""
+    if not valor:
+        return None
+    try:
+        return dt.date.fromisoformat(str(valor)[:10])
     except ValueError:
         raise ArquivoInvalido(f"{onde}: data inválida ({valor!r})") from None
 
@@ -348,6 +359,7 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
                 concluido_em=_data(d.get("concluido_em"), onde),
                 arquivado=d.get("arquivado") is True,
                 meta_semanal=d["meta_semanal"] if d.get("meta_semanal") in range(1, 8) else None,
+                terminar_ate=_prazo(d.get("terminar_ate"), onde),
             )
             definir_topicos(r, [t[:80] for t in _lista(d, "topicos", onde)[:50]
                                 if isinstance(t, str)])
