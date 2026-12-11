@@ -317,6 +317,13 @@ Telas secundárias ficaram para trás:
 - Correspondência com o mundo real (H2): "Onde" vira "Plataforma" e "URL" vira "Link do app ou
   site".
 
+## Trigésima sétima rodada: filtro de visibilidade (ADR 0109)
+
+- Flexibilidade e eficiência (H7): ver só os itens públicos (o que o perfil mostra) ou só os
+  privados, num toque, no menu "Tudo ▾" do celular ou nas fichas do computador.
+- Visibilidade do estado (H1): com o filtro ativo, o botão diz "Privados ▾"; as fichas mostram
+  quantos itens há em cada lado.
+
 ## Pendente
 
 - (Computador, Início em uma coluna: resolvido com duas colunas na ADR 0084.)

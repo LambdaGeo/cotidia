@@ -170,6 +170,9 @@ Selecionar todos                         [Cancelar]     ← no modo, no mesmo lu
 - O mesmo cabeçalho em Biblioteca, Cartões e Sessões.
 - Na Lista, a linha marcada ganha fundo azul-claro, sem borda; na Estante, a capa marcada tem borda.
 - Abrir a busca não mexe na linha: a lupa fica no lugar, destacada, e os campos abrem embaixo.
+- Visibilidade (ADR 0109): no celular, terceiro grupo do menu "Tudo ▾"; no computador, duas
+  fichas com 🌐 e 🔒 depois das de status, separadas por uma linha fina. Filtro de duas ou três
+  opções fixas vira ficha; o que tem muitas opções (coleção, tópico) fica na busca.
 
 ### 2.7.3 Publicações (ADR 0090)
 

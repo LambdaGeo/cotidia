@@ -142,7 +142,7 @@ def ocultar_passos(request):
     return redirect("meus_itens")
 
 
-FILTROS_ITENS = ("tipo", "status", "topico", "q", "colecao")
+FILTROS_ITENS = ("tipo", "status", "topico", "q", "colecao", "vis")
 
 
 @login_required
@@ -160,6 +160,9 @@ def meus_itens(request):
     tipo = request.GET.get("tipo") or None
     topico = request.GET.get("topico") or None
     texto = request.GET.get("q") or None
+    vis = request.GET.get("vis")
+    if vis not in Visibilidade.values or not settings.RECURSOS["social"]:
+        vis = None
     minhas = list(request.user.colecoes.order_by("nome").values_list("id", "nome"))
     if request.GET.get("colecao") == servicos.SEM_COLECAO:
         colecao = (servicos.SEM_COLECAO, "Sem coleção")
@@ -169,7 +172,7 @@ def meus_itens(request):
     if visao == "kanban":
         status = None  # no kanban, os estados são as colunas
     registros = servicos.meus_registros(request.user, status, topico, texto, arquivados, tipo,
-                                        colecao[0] if colecao else None)
+                                        colecao[0] if colecao else None, vis)
     if visao == "tabela":
         registros = servicos.ordenar(registros, request.GET.get("ordem"))
     elif visao != "kanban":  # no kanban, cada coluna segue pelo último mexido
@@ -187,6 +190,11 @@ def meus_itens(request):
         recorte = servicos.sem_colecao(recorte)
     elif colecao:
         recorte = recorte.filter(entradas__colecao_id=colecao[0])
+    # Público/privado conta dentro do status escolhido; o status conta dentro da visibilidade.
+    por_vis = dict((recorte.filter(status=status) if status else recorte)
+                   .values_list("visibilidade").annotate(n=Count("id")))
+    if vis:
+        recorte = recorte.filter(visibilidade=vis)
     contagem = dict(
         recorte
         .values_list("status")
@@ -208,6 +216,9 @@ def meus_itens(request):
             "total": sum(contagem.values()),
             "status_atual": status,
             "tipo_atual": tipo,
+            "vis_atual": vis,
+            "visibilidades": [(v, rotulo, por_vis.get(v, 0)) for v, rotulo in (
+                (Visibilidade.PUBLICO, "Públicos"), (Visibilidade.PRIVADO, "Privados"))],
             "colecoes_filtro": minhas,
             "colecao_atual": colecao,
             "tipos": servicos.tipos_na_biblioteca(request.user, arquivados),

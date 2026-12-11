@@ -76,3 +76,34 @@ def test_formulario_de_adicionar_avisa_que_esta_buscando(client, logado):
     logado("ana")
     html = client.get("/meus/").content.decode()
     assert "data-buscando" in html and "Buscando título, autores e periódico" in html
+
+
+def test_filtro_de_visibilidade_na_biblioteca(client, logado):
+    """ADR 0109: Públicos/Privados filtram a lista, contam e ficam lembrados."""
+    ana = logado("ana")
+    pub, _ = servicos.adicionar(ana, "https://x.org/a", titulo="Aberto Um")
+    priv, _ = servicos.adicionar(ana, "https://x.org/b", titulo="Fechado Dois")
+    pub.visibilidade, priv.visibilidade = Visibilidade.PUBLICO, Visibilidade.PRIVADO
+    pub.save()
+    priv.save()
+    url = reverse("meus_itens")
+    html = client.get(url, {"f": "1", "vis": "privado", "visao": "cards"}).content.decode()
+    assert "Fechado Dois" in html and "Aberto Um" not in html
+    assert "Privados <span>1</span>" in html and "Públicos <span>1</span>" in html
+    # Voltar a Itens sem parâmetros reabre no filtro escolhido.
+    resp = client.get(url)
+    assert resp.status_code == 302 and "vis=privado" in resp.url
+    # Valor desconhecido é ignorado.
+    html = client.get(url, {"f": "1", "vis": "xyz", "visao": "cards"}).content.decode()
+    assert "Fechado Dois" in html and "Aberto Um" in html
+
+
+def test_filtro_de_visibilidade_some_sem_social(client, logado, settings):
+    settings.RECURSOS = {**settings.RECURSOS, "social": False}
+    ana = logado("ana")
+    r, _ = servicos.adicionar(ana, "https://x.org/a", titulo="Aberto Um")
+    r.visibilidade = Visibilidade.PUBLICO
+    r.save()
+    resp = client.get(reverse("meus_itens"), {"f": "1", "vis": "privado", "visao": "cards"})
+    html = resp.content.decode()
+    assert "Aberto Um" in html and "Filtrar por visibilidade" not in html

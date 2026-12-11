@@ -505,6 +505,7 @@ def sem_colecao(qs: QuerySet[Registro]) -> QuerySet[Registro]:
 def meus_registros(
     usuario, status: str | None = None, topico: str | None = None, texto: str | None = None,
     arquivados: bool = False, tipo: str | None = None, colecao_id: int | str | None = None,
+    visibilidade: str | None = None,
 ) -> QuerySet[Registro]:
     """A lista do usuário; arquivados ficam de fora, a menos que se peça só eles."""
     qs = (Registro.objects.filter(usuario=usuario, arquivado=arquivados)
@@ -514,6 +515,8 @@ def meus_registros(
         qs = qs.filter(status=status)
     if tipo:
         qs = qs.filter(item__tipo=tipo)
+    if visibilidade:
+        qs = qs.filter(visibilidade=visibilidade)
     if colecao_id == SEM_COLECAO:
         qs = sem_colecao(qs)
     elif colecao_id:  # só coleções da própria pessoa

@@ -180,6 +180,9 @@ th, td { text-align: left; padding: .45rem .3rem; border-bottom: 1px solid var(-
 /* Biblioteca no computador: status, lupa, seleção e visão numa linha (ADR 0051) */
 .barra-lista > .faixa-status { order: -1; flex: 0 1 auto; min-width: 0; margin: 0; padding: .1rem 0; }
 .barra-lista > .faixa-status a { padding: .3rem .65rem; font-size: .9rem; min-height: 2.4rem; }
+/* Visibilidade (ADR 0109): duas fichas depois do status; tocar na ativa tira o filtro */
+.barra-lista > .faixa-vis { order: -1; padding-left: .6rem; border-left: 1px solid var(--linha); }
+.faixa-vis a svg { width: 1rem; height: 1rem; }
 /* Troca de visão: o menu compacto em qualquer tela, como no celular */
 .barra-lista > .alternar { display: none !important; }
 .barra-lista > .menu-visao { display: block !important; order: 1; }

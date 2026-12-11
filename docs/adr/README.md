@@ -114,3 +114,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0106 | ["Medir em: porcentagem", sem "(e-book)"](0106-porcentagem-sem-e-book.md) | Aceita |
 | 0107 | [Meta "terminar até" e metas à vista no item](0107-meta-de-prazo-e-metas-a-vista.md) | Aceita |
 | 0108 | [Edição de prática sem ano e autores](0108-edicao-de-pratica-sem-ano-e-autores.md) | Aceita |
+| 0109 | [Filtro de visibilidade na Biblioteca](0109-filtro-de-visibilidade-na-biblioteca.md) | Aceita |

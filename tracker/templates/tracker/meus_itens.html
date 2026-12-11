@@ -27,9 +27,12 @@
   {% for valor, rotulo, n in abas %}{% if n or status_atual == valor %}<a href="{% com status=valor f='1' %}" class="status-{{ valor }}{% if status_atual == valor %} ativa{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endif %}{% endfor %}
 </nav>
 {% endif %}
+{% if recursos.social %}<nav class="faixa faixa-status faixa-desktop faixa-vis" aria-label="Filtrar por visibilidade">
+  {% for valor, rotulo, n in visibilidades %}<a href="{% if vis_atual == valor %}{% com vis='' f='1' %}{% else %}{% com vis=valor f='1' %}{% endif %}" class="{% if vis_atual == valor %}ativa{% endif %}"{% if vis_atual == valor %} aria-current="true" title="Tirar o filtro"{% endif %}>{% if valor == "publico" %}{% include "tracker/_icone.html" with nome="globo" %}{% else %}{% include "tracker/_icone.html" with nome="cadeado" %}{% endif %}{{ rotulo }} <span>{{ n }}</span></a>{% endfor %}
+</nav>{% endif %}
 {# No celular, tipo e status viram um botão só, "Filtrar ▾" (ADR 0048) #}
 <details class="menu-acoes menu-filtro">
-  <summary aria-label="Filtrar por tipo e status">{% if tipo_atual or status_atual %}<span class="ativo">{% for v, rotulo, n in tipos %}{% if v == tipo_atual %}{{ rotulo }}{% endif %}{% endfor %}{% if tipo_atual and status_atual %} · {% endif %}{% for v, rotulo, n in abas %}{% if v == status_atual %}{{ rotulo }}{% endif %}{% endfor %}</span>{% else %}Tudo <span class="meta">{{ total }}</span>{% endif %} <span aria-hidden="true">▾</span></summary>
+  <summary aria-label="Filtrar por tipo, status e visibilidade">{% if tipo_atual or status_atual or vis_atual %}<span class="ativo">{% for v, rotulo, n in tipos %}{% if v == tipo_atual %}{{ rotulo }}{% endif %}{% endfor %}{% if tipo_atual and status_atual %} · {% endif %}{% for v, rotulo, n in abas %}{% if v == status_atual %}{{ rotulo }}{% endif %}{% endfor %}{% if vis_atual %}{% if tipo_atual or status_atual %} · {% endif %}{% for v, rotulo, n in visibilidades %}{% if v == vis_atual %}{{ rotulo }}{% endif %}{% endfor %}{% endif %}</span>{% else %}Tudo <span class="meta">{{ total }}</span>{% endif %} <span aria-hidden="true">▾</span></summary>
   <div class="painel painel-filtro">
     <p class="meta">Tipo</p>
     <div class="fichas"><a href="{% com tipo='' f='1' %}" class="{% if not tipo_atual %}ativa{% endif %}">Tudo <span>{{ total_geral }}</span></a>
@@ -37,6 +40,9 @@
     {% if visao != "kanban" %}<p class="meta">Status</p>
     <div class="fichas"><a href="{% com status='' f='1' %}" class="{% if not status_atual %}ativa{% endif %}">Todos <span>{{ total }}</span></a>
     {% for valor, rotulo, n in abas %}{% if n or status_atual == valor %}<a href="{% com status=valor f='1' %}" class="{% if status_atual == valor %}ativa{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endif %}{% endfor %}</div>{% endif %}
+    {% if recursos.social %}<p class="meta">Visibilidade</p>
+    <div class="fichas"><a href="{% com vis='' f='1' %}" class="{% if not vis_atual %}ativa{% endif %}">Todos</a>
+    {% for valor, rotulo, n in visibilidades %}<a href="{% com vis=valor f='1' %}" class="{% if vis_atual == valor %}ativa{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endfor %}</div>{% endif %}
   </div>
 </details>
 <details class="painel-filtros busca" data-ativos="{% if texto or topico_atual %}1{% else %}0{% endif %}"{% if texto or topico_atual %} open{% endif %}>
