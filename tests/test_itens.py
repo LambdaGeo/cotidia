@@ -23,8 +23,9 @@ def test_quem_cadastrou_corrige_o_item(client, logado):
     assert (r.item.titulo, r.item.tipo, r.item.ano) == ("Aula de RDF", "video", 2023)
 
 
-def test_edicao_de_pratica_esconde_ano_e_autores_sem_apagar(client, logado):
-    """ADR 0108: na prática, ano e autores ficam escondidos, mas seguem no formulário."""
+def test_edicao_de_pratica_esconde_ano_e_apaga_autores(client, logado):
+    """ADR 0108: na prática, ano e autores ficam escondidos. ADR 0110: salvar apaga os
+    autores (não havia como tirá-los com o campo escondido); o ano fica guardado."""
     ana = logado("ana")
     r, _ = servicos.adicionar(ana, "https://pt.duolingo.com/", titulo="Duolingo", tipo="pratica",
                               autores=["Fulano"])
@@ -34,11 +35,10 @@ def test_edicao_de_pratica_esconde_ano_e_autores_sem_apagar(client, logado):
     html = client.get(url).content.decode()
     assert html.count('data-ocultar="pratica"') == 2  # ano e autores; plataforma fica
     assert 'name="ano"' in html and 'name="autores"' in html
-    # O navegador envia os campos escondidos: salvar não apaga ano nem autores.
     client.post(url, {"titulo": "Duolingo", "tipo": "pratica", "ano": "2026",
                       "autores": "Fulano", "url": "https://pt.duolingo.com/"})
     r.item.refresh_from_db()
-    assert r.item.ano == 2026 and r.item.lista_autores
+    assert r.item.ano == 2026 and not r.item.lista_autores
 
 
 def test_outra_pessoa_nao_corrige(client, criar_usuario, logado):

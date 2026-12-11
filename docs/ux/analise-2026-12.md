@@ -316,6 +316,8 @@ Telas secundárias ficaram para trás:
   link; ano e autores, que não dizem nada de um Duolingo, ficam escondidos (sem apagar dados).
 - Correspondência com o mundo real (H2): "Onde" vira "Plataforma" e "URL" vira "Link do app ou
   site".
+- Controle e liberdade (H3), ADR 0110: com o campo escondido, um autor antigo não saía mais;
+  agora salvar uma prática remove os autores.
 
 ## Trigésima sétima rodada: filtro de visibilidade (ADR 0109)
 

@@ -1,6 +1,6 @@
 # 0108. Edição de prática sem ano e autores
 
-- **Status:** Aceita
+- **Status:** Aceita (autores: substituída em parte pela 0110)
 - **Data:** 2026-12-11
 - **Relacionadas:** 0021 (autores e "onde" compartilhados), 0053 (prática medida em seções), 0066 (abrir o site do item pelo cronômetro)
 

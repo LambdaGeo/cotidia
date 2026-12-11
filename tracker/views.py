@@ -57,6 +57,7 @@ from .models import (
     Registro,
     Sessao,
     Status,
+    TipoItem,
     Topico,
     Veiculo,
     Visibilidade,
@@ -644,7 +645,9 @@ def editar_item(request, item_id):
     form.fields["tipo"].choices = servicos.tipos_por_uso(request.user)
     if request.method == "POST" and form.is_valid():
         d = dict(form.cleaned_data)
-        d["autores"] = catalogo.autores_de_texto(d["autores"])
+        # Prática não tem autores (ADR 0110): o campo fica escondido e salvar os remove.
+        d["autores"] = ([] if d["tipo"] == TipoItem.PRATICA
+                        else catalogo.autores_de_texto(d["autores"]))
         try:
             servicos.editar_item(request.user, item.id, **d)
         except servicos.Invalido as e:
