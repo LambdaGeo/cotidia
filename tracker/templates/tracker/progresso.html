@@ -75,6 +75,9 @@ entrada; aqui com os seus dias de verdade (últimas 16 semanas).{% endcomment %}
     <div><span>Dias</span><strong>{{ s.dias }}<small> de 7</small></strong></div>
   </div>
   {% endwith %}
+  {% if sem_estudo_12 %}
+  <p class="vazio">{% if not p.total_minutos %}Nenhuma sessão ainda. O gráfico das semanas aparece com a primeira: abra um item na <a href="{% url 'meus_itens' %}">Biblioteca</a> e toque em Começar, ou lance o tempo à mão.{% else %}Sem estudo nas últimas 12 semanas{% if ver %} em <strong>{{ rotulo_ver|truncatechars:40 }}</strong>{% endif %}.{% endif %}</p>
+  {% else %}
   <p class="meta" style="margin:.4rem 0 0">Últimas 12 semanas{% if ver %}, só <strong>{{ rotulo_ver|truncatechars:40 }}</strong>{% endif %}{% if media_semanas is not None %}. Média de {{ media_semanas|horas }} por semana{% endif %}.{% if com_meta %} <span class="cumprida">✓</span> marca as semanas com a meta cumprida.{% endif %}</p>
   <div class="meta" style="font-size:.75rem">máx. {{ maior_minutos|horas }}</div>
   <div class="grafico" role="img" aria-label="Minutos estudados por semana nas últimas 12 semanas{% if ver %}, só {{ rotulo_ver }}{% endif %}">
@@ -88,6 +91,7 @@ entrada; aqui com os seus dias de verdade (últimas 16 semanas).{% endcomment %}
     {% for s, _ in barras reversed %}<tr><td>{{ s.inicio|date:"d/m" }} a {{ s.fim|date:"d/m" }}</td><td>{{ s.dias }}</td><td>{{ s.sessoes }}</td><td>{{ s.minutos|horas }}</td>{% if com_meta %}<td>{% if s.cumprida %}✓{% endif %}</td>{% endif %}</tr>{% endfor %}
     </tbody></table>
   </details>
+  {% endif %}
 </section>
 
 {% else %}
@@ -166,7 +170,7 @@ entrada; aqui com os seus dias de verdade (últimas 16 semanas).{% endcomment %}
 {% endif %}
 <p style="margin-top:1rem"><a href="{% url 'sessoes' %}">Ver todas as sessões, dia a dia →</a></p>
 {% else %}
-<p class="vazio">Nenhuma sessão ainda. Abra um item na <a href="{% url 'meus_itens' %}">Biblioteca</a> e clique em “Começar agora”, ou lance o tempo à mão.</p>
+<p class="vazio">Nenhuma sessão ainda. Abra um item na <a href="{% url 'meus_itens' %}">Biblioteca</a> e toque em Começar, ou lance o tempo à mão.</p>
 {% endif %}
 {% endif %}
 {% endblock %}

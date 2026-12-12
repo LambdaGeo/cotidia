@@ -447,6 +447,12 @@ class Constancia:
     por_tipo: list[tuple[int, str]] = None  # (quantos, "livros") em andamento
     concluidos_no_ano: int = 0
 
+    @property
+    def sem_estudo(self) -> bool:
+        """Nenhum estudo nos últimos 12 meses: o perfil mostra uma frase no lugar do painel
+        zerado e do calendário vazio (ADR 0113)."""
+        return not self.calendario.dias_com_estudo and not self.maior_ofensiva
+
 
 def constancia(usuario, hoje: date | None = None) -> Constancia:
     hoje = hoje or timezone.localdate()

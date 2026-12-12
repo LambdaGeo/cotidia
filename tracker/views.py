@@ -15,7 +15,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import content_disposition_header, url_has_allowed_host_and_scheme
 from django.utils.text import slugify
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 
 from . import (
     avisos,
@@ -122,6 +122,7 @@ def boas_vindas(request):
                 interesses=servicos.topicos_de_texto(d["interesses"]),
                 dias_por_semana=d["dias_por_semana"],
                 publico=d["publico"],
+                pratica=d["pratica"],
             )
         except servicos.Invalido as e:
             form.add_error("titulo", str(e))
@@ -236,6 +237,8 @@ def meus_itens(request):
             "atalhos": servicos.atalhos_novo(request.user),
             "arquivados": arquivados,
             "n_arquivados": Registro.objects.filter(usuario=request.user, arquivado=True).count(),
+            # Conta nova: sem filtros, busca nem visões com "0" (ADR 0113).
+            "vazia": not arquivados and not Registro.objects.filter(usuario=request.user).exists(),
         },
     )
 
@@ -281,8 +284,12 @@ def quero_estudar(request, item_id):
 
 
 @login_required
-@require_POST
+@require_http_methods(["GET", "POST"])
 def adicionar(request):
+    # Quem abre o endereço direto (favorito, atalho, voltar do navegador) cai no quadro de
+    # novo item, em vez de ver o erro 405 (ADR 0113).
+    if request.method == "GET":
+        return redirect(reverse("meus_itens") + "#novo")
     form = AdicionarForm(request.POST)
     # Vindo da página de uma coleção: o item novo já entra nela (e na seção escolhida).
     colecao = None
@@ -1556,6 +1563,8 @@ def progresso(request):
         "eh_ano_atual": ano == hoje.year,
         "barras": [(s, round(100 * s.minutos / maior)) for s in semanas],
         "maior_minutos": maior,
+        # Sem nenhum minuto, o gráfico vazio com "máx. 1 min" vira uma frase (ADR 0113).
+        "sem_estudo_12": not any(s.minutos for s in semanas),
         "maior_item": max([t for _, _, t in p.por_item] + [1]),
         "maior_topico": max([t for _, t in p.por_topico] + [1]),
     })

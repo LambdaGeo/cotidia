@@ -12,9 +12,10 @@ from .models import (
     TipoItem,
     Visibilidade,
 )
+from .rotulos import SemDoisPontos
 
 
-class CadastroForm(UserCreationForm):
+class CadastroForm(SemDoisPontos, UserCreationForm):
     """Cadastro com um campo de senha só: o botão de mostrar a senha substitui a confirmação
     (ADR 0080). As regras de senha do Django continuam valendo."""
 
@@ -39,7 +40,7 @@ class CadastroForm(UserCreationForm):
         return super().validate_password_for_user(user, password_field_name or "password1")
 
 
-class AdicionarForm(forms.Form):
+class AdicionarForm(SemDoisPontos, forms.Form):
     doi_ou_url = forms.CharField(
         label="DOI, ISBN ou link",
         max_length=1000,
@@ -90,14 +91,15 @@ class AdicionarForm(forms.Form):
         return d
 
 
+# Assuntos gerais, para quem chega de qualquer área (ADR 0113). A pessoa escreve os seus.
 SUGESTOES_INTERESSES = [
-    "web semântica", "ontologias", "GIS", "sensoriamento remoto", "ciência de dados",
-    "aprendizado de máquina", "compiladores", "programação funcional", "banco de dados",
-    "engenharia de software", "estatística", "modelagem ambiental",
+    "inglês", "outros idiomas", "programação", "matemática", "estatística",
+    "ciência de dados", "concursos", "vestibular e Enem", "leitura", "história",
+    "escrita acadêmica", "música",
 ]
 
 
-class BoasVindasForm(forms.Form):
+class BoasVindasForm(SemDoisPontos, forms.Form):
     doi_ou_url = forms.CharField(
         label="DOI, ISBN ou link", max_length=1000, required=False,
         widget=forms.TextInput(attrs={"placeholder": "10.1234/abcd, 978-85-… ou https://..."}),
@@ -106,6 +108,10 @@ class BoasVindasForm(forms.Form):
         label="Título", max_length=500, required=False,
         help_text="Com DOI ou ISBN, vem sozinho. Sem link (um livro impresso, uma disciplina), "
         "basta o título.",
+    )
+    pratica = forms.BooleanField(
+        label="É uma prática, sem fim nem páginas", required=False,
+        help_text="Um app de idiomas como o Duolingo, conversação, exercícios.",
     )
     interesses = forms.CharField(
         label="Sobre o quê?", max_length=300, required=False,
@@ -122,10 +128,12 @@ class BoasVindasForm(forms.Form):
     )
 
 
-class RegistroForm(forms.ModelForm):
+class RegistroForm(SemDoisPontos, forms.ModelForm):
     avaliacao = forms.TypedChoiceField(
         label="Avaliação",
-        choices=[("", "sem nota")] + [(i, "★" * i if i else "0") for i in range(6)],
+        # De 1 a 5 estrelas (ADR 0113): a opção "0" ao lado de "sem nota" confundia. Uma
+        # nota 0 antiga continua aparecendo e valendo; veja __init__.
+        choices=[("", "sem nota")] + [(i, "★" * i) for i in range(1, 6)],
         coerce=int,
         empty_value=None,
         required=False,
@@ -149,13 +157,17 @@ class RegistroForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if self.instance.pk and self.instance.avaliacao == 0:
+            self.fields["avaliacao"].choices = [("", "sem nota"), (0, "0")] + [
+                (i, "★" * i) for i in range(1, 6)
+            ]
         if self.instance.pk:
             self.fields["topicos_texto"].initial = ", ".join(
                 t.nome for t in self.instance.topicos.all()
             )
 
 
-class TopicosForm(forms.Form):
+class TopicosForm(SemDoisPontos, forms.Form):
     """Só os tópicos, no topo da página do item (ADR 0056)."""
     topicos_texto = forms.CharField(
         label="Tópicos", required=False,
@@ -169,7 +181,7 @@ class TopicosForm(forms.Form):
                 t.nome for t in registro.topicos.all())
 
 
-class ColecaoForm(forms.ModelForm):
+class ColecaoForm(SemDoisPontos, forms.ModelForm):
     class Meta:
         model = Colecao
         fields = ["nome", "visibilidade", "descricao"]
@@ -180,7 +192,7 @@ class ColecaoForm(forms.ModelForm):
         }
 
 
-class EntradaForm(forms.ModelForm):
+class EntradaForm(SemDoisPontos, forms.ModelForm):
     class Meta:
         model = Entrada
         fields = ["secao", "nota"]
@@ -193,7 +205,7 @@ class EntradaForm(forms.ModelForm):
         self.fields["secao"].empty_label = "sem seção"
 
 
-class SessaoForm(forms.Form):
+class SessaoForm(SemDoisPontos, forms.Form):
     minutos = forms.IntegerField(min_value=1, max_value=720,
                                  widget=forms.NumberInput(attrs={"placeholder": "min"}))
     data = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
@@ -205,21 +217,21 @@ class SessaoForm(forms.Form):
     posicao = forms.IntegerField(required=False, min_value=0)
 
 
-class MetaAnualForm(forms.Form):
+class MetaAnualForm(SemDoisPontos, forms.Form):
     ano = forms.IntegerField(min_value=2000, max_value=2100)
     quantidade = forms.IntegerField(min_value=1, max_value=1000)
     tipo = forms.ChoiceField(choices=[("", "itens de qualquer tipo")] + list(TipoItem.choices),
                              required=False)
 
 
-class MetaForm(forms.ModelForm):
+class MetaForm(SemDoisPontos, forms.ModelForm):
     class Meta:
         model = MetaEstudo
         fields = ["valor", "tipo"]
         labels = {"valor": "Meta", "tipo": ""}
 
 
-class ItemForm(forms.Form):
+class ItemForm(SemDoisPontos, forms.Form):
     """Dados do item no catálogo (ADR 0021). Autores e "onde" são escolhidos das
     tabelas compartilhadas; um nome novo cria o registro."""
 
@@ -252,7 +264,7 @@ class ItemForm(forms.Form):
 
 
 
-class ContaForm(forms.Form):
+class ContaForm(SemDoisPontos, forms.Form):
     nome = forms.CharField(max_length=300)
     interesses = forms.CharField(
         max_length=300, required=False,
@@ -283,7 +295,7 @@ class ContaForm(forms.Form):
     )
 
 
-class CartaoForm(forms.Form):
+class CartaoForm(SemDoisPontos, forms.Form):
     frente = forms.CharField(
         max_length=1000,
         widget=forms.Textarea(attrs={"rows": 2, "placeholder": "ex.: break the ice"}),

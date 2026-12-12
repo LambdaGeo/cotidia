@@ -20,35 +20,35 @@
     <input type="hidden" name="visibilidade" value="{{ vis }}">
     {% if a == "livro" %}
       <input type="hidden" name="tipo" value="livro"><input type="hidden" name="status" value="quero_estudar">
-      <p><label for="livro-isbn">ISBN:</label></p>
+      <p><label for="livro-isbn">ISBN</label></p>
       <div class="campo-buscar"><input type="text" name="doi_ou_url" id="livro-isbn" inputmode="numeric" placeholder="978-85-…" autocomplete="off" enterkeyhint="search"><button type="submit">Buscar</button></div>
       <p class="ajuda">Com ISBN, o título e o autor vêm sozinhos: é só tocar em Buscar.</p>
-      <p><label for="livro-titulo">Sem ISBN? Título:</label><input type="text" name="titulo" id="livro-titulo" maxlength="500"></p>
-      <p><label for="livro-autor">Autor:</label><input type="text" name="autores" id="livro-autor" placeholder="Sobrenome, Nome"></p>
+      <p><label for="livro-titulo">Sem ISBN? Título</label><input type="text" name="titulo" id="livro-titulo" maxlength="500"></p>
+      <p><label for="livro-autor">Autor</label><input type="text" name="autores" id="livro-autor" placeholder="Sobrenome, Nome"></p>
       {% if not colecao %}<p class="opcao-escrevi"><label><input type="checkbox" name="status" value="escrevi"> Eu escrevi</label><span class="ajuda">Vai para as suas publicações, sem status de leitura.</span></p>{% endif %}
     {% elif a == "ebook" %}
       <input type="hidden" name="tipo" value="livro"><input type="hidden" name="status" value="estudando">
-      <p><label for="ebook-titulo">Título:</label><input type="text" name="titulo" id="ebook-titulo" maxlength="500" required></p>
-      <p><label for="ebook-autor">Autor:</label><input type="text" name="autores" id="ebook-autor" placeholder="Sobrenome, Nome"></p>
+      <p><label for="ebook-titulo">Título</label><input type="text" name="titulo" id="ebook-titulo" maxlength="500" required></p>
+      <p><label for="ebook-autor">Autor</label><input type="text" name="autores" id="ebook-autor" placeholder="Sobrenome, Nome"></p>
       <div class="dupla">
-        <p><label for="ebook-medida">Acompanhar em:</label><select name="medida" id="ebook-medida"><option value="percentual">porcentagem</option><option value="posicoes">posições do Kindle</option></select></p>
-        <p><label for="ebook-link">Link (opcional):</label><input type="url" name="doi_ou_url" id="ebook-link" data-sem-camera placeholder="https://…"></p>
+        <p><label for="ebook-medida">Acompanhar em</label><select name="medida" id="ebook-medida"><option value="percentual">porcentagem</option><option value="posicoes">posições do Kindle</option></select></p>
+        <p><label for="ebook-link">Link (opcional)</label><input type="url" name="doi_ou_url" id="ebook-link" data-sem-camera placeholder="https://…"></p>
       </div>
     {% elif a == "pratica" %}
       <input type="hidden" name="tipo" value="pratica"><input type="hidden" name="status" value="estudando">
-      <p><label for="pratica-nome">Nome:</label><input type="text" name="titulo" id="pratica-nome" maxlength="500" placeholder="ex.: Gemini — conversação em inglês" required></p>
-      <p><label for="pratica-link">Link (opcional):</label><input type="url" name="doi_ou_url" id="pratica-link" data-sem-camera placeholder="https://…"></p>
-      <p><label for="pratica-topicos">Tópicos:</label><input type="text" name="topicos" id="pratica-topicos" placeholder="ex.: inglês, conversação"></p>
+      <p><label for="pratica-nome">Nome</label><input type="text" name="titulo" id="pratica-nome" maxlength="500" placeholder="ex.: Gemini — conversação em inglês" required></p>
+      <p><label for="pratica-link">Link (opcional)</label><input type="url" name="doi_ou_url" id="pratica-link" data-sem-camera placeholder="https://…"></p>
+      <p><label for="pratica-topicos">Tópicos</label><input type="text" name="topicos" id="pratica-topicos" placeholder="ex.: inglês, conversação"></p>
     {% elif a == "artigo" %}
       <input type="hidden" name="tipo" value="artigo"><input type="hidden" name="status" value="quero_estudar">
-      <p><label for="artigo-doi">DOI ou link:</label></p>
+      <p><label for="artigo-doi">DOI ou link</label></p>
       <div class="campo-buscar"><input type="text" name="doi_ou_url" id="artigo-doi" data-sem-camera placeholder="10.1234/abcd ou https://…" required enterkeyhint="search"><button type="submit">Buscar</button></div>
       <p class="ajuda">Com DOI, o título e os autores vêm sozinhos: é só tocar em Buscar.</p>
-      <p><label for="artigo-titulo">Título (se não tiver DOI):</label><input type="text" name="titulo" id="artigo-titulo" maxlength="500"></p>
+      <p><label for="artigo-titulo">Título (se não tiver DOI)</label><input type="text" name="titulo" id="artigo-titulo" maxlength="500"></p>
       {% if not colecao %}<p class="opcao-escrevi"><label><input type="checkbox" name="status" value="escrevi"> Eu escrevi</label><span class="ajuda">Vai para as suas publicações, sem status de leitura.</span></p>{% endif %}
     {% endif %}
     {% if colecao and tem_secoes %}
-    <p><label for="secao-{{ a }}">Seção:</label><select name="secao_id" id="secao-{{ a }}"><option value="">sem seção</option>{% for s in colecao.secoes.all %}<option value="{{ s.id }}">{{ s.nome }}</option>{% endfor %}</select></p>
+    <p><label for="secao-{{ a }}">Seção</label><select name="secao_id" id="secao-{{ a }}"><option value="">sem seção</option>{% for s in colecao.secoes.all %}<option value="{{ s.id }}">{{ s.nome }}</option>{% endfor %}</select></p>
     {% endif %}
     <div class="linha" style="margin-top:.75rem"><button type="submit">{{ botao|default:"Adicionar" }}</button><button type="button" class="link" data-voltar>outro tipo</button></div>
   </form>
@@ -63,11 +63,11 @@
     <p>{{ form.titulo.label_tag }}{{ form.titulo }}<span class="ajuda">{{ form.titulo.help_text }}</span></p>
     <div class="dupla">
       <p>{{ form.tipo.label_tag }}{{ form.tipo }}</p>
-      <p><label for="{{ form.status.id_for_label }}">Status:</label>{{ form.status }}</p>
+      <p><label for="{{ form.status.id_for_label }}">Status</label>{{ form.status }}</p>
     </div>
     {% if not colecao %}<p class="opcao-escrevi"><label><input type="checkbox" name="status" value="escrevi"> Eu escrevi</label><span class="ajuda">Vai para as suas publicações, sem status de leitura.</span></p>{% endif %}
     {% if colecao and tem_secoes %}
-    <p><label for="secao-outro">Seção:</label><select name="secao_id" id="secao-outro"><option value="">sem seção</option>{% for s in colecao.secoes.all %}<option value="{{ s.id }}">{{ s.nome }}</option>{% endfor %}</select></p>
+    <p><label for="secao-outro">Seção</label><select name="secao_id" id="secao-outro"><option value="">sem seção</option>{% for s in colecao.secoes.all %}<option value="{{ s.id }}">{{ s.nome }}</option>{% endfor %}</select></p>
     {% endif %}
     <details class="recolhivel">
       <summary>Autores, tópicos{% if recursos.social %} e visibilidade{% endif %}</summary>

@@ -1,0 +1,17 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}Trocar senha · Cotidia{% endblock %}
+{% block conteudo %}
+<p class="meta"><a href="{% url 'conta' %}">← Minha conta</a></p>
+<h1>Trocar senha</h1>
+<form class="campos cartao" method="post">
+  {% csrf_token %}
+  {% for campo in form %}
+  <p><label for="{{ campo.id_for_label }}">{{ campo.label }}</label>{{ campo }}{% if campo.help_text %}<span class="ajuda">{{ campo.help_text }}</span>{% endif %}{{ campo.errors }}</p>
+  {% endfor %}
+  <p class="meta">Neste aparelho você continua dentro. Nos outros, vai precisar entrar de novo.</p>
+  <div class="linha-ferramentas">
+    <button type="submit">Trocar senha</button>
+    <a href="{% url 'conta' %}" style="margin-left:auto">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

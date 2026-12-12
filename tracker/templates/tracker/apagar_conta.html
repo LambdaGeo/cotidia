@@ -1,0 +1,34 @@
+{% extends "tracker/base.html" %}{% load tracker_extras %}
+{% block titulo %}Apagar conta · Cotidia{% endblock %}
+{% block conteudo %}
+<p class="meta"><a href="{% url 'conta' %}">← Minha conta</a></p>
+<h1>Apagar sua conta?</h1>
+{% if administra %}
+<div class="cartao">
+  <p style="margin-top:0">Esta é uma conta de administração do servidor e não pode ser apagada por aqui, para o Cotidia não ficar sem ninguém que o administre. Use o painel de administração.</p>
+</div>
+{% else %}
+<div class="cartao">
+  <p style="margin-top:0">Isto apaga de vez, e não tem como desfazer:</p>
+  <ul>
+    <li>{{ itens }} ite{{ itens|pluralize:"m,ns" }} da sua biblioteca, com status, anotações e metas;</li>
+    <li>{% if sessoes %}{{ sessoes }} sess{{ sessoes|pluralize:"ão,ões" }}, {{ minutos|horas }} de estudo{% else %}nenhuma sessão registrada{% endif %};</li>
+    <li>{{ cartoes }} cart{{ cartoes|pluralize:"ão,ões" }} e {{ colecoes }} coleç{{ colecoes|pluralize:"ão,ões" }};</li>
+    <li>seu perfil{% if recursos.social %}, quem você segue e quem segue você{% endif %}.</li>
+  </ul>
+  <p class="meta">Os itens do catálogo que outras pessoas também estudam continuam para elas.</p>
+  <p><strong>Quer guardar uma cópia antes?</strong> <a href="{% url 'exportar' %}">Exporte seus dados</a>: o arquivo JSON pode ser importado de novo depois.</p>
+</div>
+<form class="campos cartao" method="post">
+  {% csrf_token %}
+  <p style="margin-top:0">Para confirmar, escreva seu usuário e sua senha.</p>
+  {% for campo in form %}
+  <p><label for="{{ campo.id_for_label }}">{{ campo.label }}</label>{{ campo }}{{ campo.errors }}</p>
+  {% endfor %}
+  <div class="linha-ferramentas">
+    <button type="submit" class="perigo">Apagar minha conta</button>
+    <a href="{% url 'conta' %}" style="margin-left:auto">Cancelar</a>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

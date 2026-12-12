@@ -266,3 +266,22 @@ def test_escolher_pasta_vazia_sincroniza_sem_reabrir(criar_usuario, tmp_path):
     assert not (drive / desktop.NOME_TRAVA).exists()  # largou a trava da pasta anterior
     estado.config.pasta_sincronizada = ""
     assert desktop.trocar_pasta_sincronizada(estado) == "desligada"
+
+
+def test_espelho_antigo_sai_e_notas_ficam(criar_usuario, tmp_path):
+    """A pasta do espelho passou a se chamar Cotidia (ADR 0113): o que o app gerou na
+    pasta antiga sai; uma nota da pessoa fica, e a pasta com ela."""
+    u = criar_usuario("ana")
+    colecoes.criar_colecao(u, "Trilha")
+    antiga = tmp_path / desktop.PASTA_ESPELHO_ANTIGA
+    antiga.mkdir()
+    (antiga / "Trilha.md").write_text(desktop.MARCAS_ANTIGAS[0] + "\n\nvelho", encoding="utf-8")
+    (antiga / "minha nota.md").write_text("# escrevi à mão", encoding="utf-8")
+    desktop.espelhar(u, tmp_path)
+    assert (tmp_path / "Cotidia" / "Trilha.md").exists()
+    assert not (antiga / "Trilha.md").exists()
+    assert (antiga / "minha nota.md").exists()
+    (antiga / "minha nota.md").unlink()
+    (antiga / "outra.md").write_text(desktop.MARCA_ESPELHO + "\n", encoding="utf-8")
+    desktop.espelhar(u, tmp_path)
+    assert not antiga.exists()  # vazia, a pasta antiga some

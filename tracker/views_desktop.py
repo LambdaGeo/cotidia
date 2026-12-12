@@ -10,9 +10,10 @@ from django.views.decorators.http import require_POST
 
 from . import desktop
 from .recursos import requer_recurso
+from .rotulos import SemDoisPontos
 
 
-class ConfiguracoesForm(forms.Form):
+class ConfiguracoesForm(SemDoisPontos, forms.Form):
     pasta_sincronizada = forms.CharField(
         label="Pasta sincronizada", required=False, max_length=1000,
         help_text="Uma pasta do Google Drive, Dropbox, iCloud ou OneDrive. O app guarda nela "
@@ -20,7 +21,7 @@ class ConfiguracoesForm(forms.Form):
                   "computadores. Vazio: só neste computador.")
     pasta_obsidian = forms.CharField(
         label="Cofre do Obsidian", required=False, max_length=1000,
-        help_text="As coleções aparecem em “Academic Tracker/” dentro dela, em Markdown, "
+        help_text="As coleções aparecem em “Cotidia/” dentro dela, em Markdown, "
                   "só para leitura. Vazio: sem espelho.")
 
     def clean_pasta_sincronizada(self):

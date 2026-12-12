@@ -749,8 +749,8 @@ def atualizar_conta(usuario, *, nome: str, bio: str, visibilidade_padrao: str,
 
 @transaction.atomic
 def concluir_boas_vindas(usuario, *, doi_ou_url: str = "", titulo: str = "",
-                         interesses: list[str], dias_por_semana: int, publico: bool
-                         ) -> Registro | None:
+                         interesses: list[str], dias_por_semana: int, publico: bool,
+                         pratica: bool = False) -> Registro | None:
     """Aplica as respostas da tela de boas-vindas. Devolve o primeiro registro, se houver."""
     from .estudo import definir_meta  # import tardio: estudo importa este módulo
 
@@ -762,7 +762,7 @@ def concluir_boas_vindas(usuario, *, doi_ou_url: str = "", titulo: str = "",
     if not (doi_ou_url.strip() or titulo.strip()):
         return None
     registro, _ = adicionar(usuario, doi_ou_url, titulo=titulo, status=Status.ESTUDANDO,
-                            topicos=interesses)
+                            tipo=TipoItem.PRATICA if pratica else None, topicos=interesses)
     return registro
 
 
