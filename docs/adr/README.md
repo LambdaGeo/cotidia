@@ -119,3 +119,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0111 | [Indicar um item a um amigo](0111-indicar-item-a-um-amigo.md) | Aceita (item 5 mudado pela 0112) |
 | 0112 | [Avisos de indicação e retorno a quem indicou](0112-avisos-de-indicacao.md) | Aceita |
 | 0113 | [Revisão das telas para o beta](0113-revisao-de-telas-para-o-beta.md) | Aceita |
+| 0114 | [Produção sem tarefas](0114-producao-sem-tarefas.md) | Proposta |
