@@ -2,9 +2,9 @@
 
 A indicação é só "Fulano indicou este item", com "Quero estudar" e "Dispensar". Não há texto
 livre, então não há nada para moderar (mesmo motivo da ADR 0105). Quem indica não fica
-sabendo se o amigo aceitou, dispensou ou já tinha o item: o que o amigo guarda como privado
-continua privado. Só entre amigos mútuos, um mesmo item uma vez para cada amigo, com limite
-diário, e a indicação sem resposta some sozinha depois de VALIDADE.
+sabendo se o amigo dispensou ou já tinha o item; só fica sabendo quando ele quer estudar, e o
+cartão avisa isso antes (ADR 0112). Só entre amigos mútuos, um mesmo item uma vez para cada
+amigo, com limite diário, e a indicação sem resposta some sozinha depois de VALIDADE.
 """
 
 from dataclasses import dataclass
@@ -20,6 +20,7 @@ from .servicos import Invalido, NaoEncontrado, meu_registro, registrar_item
 VALIDADE = timedelta(days=30)
 LIMITE_DIA = 20  # indicações por pessoa em 24 horas, contando todos os amigos
 NO_INICIO = 3
+RETORNO_VALIDADE = timedelta(days=7)  # "Ana quis estudar..." fica no Início por uma semana
 
 
 def _novas(usuario):
@@ -34,6 +35,28 @@ def _novas(usuario):
 
 def n_novas(usuario) -> int:
     return _novas(usuario).count()
+
+
+def _retornos(usuario):
+    """Indicações minhas que o amigo quis estudar, ainda sem o meu "Ok" (ADR 0112)."""
+    return (Indicacao.objects
+            .filter(de=usuario, estado=Indicacao.Estado.ACEITA, retorno_visto=False,
+                    respondida_em__gte=timezone.now() - RETORNO_VALIDADE)
+            .select_related("para", "item").order_by("-respondida_em"))
+
+
+def retornos(usuario) -> list[Indicacao]:
+    return list(_retornos(usuario))
+
+
+def n_selo(usuario) -> int:
+    """O número em Amigos: indicações para responder e retornos ainda não vistos."""
+    return n_novas(usuario) + _retornos(usuario).count()
+
+
+def retorno_visto(usuario, indicacao_id: int) -> None:
+    if not _retornos(usuario).filter(id=indicacao_id).update(retorno_visto=True):
+        raise NaoEncontrado("retorno não encontrado")
 
 
 @dataclass

@@ -18,6 +18,7 @@ import json
 import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.core import signing
@@ -185,6 +186,9 @@ def agir_pela_notificacao(token: str, acao: str) -> dict:
 def _enviar_para(assinatura: Assinatura, dados: str) -> bool:
     from pywebpush import WebPushException, webpush
 
+    if not endpoint_conhecido(assinatura.endpoint):  # cadastrada antes da lista (ADR 0112)
+        log.warning("aviso não enviado: endereço de push desconhecido")
+        return False
     try:
         webpush(
             subscription_info={"endpoint": assinatura.endpoint,
@@ -207,18 +211,24 @@ def _enviar_para(assinatura: Assinatura, dados: str) -> bool:
     return False
 
 
-def enviar(usuario_id: int, aviso: Aviso) -> int:
+def enviar(usuario_id: int, aviso: Aviso, etiqueta: str = ETIQUETA, url: str = "") -> int:
     """Manda o aviso para todos os aparelhos da pessoa. Devolve quantos aceitaram."""
-    dados = json.dumps({"titulo": aviso.titulo, "corpo": aviso.corpo, "etiqueta": ETIQUETA,
-                        "url": reverse("inicio")}, ensure_ascii=False)
+    dados = json.dumps({"titulo": aviso.titulo, "corpo": aviso.corpo, "etiqueta": etiqueta,
+                        "url": url or reverse("inicio")}, ensure_ascii=False)
     return sum(_enviar_para(a, dados) for a in Assinatura.objects.filter(usuario_id=usuario_id))
+
+
+def _com_aparelho(preferencia: str):
+    """Quem tem aparelho com avisos e não desligou este tipo em Minha conta (ADR 0112)."""
+    return (Assinatura.objects.exclude(**{f"usuario__perfil__{preferencia}": False})
+            .values("usuario_id"))
 
 
 def enviar_devidos(agora: datetime | None = None) -> int:
     """Uma volta do laço: envia o que estiver devido. Devolve quantos avisos saíram."""
     agora = agora or timezone.now()
     n = 0
-    com_aparelho = Assinatura.objects.values("usuario_id")
+    com_aparelho = _com_aparelho("avisar_cronometro")
     for c in (Cronometro.objects.filter(usuario_id__in=com_aparelho)
               .select_related("registro__item")):
         aviso = aviso_devido(c, agora)
@@ -228,9 +238,91 @@ def enviar_devidos(agora: datetime | None = None) -> int:
     return n
 
 
+# --- Indicações (ADR 0112) ------------------------------------------------------
+#
+# Indicar não espera o envio: a indicação é gravada e o laço avisa na volta seguinte. Várias
+# indicações da mesma pessoa viram um aviso só. Entre SILENCIO[0] e SILENCIO[1] (hora local)
+# nada toca; o que chegou à noite sai de manhã. Só entram indicações das últimas JANELA, para
+# que ativar os avisos depois não despeje as antigas.
+
+SILENCIO = (22, 7)
+JANELA = timedelta(hours=24)
+URL_INDICACOES = "/amigos/#indicacoes"
+
+
+def em_silencio(agora: datetime) -> bool:
+    h = timezone.localtime(agora).hour
+    return h >= SILENCIO[0] or h < SILENCIO[1]
+
+
+def _nome(u) -> str:
+    return u.first_name or u.username
+
+
+def _titulos(titulos: list[str]) -> str:
+    curtos = [t if len(t) <= 40 else t[:39] + "…" for t in titulos]
+    if len(curtos) == 1:
+        return curtos[0]
+    if len(curtos) == 2:
+        return f"{curtos[0]} e {curtos[1]}"
+    return f"{curtos[0]}, {curtos[1]} e mais {len(curtos) - 2}"
+
+
+def _agrupar(qs, chave) -> dict:
+    grupos: dict = {}
+    for i in qs:
+        grupos.setdefault(chave(i), []).append(i)
+    return grupos
+
+
+def enviar_indicacoes(agora: datetime | None = None) -> int:
+    """Avisa quem recebeu indicações e quem indicou um item que o amigo quis estudar."""
+    from .models import Indicacao, Seguir
+
+    agora = agora or timezone.now()
+    if em_silencio(agora):
+        return 0
+    n = 0
+    novas = (Indicacao.objects
+             .filter(estado=Indicacao.Estado.NOVA, avisada_em__isnull=True,
+                     criada_em__gte=agora - JANELA,
+                     para_id__in=_com_aparelho("avisar_indicacoes"))
+             .select_related("de", "item").order_by("criada_em"))
+    for (para_id, _de_id), grupo in _agrupar(novas, lambda i: (i.para_id, i.de_id)).items():
+        de = grupo[0].de
+        if not Seguir.objects.filter(seguidor_id=para_id, seguido=de).exists():
+            continue  # deixou de seguir quem indicou: a indicação nem aparece
+        ids = [i.id for i in grupo]
+        if not Indicacao.objects.filter(id__in=ids, avisada_em__isnull=True).update(
+                avisada_em=agora):
+            continue  # outro processo já avisou
+        titulo = (f"{_nome(de)} indicou um item" if len(grupo) == 1
+                  else f"{_nome(de)} indicou {len(grupo)} itens")
+        corpo = _titulos([i.item.titulo for i in grupo]) + ". Toque para ver."
+        enviar(para_id, Aviso("indicacao", titulo, corpo), f"indicacao-{de.id}", URL_INDICACOES)
+        n += 1
+    aceitas = (Indicacao.objects
+               .filter(estado=Indicacao.Estado.ACEITA, retorno_avisado_em__isnull=True,
+                       respondida_em__gte=agora - JANELA,
+                       de_id__in=_com_aparelho("avisar_indicacoes"))
+               .select_related("para", "item").order_by("respondida_em"))
+    for (de_id, _para_id), grupo in _agrupar(aceitas, lambda i: (i.de_id, i.para_id)).items():
+        ids = [i.id for i in grupo]
+        if not Indicacao.objects.filter(id__in=ids, retorno_avisado_em__isnull=True).update(
+                retorno_avisado_em=agora):
+            continue
+        para = grupo[0].para
+        titulo = (f"{_nome(para)} quis estudar sua indicação" if len(grupo) == 1
+                  else f"{_nome(para)} quis estudar {len(grupo)} indicações suas")
+        enviar(de_id, Aviso("retorno", titulo, _titulos([i.item.titulo for i in grupo])),
+               f"retorno-{para.id}", reverse("inicio"))
+        n += 1
+    return n
+
+
 def _volta() -> int:
     try:
-        return enviar_devidos()
+        return enviar_devidos() + enviar_indicacoes()
     finally:
         close_old_connections()
 
@@ -252,16 +344,39 @@ class AssinaturaInvalida(ValueError):
     pass
 
 
+# Serviços de push dos navegadores (ADR 0112). O servidor faz POST no endereço que o
+# navegador manda; aceitar qualquer https deixaria alguém usar o servidor para chamar
+# endereços internos (SSRF).
+SERVICOS_PUSH = ("fcm.googleapis.com", "push.apple.com", "push.services.mozilla.com",
+                 "notify.windows.com")
+
+
+def endpoint_conhecido(endpoint: str) -> bool:
+    try:
+        u = urlsplit(endpoint)
+    except ValueError:
+        return False
+    host = (u.hostname or "").lower()
+    return (u.scheme == "https" and u.port in (None, 443) and not u.username
+            and any(host == d or host.endswith("." + d) for d in SERVICOS_PUSH))
+
+
 def assinar(usuario, dados: dict, aparelho: str = "") -> Assinatura:
     try:
         endpoint = str(dados["endpoint"])
         p256dh, auth = str(dados["keys"]["p256dh"]), str(dados["keys"]["auth"])
     except (KeyError, TypeError) as e:
         raise AssinaturaInvalida("assinatura incompleta") from e
-    if not endpoint.startswith("https://") or len(endpoint) > 1000:
+    if not endpoint_conhecido(endpoint) or len(endpoint) > 1000:
         raise AssinaturaInvalida("endereço de push inválido")
     if not (0 < len(p256dh) <= 200 and 0 < len(auth) <= 100):
         raise AssinaturaInvalida("chaves inválidas")
+    # Um aparelho já cadastrado só muda de conta se vier com as mesmas chaves: é o mesmo
+    # navegador, com outra pessoa logada. Sem as chaves, quem só soubesse o endereço tomaria
+    # os avisos de outra pessoa (ADR 0112).
+    existente = Assinatura.objects.filter(endpoint=endpoint).exclude(usuario=usuario).first()
+    if existente and (existente.p256dh, existente.auth) != (p256dh, auth):
+        raise AssinaturaInvalida("este aparelho já recebe avisos de outra conta")
     a, _ = Assinatura.objects.update_or_create(
         endpoint=endpoint,
         defaults={"usuario": usuario, "p256dh": p256dh, "auth": auth,
@@ -275,4 +390,4 @@ def cancelar(usuario, endpoint: str) -> bool:
 
 def testar(usuario) -> int:
     return enviar(usuario.id, Aviso("teste", "Avisos ligados",
-                                    "É assim que o Cotidia avisa do cronômetro."))
+                                    "É assim que o Cotidia avisa neste aparelho."))

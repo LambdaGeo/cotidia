@@ -567,6 +567,11 @@ h3.titulo-secao { margin: 1.2rem 0 .5rem; }
 .indicacao .linha-ferramentas { margin-top: .6rem; display: flex; gap: .5rem; flex-wrap: wrap; }
 .lista-escolha-amigo .ja-indicado { opacity: .55; }
 .lista-escolha-amigo .ja-indicado label { cursor: default; }
+.retorno-indicacao form { margin: 0; }
+.retorno-indicacao button.link { min-height: 44px; padding: 0 .4rem; }
+.campos.escolhas-aviso label:has(> input[type=checkbox]) { display: flex; align-items: flex-start; gap: .6rem; padding: .4rem 0; font-weight: 400; }
+.escolhas-aviso input[type=checkbox] { margin-top: .25rem; flex: none; }
+.escolhas-aviso button { margin-top: .4rem; }
 .selo-nav { display: inline-flex; align-items: center; justify-content: center; min-width: 1.15rem; height: 1.15rem; padding: 0 .3rem; border-radius: 999px; background: var(--erro); color: #fff; font-size: .7rem; font-weight: 700; line-height: 1; }
 .dica-comparar { margin: .6rem 0 0; }
 fieldset.escolha-chips { border: 0; padding: 0; margin: 0 0 .8rem; display: flex; flex-wrap: wrap; gap: .45rem; }

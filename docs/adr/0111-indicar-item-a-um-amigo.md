@@ -1,6 +1,6 @@
 # 0111. Indicar um item a um amigo
 
-- **Status:** Aceita
+- **Status:** Aceita; o item 5 foi mudado pela ADR 0112 (quem indica fica sabendo quando o amigo quer estudar)
 - **Data:** 2026-12-11
 - **Relacionadas:** 0022 (recursos por modo), 0071 (aba Amigos), 0078 (desafio em dupla e "fazer junto"), 0096 (quem vê cada item), 0105 (notas sempre privadas)
 

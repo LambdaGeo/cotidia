@@ -1,0 +1,5 @@
+{% comment %}Retorno a quem indicou (ADR 0112): só quando o amigo quis estudar.{% endcomment %}
+<div class="desafio-linha retorno-indicacao">
+  <span><strong>{{ i.para.first_name|default:i.para.username }}</strong> quis estudar <strong>{{ i.item.titulo }}</strong>, que você indicou<span class="meta" style="display:block">{% if i.respondida_em|date:"Ymd" == hoje_ymd %}Hoje{% else %}Há {{ i.respondida_em|timesince }}{% endif %}</span></span>
+  <form method="post" action="{% url 'retorno_visto' i.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" class="link">Ok</button></form>
+</div>

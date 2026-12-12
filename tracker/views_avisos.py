@@ -2,6 +2,7 @@
 
 import json
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, JsonResponse
@@ -9,7 +10,7 @@ from django.shortcuts import redirect
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from . import avisos
+from . import avisos, servicos
 from .recursos import requer_recurso
 
 
@@ -50,6 +51,20 @@ def testar(request):
     else:
         messages.error(request, "Nenhum aparelho recebeu o aviso. Desative e ative de novo.")
     return redirect("conta")
+
+
+@require_POST
+@requer_recurso("avisos")
+@login_required
+def escolhas(request):
+    """Que avisos a pessoa quer (ADR 0112): valem para todos os aparelhos dela."""
+    perfil = servicos.perfil_de(request.user)
+    perfil.avisar_cronometro = request.POST.get("cronometro") == "1"
+    if settings.RECURSOS.get("social"):  # sem social, a opção nem aparece
+        perfil.avisar_indicacoes = request.POST.get("indicacoes") == "1"
+    perfil.save(update_fields=["avisar_cronometro", "avisar_indicacoes"])
+    messages.success(request, "Avisos atualizados.")
+    return redirect("/conta/#avisos")
 
 
 @csrf_exempt  # vem do service worker, sem token CSRF; o token assinado faz esse papel

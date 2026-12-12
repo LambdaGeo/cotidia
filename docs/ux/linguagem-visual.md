@@ -255,7 +255,7 @@ Continuar                             11 cartões para revisar hoje
   tamanho fixo à direita.
 - O celular continua com a mesma ordem de leitura.
 
-### 2.10 Avisos do cronômetro (ADR 0093)
+### 2.10 Avisos do cronômetro (ADR 0093; em Minha conta, "Avisos no aparelho", ADR 0112)
 
 - **Convite na barra:** usa a mesma faixa clara do aviso de esquecido, dentro da cor da
   barra (foco, rodando ou pausada). "Ativar avisos" em azul de link e negrito; "Agora não"
@@ -273,6 +273,10 @@ Continuar                             11 cartões para revisar hoje
 - **Cartão de indicação:** o mesmo fundo azul-claro do convite de desafio, com a lombada do
   item à esquerda. Uma linha "Fulano indicou *título*", uma linha cinza com tipo, autores e ano,
   e os botões (o primário "Quero estudar" e o secundário "Dispensar").
+- **Retorno a quem indicou (ADR 0112):** linha simples em "Com amigos", como a do desafio, com
+  "Ok" em azul de link à direita. Sem fundo colorido: é notícia, não pede decisão.
+- **Notificação:** títulos curtos com o nome de quem fez ("Sérgio indicou um item", "Ana quis
+  estudar sua indicação"); o corpo é o título do item.
 - **Selo na navegação:** número branco num círculo vermelho (`--erro`). No celular fica sobre o
   ícone de Amigos; no computador, depois da palavra. Só aparece quando há algo para responder.
 

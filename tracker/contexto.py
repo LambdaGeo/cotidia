@@ -21,12 +21,12 @@ def recursos(request):
 
 
 def indicacoes(request):
-    """Quantas indicações de amigos esperam resposta (ADR 0111), para o selo em Amigos.
+    """Indicações para responder e retornos não vistos (ADRs 0111 e 0112): o selo em Amigos.
     A contagem só roda se a página usar o valor."""
     if not (settings.RECURSOS.get("social") and request.user.is_authenticated):
         return {}
     from functools import cache
 
-    from .indicacoes import n_novas
+    from .indicacoes import n_selo
 
-    return {"n_indicacoes": cache(lambda: n_novas(request.user))}
+    return {"n_indicacoes": cache(lambda: n_selo(request.user))}

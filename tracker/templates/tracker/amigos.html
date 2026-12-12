@@ -6,9 +6,10 @@ quem escondeu a constância aparece sem eles.{% endcomment %}
 <div class="titulo-com-acao"><h1>Amigos</h1>
   <a class="alvo" href="{% url 'pessoas' %}">+ Encontrar pessoas</a></div>
 
-{% if indicacoes %}
+{% if indicacoes or retornos %}
 <section class="secao-amigos" id="indicacoes" aria-labelledby="titulo-indicacoes">
   <h2 class="titulo-secao" id="titulo-indicacoes">Indicações</h2>
+  {% now "Ymd" as hoje_ymd %}{% for i in retornos %}{% include "tracker/_retorno_indicacao.html" %}{% endfor %}
   {% for r in indicacoes %}{% include "tracker/_indicacao.html" %}{% endfor %}
 </section>
 {% endif %}

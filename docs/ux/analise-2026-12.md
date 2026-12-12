@@ -381,3 +381,14 @@ Telas secundárias ficaram para trás:
 - Visibilidade do estado (H1): selo com o número de indicações novas no item Amigos da
   navegação; o cartão diz quando o item já está na biblioteca.
 - Privacidade: quem indica não fica sabendo da resposta.
+
+## Trigésima sexta rodada: avisos de indicação (ADR 0112)
+
+- Visibilidade do estado (H1): quem recebe é avisado no celular, e quem indicou fica sabendo
+  quando o amigo quer estudar.
+- Controle e liberdade (H3): em Minha conta, os avisos de cronômetro e de indicações se ligam e
+  desligam separadamente; indicações não tocam à noite.
+- Prevenção de erros (H5): o cartão diz antes que "Quero estudar" avisa quem indicou e que
+  dispensar não avisa.
+- Segurança: push só para serviços conhecidos, e um aparelho cadastrado não muda de conta sem
+  as mesmas chaves.

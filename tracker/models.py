@@ -401,7 +401,7 @@ class Desafio(models.Model):
 
 class Indicacao(models.Model):
     """Um amigo indica um item a outro (ADR 0111). Sem texto livre: não há o que moderar.
-    Quem indica não fica sabendo da resposta; ela só tira a indicação da tela de quem recebeu."""
+    Quem indica só fica sabendo se o amigo quis estudar; dispensar não avisa (ADR 0112)."""
 
     class Estado(models.TextChoices):
         NOVA = "nova", "Nova"
@@ -415,6 +415,11 @@ class Indicacao(models.Model):
     estado = models.CharField(max_length=10, choices=Estado.choices, default=Estado.NOVA)
     criada_em = models.DateTimeField(auto_now_add=True)
     respondida_em = models.DateTimeField(null=True, blank=True)
+    # Avisos (ADR 0112): o push a quem recebeu, e o retorno a quem indicou quando o amigo
+    # quis estudar (nunca quando dispensou). `retorno_visto` é o "Ok" no Início.
+    avisada_em = models.DateTimeField(null=True, blank=True)
+    retorno_avisado_em = models.DateTimeField(null=True, blank=True)
+    retorno_visto = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = "indicação"
@@ -733,6 +738,9 @@ class Perfil(models.Model):
     # ser de uma pessoa; apagar o autor (mesclagem no admin) só desfaz a ligação.
     autor = models.OneToOneField(Autor, on_delete=models.SET_NULL, null=True, blank=True,
                                  related_name="perfil")
+    # Que avisos por push a pessoa quer (ADR 0112). Valem para todos os aparelhos dela.
+    avisar_cronometro = models.BooleanField("avisos do cronômetro", default=True)
+    avisar_indicacoes = models.BooleanField("avisos de indicações", default=True)
 
     class Meta:
         verbose_name = "perfil"

@@ -239,7 +239,7 @@ def test_sem_chaves_os_avisos_nao_existem(client, logado):
     resp = client.post(reverse("avisos_assinar"), "{}", content_type="application/json")
     assert resp.status_code == 404
     html = client.get(reverse("conta")).content.decode()
-    assert "Avisos do cronômetro" not in html and "pushManager" not in html
+    assert "Avisos no aparelho" not in html and "pushManager" not in html
 
 
 def test_conta_e_barra_mostram_os_avisos(com_avisos, client, logado, settings):
@@ -247,7 +247,7 @@ def test_conta_e_barra_mostram_os_avisos(com_avisos, client, logado, settings):
     r, _ = servicos.adicionar(u, DOI_TOMLIN)
     estudo.iniciar_cronometro(u, r.id, foco=True)
     html = client.get(reverse("conta")).content.decode()
-    assert "Avisos do cronômetro" in html and "data-avisos-ativar" in html
+    assert "Avisos no aparelho" in html and "data-avisos-ativar" in html
     assert "quando o bloco acabar" in html  # convite na barra
     assert settings.VAPID_PUBLICA in html
 

@@ -85,6 +85,7 @@ def inicio(request):
         # Indicações de amigos (ADR 0111): as mais novas; o resto fica na aba Amigos.
         "indicacoes": (indicacoes.recebidas(request.user, indicacoes.NO_INICIO + 1)
                        if settings.RECURSOS["social"] else []),
+        "retornos": indicacoes.retornos(request.user) if settings.RECURSOS["social"] else [],
         # Última anotação dos últimos 3 dias: o Caderno no Início (ADR 0061).
         "ultima_nota": diario.ultima_anotacao(request.user, hoje - timedelta(days=2)),
         "ofensiva": of,
@@ -772,6 +773,15 @@ def indicar(request, registro_id):
 @require_POST
 @requer_recurso("social")
 @login_required
+def retorno_visto(request, indicacao_id):
+    """O "Ok" em "Ana quis estudar..., que você indicou" (ADR 0112)."""
+    _404(indicacoes.retorno_visto, request.user, indicacao_id)
+    return _voltar(request, reverse("inicio"))
+
+
+@require_POST
+@requer_recurso("social")
+@login_required
 def responder_indicacao(request, indicacao_id):
     quero = request.POST.get("quero") == "1"
     registro = _404(indicacoes.responder, request.user, indicacao_id, quero)
@@ -826,6 +836,7 @@ def feed(request):
         "amigos": estudo.amigos(request.user),
         "desafios": desafios.andamentos(request.user),
         "indicacoes": indicacoes.recebidas(request.user),
+        "retornos": indicacoes.retornos(request.user),
         "registros": servicos.feed(request.user, limite=20),
     })
 

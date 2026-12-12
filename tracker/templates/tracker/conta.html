@@ -56,8 +56,14 @@ revisão de 06/12 separou perfil público de preferências). Um formulário só,
 
 {% if recursos.avisos %}{% comment %}Avisos do cronômetro por push (ADR 0093).{% endcomment %}
 <section class="cartao" id="avisos" data-avisos>
-  <h2 class="titulo-cartao">Avisos do cronômetro</h2>
-  <p style="margin-top:0">Mesmo com a tela apagada, o aparelho avisa quando o bloco de foco ou a pausa acaba, quando o cronômetro fica ligado por 2 horas e quando uma sessão parada passa 30 minutos sem ser salva.</p>
+  <h2 class="titulo-cartao">Avisos no aparelho</h2>
+  <p style="margin-top:0">Mesmo com a tela apagada ou o app fechado, o aparelho avisa:</p>
+  {% comment %}Que avisos a pessoa quer (ADR 0112): valem para todos os aparelhos.{% endcomment %}
+  <form method="post" action="{% url 'avisos_escolhas' %}" class="campos escolhas-aviso">{% csrf_token %}
+    <label><input type="checkbox" name="cronometro" value="1"{% if perfil.avisar_cronometro %} checked{% endif %}><span><strong>Cronômetro</strong><span class="meta" style="display:block">Fim do bloco de foco ou da pausa, cronômetro ligado há 2 horas, sessão parada há 30 minutos sem salvar.</span></span></label>
+    {% if recursos.social %}<label><input type="checkbox" name="indicacoes" value="1"{% if perfil.avisar_indicacoes %} checked{% endif %}><span><strong>Indicações</strong><span class="meta" style="display:block">Quando um amigo indica um item e quando alguém quer estudar o que você indicou. Não tocam entre 22h e 7h; as da noite chegam às 7h.</span></span></label>{% endif %}
+    <button type="submit" class="secundario">Salvar escolhas</button>
+  </form>
   <p data-avisos-estado class="meta">Este aparelho precisa de JavaScript para receber avisos.</p>
   <div class="linha">
     <button type="button" data-avisos-ativar hidden>Ativar neste aparelho</button>

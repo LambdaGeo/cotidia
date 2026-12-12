@@ -29,9 +29,10 @@ amigos e caderno à direita. No celular as colunas somem (display: contents) e a
   {% if indicacoes|length > 3 %}<a class="alvo" href="{% url 'feed' %}#indicacoes">Mais indicações em Amigos ›</a>{% endif %}
 </section>
 {% endif %}
-{% if desafios %}
+{% if desafios or retornos %}
 <section class="secao-inicio" aria-labelledby="titulo-amigos">
   <h2 id="titulo-amigos" class="titulo-secao">Com amigos</h2>
+  {% now "Ymd" as hoje_ymd %}{% for i in retornos %}{% include "tracker/_retorno_indicacao.html" %}{% endfor %}
   {% for a in desafios %}{% include "tracker/_desafio_linha.html" %}{% endfor %}
 </section>
 {% endif %}
