@@ -1,10 +1,11 @@
-# 0114. Produção sem tarefas: o Cotidia conta o tempo de escrever, não as etapas
+# 0114. Produção sem tarefas: do estudo à escrita
 
 - **Status:** Proposta
 - **Data:** 2026-12-12
-- **Relacionadas:** 0010 (coleções), 0013 (sessões e cronômetro), 0025 (medida do progresso),
-  0047 (metas por tipo e coleção), 0054 (rótulos neutros), 0090 (minhas publicações),
-  0107 (meta "terminar até")
+- **Relacionadas:** 0010 (coleções), 0013 (sessões e cronômetro), 0019 (Markdown portável),
+  0025 (medida do progresso), 0047 (metas por tipo e coleção), 0054 (rótulos neutros),
+  0061 (Caderno), 0069 (marcas das anotações), 0078 (desafio em dupla), 0090 (minhas
+  publicações), 0107 (meta "terminar até")
 
 ## Contexto
 
@@ -16,16 +17,25 @@ O Cotidia não é para ser genérico. Não é Trello nem Notion. Listas de taref
 subtarefas, responsáveis e prazos de outras pessoas trariam muita informação para controlar e
 tirariam o foco do hábito.
 
-Mas escrever, para essas pessoas, é o mesmo problema que estudar: sentar e dar tempo
-concentrado, com constância, a uma obra grande que avança devagar. O app já tem tudo o que
-serve para isso: cronômetro, sessões com "parei em", progresso medido (seções, capítulos,
-aulas, páginas), meta semanal, ofensiva, prazo "terminar até" e coleções de referências. A ADR
-0054 já deixou os rótulos de status neutros pensando nisso e adiou a decisão para depois do
+Duas coisas, porém, ligam a produção ao estudo:
+
+- **O tempo.** Escrever é o mesmo problema que estudar: sentar e dar tempo concentrado, com
+  constância, a uma obra grande que avança devagar. O app já tem cronômetro, sessões com
+  "parei em", progresso medido, meta semanal, ofensiva e prazo "terminar até".
+- **O material.** O que a pessoa escreve nasce do que ela leu. O Caderno (ADR 0061) já guarda
+  os trechos, resumos, ideias e dúvidas de cada sessão de estudo, e as coleções já guardam as
+  referências com BibTeX. Falta levar esse material até a obra. Um app de foco qualquer só faz
+  a primeira parte; a segunda só o Cotidia consegue, porque as anotações já estão nele.
+
+A ADR 0054 deixou os rótulos de status neutros pensando nisso e adiou a decisão para depois do
 teste de uso.
 
 ## Decisão
 
-O Cotidia acompanha o **tempo dedicado** a uma produção, não as etapas dela.
+O Cotidia acompanha o **tempo dedicado** a uma produção e leva até ela o **material do
+estudo**. Não acompanha as etapas da obra.
+
+### A obra e o tempo
 
 1. **A produção é um item.** No "+ Novo", ao lado de "Eu escrevi" (ADR 0090), uma caixa
    **"Estou escrevendo"** nos tipos Artigo, Livro, Capítulo, Tese ou dissertação, Curso e
@@ -36,46 +46,83 @@ O Cotidia acompanha o **tempo dedicado** a uma produção, não as etapas dela.
 2. **Progresso com o que já existe.** A medida do item (ADR 0025) serve sem mudança: seções
    para um artigo, capítulos para um livro ou tese, aulas para um curso, páginas quando for o
    caso. O prazo é o "terminar até" (ADR 0107), com o ritmo necessário por semana.
-3. **Um próximo passo, não uma lista.** Ao fechar uma sessão (lançar ou parar o cronômetro),
-   um campo opcional **"Na próxima vez, começar por…"** guarda uma linha só
-   (`Registro.na_proxima_vez`). Ela aparece no cartão "Continuar" do Início e no topo da página
-   do item, e é substituída na sessão seguinte. Não há histórico de passos, caixa de marcar
-   nem segunda linha. O nome evita confusão com os "próximos passos" do começo de uso.
-4. **Referências numa coleção.** A produção pode apontar para uma coleção (ADR 0010) com as
-   leituras que a sustentam. A página da produção mostra o link "Referências (12)", e o BibTeX
-   continua saindo da coleção. Ler para a própria obra conta como estudo, como sempre.
-5. **Ao concluir, vira publicação.** Marcar a produção como concluída liga a pessoa como autora
+3. **Uma linha para recomeçar, não uma lista.** Ao fechar uma sessão (lançar ou parar o
+   cronômetro), um campo opcional **"Na próxima vez, começar por…"** guarda uma linha só
+   (`Registro.na_proxima_vez`). Ela aparece no "Continuar" do Início e no topo da página do
+   item, e é substituída na sessão seguinte. Não há histórico, caixa de marcar nem segunda
+   linha. O nome evita confusão com os "próximos passos" do começo de uso.
+
+### Do estudo à escrita
+
+4. **Referências numa coleção.** A produção aponta para uma coleção (ADR 0010), criada com o
+   nome da obra quando a pessoa marca "Estou escrevendo", ou escolhida entre as que já
+   existem. A página da produção mostra "Referências (12)", e o BibTeX continua saindo da
+   coleção. Ler para a própria obra conta como estudo, como sempre.
+5. **Material da obra.** A página da produção ganha a seção **Material**, com a contagem
+   ("18 trechos, 7 ideias, 3 dúvidas") e o link para o Caderno já filtrado por essa obra: as
+   anotações das sessões dos itens que estão nas referências, mais as das próprias sessões de
+   escrita. São as mesmas anotações do Caderno, com os mesmos filtros (Trechos, Ideias,
+   Dúvidas); nada é copiado.
+6. **"→ obra" no Caderno.** Ao lado do "→ cartão" que já existe, cada trecho, ideia ou dúvida
+   de um item que ainda não está nas referências ganha **"→ obra"**. Ele põe o item na
+   coleção da obra (com uma escolha, se houver mais de uma produção em andamento), e as
+   anotações dele passam a contar no Material. O vínculo é sempre pelo item, não por
+   anotação: não há modelo novo para ligar linhas de nota a obras.
+7. **Levar para onde se escreve.** "Baixar material" gera um `.md` (ADR 0019) com as
+   anotações agrupadas por referência, cada grupo com a citação, e o `.bib` da coleção no
+   mesmo pacote. Abre no Overleaf, no Word, no Obsidian ou no editor que a pessoa usar. O
+   Cotidia não tem editor de texto da obra.
+
+### O resto
+
+8. **Ao concluir, vira publicação.** Marcar a produção como concluída liga a pessoa como autora
    do item (o mecanismo da ADR 0090) e ele passa a aparecer em "Publicações" no perfil. Até
-   lá a produção segue a visibilidade do registro, privada por padrão.
-6. **O que conta e o que não conta.** O tempo escrevendo entra na constância, na ofensiva, na
+   lá a produção segue a visibilidade do registro, privada por padrão. As anotações continuam
+   sempre privadas (ADR 0105).
+9. **O que conta e o que não conta.** O tempo escrevendo entra na constância, na ofensiva, na
    meta semanal geral e no calendário, porque é tempo concentrado. Produções não entram nas
    metas por tipo ("ler 12 livros"), nos números de itens concluídos do ano nem nas
    indicações a amigos. Na aba Progresso, quando houver produção, uma linha a mais diz
    "das quais 6h escrevendo".
-7. **Fora, de propósito:** listas de tarefas, subtarefas, quadros, etiquetas de etapa,
-   coautores com tarefas, prazos de outras pessoas e lembretes por etapa. Quem precisa disso
-   usa outra ferramenta ao lado.
-8. **Liberação.** Tudo atrás de um novo recurso `producao` em `RECURSOS`, desligado por
-   padrão. Liga-se primeiro para duas ou três pessoas do beta (professores e pós-graduandos);
-   o vocabulário e o item 6 se revisam depois desse teste.
+10. **Fora, de propósito:** listas de tarefas, subtarefas, quadros, etiquetas de etapa,
+    coautores com tarefas, prazos de outras pessoas, lembretes por etapa, editor de texto e
+    revisão de rascunhos. Quem precisa disso usa outra ferramenta ao lado.
+11. **Liberação.** Tudo atrás de um novo recurso `producao` em `RECURSOS`, desligado por
+    padrão. Liga-se primeiro para duas ou três pessoas do beta (professores e
+    pós-graduandos); o vocabulário e o item 9 se revisam depois desse teste.
 
 **Critério para o que vier depois.** Um pedido ligado a produção entra se ajuda a pessoa a
-sentar e dar tempo concentrado a uma obra. Se só serve para controlar o estado de muitas
-coisas, fica fora.
+sentar e dar tempo concentrado a uma obra, ou se leva até a obra o que ela já estudou. Se só
+serve para controlar o estado de muitas coisas, fica fora.
 
 ## Consequências
 
 - Positivas: professores e pós-graduandos têm um motivo diário para abrir o app, e a escrita
-  ganha o mesmo apoio que a leitura (ritmo, prazo, constância) sem nenhuma tela nova de
-  gestão. A obra concluída alimenta o perfil sozinha. Para quem não liga o recurso, nada muda.
+  ganha o mesmo apoio que a leitura (ritmo, prazo, constância). O Caderno passa a ter um
+  destino: o que se anota estudando volta na hora de escrever, o que reforça o hábito de
+  anotar. Nenhuma tela nova de gestão; a obra concluída alimenta o perfil sozinha. Para quem
+  não liga o recurso, nada muda.
 - Negativas: o registro deixa de ser só estudo; estatísticas, metas por tipo e exportações
-  precisam ignorar produções em cada lugar listado no item 6, e é fácil esquecer um. Isso pede
-  testes em cada contagem. O vocabulário ("Estudo", "dias com estudo") fica misto enquanto o
-  teste não termina.
-- Mudam no modelo: `Registro.producao` (booleano) e `Registro.na_proxima_vez` (texto curto),
-  mais o vínculo opcional da produção com uma coleção. Nenhum dado existente migra.
-- O ponto de ADR 0090 que deixava a escrita fora do Cotidia passa a ser substituído por esta
+  precisam ignorar produções em cada lugar listado no item 9, e é fácil esquecer um. Isso pede
+  testes em cada contagem. O vínculo pelo item traz todas as anotações de uma referência,
+  inclusive as que não servem à obra; os filtros do Caderno amenizam, e escolher anotação por
+  anotação fica para depois, se o teste pedir. O vocabulário ("Estudo", "dias com estudo")
+  fica misto enquanto o teste não termina.
+- Mudam no modelo: `Registro.producao` (booleano), `Registro.na_proxima_vez` (texto curto) e
+  o vínculo opcional da produção com uma coleção. O Caderno ganha um filtro por obra, ao lado
+  do filtro por item que já existe. Nenhum dado existente migra.
+- O ponto da ADR 0090 que deixava a escrita fora do Cotidia passa a ser substituído por esta
   ADR, se ela for aceita. O critério acima entra em `docs/ux/criterios-e-principios.md`.
+
+## Próximos passos possíveis, sem decisão
+
+- **Escrever junto.** O desafio em dupla (ADR 0078) valendo também para dias de escrita, por
+  exemplo entre orientador e orientando. Avaliar depois do teste com o beta.
+- **Orientador acompanhar a constância do orientando.** Ajudaria muito, mas só com
+  consentimento explícito do orientando e mexe em privacidade; precisa de ADR própria.
+- **Partes da obra.** Capítulos ou aulas com nome, cada um com tempo e marca de feito, sem
+  outros estados. Só se o teste mostrar que a medida em números não basta, porque é o
+  caminho que mais se aproxima de uma lista de tarefas.
 
 ## Alternativas consideradas
 
@@ -84,9 +131,14 @@ coisas, fica fora.
 - **Quadro com etapas (rascunho, revisão, submetido):** útil para equipes, mas a pessoa já
   sabe em que etapa está; o que falta é tempo, não visão das etapas. Uma linha de "Na próxima
   vez" resolve o recomeço sem criar estados.
+- **Só o tempo (versão anterior desta proposta):** custa menos, mas qualquer app de foco faz
+  igual, e deixa de usar o que só o Cotidia tem: as anotações do estudo.
+- **Ligar cada anotação à obra:** mais preciso que o vínculo pelo item, mas pede um modelo
+  novo e uma decisão a cada linha anotada. Fica para depois, se o vínculo pelo item não
+  bastar.
+- **Editor da obra dentro do app:** concorreria com Overleaf, Word e Google Docs, que as
+  pessoas já usam, e tornaria o app pesado. Exportar o material resolve a passagem.
 - **Produção como um tipo novo de item:** misturaria "o que é" com "o que faço com isso". Um
   artigo pode ser lido por uns e escrito por outros; a marca no registro respeita isso.
 - **Manter a produção fora (ADR 0090 como está):** é o mais simples, mas deixa de fora metade
-  do dia do público que se quer atender, e o app já tem quase tudo o que essa metade precisa.
-- **Integrar com uma ferramenta de tarefas:** traria a complexidade para dentro por outra porta
-  e dependeria de contas de terceiros.
+  do dia do público que se quer atender.
