@@ -41,8 +41,8 @@
       <p><label for="pratica-topicos">Tópicos</label><input type="text" name="topicos" id="pratica-topicos" placeholder="ex.: inglês, conversação"></p>
     {% elif a == "artigo" %}
       <input type="hidden" name="tipo" value="artigo"><input type="hidden" name="status" value="quero_estudar">
-      <p><label for="artigo-doi">DOI ou link</label></p>
-      <div class="campo-buscar"><input type="text" name="doi_ou_url" id="artigo-doi" data-sem-camera placeholder="10.1234/abcd ou https://…" required enterkeyhint="search"><button type="submit">Buscar</button></div>
+      <p><label for="artigo-doi">DOI ou link (opcional)</label></p>
+      <div class="campo-buscar"><input type="text" name="doi_ou_url" id="artigo-doi" data-sem-camera placeholder="10.1234/abcd ou https://…" enterkeyhint="search"><button type="submit">Buscar</button></div>
       <p class="ajuda">Com DOI, o título e os autores vêm sozinhos: é só tocar em Buscar.</p>
       <p><label for="artigo-titulo">Título (se não tiver DOI)</label><input type="text" name="titulo" id="artigo-titulo" maxlength="500"></p>
       {% if not colecao %}<p class="opcao-escrevi"><label><input type="checkbox" name="status" value="escrevi"> Eu escrevi</label><span class="ajuda">Vai para as suas publicações, sem status de leitura.</span></p>{% endif %}
