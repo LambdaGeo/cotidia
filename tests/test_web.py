@@ -218,6 +218,25 @@ def test_atalhos_de_novo_e_ebook_em_porcentagem(client, logado):
     assert servicos.atalhos_novo(ana)[:2] == ["pratica", "ebook"]
 
 
+def test_atalho_artigo_aceita_so_o_titulo(client, logado):
+    """Artigo ainda sem DOI (um que a pessoa está escrevendo): basta o título."""
+    logado("ana")
+    html = client.get(reverse("meus_itens")).content.decode()
+    campo = html[html.index('id="artigo-doi"'):]
+    campo = campo[:campo.index(">")]
+    assert "required" not in campo
+    assert "DOI ou link (opcional)" in html
+    r = client.post(reverse("adicionar"), {"doi_ou_url": "", "titulo": "Meu artigo em escrita",
+                                           "tipo": "artigo", "status": "quero_estudar",
+                                           "visibilidade": "privado"})
+    reg = Registro.objects.get(item__titulo="Meu artigo em escrita")
+    assert reg.item.tipo == "artigo" and r.url == reverse("editar_registro", args=[reg.id])
+    # sem DOI e sem título continua pedindo um dos dois
+    client.post(reverse("adicionar"), {"doi_ou_url": "", "titulo": "", "tipo": "artigo",
+                                       "status": "quero_estudar", "visibilidade": "privado"})
+    assert Registro.objects.count() == 1
+
+
 def test_biblioteca_filtra_por_tipo_lembra_o_filtro_e_tem_estante(client, logado):
     ana = logado("ana")
     servicos.adicionar(ana, "https://l.org", titulo="Designing Data", tipo="livro",

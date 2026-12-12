@@ -29,8 +29,9 @@ ou faz outro tipo de obra.
 1. **O campo.** `Registro.producao`, verdadeiro ou falso, desligado por padrão. Fica no
    registro, e não no item, porque é da pessoa: o mesmo item pode estar em produção para uma
    pessoa e ser leitura para outra.
-2. **Onde marcar.** Uma caixa "Estou produzindo" no "Outro item…" do "+ Novo" e em Detalhes,
-   na página do item. Vale para qualquer tipo. Marcar "Eu escrevi" no "+ Novo" continua
+2. **Onde marcar.** Uma caixa "Estou produzindo" no "+ Novo" (no "Outro item…" e, desde
+   12/12/2026, também nos atalhos Livro, E-book, Prática e Artigo) e em Detalhes, na página
+   do item. Vale para qualquer tipo. Marcar "Eu escrevi" no "+ Novo" continua
    mandando a obra para as publicações, sem registro; se as duas caixas vierem marcadas,
    "Eu escrevi" ganha.
 3. **Onde aparece.** Um selo na linha da lista (ADR 0082), no cartão do Kanban (ADR 0103),

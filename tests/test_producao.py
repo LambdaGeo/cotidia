@@ -37,6 +37,20 @@ def test_estou_produzindo_no_novo_marca_o_registro_em_qualquer_tipo(client, serg
     assert publicacoes.meu_autor(sergio) is None  # não vira publicação
 
 
+
+def test_estou_produzindo_em_todos_os_atalhos(client, sergio):
+    """A caixa está nos atalhos Livro, E-book, Prática e Artigo, além do "Outro item…"."""
+    html = client.get("/meus/").content.decode()
+    for atalho in ("livro", "ebook", "pratica", "artigo"):
+        inicio = html.index(f'id="novo-{atalho}"')
+        bloco = html[inicio:html.index("</form>", inicio)]
+        assert 'name="producao"' in bloco, atalho
+    # o atalho Artigo, sem DOI, marca o artigo em escrita
+    _novo(client, titulo="Benchmark das extensões", tipo="artigo", status="quero_estudar",
+          producao="on")
+    r = Registro.objects.get(usuario=sergio, item__titulo="Benchmark das extensões")
+    assert r.producao and r.item.tipo == "artigo" and r.status == Status.QUERO_ESTUDAR
+
 def test_sem_a_caixa_nada_muda(client, sergio):
     _novo(client, titulo="Um livro para ler")
     assert not Registro.objects.get(item__titulo="Um livro para ler").producao
