@@ -508,12 +508,15 @@ def sem_colecao(qs: QuerySet[Registro]) -> QuerySet[Registro]:
 def meus_registros(
     usuario, status: str | None = None, topico: str | None = None, texto: str | None = None,
     arquivados: bool = False, tipo: str | None = None, colecao_id: int | str | None = None,
-    visibilidade: str | None = None,
+    visibilidade: str | None = None, produzindo: bool = False,
 ) -> QuerySet[Registro]:
-    """A lista do usuário; arquivados ficam de fora, a menos que se peça só eles."""
+    """A lista do usuário; arquivados ficam de fora, a menos que se peça só eles.
+    `produzindo` deixa só as obras com a marca "Produzindo" (ADR 0114)."""
     qs = (Registro.objects.filter(usuario=usuario, arquivado=arquivados)
           .select_related("item", "item__onde")
           .annotate(tempo=Coalesce(Sum("sessoes__minutos"), 0), status_ordem=_ORDEM_STATUS))
+    if produzindo:
+        qs = qs.filter(producao=True)
     if status:
         qs = qs.filter(status=status)
     if tipo:
@@ -644,6 +647,7 @@ def atualizar_registro(
     concluido_em=_MANTER,
     meta_semanal=_MANTER,
     terminar_ate=_MANTER,
+    producao: bool | None = None,
 ) -> Registro:
     r = meu_registro(usuario, registro_id)
     _validar_avaliacao(avaliacao)
@@ -658,6 +662,8 @@ def atualizar_registro(
         r.notas = notas
     if visibilidade is not None:
         r.visibilidade = visibilidade
+    if producao is not None:  # marca "Produzindo" (ADR 0114)
+        r.producao = producao
     if medida is not _MANTER:
         if medida not in Medida.values:
             raise Invalido("unidade de medida inválida")

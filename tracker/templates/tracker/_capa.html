@@ -11,6 +11,7 @@ quando há progresso, senão o status em texto.{% endcomment %}
     {% with a=r.item.autorias.all|first %}{% if a %}<span class="capa-autor">{{ a.autor.nome }} {{ a.autor.sobrenome }}</span>{% endif %}{% endwith %}
   </div>
   {% endif %}
+  {% if r.producao %}<span class="selo-producao capa-selo">{% include "tracker/_icone.html" with nome="editar" %}{{ r.selo_producao }}</span>{% endif %}
   {% if r.total and r.status != "concluido" %}<span class="capa-progresso"><span class="barra fina"><span style="width:{{ r.percentual }}%"></span></span><span class="num">{{ r.percentual }}%</span></span>
   {% elif not sem_status %}<span class="capa-status status-{{ r.status }}">{{ r.get_status_display }}</span>{% endif %}
 </a>

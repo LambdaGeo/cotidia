@@ -74,6 +74,8 @@ class AdicionarForm(SemDoisPontos, forms.Form):
         required=False,
         widget=forms.TextInput(attrs={"placeholder": "separados por vírgula"}),
     )
+    # Marca "Produzindo" (ADR 0114): a obra que a pessoa está produzindo, em qualquer tipo.
+    producao = forms.BooleanField(label="Estou produzindo", required=False)
     # Atalho "E-book": já cria o registro medindo em % ou posições do Kindle.
     medida = forms.ChoiceField(required=False, choices=[
         ("", "conforme o tipo"), ("percentual", "porcentagem"), ("posicoes", "posições do Kindle")])
@@ -148,12 +150,14 @@ class RegistroForm(SemDoisPontos, forms.ModelForm):
         model = Registro
         # Progresso (medida, onde estou, total) e meta do hábito têm formulários próprios
         # na aba Estudo; este formulário não os toca.
-        fields = ["status", "avaliacao", "visibilidade", "notas", "iniciado_em", "concluido_em"]
+        fields = ["status", "avaliacao", "visibilidade", "notas", "iniciado_em", "concluido_em",
+                  "producao"]
         widgets = {
             "notas": forms.Textarea(attrs={"rows": 4}),
             "iniciado_em": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "concluido_em": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
         }
+        labels = {"producao": "Estou produzindo"}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

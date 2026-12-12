@@ -297,6 +297,9 @@ class Registro(models.Model):
     terminar_ate = models.DateField("terminar até", null=True, blank=True)
     # Fora da lista de itens (sem mudar o status nem o histórico); continua nas coleções.
     arquivado = models.BooleanField(default=False, db_index=True)
+    # Marca "Produzindo" (ADR 0114): a obra que a pessoa está produzindo. Só diferencia; status,
+    # tempo, metas e publicações não mudam.
+    producao = models.BooleanField("estou produzindo", default=False)
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
 
@@ -312,6 +315,13 @@ class Registro(models.Model):
 
     def __str__(self) -> str:
         return f"{self.usuario} · {self.item}"
+
+    @property
+    def selo_producao(self) -> str:
+        """O selo da marca "Produzindo" (ADR 0114): "Produzido" depois de concluída."""
+        if not self.producao:
+            return ""
+        return "Produzido" if self.status == Status.CONCLUIDO else "Produzindo"
 
     @property
     def publico(self) -> bool:
