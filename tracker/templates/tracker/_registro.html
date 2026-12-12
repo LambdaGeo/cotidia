@@ -1,4 +1,4 @@
-{% load tracker_extras %}{# Um registro. Variáveis: r (Registro), editavel (bool), mostrar_dono (bool) #}
+{% load tracker_extras %}{# Um registro. Variáveis: r (Registro), editavel (bool, só nas listas do dono), mostrar_dono (bool) #}
 {% comment %}Linha de lista, não cartão (ADR 0082): à esquerda a lombada na cor da capa (a cor tirada da
 capa oficial, senão a gerada pelo título; ADR 0100), ao lado título, uma frase de metadados sem "·", e o status em texto colorido.{% endcomment %}
 <article class="registro"{% if selecionavel %} data-selecionavel="{{ r.id }}"{% endif %}>
@@ -22,6 +22,8 @@ capa oficial, senão a gerada pelo título; ADR 0100), ao lado título, uma fras
     <span class="meta">{{ r.progresso_texto }}</span>
   </div>
   {% endif %}
-  {% if r.notas %}{% if completas %}<div class="notas md">{{ r.notas|markdown }}</div>{% else %}<p class="notas">{{ r.notas|resumo:280 }}</p>{% endif %}{% endif %}
+  {% comment %}A nota é sempre privada (ADR 0105): só aparece nas listas do dono (editavel), nunca no
+  perfil, em Amigos ou na página do item, mesmo com o registro público.{% endcomment %}
+  {% if editavel and r.notas %}<p class="notas">{{ r.notas|resumo:280 }}</p>{% endif %}
   </div>
 </article>

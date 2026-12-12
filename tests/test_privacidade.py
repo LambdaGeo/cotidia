@@ -41,17 +41,18 @@ def test_privado_nao_aparece_em_perfil_feed_nem_item(client, cenario):
         assert NOTA_SECRETA not in client.get(url).content.decode(), url
 
 
-def test_ao_tornar_publico_aparece_no_feed(client, cenario):
+def test_ao_tornar_publico_aparece_no_feed_sem_a_nota(client, cenario):
     ana, bia, privado = cenario
     servicos.atualizar_registro(ana, privado.id, visibilidade=Visibilidade.PUBLICO)
     client.force_login(bia)
-    assert NOTA_SECRETA in client.get(reverse("feed")).content.decode()
+    html = client.get(reverse("feed")).content.decode()
+    assert privado.item.titulo in html
+    assert NOTA_SECRETA not in html  # a nota é sempre privada (ADR 0105)
 
 
 def test_paginas_escapam_html(client, criar_usuario):
     ana = criar_usuario("ana")
-    r, _ = servicos.adicionar(ana, DOI_TOMLIN, visibilidade=Visibilidade.PUBLICO)
-    servicos.atualizar_registro(ana, r.id, notas="<script>alert(1)</script>")
+    servicos.adicionar(ana, titulo="<script>alert(1)</script>", visibilidade=Visibilidade.PUBLICO)
     html = client.get(reverse("perfil", args=["ana"])).content.decode()
     assert "<script>alert(1)</script>" not in html
     assert "&lt;script&gt;" in html

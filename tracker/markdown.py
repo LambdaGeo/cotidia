@@ -1,6 +1,7 @@
 """Markdown das notas: renderizado e sanitizado no servidor (ADR 0020).
 
-Duas camadas de proteção, porque notas públicas aparecem para outras pessoas:
+Duas camadas de proteção, porque as notas de contexto das coleções públicas aparecem para
+outras pessoas (as notas dos registros são sempre privadas, ADR 0105):
 1. o markdown-it roda com HTML desligado e sem imagens;
 2. o resultado passa pelo nh3, que só deixa uma lista fechada de tags e atributos
    e só links http(s) ou mailto.

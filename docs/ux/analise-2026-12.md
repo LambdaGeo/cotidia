@@ -370,7 +370,8 @@ Telas secundárias ficaram para trás:
   para quem quer comentar em outra rede.
 - Motivo principal: curadoria e moderação, sem texto livre impróprio nem imagens no perfil
   público.
-- Pendente: implementar a ADR 0105.
+- Feito em 2026-12-12: a nota saiu do perfil, de Amigos e da página do item, e a edição diz
+  "Só você vê". Pendentes: a linha de atividade e o botão Compartilhar.
 
 ## Trigésima quinta rodada: indicar um item a um amigo (ADR 0111)
 

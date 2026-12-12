@@ -139,13 +139,13 @@ está estudando com progresso; por último, coleções. Sem minutos nem conteúd
 
 {% if estudando %}
 <h2>Estudando agora ({{ estudando|length }})</h2>
-{% for r in estudando %}{% include "tracker/_registro.html" with r=r completas=True mostrar_progresso=True %}{% endfor %}
+{% for r in estudando %}{% include "tracker/_registro.html" with r=r mostrar_progresso=True %}{% endfor %}
 {% endif %}
 
 {% for rotulo, registros in grupos %}
   {% if registros %}
     <h2{% if rotulo == "Concluído" %} id="status-concluido"{% endif %}>{{ rotulo }} ({{ registros|length }})</h2>
-    {% for r in registros %}{% include "tracker/_registro.html" with r=r completas=True %}{% endfor %}
+    {% for r in registros %}{% include "tracker/_registro.html" with r=r %}{% endfor %}
   {% endif %}
 {% endfor %}
 {% if colecoes %}

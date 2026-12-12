@@ -1,6 +1,6 @@
 # 0105. Notas sempre privadas; no perfil, a atividade; e um botão Compartilhar
 
-- **Status:** Aceita (implementação pendente)
+- **Status:** Aceita (item 1 implementado em 2026-12-12; itens 2 a 4 pendentes)
 - **Data:** 2026-12-11
 - **Relacionadas:** 0007 (privado por padrão), 0020 (Markdown nas notas), 0070 (perfil e
   constância), 0075 (visibilidade à vista), 0077 (comparar minutos), 0096 (curadoria e moderação)
@@ -75,3 +75,13 @@ para quem lê a coleção.
 - **Mostrar minutos por item:** expõe demais a rotina; fica só o dia, como no calendário.
 - **Mostrar só a quem tem login:** o perfil já é público sem login e a constância também;
   seguir a mesma regra é mais simples de explicar.
+
+## Implementação
+
+- **2026-12-12, item 1.** `_registro.html` só mostra a nota quando `editavel` (Biblioteca e
+  vitrines do dono); perfil, Amigos e página do item deixaram de passar `completas`, que saiu.
+  No próprio perfil a pessoa vê o que os outros veem, sem a nota. Na edição, o campo "Nota"
+  tem a legenda "Só você vê" (com o social ligado). Testes em `tests/test_notas_privadas.py`:
+  visitante sem login e outra pessoa não veem a nota no perfil, em Amigos, na página do item
+  nem numa coleção pública (tela e Markdown). Os itens 2 (linha de atividade), 3 e 4 (botão
+  Compartilhar) continuam pendentes.
