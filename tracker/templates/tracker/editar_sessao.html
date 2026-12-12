@@ -8,11 +8,11 @@
 <form class="cartao campos" method="post">
   {% csrf_token %}<input type="hidden" name="next" value="{{ voltar }}">
   <div class="dupla">
-    <p><label for="minutos">Minutos:</label><input type="number" name="minutos" id="minutos" min="1" max="720" value="{{ request.POST.minutos|default:s.minutos }}" required></p>
-    <p><label for="data">Dia:</label><input type="date" name="data" id="data" value="{{ request.POST.data|default:s.data|date:'Y-m-d' }}" max="{% now 'Y-m-d' %}" required></p>
+    <p><label for="minutos">Minutos</label><input type="number" name="minutos" id="minutos" min="1" max="720" value="{{ request.POST.minutos|default:s.minutos }}" required></p>
+    <p><label for="data">Dia</label><input type="date" name="data" id="data" value="{{ request.POST.data|default:s.data|date:'Y-m-d' }}" max="{% now 'Y-m-d' %}" required></p>
   </div>
-  {% if s.registro.total %}<p><label for="posicao">Parei em ({{ s.registro.unidade }}):</label><input type="number" name="posicao" id="posicao" min="0" max="{{ s.registro.total }}" value="{{ s.posicao|default_if_none:'' }}"></p>{% endif %}
-  <p><label for="nota">Anotações da sessão:</label></p>
+  {% if s.registro.total %}<p><label for="posicao">Parei em ({{ s.registro.unidade }})</label><input type="number" name="posicao" id="posicao" min="0" max="{{ s.registro.total }}" value="{{ s.posicao|default_if_none:'' }}"></p>{% endif %}
+  <p><label for="nota">Anotações da sessão</label></p>
   {% include "tracker/_atalhos_nota.html" with registro=s.registro posicao=s.posicao|default_if_none:s.registro.posicao %}
   <textarea name="nota" id="nota" rows="6" maxlength="2000">{{ s.nota }}</textarea>
   <button type="submit" style="margin-top:.75rem">Salvar</button>

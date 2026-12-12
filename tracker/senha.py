@@ -22,11 +22,12 @@ from django.views.decorators.debug import sensitive_post_parameters
 
 from .login import liberar_conta
 from .recursos import requer_recurso
+from .rotulos import SemDoisPontos
 
 SESSAO = "_link_senha"
 
 
-class SenhaNovaForm(forms.Form):
+class SenhaNovaForm(SemDoisPontos, forms.Form):
     """Um campo só, com o olho de mostrar a senha, como no cadastro (ADR 0080)."""
 
     senha = forms.CharField(

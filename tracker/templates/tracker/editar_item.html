@@ -17,7 +17,7 @@
   </div>
 
   <div class="campo-nota" data-ocultar="pratica">
-    <label for="id_autores" data-rotulo="autores">Autores:</label>
+    <label for="id_autores" data-rotulo="autores">Autores</label>
     {{ form.autores }}
     <div class="inline" style="margin-top:.35rem">
       <input type="text" list="lista-autores" data-sugestoes="autores" data-alvo="id_autores"
@@ -29,7 +29,7 @@
   </div>
 
   <div class="grade">
-    <p><label for="id_onde" data-rotulo="onde">Onde:</label>
+    <p><label for="id_onde" data-rotulo="onde">Onde</label>
       <input type="text" name="onde" id="id_onde" value="{{ form.onde.value|default:'' }}" list="lista-onde"
              data-sugestoes="veiculos" autocomplete="off" maxlength="300">
       <datalist id="lista-onde"></datalist></p>
@@ -49,7 +49,7 @@
     <p data-mostrar="livro capitulo">{{ form.isbn.label_tag }}{{ form.isbn }}{{ form.isbn.errors }}</p>
     <p data-mostrar="livro capitulo">{{ form.paginas_total.label_tag }}{{ form.paginas_total }}<span class="ajuda">{{ form.paginas_total.help_text }}</span></p>
   </div>
-  <p><label for="id_url" data-rotulo="url">URL:</label>{{ form.url }}{{ form.url.errors }}</p>
+  <p><label for="id_url" data-rotulo="url">URL</label>{{ form.url }}{{ form.url.errors }}</p>
   {% if item.doi %}<p class="meta">DOI {{ item.doi }} (não editável)</p>{% endif %}
   <button type="submit">Salvar</button>
 </form>

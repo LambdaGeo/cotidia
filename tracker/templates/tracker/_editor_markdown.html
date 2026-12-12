@@ -3,8 +3,11 @@
   <div class="abas-editor" role="tablist">
     <button type="button" role="tab" class="ativa" data-aba="escrever" aria-selected="true">Escrever</button>
     <button type="button" role="tab" data-aba="visualizar" aria-selected="false">Visualizar</button>
-    <span class="meta dica">Markdown: **negrito**, *itálico*, - lista, - [ ] tarefa, [link](https://…)</span>
   </div>
   {{ campo }}
   <div class="previa md" hidden aria-live="polite"></div>
+  {% comment %}A dica de formatação fica recolhida, sem a palavra "Markdown" (princípios, seção 3; ADR 0113).{% endcomment %}
+  <details class="dica-formatacao meta"><summary>Como formatar</summary>
+    <p>**negrito**, *itálico*, - lista, - [ ] tarefa, [texto](https://…). Toque em Visualizar para ver como fica.</p>
+  </details>
 </div>

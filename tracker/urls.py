@@ -2,7 +2,16 @@ from django.contrib.auth import views as auth_views
 from django.urls import path
 from django.views.generic import RedirectView
 
-from . import senha, views, views_avisos, views_caderno, views_cartoes, views_desktop, views_pwa
+from . import (
+    senha,
+    views,
+    views_avisos,
+    views_caderno,
+    views_cartoes,
+    views_conta,
+    views_desktop,
+    views_pwa,
+)
 from .login import EntrarComLimite
 from .recursos import requer_recurso
 
@@ -44,6 +53,8 @@ urlpatterns = [
     path("sugestoes/<str:tabela>/", views.sugestoes, name="sugestoes"),
     path("pessoas/", views.pessoas, name="pessoas"),
     path("conta/", views.conta, name="conta"),
+    path("conta/senha/", views_conta.trocar_senha, name="trocar_senha"),
+    path("conta/apagar/", views_conta.apagar_conta, name="apagar_conta"),
     path("conta/exportar/", views.exportar, name="exportar"),
     path("conta/importar/", views.importar, name="importar"),
     path("conta/importar/confirmar/", views.confirmar_importacao, name="confirmar_importacao"),

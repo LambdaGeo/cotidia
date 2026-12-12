@@ -2,7 +2,7 @@
 {% block titulo %}Cartões · Cotidia{% endblock %}
 {% block conteudo %}
 {% include "tracker/_abas_caderno.html" with aba="cartoes" %}
-{% if not total %}<p class="meta">O que você aprendeu: expressões, termos, trechos. Para revisar com repetição espaçada, exporte para o Anki.</p>{% endif %}
+{% if not total %}<p class="meta">O que você aprendeu: expressões, termos, trechos. Cada cartão volta em Revisar no dia certo, para você não esquecer.</p>{% endif %}
 
 <details class="cartao via-fab" id="novo-cartao"{% if not total or form.errors %} open{% endif %}>
   <summary><strong>+ Novo cartão</strong></summary>

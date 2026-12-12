@@ -93,4 +93,15 @@ revisão de 06/12 separou perfil público de preferências). Um formulário só,
     <button type="submit">Ver prévia</button>
   </form>
 </section>
+
+{% if recursos.login %}
+<section class="cartao" id="acesso">
+  <h2 class="titulo-cartao">Acesso</h2>
+  <p style="margin-top:0">Você entra como <strong>{{ user.get_username }}</strong>.</p>
+  <div class="linha-ferramentas">
+    <a class="botao secundario" href="{% url 'trocar_senha' %}">Trocar senha</a>
+    <a class="alvo" href="{% url 'apagar_conta' %}" style="margin-left:auto">Apagar minha conta…</a>
+  </div>
+</section>
+{% endif %}
 {% endblock %}

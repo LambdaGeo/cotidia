@@ -21,9 +21,14 @@ from pathlib import Path
 NOME_BANCO = "academic-tracker.db"
 NOME_ESTADO = "estado.json"
 NOME_TRAVA = "academic-tracker.trava"
-PASTA_ESPELHO = "Academic Tracker"
-MARCA_ESPELHO = ("<!-- Gerado pelo Academic Tracker. Edite pelo app: "
+# A pasta e a marca do espelho levam o nome do app, Cotidia (ADR 0113). Os nomes antigos
+# continuam reconhecidos para limpar o espelho de quem já usava o app (veja espelhar).
+PASTA_ESPELHO = "Cotidia"
+PASTA_ESPELHO_ANTIGA = "Academic Tracker"
+MARCA_ESPELHO = ("<!-- Gerado pelo Cotidia. Edite pelo app: "
                  "mudanças feitas aqui serão sobrescritas. -->")
+MARCAS_ANTIGAS = ("<!-- Gerado pelo Academic Tracker. Edite pelo app: "
+                  "mudanças feitas aqui serão sobrescritas. -->",)
 BACKUPS_GUARDADOS = 30
 PORTA_PADRAO = 8765
 
@@ -303,7 +308,7 @@ def _gravar_json_texto(caminho: Path, texto: str) -> None:
 def _gerado_pelo_app(arquivo: Path) -> bool:
     try:
         with arquivo.open(encoding="utf-8") as f:
-            return f.readline().strip() == MARCA_ESPELHO
+            return f.readline().strip() in (MARCA_ESPELHO, *MARCAS_ANTIGAS)
     except (OSError, UnicodeDecodeError):
         return False
 
@@ -316,8 +321,8 @@ def _gravar_se_mudou(arquivo: Path, texto: str) -> bool:
 
 
 def espelhar(usuario, cofre: Path) -> int:
-    """Reescreve as coleções em cofre/Academic Tracker/. Só apaga arquivos com a marca
-    do app; notas da pessoa nunca são tocadas. Devolve quantos arquivos mudaram."""
+    """Reescreve as coleções em cofre/Cotidia/. Só apaga arquivos com a marca do app;
+    notas da pessoa nunca são tocadas. Devolve quantos arquivos mudaram."""
     from .exportar_md import _escapar, _url, colecao_markdown, nome_de_arquivo
     from .models import Colecao
 
@@ -339,7 +344,26 @@ def espelhar(usuario, cofre: Path) -> int:
         if arquivo.name not in gerados and _gerado_pelo_app(arquivo):
             arquivo.unlink()
             mudados += 1
+    mudados += _limpar_espelho_antigo(cofre)
     return mudados
+
+
+def _limpar_espelho_antigo(cofre: Path) -> int:
+    """Tira da pasta antiga (Academic Tracker/) só o que o app gerou. Se sobrar alguma
+    nota da pessoa, a pasta fica, com a nota."""
+    antiga = cofre / PASTA_ESPELHO_ANTIGA
+    if not antiga.is_dir():
+        return 0
+    apagados = 0
+    for arquivo in antiga.glob("*.md"):
+        if _gerado_pelo_app(arquivo):
+            arquivo.unlink()
+            apagados += 1
+    try:
+        antiga.rmdir()  # só sai se ficou vazia
+    except OSError:
+        pass
+    return apagados
 
 
 # --- Estado em execução e laço em segundo plano -----------------------------

@@ -2,8 +2,8 @@
 {% block titulo %}Boas-vindas · Cotidia{% endblock %}
 {% block conteudo %}
 <div style="max-width:34rem;margin:0 auto">
-<h1>Bem-vindo{% if user.first_name %}, {{ user.first_name }}{% endif %}!</h1>
-<p>O Cotidia organiza o que você estuda (artigos, livros, cursos, vídeos), acompanha seu ritmo e, se você quiser, mostra seus estudos para quem estuda com você. Quatro perguntas rápidas e você começa.</p>
+<h1>Boas-vindas{% if user.first_name %}, {{ user.first_name }}{% endif %}!</h1>
+<p>O Cotidia organiza o que você estuda (livros, cursos, artigos, apps como o Duolingo), acompanha seu ritmo e, se você quiser, mostra seus estudos para quem estuda com você. Quatro perguntas rápidas e você começa.</p>
 
 <form class="campos" method="post" data-buscando>
   {% csrf_token %}
@@ -12,11 +12,12 @@
     <h2 style="margin-top:0">1. O que você está estudando agora?</h2>
     <p>{{ form.doi_ou_url.label_tag }}{{ form.doi_ou_url }}</p>
     <p>{{ form.titulo.label_tag }}{{ form.titulo }}<span class="ajuda">{{ form.titulo.help_text }}</span>{{ form.titulo.errors }}</p>
+    <p><label>{{ form.pratica }} {{ form.pratica.label }}</label><span class="ajuda">{{ form.pratica.help_text }}</span></p>
   </section>
 
   <section class="cartao">
     <h2 style="margin-top:0">2. Sobre o quê?</h2>
-    <p>{{ form.interesses }}<span class="ajuda">Clique para adicionar:</span></p>
+    <p>{{ form.interesses }}<span class="ajuda">Sugestões, é só tocar:</span></p>
     <div class="linha" data-sugestoes>
       {% for s in sugestoes %}<button type="button" class="pilula sugestao">{{ s }}</button>{% endfor %}
     </div>

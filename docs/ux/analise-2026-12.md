@@ -392,3 +392,16 @@ Telas secundárias ficaram para trás:
   dispensar não avisa.
 - Segurança: push só para serviços conhecidos, e um aparelho cadastrado não muda de conta sem
   as mesmas chaves.
+
+## Trigésima oitava rodada: telas para o beta (ADR 0113)
+
+- Controle e liberdade (H3): trocar a senha e apagar a conta em Minha conta, com exportar
+  oferecido antes de apagar.
+- Correspondência com o mundo real (H2): boas-vindas com assuntos gerais e exemplos de apps de
+  idiomas, para quem chega de fora da área de geoinformática.
+- Visibilidade do estado (H1): Biblioteca, Progresso e perfil vazios dizem o que fazer primeiro,
+  sem gráfico ou calendário zerado.
+- Estética e minimalismo (H8): sem dois-pontos nos rótulos, sem a opção "0" na avaliação, sem
+  "Markdown" à vista no editor; no Início, um botão primário só.
+- Prevenção de erros (H5): `/meus/adicionar/` aberto direto leva ao quadro de novo item.
+- Consistência (H4): o espelho do Obsidian leva o nome do app, Cotidia.

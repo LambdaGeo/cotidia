@@ -10,19 +10,19 @@
 {% else %}
 <form class="cartao campos" method="post">
   {% csrf_token %}<input type="hidden" name="next" value="{{ voltar }}">
-  <p><label for="registro">Em quê:</label>
+  <p><label for="registro">Em quê</label>
     <select name="registro" id="registro" required>
       {% for r in registros %}<option value="{{ r.id }}"{% if request.POST.registro == r.id|stringformat:"d" or request.GET.item == r.id|stringformat:"d" %} selected{% endif %}>{{ r.item.titulo|truncatechars:60 }}</option>{% endfor %}
     </select></p>
   <div class="dupla">
-    <p><label for="minutos">Minutos:</label><input type="number" name="minutos" id="minutos" min="1" max="720" value="{{ request.POST.minutos }}" required inputmode="numeric"></p>
-    <p><label for="data">Dia:</label><input type="date" name="data" id="data" value="{{ request.POST.data|default:hoje|date:'Y-m-d' }}" max="{{ hoje|date:'Y-m-d' }}" required></p>
+    <p><label for="minutos">Minutos</label><input type="number" name="minutos" id="minutos" min="1" max="720" value="{{ request.POST.minutos }}" required inputmode="numeric"></p>
+    <p><label for="data">Dia</label><input type="date" name="data" id="data" value="{{ request.POST.data|default:hoje|date:'Y-m-d' }}" max="{{ hoje|date:'Y-m-d' }}" required></p>
   </div>
   <p class="atalhos-dia meta">
     <button type="button" class="link" onclick="document.getElementById('data').value='{{ hoje|date:'Y-m-d' }}'">hoje</button> ·
     <button type="button" class="link" onclick="document.getElementById('data').value='{{ ontem|date:'Y-m-d' }}'">ontem</button></p>
-  <p><label for="posicao">Parei em (opcional):</label><input type="number" name="posicao" id="posicao" min="0" value="{{ request.POST.posicao }}" inputmode="numeric" placeholder="página, seção…"></p>
-  <p><label for="nota">Anotação (opcional):</label><textarea name="nota" id="nota" rows="3" maxlength="2000">{{ request.POST.nota }}</textarea></p>
+  <p><label for="posicao">Parei em (opcional)</label><input type="number" name="posicao" id="posicao" min="0" value="{{ request.POST.posicao }}" inputmode="numeric" placeholder="página, seção…"></p>
+  <p><label for="nota">Anotação (opcional)</label><textarea name="nota" id="nota" rows="3" maxlength="2000">{{ request.POST.nota }}</textarea></p>
   <button type="submit">Lançar</button>
 </form>
 {% endif %}

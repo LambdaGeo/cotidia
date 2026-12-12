@@ -210,7 +210,7 @@ flowchart LR
         copia[("academic-tracker.db<br/>estado.json, trava, backups/")]
     end
     subgraph cofre["Cofre do Obsidian"]
-        md["Academic Tracker/*.md"]
+        md["Cotidia/*.md"]
     end
     tarefas -- "cópia consistente" --> copia
     copia -- "ao abrir, se mais nova" --> local

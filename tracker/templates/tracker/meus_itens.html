@@ -16,6 +16,9 @@
 </details>
 {% endif %}
 
+{% if vazia %}
+<p class="vazio">Sua biblioteca começa aqui. Adicione o que está estudando agora: um livro, um curso, um artigo ou um app como o Duolingo. Escolha o tipo no quadro acima.</p>
+{% else %}
 <nav class="faixa faixa-tipos" aria-label="Filtrar por tipo">
   <a href="{% com tipo='' f='1' %}" class="{% if not tipo_atual %}ativa{% endif %}">Tudo <span>{{ total_geral }}</span></a>
   {% for valor, rotulo, n in tipos %}<a href="{% com tipo=valor f='1' %}" class="{% if tipo_atual == valor %}ativa{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endfor %}
@@ -147,9 +150,10 @@
 {% for r in registros %}
   {% include "tracker/_registro.html" with r=r editavel=True selecionavel=True %}
 {% empty %}
-  <p class="vazio">{% if total %}Nada com esses filtros.{% else %}Sua lista está vazia. Comece adicionando um DOI ou link acima.{% endif %}</p>
+  <p class="vazio">{% if total %}Nada com esses filtros.{% else %}Sua lista está vazia.{% endif %}</p>
 {% endfor %}
 </div>
+{% endif %}
 {% endif %}
 {% if n_arquivados and not arquivados %}<p class="meta" style="margin-top:1.5rem"><a href="?arquivados=1">Arquivados ({{ n_arquivados }})</a></p>{% endif %}
 <a class="fab so-com-js" href="#novo" aria-label="Novo item" title="Novo item" onclick="setTimeout(abrirAlvo)">+</a>

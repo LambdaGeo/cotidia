@@ -91,6 +91,10 @@ está estudando com progresso; por último, coleções. Sem minutos nem conteúd
 {% if constancia %}
 <h2>Constância</h2>
 {% if eh_eu and not dados.mostrar_constancia %}<p class="meta">Só você vê esta parte: a constância está oculta em <a href="{% url 'conta' %}">Conta</a>.</p>{% endif %}
+{% comment %}Tela vazia (ADR 0113): sem estudo em 12 meses, uma frase no lugar do painel zerado e do calendário vazio.{% endcomment %}
+{% if constancia.sem_estudo %}
+<p class="vazio">{% if eh_eu %}Ainda sem estudo registrado. A ofensiva, as horas e o calendário aparecem aqui depois da sua primeira sessão.{% else %}{{ perfil.usuario.first_name|default:perfil.usuario.username }} ainda não registrou estudo.{% endif %}</p>
+{% else %}
 {% comment %}Quatro números em destaque; os outros numa linha menor (análise de 06/12).{% endcomment %}
 {% comment %}Painel da ofensiva com a grade das últimas 16 semanas, como no Progresso (ADR 0081).{% endcomment %}
 <section class="painel-ofensiva com-grade">
@@ -99,13 +103,17 @@ está estudando com progresso; por último, coleções. Sem minutos nem conteúd
   {% with semanas=constancia.calendario.semanas|slice:"-16:" %}<div class="grade-estudo" style="--cols:{{ semanas|length }}" role="img" aria-label="Estudo nas últimas 16 semanas">{% for coluna in semanas %}{% for d in coluna %}<i class="{% if d %}n{{ d.nivel }}{% else %}vazio{% endif %}"{% if d %} title="{{ d.data|date:'d/m' }}: {% if d.minutos %}{{ d.minutos|horas }}{% else %}sem estudo{% endif %}"{% endif %}></i>{% endfor %}{% endfor %}</div>{% endwith %}
   <p class="po-rodape"><span>16 semanas</span><span>hoje</span></p>
 </section>
+{% endif %}
+{% if not constancia.sem_estudo or constancia.em_andamento or constancia.concluidos_no_ano %}
 <div class="linha-numeros">
   <span><strong class="num">{{ constancia.minutos_no_ano|horas }}</strong>de estudo em {{ constancia.ano }}</span>
   <span><strong class="num">{{ constancia.em_andamento }}</strong>em andamento</span>
   {% if n_concluidos_publicos %}<a href="#status-concluido"><strong class="num">{{ constancia.concluidos_no_ano }}</strong>concluído{{ constancia.concluidos_no_ano|pluralize }}</a>
   {% else %}<span><strong class="num">{{ constancia.concluidos_no_ano }}</strong>concluído{{ constancia.concluidos_no_ano|pluralize }}</span>{% endif %}
 </div>
-<p class="meta">{% if constancia.por_tipo %}Em andamento: {% for n, tipo in constancia.por_tipo %}{{ n }} {{ tipo }}{% if forloop.revcounter == 2 %} e {% elif not forloop.last %}, {% endif %}{% endfor %}.<br>{% endif %}Maior ofensiva de {{ constancia.maior_ofensiva }} semana{{ constancia.maior_ofensiva|pluralize }}; {{ constancia.dias_no_ano }} dia{{ constancia.dias_no_ano|pluralize }} com estudo em {{ constancia.ano }}.</p>
+{% endif %}
+{% if constancia.por_tipo or not constancia.sem_estudo %}<p class="meta">{% if constancia.por_tipo %}Em andamento: {% for n, tipo in constancia.por_tipo %}{{ n }} {{ tipo }}{% if forloop.revcounter == 2 %} e {% elif not forloop.last %}, {% endif %}{% endfor %}.<br>{% endif %}{% if not constancia.sem_estudo %}Maior ofensiva de {{ constancia.maior_ofensiva }} semana{{ constancia.maior_ofensiva|pluralize }}; {{ constancia.dias_no_ano }} dia{{ constancia.dias_no_ano|pluralize }} com estudo em {{ constancia.ano }}.{% endif %}</p>{% endif %}
+{% if not constancia.sem_estudo %}
 <h3 class="titulo-secao">Últimos 12 meses</h3>
 {% with c=constancia.calendario %}
 <div class="calendario">
@@ -113,6 +121,7 @@ está estudando com progresso; por último, coleções. Sem minutos nem conteúd
   <div class="legenda" aria-hidden="true">menos <i class="n0" style="background:var(--c0)"></i><i style="background:var(--c1)"></i><i style="background:var(--c2)"></i><i style="background:var(--c3)"></i><i style="background:var(--c4)"></i> mais</div>
 </div>
 {% endwith %}
+{% endif %}
 {% endif %}
 
 

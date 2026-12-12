@@ -20,7 +20,7 @@ Versão 0.6: Django, com páginas web, coleções, tempo de estudo, ofensiva e c
 | Progresso | `/progresso/` | aba **Resumo** (ofensiva, meta semanal, minutos por semana, tempo por coleção, tópico e item) e aba **Sessões** (`/progresso/sessoes/`: o que você estudou, dia a dia, com exportação CSV e .ics) |
 | Feed | `/feed/` | registros públicos de quem você segue |
 | Pessoas | `/pessoas/` | buscar por nome ou @username e seguir; lista quem tem itens públicos |
-| Conta | `/conta/` | nome, bio e visibilidade padrão dos novos itens |
+| Conta | `/conta/` | nome, bio e visibilidade padrão dos novos itens; trocar a senha e apagar a conta |
 | Perfil público | `/u/<username>/` | o que alguém estuda e já concluiu; seguir |
 | Item | `/item/<id>/` | média das avaliações públicas e quem registrou; "atualizar dados" para quem cadastrou |
 | Admin | `/admin/` | ver e corrigir qualquer dado (só superusuário) |
@@ -78,7 +78,7 @@ O app abre numa janela própria, já com você dentro (sem conta nem senha). Fee
 Em **Configurações**, duas pastas opcionais:
 
 - **Pasta sincronizada** (Google Drive, Dropbox, iCloud, OneDrive): para usar em mais de um computador, **um por vez**. O app trabalha numa cópia local e grava na pasta uma cópia consistente do banco, um backup JSON por dia (guarda 30) e uma trava. Se abrir em outro computador com o app ainda aberto no primeiro, ele avisa. Se dois computadores mudarem sem sincronizar, a versão da pasta vale e a outra vai para `conflitos/`, sem perder nada (recupere com a importação JSON). No primeiro computador, começa a valer na hora; nos outros, que precisam trazer os dados da pasta, ao reabrir o app.
-- **Cofre do Obsidian:** as coleções aparecem em `Academic Tracker/` dentro do cofre, atualizadas poucos segundos depois de cada mudança. É só leitura: edições lá são sobrescritas. Com o cofre sincronizado, dá para consultar as trilhas no celular.
+- **Cofre do Obsidian:** as coleções aparecem em `Cotidia/` dentro do cofre (até a ADR 0113, `Academic Tracker/`; o app limpa a pasta antiga), atualizadas poucos segundos depois de cada mudança. É só leitura: edições lá são sobrescritas. Com o cofre sincronizado, dá para consultar as trilhas no celular.
 
 Para trazer os dados do Docker: exporte em JSON na versão web e importe em **Conta** no app desktop.
 
@@ -145,6 +145,8 @@ Para usar no celular e em qualquer lugar sem expor o app na internet: o servidor
 6. Abra `https://vm-ufma.tail1234.ts.net` no celular (com o Tailscale ligado). No navegador, *Adicionar à tela inicial* cria o ícone.
 
 **Pela VPN da UFMA, em vez do Tailscale:** publique a porta no IP interno da VM (`AT_PUBLICAR=10.x.x.x:8000`, `AT_HOSTS=10.x.x.x`, `AT_HTTPS=0`) e feche o cadastro com `AT_CADASTRO=0`, porque qualquer pessoa conectada à VPN alcança a página; crie sua conta com `createsuperuser`. O login pausa por 15 minutos depois de 5 senhas erradas para a mesma conta no mesmo endereço, 20 para a conta vindas de qualquer endereço ou 50 de um mesmo endereço em contas diferentes (`AT_LOGIN_TENTATIVAS`, `AT_LOGIN_TENTATIVAS_CONTA`, `AT_LOGIN_TENTATIVAS_IP`, `AT_LOGIN_BLOQUEIO_MINUTOS`; ADR 0098). Atrás do `tailscale serve` ou do Funnel, cada pessoa conta pelo próprio endereço; com outro proxy, ponha o endereço dele em `AT_PROXIES_CONFIAVEIS`.
+
+**Trocar a senha ou apagar a conta:** cada pessoa faz isso em **Conta → Acesso**. Apagar leva tudo o que era da pessoa e pede o usuário e a senha; a conta de quem administra não se apaga por ali (ADR 0113).
 
 **Senha esquecida:** no `/admin`, abra a conta da pessoa e use **Gerar link para criar senha nova**. Mande o link só para ela, em mensagem direta: vale uma vez e vence em 72 horas (`AT_LINK_SENHA_HORAS`; ADR 0099). Gere-o pelo endereço que os alunos usam, não por `localhost`. Não precisa de e-mail.
 

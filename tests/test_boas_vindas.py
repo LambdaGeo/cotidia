@@ -14,7 +14,7 @@ def test_cadastro_leva_para_boas_vindas(client, db):
     r = _cadastrar(client)
     assert r.url == reverse("boas_vindas")
     html = client.get(r.url).content.decode()
-    assert "Bem-vindo, Nova!" in html and "O que você está estudando agora?" in html
+    assert "Boas-vindas, Nova!" in html and "O que você está estudando agora?" in html
 
 
 def test_boas_vindas_completa(client, db):
@@ -72,3 +72,10 @@ def test_quero_estudar_item_sem_link_nao_duplica(client, logado, criar_usuario):
     client.post(reverse("quero_estudar", args=[r.item_id]))
     client.post(reverse("quero_estudar", args=[r.item_id]))
     assert Registro.objects.filter(item=r.item).count() == 2  # ana + bia, sem item novo
+
+
+def test_pratica_na_boas_vindas(client, db):
+    _cadastrar(client)
+    client.post(reverse("boas_vindas"), {"titulo": "Duolingo — inglês", "pratica": "on",
+                                         "dias_por_semana": "5", "publico": "nao"})
+    assert Registro.objects.get().item.tipo == "pratica"
