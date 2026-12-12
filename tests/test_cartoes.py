@@ -221,10 +221,10 @@ def test_compartilhar_texto_curto_vira_frente(client, logado):
     html = client.get(url, {"text": "Suppose they were aliens",
                             "url": "https://gemini.google.com/app/123"}).content.decode()
     assert "Suppose they were aliens</textarea>" in html and 'value="gemini.google.com"' in html
-    # texto longo vai para o exemplo; link no fim do texto vira a referência
+    # texto longo vai para o contexto; link no fim do texto vira a referência
     longo = "x " * 150 + "https://g.co/abc"
     html = client.get(url, {"text": longo}).content.decode()
-    assert "foi para o exemplo" in html and 'value="g.co"' in html
+    assert "foi para o contexto" in html and 'value="g.co"' in html
     resposta = client.post(url, {"frente": "suppose", "verso": "suponha", "registro": r.id,
                                  "popup": "1"})
     assert resposta.url.endswith("?salvo=1&popup=1")
@@ -309,3 +309,15 @@ def test_cartao_com_markdown_varias_linhas_e_previa(client, logado):
     assert previa.json()["frente"].startswith("<p><strong>oi</strong>")
     pagina = client.get(reverse("novo_cartao")).content.decode()
     assert "data-previa-cartao" in pagina and 'name="frente"' in pagina
+
+
+def test_rotulos_neutros_servem_para_qualquer_estudo(client, logado):
+    """Frente, Resposta e Contexto, sem "significado" nem "exemplo" (ADR 0115)."""
+    u = logado("ana")
+    html = client.get(reverse("novo_cartao")).content.decode()
+    assert ">Resposta</label>" in html and ">Contexto</label>" in html
+    assert "Significado" not in html and "break the ice" not in html
+    cartoes.guardar(u, "o que é fotossíntese?", "luz vira energia química")
+    html = client.get(reverse("revisar_cartoes")).content.decode()
+    assert '<option value="resposta">a resposta</option>' in html
+    assert "significado</option>" not in html

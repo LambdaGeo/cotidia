@@ -19,7 +19,7 @@
     <label class="meta lado-primeiro">primeiro
       <select id="lado" aria-label="Qual lado mostrar primeiro">
         <option value="frente">a frente</option>
-        <option value="significado">o significado</option>
+        <option value="resposta">a resposta</option>
         <option value="misturado">misturado</option>
       </select></label>
   </div>
@@ -79,19 +79,19 @@
   }
   function mostrar() {
     if (pos >= fila.length) return terminar();
-    // Lado de cima (ADR 0052): frente, significado ou sorteado a cada cartão. O sorteio
+    // Lado de cima (ADR 0052): frente, resposta ou sorteado a cada cartão. O sorteio
     // vale para o cartão inteiro da rodada; a agenda (caixa de Leitner) é a mesma.
     const c = fila[pos], modo = $("lado").value;
     if (modo === "misturado" && c.invertido === undefined) c.invertido = Math.random() < .5;
-    const inv = !!c.verso && (modo === "significado" || (modo === "misturado" && c.invertido));
+    const inv = !!c.verso && (modo === "resposta" || (modo === "misturado" && c.invertido));
     virado = false;
     $("cartao").classList.remove("virado");
     $("cartao").setAttribute("aria-label", "Cartão " + (pos + 1) + ": toque para virar");
-    $("rotulo-frente").textContent = inv ? "significado" : "frente";
+    $("rotulo-frente").textContent = inv ? "resposta" : "frente";
     // HTML já sanitizado no servidor (o mesmo renderizador das notas, ADR 0020).
     $("texto-frente").innerHTML = inv ? c.verso : c.frente;
-    $("rotulo-verso").textContent = inv ? "expressão" : "significado";
-    $("texto-verso").innerHTML = inv ? c.frente : (c.verso || "<p>(sem significado)</p>");
+    $("rotulo-verso").textContent = inv ? "frente" : "resposta";
+    $("texto-verso").innerHTML = inv ? c.frente : (c.verso || "<p>(sem resposta)</p>");
     $("texto-exemplo").innerHTML = c.exemplo;
     // frente longa (pergunta com frase, por exemplo): letra menor e alinhada à esquerda
     $("texto-frente").classList.toggle("longo", $("texto-frente").textContent.length > 70);
@@ -144,7 +144,9 @@
   $("nao-sabia").addEventListener("click", () => responder(false));
   $("repetir-erros").addEventListener("click", () => comecar(errados));
   $("recomecar").addEventListener("click", () => comecar(todos));
-  try { const salvo = localStorage.getItem("at-lado"); if (salvo) $("lado").value = salvo; } catch (e) {}
+  try { let salvo = localStorage.getItem("at-lado");
+    if (salvo === "significado") salvo = "resposta";  // nome antigo (ADR 0115)
+    if (salvo) $("lado").value = salvo; } catch (e) {}
   $("lado").addEventListener("change", () => {
     try { localStorage.setItem("at-lado", $("lado").value); } catch (e) {}
     if (!virado) mostrar();

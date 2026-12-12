@@ -302,16 +302,19 @@ class ContaForm(SemDoisPontos, forms.Form):
 class CartaoForm(SemDoisPontos, forms.Form):
     frente = forms.CharField(
         max_length=1000,
-        widget=forms.Textarea(attrs={"rows": 2, "placeholder": "ex.: break the ice"}),
-        help_text="A expressão, o termo, o trecho ou a pergunta. Aceita **negrito**, "
-        "*itálico* e listas, como o significado e o exemplo.")
-    verso = forms.CharField(
-        label="Significado", required=False,
-        widget=forms.Textarea(attrs={"rows": 2, "placeholder": "ex.: quebrar o gelo"}))
-    exemplo = forms.CharField(
-        required=False,
         widget=forms.Textarea(attrs={"rows": 2,
-                                     "placeholder": "ex.: He told a joke to break the ice."}))
+                                     "placeholder": "ex.: o que é fotossíntese?"}),
+        help_text="A pergunta, o termo, a expressão ou o trecho. Aceita **negrito**, "
+        "*itálico* e listas, como a resposta e o contexto.")
+    verso = forms.CharField(
+        label="Resposta", required=False,
+        widget=forms.Textarea(attrs={
+            "rows": 2, "placeholder": "ex.: a planta transforma luz em energia química"}))
+    exemplo = forms.CharField(
+        label="Contexto", required=False,
+        help_text="Opcional: um exemplo, uma frase de uso, uma explicação ou a fonte.",
+        widget=forms.Textarea(attrs={
+            "rows": 2, "placeholder": "ex.: acontece nos cloroplastos das folhas"}))
     registro = forms.TypedChoiceField(label="De onde veio", required=False, coerce=int,
                                       empty_value=None)
     referencia = forms.CharField(label="Referência", max_length=100, required=False,
