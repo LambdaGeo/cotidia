@@ -469,7 +469,7 @@ window.addEventListener("pageshow", () => {
           if (!h) return;
           box.hidden = !h.frente;
           box.querySelector(".pc-frente").innerHTML = h.frente;
-          box.querySelector(".pc-significado").innerHTML = h.verso;
+          box.querySelector(".pc-resposta").innerHTML = h.verso;
           box.querySelector(".pc-exemplo").innerHTML = h.exemplo;
           caixa.classList.toggle("tem-verso", !!(h.verso || h.exemplo));
         }).catch(() => {});

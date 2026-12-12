@@ -14,16 +14,16 @@
 <form class="campos cartao" method="post">
   {% csrf_token %}
   {% if popup %}<input type="hidden" name="popup" value="1">{% endif %}
-  {% if form.initial.exemplo and not form.initial.frente %}<p class="meta" id="aviso-longo" style="margin-top:0">O texto é longo e foi para o exemplo. Escreva na frente a expressão que quer guardar.{% if form.initial.exemplo|length <= 500 %}
+  {% if form.initial.exemplo and not form.initial.frente %}<p class="meta" id="aviso-longo" style="margin-top:0">O texto é longo e foi para o contexto. Escreva na frente o que quer lembrar.{% if form.initial.exemplo|length <= 500 %}
     · <button type="button" class="link so-com-js" id="tudo-na-frente">usar tudo na frente</button>{% endif %}</p>{% endif %}
   {% include "tracker/_campos_cartao.html" %}
   <button type="submit">Guardar</button>
 </form>
 <script>
-  // Cursor onde falta escrever: na frente, se vazia; senão, no significado.
+  // Cursor onde falta escrever: na frente, se vazia; senão, na resposta.
   (() => { const f = document.getElementById("cartao_frente"), v = document.getElementById("cartao_verso");
     (f && !f.value ? f : v)?.focus();
-    // Um destaque longo que se quer lembrar inteiro: sobe do exemplo para a frente (ADR 0067, adendo).
+    // Um destaque longo que se quer lembrar inteiro: sobe do contexto para a frente (ADR 0067, adendo).
     document.getElementById("tudo-na-frente")?.addEventListener("click", () => {
       const e = document.getElementById("cartao_exemplo");
       f.value = e.value.trim(); e.value = "";

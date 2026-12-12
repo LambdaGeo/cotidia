@@ -2,7 +2,7 @@
 {% block titulo %}Cartões · Cotidia{% endblock %}
 {% block conteudo %}
 {% include "tracker/_abas_caderno.html" with aba="cartoes" %}
-{% if not total %}<p class="meta">O que você aprendeu: expressões, termos, trechos. Cada cartão volta em Revisar no dia certo, para você não esquecer.</p>{% endif %}
+{% if not total %}<p class="meta">O que você aprendeu: perguntas, termos, expressões, trechos. Cada cartão volta em Revisar no dia certo, para você não esquecer.</p>{% endif %}
 
 <details class="cartao via-fab" id="novo-cartao"{% if not total or form.errors %} open{% endif %}>
   <summary><strong>+ Novo cartão</strong></summary>
@@ -76,7 +76,7 @@
   <a class="botao secundario" href="?{{ url_mais }}{% with ultimo=cartoes|last %}#c{{ ultimo.id }}{% endwith %}">Mostrar mais</a></p>{% endif %}
 {% endif %}
 {% else %}
-<p class="vazio">Ainda não há cartões. Guarde o primeiro acima, pela página de um item ou pedindo à IA: “guarda a expressão <em>break the ice</em>”.</p>
+<p class="vazio">Ainda não há cartões. Guarde o primeiro acima ou pela página de um item.</p>
 {% endif %}
 
 {# Configuração feita uma vez: fica no fim, e cada aparelho vê só o seu jeito. #}

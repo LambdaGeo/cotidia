@@ -658,16 +658,20 @@ class MetaRecorte(models.Model):
 
 
 class Cartao(models.Model):
-    """O que se aprendeu: uma expressão, um trecho, um conceito (ADR 0027)."""
+    """O que se aprendeu: uma pergunta, um termo, uma expressão, um trecho (ADR 0027).
+    Rótulos neutros na tela, para qualquer estudo (ADR 0115)."""
 
     usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="cartoes")
     registro = models.ForeignKey(Registro, on_delete=models.SET_NULL, null=True, blank=True,
                                  related_name="cartoes", verbose_name="de onde veio")
     # Várias linhas e Markdown leve na frente, no verso e no exemplo (ADR 0079).
-    frente = models.CharField(max_length=1000, help_text="A expressão, o termo ou o trecho.")
-    verso = models.TextField("significado", blank=True,
-                             help_text="Tradução, definição ou comentário.")
-    exemplo = models.TextField(blank=True)
+    # Na tela: Frente, Resposta e Contexto (ADR 0115); os nomes das colunas ficam.
+    frente = models.CharField(max_length=1000,
+                              help_text="A pergunta, o termo, a expressão ou o trecho.")
+    verso = models.TextField("resposta", blank=True,
+                             help_text="Resposta, definição, tradução ou comentário.")
+    exemplo = models.TextField("contexto", blank=True,
+                               help_text="Um exemplo, uma frase de uso, uma explicação ou a fonte.")
     referencia = models.CharField("referência", max_length=100, blank=True,
                                   help_text="Página, minuto, lição…")
     chave = models.CharField(max_length=500, editable=False)

@@ -278,7 +278,7 @@ Ver o [índice de ADRs](adr/README.md).
 | Autor | Pessoa ou canal que assina itens; compartilhado e citado como "Sobrenome, Nome" |
 | Veículo | Onde o item saiu: periódico, evento, editora, plataforma, instituição ou organização |
 | Sessão | Um bloco de estudo num item, com data, hora de início, minutos, onde parou e anotação |
-| Cartão | Algo aprendido (expressão, termo, trecho), com frente, significado, exemplo e o item de onde veio |
+| Cartão | Algo aprendido (pergunta, termo, expressão, trecho), com frente, resposta, contexto e o item de onde veio |
 | Caixa (Leitner) | Acertos seguidos de um cartão; define quando ele volta na revisão (1, 3, 7, 16, 35, 60 dias) |
 | Meta / Ofensiva | Meta semanal em dias ou minutos / semanas seguidas cumprindo a meta |
 

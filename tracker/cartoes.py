@@ -41,9 +41,9 @@ def guardar(usuario, frente: str, verso: str = "", exemplo: str = "", *,
     """Cria o cartão; se a mesma frente já existe, devolve o existente (sem mexer nele)."""
     frente = frente.strip()
     if not frente:
-        raise Invalido("escreva a frente do cartão (a expressão, o termo, o trecho)")
+        raise Invalido("escreva a frente do cartão (a pergunta, o termo, a expressão, o trecho)")
     if len(frente) > 500:
-        raise Invalido("a frente passa de 500 caracteres; ponha o resto no significado")
+        raise Invalido("a frente passa de 500 caracteres; ponha o resto na resposta ou no contexto")
     existente = Cartao.objects.filter(usuario=usuario, chave=_chave(frente)).first()
     if existente:
         return Resultado(existente, False)
@@ -218,7 +218,7 @@ def _campo_anki(texto: str) -> str:
 
 def para_anki(cartoes) -> str:
     """Texto separado por tabulação que o Anki importa (Arquivo → Importar): frente,
-    verso (significado, exemplo em itálico e a origem) e etiquetas."""
+    verso (resposta, contexto em itálico e a origem) e etiquetas."""
     linhas = ["#separator:tab", "#html:true", "#tags column:3"]
     for c in cartoes:
         verso = _campo_anki(c.verso)
