@@ -31,6 +31,7 @@
   </details>
 </div>
 {% if registro.arquivado %}<p class="pilula">arquivado</p>{% endif %}
+{% if registro.producao %}<p class="selo-item">{% include "tracker/_icone.html" with nome="editar" %}{{ registro.selo_producao }}</p>{% endif %}
 <p class="meta item-sub">{{ registro.item.get_tipo_display }}{% with autores=registro.item.lista_autores %}{% if autores %} de {% for a in autores %}<a href="{% url 'autor' a.id %}">{{ a.nome_completo }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% endwith %}{% if registro.item.ano %}, {{ registro.item.ano }}{% endif %}</p>
 {% if recursos.social %}<p class="item-social">
   <a href="#detalhes" class="visibilidade-item" title="Mudar em Detalhes ou no menu ⋯">{% if registro.publico %}{% include "tracker/_icone.html" with nome="globo" %} Público{% else %}{% include "tracker/_icone.html" with nome="cadeado" %} Privado{% endif %}</a>
@@ -134,6 +135,9 @@ pertencem a #form-registro (atributo form) e entram no mesmo salvamento automát
     <p>{{ form.status.label_tag }}{{ form.status }}{{ form.status.errors }}</p>
     <p>{{ form.avaliacao.label_tag }}{{ form.avaliacao }}</p>
   </div>
+  {% comment %}Marca "Produzindo" (ADR 0114). O campo oculto diz que Detalhes veio no envio: a caixa
+  desmarcada não é enviada, e sem ele um envio só das notas desmarcaria a obra.{% endcomment %}
+  <p class="opcao-produzindo"><input type="hidden" name="producao_no_envio" value="1" form="form-registro"><label><input type="checkbox" name="producao" form="form-registro"{% if form.producao.value %} checked{% endif %}> Estou produzindo</label><span class="ajuda">Marca a obra que você está produzindo, para achar no filtro "Produzindo". Não muda o status nem as publicações.</span></p>
   {% if recursos.social %}<p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}<span class="ajuda">Público aparece no seu perfil e para quem segue você. Anotações e cartões continuam só seus.</span></p>{% endif %}
   <details class="recolhivel"{% if form.iniciado_em.errors or form.concluido_em.errors %} open{% endif %}>
     <summary>Datas de início e conclusão</summary>

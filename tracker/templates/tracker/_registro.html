@@ -8,6 +8,7 @@ capa oficial, senão a gerada pelo título; ADR 0100), ao lado título, uma fras
   <p class="meta">{{ r.item.get_tipo_display }}{% if r.item.autores %} de {{ r.item.autores|truncatechars:90 }}{% endif %}{% if r.item.onde %}, {{ r.item.onde.nome }}{% endif %}{% if r.item.ano %}, {{ r.item.ano }}{% endif %}{% if mostrar_dono and recursos.social %}. Na biblioteca de <a href="{% url 'perfil' r.usuario.username %}">@{{ r.usuario.username }}</a>{% endif %}</p>
   <div class="linha registro-estado">
     <span class="status-texto status-{{ r.status }}">{{ r.get_status_display }}</span>
+    {% if editavel and r.producao %}<span class="selo-producao">{% include "tracker/_icone.html" with nome="editar" %}{{ r.selo_producao }}</span>{% endif %}
     {% if r.avaliacao is not None %}<span class="estrelas" title="{{ r.avaliacao }} de 5" aria-label="{{ r.avaliacao }} de 5 estrelas">{% for _ in "12345"|make_list %}{% if forloop.counter <= r.avaliacao %}★{% else %}☆{% endif %}{% endfor %}</span>{% endif %}
     {% if editavel %}
       {% with t=tempos|de:r.id %}{% if t %}<span class="meta" title="Tempo de estudo"><span class="num">{{ t|horas }}</span> de estudo</span>{% endif %}{% endwith %}

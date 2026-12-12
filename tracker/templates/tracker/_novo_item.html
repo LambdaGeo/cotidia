@@ -65,7 +65,8 @@
       <p>{{ form.tipo.label_tag }}{{ form.tipo }}</p>
       <p><label for="{{ form.status.id_for_label }}">Status</label>{{ form.status }}</p>
     </div>
-    {% if not colecao %}<p class="opcao-escrevi"><label><input type="checkbox" name="status" value="escrevi"> Eu escrevi</label><span class="ajuda">Vai para as suas publicações, sem status de leitura.</span></p>{% endif %}
+    <p class="opcao-produzindo"><label><input type="checkbox" name="producao" value="on" id="novo-producao"> Estou produzindo</label><span class="ajuda">Uma obra sua em andamento, como artigo, tese, curso ou podcast. Fica marcada para achar no filtro "Produzindo".</span></p>
+    {% if not colecao %}<p class="opcao-escrevi"><label><input type="checkbox" name="status" value="escrevi"> Eu escrevi</label><span class="ajuda">Uma obra sua já pronta. Vai para as suas publicações, sem status de leitura.</span></p>{% endif %}
     {% if colecao and tem_secoes %}
     <p><label for="secao-outro">Seção</label><select name="secao_id" id="secao-outro"><option value="">sem seção</option>{% for s in colecao.secoes.all %}<option value="{{ s.id }}">{{ s.nome }}</option>{% endfor %}</select></p>
     {% endif %}

@@ -183,6 +183,10 @@ th, td { text-align: left; padding: .45rem .3rem; border-bottom: 1px solid var(-
 /* Visibilidade (ADR 0109): duas fichas depois do status; tocar na ativa tira o filtro */
 .barra-lista > .faixa-vis { order: -1; padding-left: .6rem; border-left: 1px solid var(--linha); }
 .faixa-vis a svg { width: 1rem; height: 1rem; }
+/* Marca "Produzindo" (ADR 0114): selo discreto, sem cor de função; só diferencia a obra */
+.selo-producao, .selo-item { display: inline-flex; align-items: center; gap: .25rem; width: fit-content; white-space: nowrap; font-size: .78rem; line-height: 1.4; padding: .02rem .5rem; border-radius: 999px; border: 1px solid var(--linha); color: var(--suave); background: var(--fundo); }
+.selo-producao svg, .selo-item svg { width: .85rem; height: .85rem; }
+.selo-item { margin: .1rem 0 .4rem; }
 /* Troca de visão: o menu compacto em qualquer tela, como no celular */
 .barra-lista > .alternar { display: none !important; }
 .barra-lista > .menu-visao { display: block !important; order: 1; }
