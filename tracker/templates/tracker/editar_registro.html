@@ -164,7 +164,7 @@ pertencem a #form-registro (atributo form) e entram no mesmo salvamento automát
 {% endif %}
 <form class="campos secao-item" method="post" id="form-registro">
   {% csrf_token %}
-  <div class="campo-nota">{{ form.notas.label_tag }}{% include "tracker/_editor_markdown.html" with campo=form.notas %}{{ form.notas.errors }}</div>
+  <div class="campo-nota">{{ form.notas.label_tag }}{% if recursos.social %}<span class="ajuda">{% include "tracker/_icone.html" with nome="cadeado" %} Só você vê</span>{% endif %}{% include "tracker/_editor_markdown.html" with campo=form.notas %}{{ form.notas.errors }}</div>
   {% if not recursos.social %}<input type="hidden" name="visibilidade" value="{{ registro.visibilidade }}">{% endif %}
   <div class="linha" style="margin-top:1rem">
     <button type="submit" class="so-sem-js">Salvar</button>

@@ -84,17 +84,21 @@ def test_previa_exige_login_e_sanitiza(client, logado):
     assert "<strong>x</strong>" in corpo and "<script" not in corpo
 
 
-def test_nota_publica_formatada_no_perfil_e_resumida_no_feed(client, criar_usuario):
+def test_nota_resumida_na_biblioteca_e_fora_do_perfil_e_do_feed(client, criar_usuario):
+    # A nota é sempre privada (ADR 0105): resumida, sem formatação, só na Biblioteca do dono.
     ana = criar_usuario("ana")
     r, _ = servicos.adicionar(ana, DOI_TOMLIN, visibilidade="publico")
     servicos.atualizar_registro(ana, r.id, notas="**Operadores focais**\n\n<script>x</script>")
     perfil = client.get(reverse("perfil", args=["ana"])).content.decode()
-    assert "<strong>Operadores focais</strong>" in perfil and "<script>x" not in perfil
+    assert "Operadores focais" not in perfil and "<script>x" not in perfil
     bia = criar_usuario("bia")
     servicos.seguir(bia, "ana")
     client.force_login(bia)
-    feed = client.get(reverse("feed")).content.decode()
-    assert "Operadores focais" in feed and "<strong>Operadores" not in feed
+    assert "Operadores focais" not in client.get(reverse("feed")).content.decode()
+    client.force_login(ana)
+    biblioteca = client.get(reverse("meus_itens")).content.decode()
+    assert "Operadores focais" in biblioteca and "<strong>Operadores" not in biblioteca
+    assert "<script>x" not in biblioteca
 
 
 def test_nota_de_contexto_na_colecao(client, logado):
