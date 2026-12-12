@@ -3,9 +3,9 @@
 - **Status:** Proposta
 - **Data:** 2026-12-12
 - **Relacionadas:** 0010 (coleções), 0013 (sessões e cronômetro), 0019 (Markdown portável),
-  0025 (medida do progresso), 0047 (metas por tipo e coleção), 0054 (rótulos neutros),
-  0061 (Caderno), 0069 (marcas das anotações), 0078 (desafio em dupla), 0090 (minhas
-  publicações), 0107 (meta "terminar até")
+  0025 (medida do progresso), 0047 (metas por tipo e coleção), 0048 (filtros no celular),
+  0054 (rótulos neutros), 0061 (Caderno), 0069 (marcas das anotações), 0078 (desafio em
+  dupla), 0090 (minhas publicações), 0103 (cartão do Kanban), 0107 (meta "terminar até")
 
 ## Contexto
 
@@ -40,9 +40,21 @@ estudo**. Não acompanha as etapas da obra.
 1. **A produção é um item.** No "+ Novo", ao lado de "Eu escrevi" (ADR 0090), uma caixa
    **"Estou escrevendo"** nos tipos Artigo, Livro, Capítulo, Tese ou dissertação, Curso e
    Outro. O item entra com registro, como qualquer outro, marcado como produção
-   (`Registro.producao`, verdadeiro ou falso). Na Biblioteca, aparece com o selo
-   "Escrevendo" e um filtro próprio; na página do item, a aba "Estudo" se chama "Escrita" e o
-   tempo aparece como "2h escrevendo".
+   (`Registro.producao`, verdadeiro ou falso). Na página do item, a aba "Estudo" se chama
+   "Escrita" e o tempo aparece como "2h escrevendo".
+   - **Status:** o mesmo campo `Registro.status`, com os mesmos quatro códigos
+     (`quero_estudar`, `estudando`, `pausado`, `concluido`), que desde a ADR 0054 aparecem
+     como Quero fazer, Em andamento, Em espera e Concluído. Nenhum código novo, nada migra; a
+     API, o MCP e as exportações não mudam. O que separa a obra é só `Registro.producao`.
+   - **Kanban:** as mesmas quatro colunas de status, sem colunas de etapa (rascunho, revisão,
+     submetido). A obra fica ao lado das leituras, e o cartão dela (ADR 0103) mostra o selo
+     "Escrevendo", as horas escrevendo em vez das de estudo, a barra de progresso e a linha
+     "Na próxima vez" (item 3). O Kanban da coleção de referências (item 4) mostra, sem nada
+     novo, o que falta ler para a obra.
+   - **Filtros:** tipo, busca, coleção, tópico e visibilidade continuam como estão. Entra
+     uma linha **"Estudando · Escrevendo"**, que filtra por `Registro.producao` e só aparece
+     para quem tem ao menos uma obra. No celular, ela fica dentro do "Filtrar ▾", junto com
+     tipo, status e visibilidade (ADR 0048). Sem escolha, a Biblioteca mostra tudo.
 2. **Progresso com o que já existe.** A medida do item (ADR 0025) serve sem mudança: seções
    para um artigo, capítulos para um livro ou tese, aulas para um curso, páginas quando for o
    caso. O prazo é o "terminar até" (ADR 0107), com o ritmo necessário por semana.
