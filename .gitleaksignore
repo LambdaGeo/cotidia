@@ -1,0 +1,4 @@
+# Senhas falsas dos testes (fixture e banco de teste do CI), não são segredos de verdade.
+12e3b03d75fe804a830b8b94a079b0c6422d3665:tests/test_postgres.py:generic-api-key:58
+12e3b03d75fe804a830b8b94a079b0c6422d3665:tests/test_postgres.py:generic-api-key:75
+4329e3f256ac8e07972310be4e9ef26507c6b035:tests/conftest.py:generic-api-key:34

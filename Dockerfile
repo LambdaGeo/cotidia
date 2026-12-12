@@ -6,7 +6,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    AT_BANCO=/data/academic_tracker.db
+    AT_BANCO=/data/academic_tracker.db \
+    AT_DEBUG=0
 
 WORKDIR /app
 
@@ -19,12 +20,15 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends postgresql-client \
     && rm -rf /var/lib/apt/lists/*
 
-COPY pyproject.toml README.md ./
+# As versões vêm de requirements.txt, fixadas e com hash (gerado do pyproject.toml; ver
+# README). O projeto entra depois, sem puxar dependência nenhuma além das fixadas.
+COPY requirements.txt pyproject.toml README.md ./
 RUN --mount=type=secret,id=ca \
     if [ -f /run/secrets/ca ]; then export PIP_CERT=/run/secrets/ca; fi \
+    && pip install --require-hashes -r requirements.txt \
     && mkdir config tracker desktop \
     && touch config/__init__.py tracker/__init__.py desktop/__init__.py \
-    && pip install ".[postgres]" && rm -rf config tracker desktop build *.egg-info
+    && pip install --no-deps . && rm -rf config tracker desktop build *.egg-info
 
 COPY manage.py ./
 COPY config config
@@ -42,8 +46,10 @@ USER app
 VOLUME /data
 EXPOSE 8000
 
+# O cabeçalho diz que a conexão é HTTPS, como faria o proxy: assim a checagem passa também
+# com AT_REDIRECIONAR_HTTPS=1, que mandaria o http para https.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/entrar/', timeout=4)"
+    CMD python -c "import urllib.request as u; u.urlopen(u.Request('http://127.0.0.1:8000/entrar/', headers={'X-Forwarded-Proto': 'https'}), timeout=4)"
 
 ENTRYPOINT ["/entrada.sh"]
 CMD ["uvicorn", "config.asgi:application", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]

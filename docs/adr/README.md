@@ -121,3 +121,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0113 | [Revisão das telas para o beta](0113-revisao-de-telas-para-o-beta.md) | Aceita |
 | 0114 | [Marca "Produzindo": a obra em produção na Biblioteca](0114-producao-sem-tarefas.md) | Aceita |
 | 0115 | [Rótulos neutros nos cartões: Frente, Resposta e Contexto](0115-rotulos-neutros-dos-cartoes.md) | Aceita |
+| 0116 | [Ajustes rápidos de segurança do roteiro de produção](0116-ajustes-rapidos-de-seguranca.md) | Aceita |

@@ -1,0 +1,17 @@
+# Dependabot abre um PR por semana quando sai versão nova (e na hora, para falha de segurança
+# conhecida). Ele atualiza requirements.txt, as actions do CI e a imagem base do Dockerfile.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly

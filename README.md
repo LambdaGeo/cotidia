@@ -192,16 +192,18 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 python manage.py migrate
 python manage.py createsuperuser        # sua conta (também dá acesso ao /admin/)
-uvicorn config.asgi:application --reload
+AT_DEBUG=1 uvicorn config.asgi:application --reload
 ```
 
 Abra http://localhost:8000. O banco é um arquivo SQLite (`academic_tracker.db`), sem servidor de banco para instalar.
 
-`python manage.py runserver` também funciona (sem o backup diário automático).
+`python manage.py runserver` também funciona (sem o backup diário automático). Pelo uvicorn, o modo de depuração só liga com `AT_DEBUG=1`; sem ele, o app exige uma `AT_CHAVE_SECRETA` própria, como em produção.
 
 | Variável | Padrão | Uso |
 |---|---|---|
-| `AT_DEBUG` | `1` | `0` em produção (liga cookies seguros e exige chave) |
+| `AT_DEBUG` | `1` no `runserver` e nos testes; `0` pelo uvicorn | `0` em produção (liga cookies seguros e exige chave) |
+| `AT_HSTS_SEGUNDOS` | `0` | liga o HSTS num endereço público (comece com `3600`) |
+| `AT_REDIRECIONAR_HTTPS` | `0` | `1` manda http para https; pede `AT_HTTPS=1` e um proxy que avise que é HTTPS |
 | `AT_CHAVE_SECRETA` | chave de desenvolvimento | `SECRET_KEY` do Django; obrigatória com `AT_DEBUG=0` |
 | `AT_HOSTS` | `127.0.0.1,localhost` | hosts aceitos |
 | `AT_ORIGENS_CONFIAVEIS` | vazio | origens para CSRF, ex. `https://tracker.exemplo.org` |
@@ -245,7 +247,16 @@ bandit -q -r config tracker -x tracker/migrations
 pip-audit                                      # dependências vulneráveis
 ```
 
-O mesmo roda no GitHub Actions (`.github/workflows/ci.yml`) a cada push.
+O mesmo roda no GitHub Actions (`.github/workflows/ci.yml`) a cada push, junto com o `pip-audit` das versões fixadas e o gitleaks, que procura senhas e chaves no histórico do git. Os testes incluem uma varredura que entra como outra pessoa em todas as rotas e confere que nada privado vaza (`tests/test_varredura_autorizacao.py`).
+
+### Versões das dependências
+
+O `pyproject.toml` diz o mínimo de cada dependência; o `requirements.txt` fixa a versão exata, com hash, e é o que a imagem Docker instala. O Dependabot (`.github/dependabot.yml`) abre um PR quando sai versão nova. Para gerar o arquivo de novo depois de mudar o `pyproject.toml` (com Python 3.12, o mesmo da imagem):
+
+```bash
+pip install pip-tools
+pip-compile --generate-hashes --extra postgres --allow-unsafe --strip-extras -o requirements.txt pyproject.toml
+```
 
 ## Origem
 

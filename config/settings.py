@@ -180,8 +180,18 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Cookies só via HTTPS. Ligado por padrão em produção; desligue (AT_HTTPS=0) para
 # testar sem DEBUG num endereço http, como o docker compose local.
-if os.environ.get("AT_HTTPS", "0" if DEBUG else "1") == "1":
+_HTTPS = os.environ.get("AT_HTTPS", "0" if DEBUG else "1") == "1"
+if _HTTPS:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_CONTENT_TYPE_NOSNIFF = True
+# HSTS e redirecionamento para HTTPS, para um endereço público (roteiro de segurança e LGPD).
+# Desligados por padrão: o `tailscale serve` já só fala HTTPS, e um HSTS ligado por engano
+# prende o navegador ao HTTPS daquele domínio pelo tempo configurado. Comece com 3600 e
+# suba para 31536000 quando tudo estiver certo. O redirecionamento precisa de um proxy que
+# mande X-Forwarded-Proto: https (com AT_HTTPS=1); sem ele, as páginas entram em laço.
+SECURE_HSTS_SECONDS = int(os.environ.get("AT_HSTS_SEGUNDOS", "0"))
+SECURE_SSL_REDIRECT = os.environ.get("AT_REDIRECIONAR_HTTPS", "0") == "1"
+if SECURE_SSL_REDIRECT and not _HTTPS:
+    raise RuntimeError("AT_REDIRECIONAR_HTTPS=1 pede AT_HTTPS=1 (o proxy avisa que é HTTPS)")
