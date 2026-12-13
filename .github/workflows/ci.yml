@@ -14,7 +14,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: Instalar
-        run: pip install -e ".[dev]"
+        # As versões fixadas da imagem primeiro (ADR 0116); o pip só acrescenta as
+        # ferramentas de dev. Assim os testes rodam com as mesmas versões da produção.
+        run: |
+          pip install --require-hashes -r requirements.txt
+          pip install -e ".[dev]"
       - name: Lint (ruff)
         run: ruff check .
       - name: Migrações em dia
@@ -69,7 +73,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Instalar
-        run: pip install -e ".[dev,postgres]"
+        run: |
+          pip install --require-hashes -r requirements.txt
+          pip install -e ".[dev,postgres]"
       - name: Testes (pytest)
         run: pytest -q
 

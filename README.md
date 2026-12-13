@@ -19,11 +19,11 @@ Versão 0.6: Django, com páginas web, coleções, tempo de estudo, ofensiva e c
 | Biblioteca → Coleções | `/colecoes/` | trilhas de estudo (em ordem, com progresso) e projetos: recursos de um artigo, TCC, software ou disciplina, com situação (em avaliação, em uso, descartada), nota de uso e exportação BibTeX |
 | Progresso | `/progresso/` | aba **Resumo** (ofensiva, meta semanal, minutos por semana, tempo por coleção, tópico e item) e aba **Sessões** (`/progresso/sessoes/`: o que você estudou, dia a dia, com exportação CSV e .ics) |
 | Feed | `/feed/` | registros públicos de quem você segue |
-| Pessoas | `/pessoas/` | buscar por nome ou @username e seguir; lista quem tem itens públicos |
+| Pessoas | `/pessoas/` | buscar por nome ou @username e seguir (pede login; ADR 0117) |
 | Conta | `/conta/` | nome, bio e visibilidade padrão dos novos itens; trocar a senha e apagar a conta |
-| Perfil público | `/u/<username>/` | o que alguém estuda e já concluiu; seguir |
+| Perfil | `/u/<username>/` | o que alguém estuda e já concluiu; seguir (pede login; a constância só aparece se a pessoa ligar em Conta) |
 | Item | `/item/<id>/` | média das avaliações públicas e quem registrou; "atualizar dados" para quem cadastrou |
-| Admin | `/admin/` | ver e corrigir qualquer dado (só superusuário) |
+| Admin | `/admin/` | ver e corrigir qualquer dado (só superusuário; endereço e redes por `AT_ADMIN_CAMINHO` e `AT_ADMIN_REDES`) |
 
 **Primeiro acesso:** depois de criar a conta, uma tela de boas-vindas pergunta o que você está estudando agora, sobre quais assuntos, quantos dias por semana quer estudar e se seus estudos aparecem no perfil (tudo pode ser pulado). Em Meus itens, um cartão de primeiros passos mostra o que falta experimentar e some quando tudo é feito (ou quando você oculta).
 
@@ -145,6 +145,8 @@ Para usar no celular e em qualquer lugar sem expor o app na internet: o servidor
 6. Abra `https://vm-ufma.tail1234.ts.net` no celular (com o Tailscale ligado). No navegador, *Adicionar à tela inicial* cria o ícone.
 
 **Pela VPN da UFMA, em vez do Tailscale:** publique a porta no IP interno da VM (`AT_PUBLICAR=10.x.x.x:8000`, `AT_HOSTS=10.x.x.x`, `AT_HTTPS=0`) e feche o cadastro com `AT_CADASTRO=0`, porque qualquer pessoa conectada à VPN alcança a página; crie sua conta com `createsuperuser`. O login pausa por 15 minutos depois de 5 senhas erradas para a mesma conta no mesmo endereço, 20 para a conta vindas de qualquer endereço ou 50 de um mesmo endereço em contas diferentes (`AT_LOGIN_TENTATIVAS`, `AT_LOGIN_TENTATIVAS_CONTA`, `AT_LOGIN_TENTATIVAS_IP`, `AT_LOGIN_BLOQUEIO_MINUTOS`; ADR 0098). Atrás do `tailscale serve` ou do Funnel, cada pessoa conta pelo próprio endereço; com outro proxy, ponha o endereço dele em `AT_PROXIES_CONFIAVEIS`.
+
+**Antes de abrir para fora (Funnel, ADR 0117):** com `AT_CADASTRO=0`, deixe o admin só para os seus aparelhos na tailnet com `AT_ADMIN_REDES=100.64.0.0/10,fd7a:115c:a1e0::/48` (de fora, ele responde 404) e, se quiser, troque o endereço com `AT_ADMIN_CAMINHO=gestao-algo`. Perfil, Pessoas e seguidores já pedem login, e a constância de conta nova começa oculta. A página manda uma Content-Security-Policy que só deixa rodar os scripts do próprio app; se alguma tela parar de responder no navegador, `AT_CSP=relatorio` libera tudo e mostra no console o que seria bloqueado.
 
 **Trocar a senha ou apagar a conta:** cada pessoa faz isso em **Conta → Acesso**. Apagar leva tudo o que era da pessoa e pede o usuário e a senha; a conta de quem administra não se apaga por ali (ADR 0113).
 
