@@ -16,6 +16,7 @@ import subprocess  # nosec B404 - só chama o pg_dump, com argumentos fixos
 from pathlib import Path
 
 from django.conf import settings
+from django.core.management import call_command
 
 log = logging.getLogger(__name__)
 
@@ -86,9 +87,17 @@ def _pg_dump(banco: dict, tmp: Path) -> None:
         raise
 
 
+def limpar_sessoes() -> None:
+    """Apaga do banco as sessões vencidas: o Django não apaga sozinho, e cada uma guarda
+    quem entrou e quando (roteiro de segurança e LGPD, guardar só o necessário)."""
+    call_command("clearsessions")
+
+
 async def laco_diario(intervalo: int = 3600) -> None:
-    """Confere de hora em hora se o backup do dia existe (roda junto com o servidor)."""
+    """Confere de hora em hora se o backup do dia existe e, uma vez por dia, limpa as
+    sessões vencidas (roda junto com o servidor)."""
     pasta = Path(settings.BACKUPS_DIR)
+    limpou_em = None
     while True:
         try:
             feito = await asyncio.to_thread(backup_banco, pasta)
@@ -96,4 +105,11 @@ async def laco_diario(intervalo: int = 3600) -> None:
                 log.warning("backup diário gravado em %s", feito)
         except Exception:  # noqa: BLE001 - um erro de disco não derruba o servidor
             log.exception("falha no backup diário")
+        hoje = dt.date.today()
+        if limpou_em != hoje:
+            try:
+                await asyncio.to_thread(limpar_sessoes)
+                limpou_em = hoje
+            except Exception:  # noqa: BLE001 - idem: o servidor segue de pé
+                log.exception("falha ao limpar as sessões vencidas")
         await asyncio.sleep(intervalo)

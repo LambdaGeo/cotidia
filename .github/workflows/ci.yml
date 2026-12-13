@@ -24,7 +24,28 @@ jobs:
       - name: Análise de segurança (bandit)
         run: bandit -q -r config tracker desktop -x tracker/migrations
       - name: Dependências vulneráveis (pip-audit)
-        run: pip-audit
+        run: |
+          pip-audit
+          pip-audit --disable-pip --require-hashes -r requirements.txt
+
+  segredos:
+    # Senhas e chaves no histórico inteiro do git. Falsos positivos conhecidos ficam em
+    # .gitleaksignore. O binário é baixado e conferido pelo hash da versão publicada.
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSAO: 8.28.0
+      GITLEAKS_SHA256: a65b5253807a68ac0cafa4414031fd740aeb55f54fb7e55f386acb52e6a840eb
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Instalar gitleaks
+        run: |
+          curl -fsSL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSAO}/gitleaks_${GITLEAKS_VERSAO}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks && rm gitleaks.tar.gz
+      - name: Procurar segredos (gitleaks)
+        run: ./gitleaks git --no-banner --redact .
 
   postgres:
     # Os mesmos testes com PostgreSQL (ADR 0095): pega o que só o SQLite aceita.

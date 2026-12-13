@@ -160,3 +160,45 @@ def test_comando_backup(tmp_path, monkeypatch):
     monkeypatch.setattr(comando, "backup_banco", partial(backup_banco, origem=origem))
     call_command("backup", str(tmp_path / "b"))
     assert list((tmp_path / "b").glob("academic_tracker-*.db"))
+
+
+def test_limpa_as_sessoes_vencidas(db):
+    from django.contrib.sessions.models import Session
+    from django.utils import timezone
+
+    from tracker.backup import limpar_sessoes
+
+    agora = timezone.now()
+    Session.objects.create(session_key="vencida", session_data="x",
+                           expire_date=agora - dt.timedelta(days=1))
+    Session.objects.create(session_key="valendo", session_data="x",
+                           expire_date=agora + dt.timedelta(days=1))
+    limpar_sessoes()
+    assert list(Session.objects.values_list("session_key", flat=True)) == ["valendo"]
+
+
+def test_laco_limpa_as_sessoes_uma_vez_por_dia_mesmo_se_o_backup_falha(monkeypatch, tmp_path):
+    import asyncio
+
+    from tracker import backup
+
+    def backup_quebrado(pasta):
+        raise OSError("disco cheio")
+
+    limpezas, voltas = [], []
+
+    async def dormir(_segundos):
+        voltas.append(1)
+        if len(voltas) == 3:
+            raise asyncio.CancelledError
+
+    monkeypatch.setattr(backup.settings, "BACKUPS_DIR", str(tmp_path))
+    monkeypatch.setattr(backup, "backup_banco", backup_quebrado)
+    monkeypatch.setattr(backup, "limpar_sessoes", lambda: limpezas.append(1))
+    monkeypatch.setattr(backup.asyncio, "sleep", dormir)
+    try:
+        asyncio.run(backup.laco_diario())
+    except asyncio.CancelledError:
+        pass
+    assert len(voltas) == 3  # três voltas no mesmo dia
+    assert len(limpezas) == 1

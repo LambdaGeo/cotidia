@@ -11,6 +11,11 @@ from django.conf import settings
 from django.core.asgi import get_asgi_application
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+# Pelo uvicorn (servidor, Docker, app desktop), o modo de depuração só liga se pedido com
+# AT_DEBUG=1: quem sobe o servidor sem configurar nada não expõe páginas de erro com
+# detalhes, e o app recusa a chave de desenvolvimento. O runserver e os testes não passam
+# por aqui e continuam com DEBUG ligado por padrão.
+os.environ.setdefault("AT_DEBUG", "0")
 django_app = get_asgi_application()
 
 
