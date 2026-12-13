@@ -50,5 +50,5 @@ ignore = ["E402"]  # config/asgi.py importa depois de configurar o Django
 "scripts/*" = ["S311"]  # dados falsos para medir desempenho
 
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=84.2.1"]
 build-backend = "setuptools.build_meta"
