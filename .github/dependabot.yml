@@ -1,17 +1,21 @@
-# Dependabot abre um PR por semana quando sai versão nova (e na hora, para falha de segurança
-# conhecida). Ele atualiza requirements.txt, as actions do CI e a imagem base do Dockerfile.
+# Dependabot junta tudo o que tiver versão nova (pip, actions do CI e imagem base do
+# Dockerfile) num PR só, uma vez por mês (ADR 0118). Falha de segurança conhecida continua
+# abrindo PR na hora, separado do grupo.
 version: 2
+multi-ecosystem-groups:
+  mensal:
+    schedule:
+      interval: monthly
 updates:
   - package-ecosystem: pip
     directory: "/"
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+    patterns: ["*"]
+    multi-ecosystem-group: mensal
   - package-ecosystem: github-actions
     directory: "/"
-    schedule:
-      interval: weekly
+    patterns: ["*"]
+    multi-ecosystem-group: mensal
   - package-ecosystem: docker
     directory: "/"
-    schedule:
-      interval: weekly
+    patterns: ["*"]
+    multi-ecosystem-group: mensal

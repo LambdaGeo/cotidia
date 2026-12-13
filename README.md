@@ -253,7 +253,7 @@ O mesmo roda no GitHub Actions (`.github/workflows/ci.yml`) a cada push, junto c
 
 ### Versões das dependências
 
-O `pyproject.toml` diz o mínimo de cada dependência; o `requirements.txt` fixa a versão exata, com hash, e é o que a imagem Docker instala. O Dependabot (`.github/dependabot.yml`) abre um PR quando sai versão nova. Para gerar o arquivo de novo depois de mudar o `pyproject.toml` (com Python 3.12, o mesmo da imagem):
+O `pyproject.toml` diz o mínimo de cada dependência; o `requirements.txt` fixa a versão exata, com hash, e é o que a imagem Docker instala. O Dependabot (`.github/dependabot.yml`) junta as versões novas num PR só, uma vez por mês; falha de segurança conhecida abre PR na hora. Para gerar o arquivo de novo depois de mudar o `pyproject.toml` (com Python 3.13, o mesmo da imagem):
 
 ```bash
 pip install pip-tools
