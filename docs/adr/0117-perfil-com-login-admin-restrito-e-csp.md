@@ -28,10 +28,16 @@ Funnel no horizonte, essa razão se inverte: o público passa a ser a internet i
 1. **Perfil, Pessoas e seguidores pedem login.** `perfil`, `pessoas` e `conexoes` ganham
    `@login_required`; quem não entrou vai para `/entrar/`. O link "Pessoas" sai do menu de
    visitante. As páginas de item, coleção, autor e veículo continuam abertas.
-2. **Constância oculta por padrão.** `Perfil.mostrar_constancia` passa a `default=False`
-   (migração 0055). Vale para perfis criados daqui em diante; quem já tem perfil fica como
-   está e pode desligar em Conta. Os desafios saem de dentro do bloco da semana no perfil:
-   quem aceitou um desafio já combinou mostrar o andamento dele (Amigos também mostra).
+2. **Constância só para amigos por padrão.** O booleano `Perfil.mostrar_constancia` vira
+   `Perfil.constancia_para`, com três opções em Conta: **só eu**, **amigos** e **todos com
+   login** (migração 0055). Amigo é quem você segue e te segue de volta, a mesma regra da
+   comparação de minutos (ADR 0077): **seguir de volta vale como aceitar**, sem pedido nem
+   tela nova. Contas novas começam em "amigos". Perfis que já existem guardam a escolha:
+   quem mostrava passa a "todos com login", quem escondia passa a "só eu".
+   `servicos.ve_constancia` decide no perfil; `estudo.amigos` usa a mesma regra na aba
+   Amigos; os minutos continuam exigindo amizade mútua e somem com "só eu". Os desafios saem
+   de dentro do bloco da semana no perfil: quem aceitou um desafio já combinou mostrar o
+   andamento dele (Amigos também mostra).
 3. **Admin com endereço e redes por variável.** `AT_ADMIN_CAMINHO` (padrão `admin`) troca o
    endereço; o redirecionamento do login do admin para `/entrar/` (ADR 0098) acompanha.
    `AT_ADMIN_REDES` (padrão vazio, sem limite) lista redes de onde o admin abre; fora delas,
@@ -56,9 +62,9 @@ Funnel no horizonte, essa razão se inverte: o público passa a ser a internet i
 
 - Link de perfil mandado para quem não tem conta leva à tela de entrar. Com o cadastro
   aberto, basta criar conta; com ele fechado, o perfil é só para quem você convidou.
-- Quem cria conta não aparece com números para os amigos até ligar a constância em Conta:
-  em Amigos, a pessoa aparece como "Constância oculta", e a comparação de minutos também
-  depende dela. Vale pensar em perguntar isso nas boas-vindas.
+- Quem cria conta mostra os números só a quem segue de volta. Quem segue alguém que ainda
+  não o seguiu vê "Constância oculta" na aba Amigos até ser seguido de volta. No próprio
+  perfil, a pessoa lê quem mais vê a constância e o link para mudar em Conta.
 - Template novo com `<script>` precisa de `{% csp_nonce_attr %}`, e nada de `onclick=` no
   HTML: `tests/test_csp.py` varre os templates e falha se faltar. Estilos inline seguem
   liberados; tirar o `'unsafe-inline'` de `style-src` pediria mover 180 `style="…"` para o CSS.
@@ -72,7 +78,11 @@ Funnel no horizonte, essa razão se inverte: o público passa a ser a internet i
 
 - **Perfil aberto, só a constância oculta:** ainda mostraria a qualquer um quem usa o app e o
   que estuda, e a busca de Pessoas listaria as contas.
-- **Desligar a constância de todos os perfis existentes:** não dá para separar quem escolheu
+- **Constância oculta para todos por padrão** (primeira versão desta ADR): deixava os amigos
+  sem números até cada um lembrar de ligar em Conta.
+- **Pedido de amizade com aceitar e recusar:** mais controle, mas muda o seguir para todo
+  mundo e pede uma tela de pedidos. Seguir de volta já é um aceite explícito e reversível.
+- **Passar todos os perfis existentes para "amigos":** não dá para separar quem escolheu
   mostrar de quem só ficou com o padrão; apagaria escolhas feitas.
 - **Admin só por `127.0.0.1`:** atrás do `tailscale serve` toda requisição chega do proxy
   local, então ou bloqueia tudo ou libera tudo. A rede do cliente, via `ip_do_cliente`, é o

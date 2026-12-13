@@ -724,7 +724,7 @@ def visao(usuario, pagina: str, pedida: str | None) -> str:
 
 def atualizar_conta(usuario, *, nome: str, bio: str, visibilidade_padrao: str,
                     interesses: str | None = None, avatar: str | None = None,
-                    cor_avatar: str | None = None, mostrar_constancia: bool | None = None,
+                    cor_avatar: str | None = None, constancia_para: str | None = None,
                     compartilhar_minutos: bool | None = None) -> None:
     from . import avatares
 
@@ -742,8 +742,10 @@ def atualizar_conta(usuario, *, nome: str, bio: str, visibilidade_padrao: str,
         p.avatar = avatar
     if cor_avatar is not None:
         p.cor_avatar = cor_avatar
-    if mostrar_constancia is not None:
-        p.mostrar_constancia = mostrar_constancia
+    if constancia_para:
+        if constancia_para not in Perfil.ConstanciaPara.values:
+            raise Invalido("opção de constância inválida")
+        p.constancia_para = constancia_para
     if compartilhar_minutos is not None:
         p.compartilhar_minutos = compartilhar_minutos
     if interesses is not None:
@@ -872,6 +874,24 @@ def perfil_publico(username: str) -> PerfilPublico:
 
 def segue(usuario, alvo) -> bool:
     return Seguir.objects.filter(seguidor=usuario, seguido=alvo).exists()
+
+
+def sao_amigos(a, b) -> bool:
+    """Um segue o outro nos dois sentidos (ADR 0077). Seguir de volta vale como aceitar."""
+    return (Seguir.objects.filter(seguidor=a, seguido=b).exists()
+            and Seguir.objects.filter(seguidor=b, seguido=a).exists())
+
+
+def ve_constancia(visitante, dono) -> bool:
+    """Se `visitante` pode ver a constância de `dono` (ADR 0117)."""
+    if visitante == dono:
+        return True
+    if not getattr(visitante, "is_authenticated", False):
+        return False
+    para = perfil_de(dono).constancia_para
+    if para == Perfil.ConstanciaPara.TODOS:
+        return True
+    return para == Perfil.ConstanciaPara.AMIGOS and sao_amigos(visitante, dono)
 
 
 def seguir(usuario, username: str) -> None:

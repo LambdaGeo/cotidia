@@ -92,7 +92,7 @@ dele, mesmo com a constância oculta (ADR 0117).{% endcomment %}
 
 {% if constancia %}
 <h2>Constância</h2>
-{% if eh_eu and not dados.mostrar_constancia %}<p class="meta">Só você vê esta parte: a constância está oculta em <a href="{% url 'conta' %}">Conta</a>.</p>{% endif %}
+{% if eh_eu %}<p class="meta">{% if dados.constancia_para == "ninguem" %}Só você vê esta parte{% elif dados.constancia_para == "amigos" %}Só você e seus amigos (quem segue você de volta) veem esta parte{% else %}Todos com login veem esta parte{% endif %}. Dá para mudar em <a href="{% url 'conta' %}">Conta</a>.</p>{% endif %}
 {% comment %}Tela vazia (ADR 0113): sem estudo em 12 meses, uma frase no lugar do painel zerado e do calendário vazio.{% endcomment %}
 {% if constancia.sem_estudo %}
 <p class="vazio">{% if eh_eu %}Ainda sem estudo registrado. A ofensiva, as horas e o calendário aparecem aqui depois da sua primeira sessão.{% else %}{{ perfil.usuario.first_name|default:perfil.usuario.username }} ainda não registrou estudo.{% endif %}</p>
