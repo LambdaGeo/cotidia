@@ -9,10 +9,10 @@ jobs:
   qualidade:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.13"
       - name: Instalar
         # As versões fixadas da imagem primeiro (ADR 0116); o pip só acrescenta as
         # ferramentas de dev. Assim os testes rodam com as mesmas versões da produção.
@@ -40,7 +40,7 @@ jobs:
       GITLEAKS_VERSAO: 8.28.0
       GITLEAKS_SHA256: a65b5253807a68ac0cafa4414031fd740aeb55f54fb7e55f386acb52e6a840eb
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Instalar gitleaks
@@ -68,10 +68,10 @@ jobs:
     env:
       AT_BANCO_URL: postgres://cotidia:cotidia@localhost:5432/cotidia
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.13"
       - name: Instalar
         run: |
           pip install --require-hashes -r requirements.txt
@@ -82,7 +82,7 @@ jobs:
   imagem:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Construir e subir com docker compose
         run: |
           sed "s/^AT_CHAVE_SECRETA=.*/AT_CHAVE_SECRETA=$(openssl rand -hex 32)/" .env.exemplo > .env

@@ -1,6 +1,6 @@
 # 0116. Ajustes rápidos de segurança do roteiro de produção
 
-- **Status:** Aceita
+- **Status:** Aceita; o Dependabot do item 3 foi mudado pela ADR 0118 (um PR agrupado por mês)
 - **Data:** 2026-12-12
 - **Relacionadas:** 0004 (autorização nos serviços), 0005 (404 para objeto alheio),
   0095 (PostgreSQL e backup), 0098 (limite de login)

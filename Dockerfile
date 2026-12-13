@@ -1,6 +1,6 @@
 # Cotidia: Django numa única imagem. O banco SQLite fica em /data (volume); com
 # compose.postgres.yaml, o banco é um PostgreSQL ao lado e /data guarda mídia e backups.
-FROM python:3.12-slim
+FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

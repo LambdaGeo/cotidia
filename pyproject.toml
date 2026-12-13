@@ -23,7 +23,7 @@ dependencies = [
 postgres = ["psycopg[binary]>=3.2"]
 # No Linux, o app abre no navegador (pywebview exigiria GTK ou Qt).
 desktop = ["pywebview>=5.3; sys_platform != 'linux'", "pyinstaller>=6.10"]
-dev = ["pytest>=8", "pytest-django>=4.9", "ruff>=0.6", "bandit>=1.7", "pip-audit>=2.7"]
+dev = ["pytest>=9.2.0", "pytest-django>=4.14.0", "ruff>=0.17.6", "bandit>=1.9.4", "pip-audit>=2.7"]
 
 [tool.setuptools.packages.find]
 include = ["config*", "tracker*", "desktop*"]
@@ -50,5 +50,5 @@ ignore = ["E402"]  # config/asgi.py importa depois de configurar o Django
 "scripts/*" = ["S311"]  # dados falsos para medir desempenho
 
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=84.2.1"]
 build-backend = "setuptools.build_meta"
