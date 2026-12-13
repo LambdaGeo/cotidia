@@ -625,21 +625,20 @@ def remover_registro(request, registro_id):
 def detalhe_item(request, item_id):
     item = _404(servicos.item_visivel, request.user, item_id)
     publicos = item.registros.filter(visibilidade=Visibilidade.PUBLICO).select_related("usuario")
-    meu = (
-        item.registros.filter(usuario=request.user).first()
-        if request.user.is_authenticated
-        else None
-    )
+    logado = request.user.is_authenticated
+    meu = item.registros.filter(usuario=request.user).first() if logado else None
     return render(
         request,
         "tracker/item.html",
         {
             "item": item,
             "avaliacoes": servicos.avaliacoes_publicas(item),
-            "publicos": publicos,
+            # Visitante não vê quem registrou, só quantos (ADR 0119): os nomes ficam para
+            # quem entrou, como o perfil (ADR 0117).
+            "publicos": publicos if logado else None,
+            "n_publicos": publicos.count(),
             "meu": meu,
-            "sou_autor": (publicacoes.meu_autor(request.user) in item.lista_autores
-                          if request.user.is_authenticated else False),
+            "sou_autor": logado and publicacoes.meu_autor(request.user) in item.lista_autores,
         },
     )
 

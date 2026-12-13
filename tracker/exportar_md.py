@@ -86,7 +86,9 @@ def colecao_markdown(colecao: Colecao, leitor) -> str:
         if g.secao:
             linhas += [f"## {g.secao.nome}", ""]
         linhas += ["\n\n".join(_linha(e, dono) for e in g.entradas), ""]
-    linhas += ["---", "", f"*Exportado do Cotidia · @{colecao.usuario.username}*", ""]
+    # Visitante não leva o nome de quem montou a coleção (ADR 0119).
+    assinatura = f" · @{colecao.usuario.username}" if leitor is not None else ""
+    linhas += ["---", "", f"*Exportado do Cotidia{assinatura}*", ""]
     return "\n".join(linhas)
 
 
