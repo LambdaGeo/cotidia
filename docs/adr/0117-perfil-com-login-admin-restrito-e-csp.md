@@ -4,7 +4,7 @@
 - **Data:** 2026-12-13
 - **Relacionadas:** 0070 (perfil e constância), 0076 (página do amigo), 0098 (limite de
   login), 0105 (notas privadas; revê a alternativa "mostrar só a quem tem login"), 0116
-  (ajustes rápidos de segurança)
+  (ajustes rápidos de segurança), 0119 (visitante não vê quem registrou)
 
 ## Contexto
 
@@ -27,7 +27,8 @@ Funnel no horizonte, essa razão se inverte: o público passa a ser a internet i
 
 1. **Perfil, Pessoas e seguidores pedem login.** `perfil`, `pessoas` e `conexoes` ganham
    `@login_required`; quem não entrou vai para `/entrar/`. O link "Pessoas" sai do menu de
-   visitante. As páginas de item, coleção, autor e veículo continuam abertas.
+   visitante. As páginas de item, coleção, autor e veículo continuam abertas (sem os nomes
+   de quem registrou, desde a ADR 0119).
 2. **Constância só para amigos por padrão.** O booleano `Perfil.mostrar_constancia` vira
    `Perfil.constancia_para`, com três opções em Conta: **só eu**, **amigos** e **todos com
    login** (migração 0055). Amigo é quem você segue e te segue de volta, a mesma regra da

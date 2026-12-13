@@ -36,9 +36,15 @@ obra para reler, como qualquer item.{% endcomment %}
 {% endif %}
 
 <h2>Quem registrou publicamente</h2>
+{% comment %}Visitante vê só quantos registraram, sem nomes (ADR 0119).{% endcomment %}
+{% if publicos is None %}
+  {% if n_publicos %}<p class="meta"><span class="num">{{ n_publicos }}</span> pessoa{{ n_publicos|pluralize }} registr{{ n_publicos|pluralize:"ou,aram" }} esta obra. <a href="{% url 'entrar' %}?next={{ request.path|urlencode }}">Entre</a> para ver quem.</p>
+  {% else %}<p class="meta">Ninguém ainda.</p>{% endif %}
+{% else %}
 {% for r in publicos %}
   {% include "tracker/_registro.html" with r=r mostrar_dono=True %}
 {% empty %}
   <p class="meta">Ninguém ainda.</p>
 {% endfor %}
+{% endif %}
 {% endblock %}

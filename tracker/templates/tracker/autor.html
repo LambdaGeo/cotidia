@@ -11,7 +11,7 @@ tabela guarda instrutores e palestrantes.{% endcomment %}
 {% if dono and dono == user %}
 <form method="post" action="{% url 'nao_sou_eu' %}" class="autor-eu">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
   <p class="meta">Este é você: as obras abaixo são suas publicações{% if recursos.social %} e aparecem no <a href="{% url 'perfil' user.username %}">seu perfil</a>{% endif %}. <button type="submit" class="link">Não sou eu</button></p></form>
-{% elif dono and recursos.social %}
+{% elif dono and recursos.social and user.is_authenticated %}
 <p class="meta autor-eu">No Cotidia: <a href="{% url 'perfil' dono.username %}">{{ dono.get_full_name|default:dono.username }}</a></p>
 {% elif pode_ser_eu %}
 <form method="post" action="{% url 'sou_eu' autor.id %}" class="autor-eu">{% csrf_token %}

@@ -14,9 +14,9 @@
 </div>
 {% comment %}Página da coleção na linguagem visual (ADR 0103): visibilidade com ícone, resumo em frase e a
 barra dividida pela situação dos itens, como na lista compacta de Coleções.{% endcomment %}
-{% if recursos.social or not eh_dono %}<p class="item-social">
+{% if recursos.social and eh_dono or not eh_dono and user.is_authenticated %}<p class="item-social">
   {% if recursos.social and eh_dono %}{% if colecao.publica %}<span>{% include "tracker/_icone.html" with nome="globo" %} Pública</span>{% else %}<span>{% include "tracker/_icone.html" with nome="cadeado" %} Só você vê</span>{% endif %}{% endif %}
-  {% if not eh_dono %}<span>De <a href="{% url 'perfil' colecao.usuario.username %}">@{{ colecao.usuario.username }}</a></span>{% endif %}
+  {% if not eh_dono and user.is_authenticated %}<span>De <a href="{% url 'perfil' colecao.usuario.username %}">@{{ colecao.usuario.username }}</a></span>{% endif %}
 </p>{% endif %}
 {% if colecao.descricao %}<p>{{ colecao.descricao|linebreaksbr }}</p>{% endif %}
 
