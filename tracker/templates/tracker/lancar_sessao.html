@@ -19,8 +19,8 @@
     <p><label for="data">Dia</label><input type="date" name="data" id="data" value="{{ request.POST.data|default:hoje|date:'Y-m-d' }}" max="{{ hoje|date:'Y-m-d' }}" required></p>
   </div>
   <p class="atalhos-dia meta">
-    <button type="button" class="link" onclick="document.getElementById('data').value='{{ hoje|date:'Y-m-d' }}'">hoje</button> ·
-    <button type="button" class="link" onclick="document.getElementById('data').value='{{ ontem|date:'Y-m-d' }}'">ontem</button></p>
+    <button type="button" class="link" data-preencher="data" data-valor="{{ hoje|date:'Y-m-d' }}">hoje</button> ·
+    <button type="button" class="link" data-preencher="data" data-valor="{{ ontem|date:'Y-m-d' }}">ontem</button></p>
   <p><label for="posicao">Parei em (opcional)</label><input type="number" name="posicao" id="posicao" min="0" value="{{ request.POST.posicao }}" inputmode="numeric" placeholder="página, seção…"></p>
   <p><label for="nota">Anotação (opcional)</label><textarea name="nota" id="nota" rows="3" maxlength="2000">{{ request.POST.nota }}</textarea></p>
   <button type="submit">Lançar</button>

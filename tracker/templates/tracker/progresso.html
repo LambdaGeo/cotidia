@@ -60,7 +60,7 @@ entrada; aqui com os seus dias de verdade (últimas 16 semanas).{% endcomment %}
     <h2 style="margin:0">Esta semana</h2>
     {% if opcoes_ver %}<form method="get" class="filtro-ver" style="margin-left:auto">
       {% if request.GET.ano %}<input type="hidden" name="ano" value="{{ request.GET.ano }}">{% endif %}
-      <select name="ver" aria-label="Mostrar" onchange="this.form.submit()">
+      <select name="ver" aria-label="Mostrar" data-enviar-ao-mudar>
         <option value="">Tudo</option>
         {% regroup opcoes_ver by grupo as grupos %}
         {% for g in grupos %}<optgroup label="{{ g.grouper }}">{% for o in g.list %}<option value="{{ o.valor }}"{% if o.valor == ver %} selected{% endif %}>{{ o.rotulo|truncatechars:34 }}</option>{% endfor %}</optgroup>{% endfor %}

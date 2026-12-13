@@ -5,6 +5,8 @@ import os
 import re
 from pathlib import Path
 
+from django.utils.csp import CSP
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Modo de execução (ADR 0022): "web" (Docker, servidor) ou "desktop" (definido pelo
@@ -70,6 +72,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
 ]
 if _DESKTOP:
     MIDDLEWARE.append("tracker.acesso_local.AcessoLocal")
@@ -88,6 +91,7 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
+                "django.template.context_processors.csp",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "tracker.contexto.cronometro",
@@ -205,6 +209,28 @@ if _HTTPS:
     CSRF_COOKIE_SECURE = True
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_CONTENT_TYPE_NOSNIFF = True
+# Content-Security-Policy (ADR 0117): o navegador só roda os scripts da própria página que
+# levam o nonce sorteado a cada resposta ({% csp_nonce_attr %} nos templates). Um texto
+# injetado com <script> ou onclick="..." não roda, mesmo que escape do filtro do Markdown.
+# Estilos inline continuam permitidos (o app usa style="..." em muitos lugares). Tudo vem do
+# próprio endereço: capas, ícones e o service worker. AT_CSP=relatorio só avisa no console do
+# navegador, sem bloquear (para investigar se algo parar); AT_CSP=0 desliga. No app desktop
+# fica desligada por padrão: a janela é só sua e o pywebview conversa com a página.
+_CSP = os.environ.get("AT_CSP", "0" if _DESKTOP else "1")
+if _CSP not in ("1", "0", "relatorio"):
+    raise RuntimeError(f"AT_CSP desconhecido: {_CSP!r} (use 1, relatorio ou 0)")
+_POLITICA = {
+    "default-src": [CSP.SELF],
+    "script-src": [CSP.SELF, CSP.NONCE],
+    "style-src": [CSP.SELF, CSP.UNSAFE_INLINE],
+    "img-src": [CSP.SELF, "data:", "blob:"],
+    "object-src": [CSP.NONE],
+    "base-uri": [CSP.SELF],
+    "form-action": [CSP.SELF],
+    "frame-ancestors": [CSP.NONE],
+}
+SECURE_CSP = _POLITICA if _CSP == "1" else {}
+SECURE_CSP_REPORT_ONLY = _POLITICA if _CSP == "relatorio" else {}
 # HSTS e redirecionamento para HTTPS, para um endereço público (roteiro de segurança e LGPD).
 # Desligados por padrão: o `tailscale serve` já só fala HTTPS, e um HSTS ligado por engano
 # prende o navegador ao HTTPS daquele domínio pelo tempo configurado. Comece com 3600 e

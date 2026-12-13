@@ -20,7 +20,7 @@ revisão de 06/12 separou perfil público de preferências). Um formulário só,
       {% for slug, c in cores.items %}<label title="{{ c.0 }}" style="background:{{ c.1 }}"><input type="radio" name="cor_avatar" value="{{ slug }}" data-cor="{{ c.1 }}"{% if perfil.cor_avatar == slug or not perfil.cor_avatar and forloop.first %} checked{% endif %} aria-label="Fundo {{ c.0|lower }}"></label>{% endfor %}
     </div>
   </fieldset>
-  <script>
+  <script {% csp_nonce_attr %}>
     // Mudar a cor repinta o fundo de todos os bichos, para ver antes de salvar.
     document.querySelectorAll("input[name=cor_avatar]").forEach(i => i.addEventListener("change", () =>
       document.querySelectorAll("[data-avatares] .fundo").forEach(c => c.setAttribute("fill", i.dataset.cor))));
@@ -85,8 +85,7 @@ revisão de 06/12 separou perfil público de preferências). Um formulário só,
       <span class="ajuda">Só acrescenta: o que você já tem fica como está. Antes de gravar, você vê uma prévia.</span></p>
     <p class="escolher-arquivo">
       <label class="botao secundario" for="arquivo">{% include "tracker/_icone.html" with nome="artigo" %} Escolher arquivo</label>
-      <input type="file" name="arquivo" id="arquivo" accept=".json,application/json" required
-             onchange="document.getElementById('nome-arquivo').textContent = this.files[0] ? this.files[0].name : 'nenhum arquivo'">
+      <input type="file" name="arquivo" id="arquivo" accept=".json,application/json" required data-nome-em="nome-arquivo">
       <span class="meta" id="nome-arquivo">nenhum arquivo</span></p>
     <p><label><input type="checkbox" name="manter_visibilidade"> Manter a visibilidade do arquivo</label>
       <span class="ajuda">Desmarcado, tudo entra como privado. Itens importados não aparecem como novos no feed.</span></p>

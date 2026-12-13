@@ -15,9 +15,9 @@
         {% if registro.arquivado %}<button class="link" name="acao" value="desarquivar" type="submit">{% include "tracker/_icone.html" with nome="arquivar" %} Desarquivar</button>
         {% else %}<button class="link" name="acao" value="arquivar" type="submit" title="Sai da lista de itens; continua nas coleções e no histórico">{% include "tracker/_icone.html" with nome="arquivar" %} Arquivar</button>{% endif %}
       </form>
-      {% if outras_colecoes %}<a href="#por-em-colecao" onclick="this.closest('details').open = false">{% include "tracker/_icone.html" with nome="colecao" %} Pôr em uma coleção…</a>
+      {% if outras_colecoes %}<a href="#por-em-colecao" data-fechar-details>{% include "tracker/_icone.html" with nome="colecao" %} Pôr em uma coleção…</a>
       {% else %}<a href="{% url 'colecoes' %}#nova">{% include "tracker/_icone.html" with nome="colecao" %} Criar uma coleção…</a>{% endif %}
-      <a href="#topicos" onclick="this.closest('details').open = false; document.querySelector('.editar-topicos').open = true">{% include "tracker/_icone.html" with nome="topico" %} Tópicos</a>
+      <a href="#topicos" data-fechar-details data-abrir=".editar-topicos">{% include "tracker/_icone.html" with nome="topico" %} Tópicos</a>
       {% if registro.item.isbn and not registro.item.capa %}<form method="post" action="{% url 'buscar_capa_oficial' registro.id %}">{% csrf_token %}<button class="link" type="submit">{% include "tracker/_icone.html" with nome="capa" %} Buscar capa oficial</button></form>{% endif %}
       {% if recursos.social %}<a href="{% url 'indicar' registro.id %}">{% include "tracker/_icone.html" with nome="indicar" %} Indicar a um amigo</a>{% endif %}
       {% if recursos.social %}<a href="{% url 'fazer_junto' registro.id %}">{% include "tracker/_icone.html" with nome="dupla" %} Fazer junto com um amigo</a>{% endif %}
@@ -112,7 +112,7 @@ logo abaixo, o que fazer (começar, foco) e uma linha de números.{% endcomment 
       </div>
       <button class="secundario" type="submit">Salvar progresso</button>
     </form>
-    <script>
+    <script {% csp_nonce_attr %}>
       (() => { const f = document.currentScript.previousElementSibling;
         const m = f.querySelector("[data-medida]"), t = f.querySelector("[data-total]");
         m.addEventListener("change", () => { t.hidden = m.value === "percentual"; }); })();
@@ -171,7 +171,7 @@ pertencem a #form-registro (atributo form) e entram no mesmo salvamento automát
     <span class="meta" id="estado-salvo" data-estado-salvo aria-live="polite"><span class="so-com-js">Salva sozinho enquanto você edita.</span></span>
   </div>
 </form>
-<script>
+<script {% csp_nonce_attr %}>
   // Salva sozinho pouco depois de parar de digitar (as notas não se perdem ao sair da
   // página). O botão Salvar continua funcionando sem JavaScript.
   (function () {
@@ -238,7 +238,7 @@ pertencem a #form-registro (atributo form) e entram no mesmo salvamento automát
 </div>
 
 </section>
-<script>
+<script {% csp_nonce_attr %}>
   // Abas do item (Estudo · Anotações · Cartões). Sem JavaScript, tudo aparece em sequência.
   (function () {
     const nav = document.querySelector("[data-abas]");

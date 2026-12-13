@@ -27,7 +27,7 @@
   </fieldset>
   <button type="submit">Baixar</button>
 </form>
-<script>
+<script {% csp_nonce_attr %}>
 // Marcar uma coleção já escolhe "só as coleções marcadas".
 document.querySelectorAll('#exportar input[name=colecao]').forEach(cb => cb.addEventListener("change", () => {
   if (cb.checked) document.querySelector('#exportar input[name=escopo][value=colecoes]').checked = true;

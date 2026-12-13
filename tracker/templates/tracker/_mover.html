@@ -2,7 +2,7 @@
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ request.get_full_path }}">
   <label class="meta">mover para
-    <select name="{{ campo }}" onchange="this.form.submit()">
+    <select name="{{ campo }}" data-enviar-ao-mudar>
       {% for v, r in opcoes %}<option value="{{ v }}" {% if v == atual %}selected{% endif %}>{{ r }}</option>{% endfor %}
     </select>
   </label>

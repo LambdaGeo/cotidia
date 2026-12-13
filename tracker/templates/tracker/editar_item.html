@@ -55,7 +55,7 @@
 </form>
 {{ rotulos|json_script:"rotulos-por-tipo" }}
 {{ categorias|json_script:"categorias-por-tipo" }}
-<script>
+<script {% csp_nonce_attr %}>
 (function () {
   var form = document.getElementById("form-item"), tipo = document.getElementById("id_tipo");
   var rotulos = JSON.parse(document.getElementById("rotulos-por-tipo").textContent);

@@ -3,7 +3,7 @@
 {% block conteudo %}
 <div class="titulo-com-acao">
   <h1>Biblioteca</h1>
-  <a class="botao novo-topo so-com-js" href="#nova" onclick="setTimeout(abrirAlvo)">+ Nova coleção</a>
+  <a class="botao novo-topo so-com-js" href="#nova" data-abrir-alvo>+ Nova coleção</a>
 </div>
 {% include "tracker/_abas_biblioteca.html" with aba="colecoes" %}
 {% if not lista %}<p class="meta">Trilhas de estudo e projetos (artigo, TCC, software, disciplina…). Um item pode estar em várias coleções.</p>{% endif %}
@@ -66,5 +66,5 @@ um resumo em frase e a atividade da semana. No fim, "Sem coleção", discreta, p
 {% endif %}
 </div>
 
-<a class="fab so-com-js" href="#nova" aria-label="Nova coleção" title="Nova coleção" onclick="setTimeout(abrirAlvo)">+</a>
+<a class="fab so-com-js" href="#nova" aria-label="Nova coleção" title="Nova coleção" data-abrir-alvo>+</a>
 {% endblock %}
