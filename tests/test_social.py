@@ -5,6 +5,13 @@ from tracker import servicos
 from tracker.models import Registro, Visibilidade
 
 
+def _mostra_constancia(usuario):
+    """A constância começa oculta (ADR 0117); estes testes ligam, como faria a pessoa."""
+    from tracker.models import Perfil
+
+    Perfil.objects.update_or_create(usuario=usuario, defaults={"mostrar_constancia": True})
+
+
 def test_busca_mostra_so_quem_tem_algo_publico(criar_usuario):
     ana, bia, leo = criar_usuario("ana"), criar_usuario("bia"), criar_usuario("leonardo")
     servicos.adicionar(ana, DOI_TOMLIN, visibilidade=Visibilidade.PUBLICO)
@@ -81,6 +88,7 @@ def test_perfil_com_avatar_constancia_e_conexoes(client, criar_usuario, logado):
     from tracker.models import Perfil
 
     ana = criar_usuario("ana")
+    _mostra_constancia(ana)
     r, _ = servicos.adicionar(ana, "https://duolingo.com", titulo="Duolingo", tipo="pratica")
     estudo.registrar_sessao(ana, r.id, 30)
     bia = logado("bia")
@@ -127,6 +135,8 @@ def test_aba_amigos_mostra_a_semana_de_quem_sigo(client, criar_usuario, logado):
     eu = logado("eu")
     for nome in ("bia", "ana", "caio"):
         servicos.seguir(eu, nome)
+    for u in (ana, bia):
+        _mostra_constancia(u)
     linhas = estudo.amigos(eu, hoje)
     assert [a.usuario.username for a in linhas] == ["eu", "ana", "bia", "caio"]
     assert linhas[1].quando == "estudou hoje" and linhas[1].semana[hoje.weekday()]
@@ -167,6 +177,7 @@ def test_perfil_mostra_numeros_de_itens_sem_titulos_privados(client, criar_usuar
     servicos.atualizar_registro(ana, feito.id, status=Status.CONCLUIDO)
     feito.refresh_from_db()
     assert feito.concluido_em.year == timezone.localdate().year
+    _mostra_constancia(ana)
     logado("bia")
     html = client.get(reverse("perfil", args=["ana"])).content.decode()
     assert "Em andamento: 2 livros e 1 prática." in html
@@ -190,6 +201,7 @@ def test_pagina_do_amigo_mostra_semana_habitos_e_progresso(client, criar_usuario
                                   status="estudando")
     servicos.atualizar_registro(ana, livro.id, total=200, posicao=50, medida="paginas")
     estudo.registrar_sessao(ana, duo.id, 15)
+    _mostra_constancia(ana)
     logado("bia")
     html = client.get(reverse("perfil", args=["ana"])).content.decode()
     i_semana, i_hab, i_est = (html.index("Esta semana"), html.index("<h2>Hábitos</h2>"),
@@ -210,6 +222,7 @@ def test_minutos_so_entre_amigos_mutuos_que_compartilham(client, criar_usuario, 
     from tracker.models import Perfil
 
     ana = criar_usuario("ana")
+    _mostra_constancia(ana)
     r, _ = servicos.adicionar(ana, "", titulo="Livro A", tipo="livro")
     estudo.registrar_sessao(ana, r.id, 35)
     bia = logado("bia")
@@ -255,3 +268,21 @@ def test_minutos_so_entre_amigos_mutuos_que_compartilham(client, criar_usuario, 
     Perfil.objects.filter(usuario=bia).update(compartilhar_minutos=True)
     Perfil.objects.filter(usuario=ana).update(mostrar_constancia=False)
     assert estudo.comparacao(bia, ana) is None
+
+
+def test_perfil_pessoas_e_conexoes_pedem_login(client, criar_usuario):
+    """ADR 0117: quem não entrou não vê perfil, busca de pessoas nem listas de seguidores;
+    a constância de conta nova começa oculta."""
+    from tracker.models import Perfil
+
+    ana = criar_usuario("ana")
+    reg, _ = servicos.adicionar(ana, DOI_TOMLIN, visibilidade=Visibilidade.PUBLICO)
+    for url in (reverse("perfil", args=["ana"]), reverse("pessoas"),
+                reverse("seguidores", args=["ana"]), reverse("seguindo", args=["ana"])):
+        r = client.get(url)
+        assert r.status_code == 302 and r.url.startswith(reverse("entrar")), url
+    assert servicos.perfil_de(ana).mostrar_constancia is False
+    assert Perfil._meta.get_field("mostrar_constancia").default is False
+    # a página do item segue aberta, sem o link de Pessoas no menu de visitante
+    item = client.get(reverse("item", args=[reg.item_id]))
+    assert item.status_code == 200 and 'href="/pessoas/"' not in item.content.decode()

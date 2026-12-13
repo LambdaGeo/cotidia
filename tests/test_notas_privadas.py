@@ -47,7 +47,9 @@ def _sem_notas(html: str, url: str):
 
 def test_visitante_sem_login_nao_ve_as_notas(client, cenario):
     _, _, estudando, concluido = cenario
-    for url in _paginas_publicas(estudando, concluido):
+    # O perfil pede login (ADR 0117); as páginas dos itens continuam abertas.
+    assert client.get(reverse("perfil", args=["ana"])).status_code == 302
+    for url in _paginas_publicas(estudando, concluido)[1:]:
         r = client.get(url)
         assert r.status_code == 200, url
         html = r.content.decode()

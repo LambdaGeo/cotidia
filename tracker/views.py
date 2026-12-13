@@ -686,6 +686,7 @@ def editar_item(request, item_id):
 
 
 @requer_recurso("social")
+@login_required
 def pessoas(request):
     leitor = request.user if request.user.is_authenticated else None
     texto = request.GET.get("q", "")
@@ -860,6 +861,7 @@ def feed(request):
 
 
 @requer_recurso("social")
+@login_required
 def perfil(request, username):
     try:
         p = servicos.perfil_publico(username)
@@ -926,6 +928,7 @@ def perfil(request, username):
 
 
 @requer_recurso("social")
+@login_required
 def conexoes(request, username, lista):
     """Quem segue alguém, ou quem essa pessoa segue (ADR 0070)."""
     try:

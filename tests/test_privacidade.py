@@ -53,6 +53,7 @@ def test_ao_tornar_publico_aparece_no_feed_sem_a_nota(client, cenario):
 def test_paginas_escapam_html(client, criar_usuario):
     ana = criar_usuario("ana")
     servicos.adicionar(ana, titulo="<script>alert(1)</script>", visibilidade=Visibilidade.PUBLICO)
+    client.force_login(ana)
     html = client.get(reverse("perfil", args=["ana"])).content.decode()
     assert "<script>alert(1)</script>" not in html
     assert "&lt;script&gt;" in html

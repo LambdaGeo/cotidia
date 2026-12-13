@@ -742,8 +742,9 @@ class Perfil(models.Model):
     # Social para motivar (ADR 0070): avatar desenhado pelo app, nunca foto.
     avatar = models.CharField(max_length=20, blank=True)
     cor_avatar = models.CharField(max_length=20, blank=True)
+    # Desligada por padrão (ADR 0117): quem quer mostrar liga em Conta.
     mostrar_constancia = models.BooleanField(
-        "mostrar minha constância", default=True,
+        "mostrar minha constância", default=False,
         help_text="Ofensiva, horas e calendário no seu perfil, para quem te visita.")
     # Competição leve (ADR 0077): minutos de hoje e da semana, só entre amigos mútuos que
     # também compartilham. Desligado por padrão.

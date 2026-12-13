@@ -58,7 +58,6 @@
     </details>
     {% else %}
     {% block nav_visitante %}<nav class="visitante">
-      <a href="{% url 'pessoas' %}">Pessoas</a>
       <a href="{% url 'entrar' %}">Entrar</a>
       {% if recursos.cadastro %}<a href="{% url 'cadastro' %}">Criar conta</a>{% endif %}
     </nav>{% endblock %}
