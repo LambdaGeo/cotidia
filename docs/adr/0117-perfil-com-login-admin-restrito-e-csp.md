@@ -44,7 +44,7 @@ Funnel no horizonte, essa razão se inverte: o público passa a ser a internet i
    (`ContentSecurityPolicyMiddleware`, `SECURE_CSP`): `default-src 'self'`, `script-src
    'self' 'nonce-…'`, `style-src 'self' 'unsafe-inline'`, `img-src 'self' data: blob:`,
    `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`.
-   Os 30 `<script>` inline levam `{% csp_nonce_attr %}`; os 17 `onclick`/`onchange` viram
+   Todos os `<script>` inline levam `{% csp_nonce_attr %}`; os 17 `onclick`/`onchange` viram
    atributos (`data-abrir-alvo`, `data-enviar-ao-mudar`, `data-fechar-details`,
    `data-preencher`, `data-nome-em`, `data-favorito`) tratados por um script do `base.html`.
    `AT_CSP=1` (padrão no servidor) aplica, `AT_CSP=relatorio` só avisa no console do
