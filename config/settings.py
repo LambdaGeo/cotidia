@@ -1,6 +1,8 @@
 """Configuração do Django. Tudo que muda entre máquinas vem de variáveis de ambiente."""
 
+import ipaddress
 import os
+import re
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -71,6 +73,9 @@ MIDDLEWARE = [
 ]
 if _DESKTOP:
     MIDDLEWARE.append("tracker.acesso_local.AcessoLocal")
+else:
+    # Logo depois do SecurityMiddleware: fora de AT_ADMIN_REDES, o admin nem chega a responder.
+    MIDDLEWARE.insert(1, "tracker.admin_restrito.AdminRestrito")
 
 ROOT_URLCONF = "config.urls"
 ASGI_APPLICATION = "config.asgi.application"
@@ -143,6 +148,20 @@ LOGIN_BLOQUEIO_MINUTOS = int(os.environ.get("AT_LOGIN_BLOQUEIO_MINUTOS", "15"))
 # Docker (172.16.0.0/12) ou pelo loopback.
 PROXIES_CONFIAVEIS = os.environ.get(
     "AT_PROXIES_CONFIAVEIS", "127.0.0.0/8,::1,172.16.0.0/12").split(",")
+# O /admin (ADR 0117). AT_ADMIN_CAMINHO troca o endereço (ex.: "gestao-7f3k"), para não ficar
+# onde todo robô procura. AT_ADMIN_REDES limita de onde ele abre: fora dessas redes, 404.
+# Com o Funnel ligado, use as redes do Tailscale (100.64.0.0/10,fd7a:115c:a1e0::/48): o
+# admin abre de qualquer aparelho seu na tailnet e de mais nenhum lugar. Vazio: sem limite.
+# O endereço de quem acessa vem do mesmo cálculo do limite de login (AT_PROXIES_CONFIAVEIS).
+ADMIN_CAMINHO = os.environ.get("AT_ADMIN_CAMINHO", "admin").strip().strip("/") or "admin"
+if not re.fullmatch(r"[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*", ADMIN_CAMINHO):
+    raise RuntimeError(f"AT_ADMIN_CAMINHO inválido: {ADMIN_CAMINHO!r} (use letras, números, - e _)")
+ADMIN_REDES = [r.strip() for r in os.environ.get("AT_ADMIN_REDES", "").split(",") if r.strip()]
+for _rede in ADMIN_REDES:
+    try:
+        ipaddress.ip_network(_rede, strict=False)
+    except ValueError:
+        raise RuntimeError(f"AT_ADMIN_REDES: rede inválida {_rede!r}") from None
 # Validade do link de redefinição de senha que o administrador gera no /admin (ADR 0099).
 # O Django guarda em segundos; aqui se configura em horas.
 PASSWORD_RESET_TIMEOUT = int(os.environ.get("AT_LINK_SENHA_HORAS", "72")) * 3600
