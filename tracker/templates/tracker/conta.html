@@ -20,7 +20,7 @@ revisão de 06/12 separou perfil público de preferências). Um formulário só,
       {% for slug, c in cores.items %}<label title="{{ c.0 }}" style="background:{{ c.1 }}"><input type="radio" name="cor_avatar" value="{{ slug }}" data-cor="{{ c.1 }}"{% if perfil.cor_avatar == slug or not perfil.cor_avatar and forloop.first %} checked{% endif %} aria-label="Fundo {{ c.0|lower }}"></label>{% endfor %}
     </div>
   </fieldset>
-  <script>
+  <script {% csp_nonce_attr %}>
     // Mudar a cor repinta o fundo de todos os bichos, para ver antes de salvar.
     document.querySelectorAll("input[name=cor_avatar]").forEach(i => i.addEventListener("change", () =>
       document.querySelectorAll("[data-avatares] .fundo").forEach(c => c.setAttribute("fill", i.dataset.cor))));
@@ -29,9 +29,9 @@ revisão de 06/12 separou perfil público de preferências). Um formulário só,
   <p>{{ form.nome.label_tag }}{{ form.nome }}{{ form.nome.errors }}</p>
   <p>{{ form.interesses.label_tag }}{{ form.interesses }}<span class="ajuda">{{ form.interesses.help_text }}</span></p>
   <p>{{ form.bio.label_tag }}{{ form.bio }}<span class="ajuda">{{ form.bio.help_text }}</span></p>
-  {% if recursos.social %}<p><label>{{ form.mostrar_constancia }} {{ form.mostrar_constancia.label }}</label><span class="ajuda">{{ form.mostrar_constancia.help_text }}</span></p>
+  {% if recursos.social %}<p>{{ form.constancia_para.label_tag }}{{ form.constancia_para }}<span class="ajuda">{{ form.constancia_para.help_text }}</span></p>
   <p id="compartilhar-minutos"><label>{{ form.compartilhar_minutos }} {{ form.compartilhar_minutos.label }}</label><span class="ajuda">{{ form.compartilhar_minutos.help_text }}</span></p>
-  <p style="margin-bottom:0"><a href="{% url 'perfil' user.username %}" class="alvo">Ver meu perfil público</a></p>{% else %}<input type="hidden" name="mostrar_constancia" value="{% if perfil.mostrar_constancia %}on{% endif %}">{% if perfil.compartilhar_minutos %}<input type="hidden" name="compartilhar_minutos" value="on">{% endif %}{% endif %}
+  <p style="margin-bottom:0"><a href="{% url 'perfil' user.username %}" class="alvo">Ver meu perfil público</a></p>{% else %}<input type="hidden" name="constancia_para" value="{{ perfil.constancia_para }}">{% if perfil.compartilhar_minutos %}<input type="hidden" name="compartilhar_minutos" value="on">{% endif %}{% endif %}
   </section>
   <section class="cartao">
   <h2 class="titulo-cartao">Preferências</h2>
@@ -85,8 +85,7 @@ revisão de 06/12 separou perfil público de preferências). Um formulário só,
       <span class="ajuda">Só acrescenta: o que você já tem fica como está. Antes de gravar, você vê uma prévia.</span></p>
     <p class="escolher-arquivo">
       <label class="botao secundario" for="arquivo">{% include "tracker/_icone.html" with nome="artigo" %} Escolher arquivo</label>
-      <input type="file" name="arquivo" id="arquivo" accept=".json,application/json" required
-             onchange="document.getElementById('nome-arquivo').textContent = this.files[0] ? this.files[0].name : 'nenhum arquivo'">
+      <input type="file" name="arquivo" id="arquivo" accept=".json,application/json" required data-nome-em="nome-arquivo">
       <span class="meta" id="nome-arquivo">nenhum arquivo</span></p>
     <p><label><input type="checkbox" name="manter_visibilidade"> Manter a visibilidade do arquivo</label>
       <span class="ajuda">Desmarcado, tudo entra como privado. Itens importados não aparecem como novos no feed.</span></p>

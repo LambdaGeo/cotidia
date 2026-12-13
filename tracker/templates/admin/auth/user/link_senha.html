@@ -23,7 +23,7 @@
     <li>Um link gerado antes continua valendo até ser usado ou vencer. Gerar outro não cancela o anterior.</li>
     <li>Esta página não guarda o link: ao sair dela, ele não aparece mais em lugar nenhum.</li>
   </ul>
-  <script>
+  <script {% csp_nonce_attr %}>
   document.getElementById("copiar-link").addEventListener("click", function () {
     var campo = document.getElementById("link-senha");
     campo.select();

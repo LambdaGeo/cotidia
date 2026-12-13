@@ -16,7 +16,7 @@
 {% endfor %}
 </div>
 {% if editavel %}
-<script>
+<script {% csp_nonce_attr %}>
 (function () {
   // Arrastar e soltar no computador; o ⋯ de cada cartão (Mover para) funciona em qualquer tela.
   var quadro = document.querySelector("[data-kanban]");

@@ -19,7 +19,8 @@
     <img src="/static/tracker/icones/icone-192.png" alt="">
     <h1>Sem conexão</h1>
     <p>Não foi possível chegar ao Cotidia. Confira a internet (e a VPN ou o Tailscale, se usar) e tente de novo.</p>
-    <button onclick="location.reload()">Tentar de novo</button>
+    <button type="button" id="tentar">Tentar de novo</button>
   </main>
+  <script {% csp_nonce_attr %}>document.getElementById("tentar").addEventListener("click", () => location.reload());</script>
 </body>
 </html>

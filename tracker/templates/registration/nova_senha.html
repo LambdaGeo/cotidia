@@ -20,7 +20,7 @@
         <p class="acesso-nota" id="abrindo-aviso">Abrindo o link…</p>
         <noscript><p class="acesso-erro">Esta página precisa de JavaScript para ler o link. Ative-o e abra o link de novo.</p></noscript>
       </form>
-      <script>
+      <script {% csp_nonce_attr %}>
       (function () {
         var codigo = location.hash.slice(1);
         if (!codigo) {

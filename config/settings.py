@@ -1,7 +1,11 @@
 """Configuração do Django. Tudo que muda entre máquinas vem de variáveis de ambiente."""
 
+import ipaddress
 import os
+import re
 from pathlib import Path
+
+from django.utils.csp import CSP
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -68,9 +72,13 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
 ]
 if _DESKTOP:
     MIDDLEWARE.append("tracker.acesso_local.AcessoLocal")
+else:
+    # Logo depois do SecurityMiddleware: fora de AT_ADMIN_REDES, o admin nem chega a responder.
+    MIDDLEWARE.insert(1, "tracker.admin_restrito.AdminRestrito")
 
 ROOT_URLCONF = "config.urls"
 ASGI_APPLICATION = "config.asgi.application"
@@ -83,6 +91,7 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
+                "django.template.context_processors.csp",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "tracker.contexto.cronometro",
@@ -143,6 +152,20 @@ LOGIN_BLOQUEIO_MINUTOS = int(os.environ.get("AT_LOGIN_BLOQUEIO_MINUTOS", "15"))
 # Docker (172.16.0.0/12) ou pelo loopback.
 PROXIES_CONFIAVEIS = os.environ.get(
     "AT_PROXIES_CONFIAVEIS", "127.0.0.0/8,::1,172.16.0.0/12").split(",")
+# O /admin (ADR 0117). AT_ADMIN_CAMINHO troca o endereço (ex.: "gestao-7f3k"), para não ficar
+# onde todo robô procura. AT_ADMIN_REDES limita de onde ele abre: fora dessas redes, 404.
+# Com o Funnel ligado, use as redes do Tailscale (100.64.0.0/10,fd7a:115c:a1e0::/48): o
+# admin abre de qualquer aparelho seu na tailnet e de mais nenhum lugar. Vazio: sem limite.
+# O endereço de quem acessa vem do mesmo cálculo do limite de login (AT_PROXIES_CONFIAVEIS).
+ADMIN_CAMINHO = os.environ.get("AT_ADMIN_CAMINHO", "admin").strip().strip("/") or "admin"
+if not re.fullmatch(r"[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*", ADMIN_CAMINHO):
+    raise RuntimeError(f"AT_ADMIN_CAMINHO inválido: {ADMIN_CAMINHO!r} (use letras, números, - e _)")
+ADMIN_REDES = [r.strip() for r in os.environ.get("AT_ADMIN_REDES", "").split(",") if r.strip()]
+for _rede in ADMIN_REDES:
+    try:
+        ipaddress.ip_network(_rede, strict=False)
+    except ValueError:
+        raise RuntimeError(f"AT_ADMIN_REDES: rede inválida {_rede!r}") from None
 # Validade do link de redefinição de senha que o administrador gera no /admin (ADR 0099).
 # O Django guarda em segundos; aqui se configura em horas.
 PASSWORD_RESET_TIMEOUT = int(os.environ.get("AT_LINK_SENHA_HORAS", "72")) * 3600
@@ -186,6 +209,28 @@ if _HTTPS:
     CSRF_COOKIE_SECURE = True
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_CONTENT_TYPE_NOSNIFF = True
+# Content-Security-Policy (ADR 0117): o navegador só roda os scripts da própria página que
+# levam o nonce sorteado a cada resposta ({% csp_nonce_attr %} nos templates). Um texto
+# injetado com <script> ou onclick="..." não roda, mesmo que escape do filtro do Markdown.
+# Estilos inline continuam permitidos (o app usa style="..." em muitos lugares). Tudo vem do
+# próprio endereço: capas, ícones e o service worker. AT_CSP=relatorio só avisa no console do
+# navegador, sem bloquear (para investigar se algo parar); AT_CSP=0 desliga. No app desktop
+# fica desligada por padrão: a janela é só sua e o pywebview conversa com a página.
+_CSP = os.environ.get("AT_CSP", "0" if _DESKTOP else "1")
+if _CSP not in ("1", "0", "relatorio"):
+    raise RuntimeError(f"AT_CSP desconhecido: {_CSP!r} (use 1, relatorio ou 0)")
+_POLITICA = {
+    "default-src": [CSP.SELF],
+    "script-src": [CSP.SELF, CSP.NONCE],
+    "style-src": [CSP.SELF, CSP.UNSAFE_INLINE],
+    "img-src": [CSP.SELF, "data:", "blob:"],
+    "object-src": [CSP.NONE],
+    "base-uri": [CSP.SELF],
+    "form-action": [CSP.SELF],
+    "frame-ancestors": [CSP.NONE],
+}
+SECURE_CSP = _POLITICA if _CSP == "1" else {}
+SECURE_CSP_REPORT_ONLY = _POLITICA if _CSP == "relatorio" else {}
 # HSTS e redirecionamento para HTTPS, para um endereço público (roteiro de segurança e LGPD).
 # Desligados por padrão: o `tailscale serve` já só fala HTTPS, e um HSTS ligado por engano
 # prende o navegador ao HTTPS daquele domínio pelo tempo configurado. Comece com 3600 e

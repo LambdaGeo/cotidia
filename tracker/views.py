@@ -686,6 +686,7 @@ def editar_item(request, item_id):
 
 
 @requer_recurso("social")
+@login_required
 def pessoas(request):
     leitor = request.user if request.user.is_authenticated else None
     texto = request.GET.get("q", "")
@@ -704,13 +705,13 @@ def conta(request):
         "interesses": perfil.interesses,
         "visibilidade_padrao": perfil.visibilidade_padrao,
         "avatar": perfil.avatar, "cor_avatar": perfil.cor_avatar,
-        "mostrar_constancia": perfil.mostrar_constancia,
+        "constancia_para": perfil.constancia_para,
         "compartilhar_minutos": perfil.compartilhar_minutos,
     })
     if request.method == "POST" and form.is_valid():
         dados = dict(form.cleaned_data)
         if not settings.RECURSOS["social"]:  # sem social, os campos nem aparecem
-            for campo in ("avatar", "cor_avatar", "mostrar_constancia", "compartilhar_minutos"):
+            for campo in ("avatar", "cor_avatar", "constancia_para", "compartilhar_minutos"):
                 dados.pop(campo)
         try:
             servicos.atualizar_conta(request.user, **dados)
@@ -860,6 +861,7 @@ def feed(request):
 
 
 @requer_recurso("social")
+@login_required
 def perfil(request, username):
     try:
         p = servicos.perfil_publico(username)
@@ -869,8 +871,10 @@ def perfil(request, username):
     autenticado = request.user.is_authenticated
     eh_eu = autenticado and request.user == p.usuario
     dados = servicos.perfil_de(p.usuario)
-    # Constância (ADR 0070): só números, e só se a pessoa deixa; ela mesma sempre vê.
-    constancia = estudo.constancia(p.usuario) if dados.mostrar_constancia or eh_eu else None
+    # Constância (ADR 0070): só números, e só para quem a pessoa escolheu (ADR 0117): ela
+    # mesma, os amigos (seguem um ao outro) ou todos com login.
+    ve = servicos.ve_constancia(request.user, p.usuario)
+    constancia = estudo.constancia(p.usuario) if ve else None
     # Página do amigo (ADR 0076): primeiro como vai a semana, depois o que está estudando.
     semana = semana_meta = None
     habitos = []
@@ -926,6 +930,7 @@ def perfil(request, username):
 
 
 @requer_recurso("social")
+@login_required
 def conexoes(request, username, lista):
     """Quem segue alguém, ou quem essa pessoa segue (ADR 0070)."""
     try:

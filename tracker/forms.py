@@ -281,11 +281,14 @@ class ContaForm(SemDoisPontos, forms.Form):
     # Avatar e constância (ADR 0070); só aparecem com o social ligado.
     avatar = forms.CharField(max_length=20, required=False)
     cor_avatar = forms.CharField(max_length=20, required=False)
-    mostrar_constancia = forms.BooleanField(
-        label="Mostrar minha constância e meus números no perfil", required=False,
+    constancia_para = forms.ChoiceField(
+        label="Quem vê minha constância e meus números no perfil", required=False,
+        choices=[("ninguem", "Só eu"),
+                 ("amigos", "Amigos: quem eu sigo e me segue de volta"),
+                 ("todos", "Todos com login")],
         help_text="Ofensiva, horas no ano, calendário e quantos itens em andamento e "
-        "concluídos. Itens privados contam só como número; anotações e cartões nunca "
-        "aparecem.")
+        "concluídos. Para aceitar alguém como amigo, siga a pessoa de volta. Itens privados "
+        "contam só como número; anotações e cartões nunca aparecem.")
     compartilhar_minutos = forms.BooleanField(
         label="Comparar minutos com amigos", required=False,
         help_text="Quem você segue e segue você de volta, e também liga esta opção, vê "

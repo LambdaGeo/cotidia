@@ -57,7 +57,7 @@
   </div>
 </div>
 {{ cartoes_json|json_script:"dados-cartoes" }}
-<script>
+<script {% csp_nonce_attr %}>
 (() => {
   const todos = JSON.parse(document.getElementById("dados-cartoes").textContent);
   const $ = id => document.getElementById(id);

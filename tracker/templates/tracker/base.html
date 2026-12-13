@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="sem-js"><script>document.documentElement.className = "js";try{var t=localStorage.getItem("at-tema");if(t==="claro"||t==="escuro")document.documentElement.dataset.tema=t}catch(e){}try{if(localStorage.getItem("at-respostas")!=="mostrar")document.documentElement.classList.add("so-frente")}catch(e){document.documentElement.classList.add("so-frente")}</script>
+<html lang="pt-BR" class="sem-js"><script {% csp_nonce_attr %}>document.documentElement.className = "js";try{var t=localStorage.getItem("at-tema");if(t==="claro"||t==="escuro")document.documentElement.dataset.tema=t}catch(e){}try{if(localStorage.getItem("at-respostas")!=="mostrar")document.documentElement.classList.add("so-frente")}catch(e){document.documentElement.classList.add("so-frente")}</script>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -58,7 +58,6 @@
     </details>
     {% else %}
     {% block nav_visitante %}<nav class="visitante">
-      <a href="{% url 'pessoas' %}">Pessoas</a>
       <a href="{% url 'entrar' %}">Entrar</a>
       {% if recursos.cadastro %}<a href="{% url 'cadastro' %}">Criar conta</a>{% endif %}
     </nav>{% endblock %}
@@ -73,7 +72,7 @@
     {% endif %}
     {% block conteudo %}{% endblock %}
   </main>
-<script>
+<script {% csp_nonce_attr %}>
   // Editor de notas: abas Escrever | Visualizar. A pré-visualização é feita pelo servidor,
   // com o mesmo renderizador e sanitizador da exibição (ADR 0020).
   document.querySelectorAll(".editor-md").forEach(function (ed) {
@@ -98,13 +97,13 @@
     });
   });
 </script>
-{% if not recursos.desktop %}<script>
+{% if not recursos.desktop %}<script {% csp_nonce_attr %}>
 // App instalável (PWA): o service worker só mostra "sem conexão" quando a rede cai.
 if ("serviceWorker" in navigator && window.isSecureContext) {
   navigator.serviceWorker.register("{% url 'service_worker' %}", { scope: "/" }).catch(() => {});
 }
 </script>{% endif %}
-{% if recursos.avisos and user.is_authenticated %}<script>
+{% if recursos.avisos and user.is_authenticated %}<script {% csp_nonce_attr %}>
 // Avisos do cronômetro por push (ADR 0093): o convite na barra e a seção em Conta.
 (function () {
   const CHAVE = "{{ vapid_publica }}", CSRF = "{{ csrf_token }}";
@@ -214,7 +213,7 @@ if ("serviceWorker" in navigator && window.isSecureContext) {
   }
 })();
 </script>{% endif %}
-<script>
+<script {% csp_nonce_attr %}>
 // Menu da conta: fecha ao clicar fora ou com Esc.
 document.addEventListener("click", ev => {
   document.querySelectorAll("details.menu-conta[open], details.menu-acoes[open]").forEach(d => { if (!d.contains(ev.target)) d.open = false; });
@@ -229,7 +228,7 @@ document.querySelectorAll("details.painel-filtros").forEach(d => {
   if (largo || d.dataset.ativos !== "0") d.open = true;
 });
 </script>
-<script>
+<script {% csp_nonce_attr %}>
 // Ao adicionar por DOI ou link, a busca no Crossref/YouTube leva alguns segundos:
 // mostra o que está acontecendo e evita enviar duas vezes.
 document.querySelectorAll("form[data-buscando]").forEach(form => {
@@ -262,15 +261,39 @@ window.addEventListener("pageshow", () => {
   document.querySelectorAll("form[data-buscando] .buscando").forEach(a => a.remove());
 });
 </script>
-<script>
+<script {% csp_nonce_attr %}>
   // Um link para #id de um <details> (ex.: "#novo") abre a seção.
   function abrirAlvo() { var d = location.hash && document.getElementById(location.hash.slice(1));
     if (d && d.tagName === "DETAILS") { d.open = true;
       // Com mensagem (ex.: ISBN não encontrado), fica no topo para ela ser lida.
       if (!document.querySelector(".mensagens")) d.scrollIntoView({block: "start"}); } }
   abrirAlvo(); window.addEventListener("hashchange", abrirAlvo);
+  // Ações pequenas marcadas por atributo, no lugar de onclick/onchange no HTML: a
+  // Content-Security-Policy só deixa rodar os scripts com o nonce da página (ADR 0117).
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-abrir-alvo], [data-fechar-details], [data-preencher], [data-favorito]");
+    if (!el) return;
+    if (el.hasAttribute("data-abrir-alvo")) setTimeout(abrirAlvo);
+    if (el.hasAttribute("data-fechar-details")) {
+      var d = el.closest("details"); if (d) d.open = false;
+      var outro = el.dataset.abrir && document.querySelector(el.dataset.abrir);
+      if (outro) outro.open = true;
+    }
+    if (el.dataset.preencher) {
+      var campo = document.getElementById(el.dataset.preencher); if (campo) campo.value = el.dataset.valor;
+    }
+    if (el.hasAttribute("data-favorito")) { e.preventDefault(); el.textContent = "arraste-me para os favoritos"; }
+  });
+  document.addEventListener("change", function (e) {
+    var el = e.target;
+    if (el.matches("select[data-enviar-ao-mudar]")) el.form.submit();
+    if (el.dataset.nomeEm) {
+      var alvo = document.getElementById(el.dataset.nomeEm);
+      if (alvo) alvo.textContent = el.files && el.files[0] ? el.files[0].name : "nenhum arquivo";
+    }
+  });
 </script>
-<script>
+<script {% csp_nonce_attr %}>
   // Ler o ISBN pelo código de barras do livro (EAN-13 978/979), com o leitor nativo do
   // navegador (Chrome no Android). Onde não há leitor ou câmera, o botão não aparece.
   (async function () {
@@ -318,7 +341,7 @@ window.addEventListener("pageshow", () => {
     }
   })();
 </script>
-<script>
+<script {% csp_nonce_attr %}>
   // "+ Novo": com JavaScript, primeiro os atalhos (Livro, E-book, Prática, Artigo, Outro);
   // sem ele, só o formulário completo, que já vem visível.
   document.querySelectorAll("[data-novo]").forEach(bloco => {
@@ -339,7 +362,7 @@ window.addEventListener("pageshow", () => {
     });
   });
 </script>
-<script>
+<script {% csp_nonce_attr %}>
   // Calendários no celular começam mostrando os meses mais recentes (também ao abrir um <details>).
   // Calendário: abre nos meses recentes e corta numa semana inteira (sem coluna pela
   // metade à esquerda); rótulo de mês cortado some (ADR 0064).
@@ -363,7 +386,7 @@ window.addEventListener("pageshow", () => {
   window.addEventListener("resize", rolarFim);
 </script>
 <a id="cartao-da-selecao" href="#">+ cartão com a seleção</a>
-<script>
+<script {% csp_nonce_attr %}>
   // Tema: "" segue o sistema; claro e escuro ficam guardados neste aparelho.
   (() => {
     const raiz = document.documentElement;
@@ -382,7 +405,7 @@ window.addEventListener("pageshow", () => {
     marcar(); if (raiz.dataset.tema) cor();
   })();
 </script>
-<script>
+<script {% csp_nonce_attr %}>
   // Selecionar parte de uma anotação oferece "+ cartão com a seleção" (ADR 0067): a seleção
   // vai para a frente e o bloco inteiro para o exemplo. O texto é guardado enquanto se
   // seleciona e a pílula some com atraso, porque no celular tocar nela desfaz a seleção.
@@ -411,7 +434,7 @@ window.addEventListener("pageshow", () => {
     pilula.addEventListener("pointerdown", e => e.preventDefault());  // no computador, não perde a seleção
   })();
 </script>
-<script>
+<script {% csp_nonce_attr %}>
   // Atalhos das anotações: abrem uma linha nova depois da linha atual (sem quebrar o que já
   // foi escrito) com "> … (p. 42)", "Ideia: " ou "Dúvida: " (ADR 0069), e põem o cursor no lugar de escrever.
   document.addEventListener("click", e => {

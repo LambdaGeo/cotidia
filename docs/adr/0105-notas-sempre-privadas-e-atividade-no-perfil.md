@@ -75,6 +75,7 @@ para quem lê a coleção.
 - **Mostrar minutos por item:** expõe demais a rotina; fica só o dia, como no calendário.
 - **Mostrar só a quem tem login:** o perfil já é público sem login e a constância também;
   seguir a mesma regra é mais simples de explicar.
+  (Revisto pela ADR 0117: com o Funnel em vista, o perfil passou a pedir login.)
 
 ## Implementação
 

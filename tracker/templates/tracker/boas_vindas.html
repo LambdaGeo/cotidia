@@ -41,7 +41,7 @@
   </div>
 </form>
 </div>
-<script>
+<script {% csp_nonce_attr %}>
   (function () {
     var campo = document.getElementById("id_interesses");
     document.querySelectorAll("[data-sugestoes] .sugestao").forEach(function (b) {

@@ -44,7 +44,7 @@ concluído · pausa do foco. Tudo funciona sem JavaScript; o JS só conta o temp
       {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
       {% include "tracker/_atalhos_nota.html" with registro=c.registro posicao=c.registro.posicao %}
       <textarea name="nota" rows="4" maxlength="2000" placeholder="O que você está estudando? Os botões acima marcam resumo, destaque, ideia e dúvida." aria-label="Anotações da sessão">{{ c.nota }}</textarea>
-      <div class="linha" style="margin-top:.35rem"><span class="meta" data-estado></span><noscript><button class="secundario" type="submit">Guardar</button></noscript><button class="link" type="button" style="margin-left:auto" onclick="this.closest('details').open=false">fechar</button></div>
+      <div class="linha" style="margin-top:.35rem"><span class="meta" data-estado></span><noscript><button class="secundario" type="submit">Guardar</button></noscript><button class="link" type="button" style="margin-left:auto" data-fechar-details>fechar</button></div>
     </form>
   </details>
 
@@ -77,7 +77,7 @@ concluído · pausa do foco. Tudo funciona sem JavaScript; o JS só conta o temp
     <span class="convite-acoes"><button class="link" type="button" data-avisos-ativar>Ativar avisos</button><button class="link" type="button" data-avisos-agora-nao>Agora não</button></span></p>
   {% endif %}
 </div></div>
-<script>
+<script {% csp_nonce_attr %}>
   (function () {
     var el = document.getElementById("decorrido");
     var fmt = function (m) { return m < 1 ? "0 min" : m < 60 ? m + " min" : Math.floor(m / 60) + "h" + (m % 60 ? String(m % 60).padStart(2, "0") : ""); };

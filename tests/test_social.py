@@ -5,6 +5,14 @@ from tracker import servicos
 from tracker.models import Registro, Visibilidade
 
 
+def _mostra_constancia(usuario):
+    """A constância começa só para amigos (ADR 0117); estes testes abrem a todos com login,
+    como faria a pessoa em Conta."""
+    from tracker.models import Perfil
+
+    Perfil.objects.update_or_create(usuario=usuario, defaults={"constancia_para": "todos"})
+
+
 def test_busca_mostra_so_quem_tem_algo_publico(criar_usuario):
     ana, bia, leo = criar_usuario("ana"), criar_usuario("bia"), criar_usuario("leonardo")
     servicos.adicionar(ana, DOI_TOMLIN, visibilidade=Visibilidade.PUBLICO)
@@ -81,6 +89,7 @@ def test_perfil_com_avatar_constancia_e_conexoes(client, criar_usuario, logado):
     from tracker.models import Perfil
 
     ana = criar_usuario("ana")
+    _mostra_constancia(ana)
     r, _ = servicos.adicionar(ana, "https://duolingo.com", titulo="Duolingo", tipo="pratica")
     estudo.registrar_sessao(ana, r.id, 30)
     bia = logado("bia")
@@ -95,15 +104,15 @@ def test_perfil_com_avatar_constancia_e_conexoes(client, criar_usuario, logado):
     # avatar: escolhido na conta da Bia, aparece no cabeçalho
     client.post(reverse("conta"), {"nome": "Bia", "visibilidade_padrao": "privado",
                                    "avatar": "raposa", "cor_avatar": "verde",
-                                   "mostrar_constancia": "on"})
+                                   "constancia_para": "todos"})
     p = Perfil.objects.get(usuario=bia)
-    assert (p.avatar, p.cor_avatar, p.mostrar_constancia) == ("raposa", "verde", True)
+    assert (p.avatar, p.cor_avatar, p.constancia_para) == ("raposa", "verde", "todos")
     assert "avatar-svg" in client.get(reverse("inicio")).content.decode()
     client.post(reverse("conta"), {"nome": "Bia", "visibilidade_padrao": "privado",
                                    "avatar": "<script>", "cor_avatar": "verde"})
     assert Perfil.objects.get(usuario=bia).avatar == "raposa"  # inválido não grava
     # Ana esconde a constância: some para a Bia
-    Perfil.objects.filter(usuario=ana).update(mostrar_constancia=False)
+    Perfil.objects.filter(usuario=ana).update(constancia_para="ninguem")
     assert "<h2>Constância</h2>" not in client.get(reverse("perfil", args=["ana"])).content.decode()
 
 
@@ -127,11 +136,13 @@ def test_aba_amigos_mostra_a_semana_de_quem_sigo(client, criar_usuario, logado):
     eu = logado("eu")
     for nome in ("bia", "ana", "caio"):
         servicos.seguir(eu, nome)
+    for u in (ana, bia):
+        _mostra_constancia(u)
     linhas = estudo.amigos(eu, hoje)
     assert [a.usuario.username for a in linhas] == ["eu", "ana", "bia", "caio"]
     assert linhas[1].quando == "estudou hoje" and linhas[1].semana[hoje.weekday()]
     assert linhas[3].quando == "ainda sem estudo"
-    Perfil.objects.update_or_create(usuario=bia, defaults={"mostrar_constancia": False})
+    Perfil.objects.update_or_create(usuario=bia, defaults={"constancia_para": "ninguem"})
     html = client.get(reverse("feed")).content.decode()
     assert "Esta semana" in html and "Estudou hoje" in html and "Constância oculta" in html
     assert "há 3 dias" not in html
@@ -167,6 +178,7 @@ def test_perfil_mostra_numeros_de_itens_sem_titulos_privados(client, criar_usuar
     servicos.atualizar_registro(ana, feito.id, status=Status.CONCLUIDO)
     feito.refresh_from_db()
     assert feito.concluido_em.year == timezone.localdate().year
+    _mostra_constancia(ana)
     logado("bia")
     html = client.get(reverse("perfil", args=["ana"])).content.decode()
     assert "Em andamento: 2 livros e 1 prática." in html
@@ -190,6 +202,7 @@ def test_pagina_do_amigo_mostra_semana_habitos_e_progresso(client, criar_usuario
                                   status="estudando")
     servicos.atualizar_registro(ana, livro.id, total=200, posicao=50, medida="paginas")
     estudo.registrar_sessao(ana, duo.id, 15)
+    _mostra_constancia(ana)
     logado("bia")
     html = client.get(reverse("perfil", args=["ana"])).content.decode()
     i_semana, i_hab, i_est = (html.index("Esta semana"), html.index("<h2>Hábitos</h2>"),
@@ -198,7 +211,7 @@ def test_pagina_do_amigo_mostra_semana_habitos_e_progresso(client, criar_usuario
     assert "1 de 5 nesta semana" in html and "da meta" in html
     assert "50 de 200" in html  # progresso do livro
     assert "Pessoas</a>" not in html.split("menu-conta")[1].split("</details>")[0]
-    Perfil.objects.filter(usuario=ana).update(mostrar_constancia=False)
+    Perfil.objects.filter(usuario=ana).update(constancia_para="ninguem")
     html = client.get(reverse("perfil", args=["ana"])).content.decode()
     assert "Esta semana" not in html and "<h2>Hábitos</h2>" not in html
 
@@ -210,6 +223,7 @@ def test_minutos_so_entre_amigos_mutuos_que_compartilham(client, criar_usuario, 
     from tracker.models import Perfil
 
     ana = criar_usuario("ana")
+    _mostra_constancia(ana)
     r, _ = servicos.adicionar(ana, "", titulo="Livro A", tipo="livro")
     estudo.registrar_sessao(ana, r.id, 35)
     bia = logado("bia")
@@ -253,5 +267,61 @@ def test_minutos_so_entre_amigos_mutuos_que_compartilham(client, criar_usuario, 
     assert 'class="comparacao"' not in client.get(reverse("perfil", args=["ana"])).content.decode()
     # constância oculta vence: nada de minutos
     Perfil.objects.filter(usuario=bia).update(compartilhar_minutos=True)
-    Perfil.objects.filter(usuario=ana).update(mostrar_constancia=False)
+    Perfil.objects.filter(usuario=ana).update(constancia_para="ninguem")
     assert estudo.comparacao(bia, ana) is None
+
+
+def test_perfil_pessoas_e_conexoes_pedem_login(client, criar_usuario):
+    """ADR 0117: quem não entrou não vê perfil, busca de pessoas nem listas de seguidores;
+    a constância de conta nova começa só para amigos."""
+    from tracker.models import Perfil
+
+    ana = criar_usuario("ana")
+    reg, _ = servicos.adicionar(ana, DOI_TOMLIN, visibilidade=Visibilidade.PUBLICO)
+    for url in (reverse("perfil", args=["ana"]), reverse("pessoas"),
+                reverse("seguidores", args=["ana"]), reverse("seguindo", args=["ana"])):
+        r = client.get(url)
+        assert r.status_code == 302 and r.url.startswith(reverse("entrar")), url
+    assert servicos.perfil_de(ana).constancia_para == "amigos"
+    assert Perfil._meta.get_field("constancia_para").default == "amigos"
+    # a página do item segue aberta, sem o link de Pessoas no menu de visitante
+    item = client.get(reverse("item", args=[reg.item_id]))
+    assert item.status_code == 200 and 'href="/pessoas/"' not in item.content.decode()
+
+
+def test_constancia_so_para_amigos(client, criar_usuario, logado):
+    """ADR 0117: com "amigos", só quem a pessoa segue de volta vê a constância; seguir de
+    volta vale como aceitar. Opção inválida não grava."""
+    from tracker import estudo
+    from tracker.models import Perfil
+
+    ana = criar_usuario("ana")
+    r, _ = servicos.adicionar(ana, "", titulo="Livro A", tipo="livro")
+    estudo.registrar_sessao(ana, r.id, 30)
+    bia = logado("bia")
+    servicos.seguir(bia, "ana")
+
+    def bia_ve():
+        return "<h2>Constância</h2>" in client.get(
+            reverse("perfil", args=["ana"])).content.decode()
+
+    def ana_oculta_na_aba():
+        return next(a for a in estudo.amigos(bia) if a.usuario == ana).oculto
+
+    assert not bia_ve() and ana_oculta_na_aba()  # padrão amigos, Ana não segue a Bia
+    servicos.seguir(ana, "bia")  # Ana aceita seguindo de volta
+    assert bia_ve() and not ana_oculta_na_aba()
+    assert servicos.ve_constancia(bia, ana) and not servicos.ve_constancia(
+        criar_usuario("caio"), ana)
+    Perfil.objects.filter(usuario=ana).update(constancia_para="ninguem")
+    assert not bia_ve() and ana_oculta_na_aba()
+    servicos.deixar_de_seguir(ana, "bia")
+    Perfil.objects.filter(usuario=ana).update(constancia_para="todos")
+    assert bia_ve() and not ana_oculta_na_aba()
+    # a própria Ana vê sempre, com o aviso de quem mais vê
+    client.force_login(ana)
+    html = client.get(reverse("perfil", args=["ana"])).content.decode()
+    assert "<h2>Constância</h2>" in html and "Todos com login veem esta parte" in html
+    client.post(reverse("conta"), {"nome": "Ana", "visibilidade_padrao": "privado",
+                                   "constancia_para": "qualquer"})
+    assert Perfil.objects.get(usuario=ana).constancia_para == "todos"

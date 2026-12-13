@@ -4,13 +4,14 @@ from django.urls import include, path
 from django.views.generic import RedirectView
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
+    # Endereço do admin por variável (AT_ADMIN_CAMINHO; ADR 0117).
+    path(f"{settings.ADMIN_CAMINHO}/", admin.site.urls),
     path("", include("tracker.urls")),
 ]
 if settings.RECURSOS["login"]:
     # O /admin entra pela mesma tela de login, com o mesmo limite de tentativas (ADR 0098).
     urlpatterns.insert(0, path(
-        "admin/login/",
+        f"{settings.ADMIN_CAMINHO}/login/",
         RedirectView.as_view(pattern_name="entrar", query_string=True),
         name="admin-login-pelo-entrar",
     ))

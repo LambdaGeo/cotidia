@@ -28,7 +28,7 @@
     <li>Dados deste computador: <code>{{ estado.local }}</code></li>
   </ul>
 </div>
-<script>
+<script {% csp_nonce_attr %}>
 // Na janela do app (pywebview), "Escolher…" abre o seletor de pastas do sistema.
 window.addEventListener("pywebviewready", () => {
   document.querySelectorAll("button.escolher").forEach(b => {

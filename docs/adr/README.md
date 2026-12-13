@@ -122,3 +122,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0114 | [Marca "Produzindo": a obra em produção na Biblioteca](0114-producao-sem-tarefas.md) | Aceita |
 | 0115 | [Rótulos neutros nos cartões: Frente, Resposta e Contexto](0115-rotulos-neutros-dos-cartoes.md) | Aceita |
 | 0116 | [Ajustes rápidos de segurança do roteiro de produção](0116-ajustes-rapidos-de-seguranca.md) | Aceita |
+| 0117 | [Perfil só com login, /admin restrito e Content-Security-Policy](0117-perfil-com-login-admin-restrito-e-csp.md) | Aceita |

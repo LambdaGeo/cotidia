@@ -742,9 +742,17 @@ class Perfil(models.Model):
     # Social para motivar (ADR 0070): avatar desenhado pelo app, nunca foto.
     avatar = models.CharField(max_length=20, blank=True)
     cor_avatar = models.CharField(max_length=20, blank=True)
-    mostrar_constancia = models.BooleanField(
-        "mostrar minha constância", default=True,
-        help_text="Ofensiva, horas e calendário no seu perfil, para quem te visita.")
+    # Quem vê a constância (ADR 0117). "Amigos" é quem você segue e te segue de volta:
+    # seguir de volta vale como aceitar. Contas novas começam em amigos.
+    class ConstanciaPara(models.TextChoices):
+        NINGUEM = "ninguem", "Só eu"
+        AMIGOS = "amigos", "Amigos"
+        TODOS = "todos", "Todos com login"
+
+    constancia_para = models.CharField(
+        "quem vê minha constância", max_length=10, choices=ConstanciaPara.choices,
+        default=ConstanciaPara.AMIGOS,
+        help_text="Quem vê ofensiva, horas e calendário no seu perfil.")
     # Competição leve (ADR 0077): minutos de hoje e da semana, só entre amigos mútuos que
     # também compartilham. Desligado por padrão.
     compartilhar_minutos = models.BooleanField("compartilhar meus minutos", default=False)

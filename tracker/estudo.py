@@ -533,8 +533,15 @@ def amigos(usuario, hoje: date | None = None) -> list[Amigo]:
     ids = [usuario.id, *seguidos]
     pessoas = {u.id: u for u in get_user_model().objects.filter(id__in=ids)
                .select_related("perfil")}
-    ocultos = set(Perfil.objects.filter(usuario_id__in=ids, mostrar_constancia=False)
-                  .values_list("usuario_id", flat=True)) - {usuario.id}
+    # Quem esconde de você (ADR 0117): "só eu", ou "amigos" sem te seguir de volta.
+    me_seguem = set(Seguir.objects.filter(seguido=usuario, seguidor_id__in=ids)
+                    .values_list("seguidor_id", flat=True))
+    para = dict(Perfil.objects.filter(usuario_id__in=ids)
+                .values_list("usuario_id", "constancia_para"))
+    ocultos = {uid for uid in ids if uid != usuario.id and (
+        para.get(uid, Perfil.ConstanciaPara.AMIGOS) == Perfil.ConstanciaPara.NINGUEM
+        or para.get(uid, Perfil.ConstanciaPara.AMIGOS) == Perfil.ConstanciaPara.AMIGOS
+        and uid not in me_seguem)}
     dias = defaultdict(set)
     for uid, d in (Sessao.objects.filter(usuario_id__in=ids, data__gte=seg, data__lte=hoje)
                    .values_list("usuario_id", "data").distinct()):
@@ -575,8 +582,9 @@ def _minutos_visiveis_para(visitante, candidatos: set[int]) -> set[int]:
                .values_list("seguido_id", flat=True))
     me_seguem = set(Seguir.objects.filter(seguido=visitante, seguidor_id__in=sigo)
                     .values_list("seguidor_id", flat=True))
-    return set(Perfil.objects.filter(usuario_id__in=me_seguem, compartilhar_minutos=True,
-                                     mostrar_constancia=True)
+    # Amigos mútuos que também mostram a constância a amigos (ADR 0117).
+    return set(Perfil.objects.filter(usuario_id__in=me_seguem, compartilhar_minutos=True)
+               .exclude(constancia_para=Perfil.ConstanciaPara.NINGUEM)
                .values_list("usuario_id", flat=True))
 
 
