@@ -63,6 +63,8 @@ Registros e coleções são **privados por padrão**. Em **Conta**, dá para faz
 - [Linguagem visual](docs/ux/linguagem-visual.md): cores com função, tipografia e os fundamentos de design.
 - [Desempenho](docs/desempenho.md): como medimos com dados de anos de uso, o que mudou e como medir de novo (`scripts/desempenho`).
 - [Migração do SQLite para o PostgreSQL](docs/migracao-sqlite-postgres.md): a rotina passo a passo, a conferência e como voltar.
+- [Usar o Cotidia numa turma](docs/turma.md): o `.env` da turma, as contas dos alunos em lote, os links de criar senha e o fim da disciplina.
+- [Teste de invasão de dezembro de 2026](docs/seguranca/teste-de-invasao-2026-12.md): escopo, achados, correções e como repetir.
 - [Decisões de arquitetura (ADRs)](docs/adr/README.md): o porquê de cada escolha, no formato MADR. Toda decisão nova ganha um ADR.
 
 ## App desktop (uso pessoal, sem instalar nada)
@@ -150,7 +152,11 @@ Para usar no celular e em qualquer lugar sem expor o app na internet: o servidor
 
 **Trocar a senha ou apagar a conta:** cada pessoa faz isso em **Conta → Acesso**. Apagar leva tudo o que era da pessoa e pede o usuário e a senha; a conta de quem administra não se apaga por ali (ADR 0113).
 
-**Turma de disciplina (ADR 0120):** com `AT_TERMO=1`, cada aluno lê e aceita um termo curto de participação antes de usar o app, logo depois de criar a senha pelo link. O texto puxa `AT_TERMO_DISCIPLINA`, `AT_TERMO_INICIO` e `AT_TERMO_FIM` (AAAA-MM-DD) e `AT_TERMO_CONTATO`; mudar algum deles pede o aceite de novo. Uma semana antes do fim, o app avisa que as contas serão apagadas e leva à página Leve seus dados (`/leve-seus-dados/`), que mostra como baixar a biblioteca (BibTeX ou RIS), as anotações, os cartões e o backup (ADR 0121). Para a turma, feche também a vitrine do catálogo com `AT_VITRINE=0`: item, autor, veículo e coleção pública passam a pedir login (ADR 0122). Num servidor de turma, vale também `AT_SESSAO_HORAS=12` (login de 12 horas, por causa dos computadores de laboratório), `AT_ADMIN_REDES=100.64.0.0/10` e `AT_HSTS_SEGUNDOS=3600` (ADR 0123). Quem já entrou num navegador não é pausado pelas senhas erradas de um colega na mesma rede. Depois do fim, `python manage.py encerrar_turma` lista as contas e, com `--apagar`, apaga as dos alunos (a equipe fica).
+**Turma de disciplina:** o passo a passo está em [Usar o Cotidia numa turma](docs/turma.md): as linhas do `.env` (termo, vitrine fechada, sessão de 12 horas, admin só pelo Tailscale), como criar as contas dos alunos de uma vez e entregar os links, e como apagar tudo no fim. Em resumo, as contas saem de uma lista com usuário e nome:
+```
+docker compose exec -T web python manage.py criar_turma < alunos.csv > links.csv
+```
+ou, para uma pessoa, no `manage.py shell`: `from tracker.turma import aluno` e `aluno("ana.silva", "Ana Silva")`. O endereço do link vem de `AT_HOSTS` e `AT_HTTPS`, e cada link vale uma vez e vence em 72 horas (ADRs 0120 a 0124).
 
 **Senha esquecida:** no `/admin`, abra a conta da pessoa e use **Gerar link para criar senha nova**. Mande o link só para ela, em mensagem direta: vale uma vez e vence em 72 horas (`AT_LINK_SENHA_HORAS`; ADR 0099). Gere-o pelo endereço que os alunos usam, não por `localhost`. Não precisa de e-mail.
 

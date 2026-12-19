@@ -129,3 +129,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0121 | [Biblioteca inteira em BibTeX e RIS e a página "Leve seus dados"](0121-leve-seus-dados.md) | Aceita |
 | 0122 | [Vitrine do catálogo fechável por servidor (AT_VITRINE)](0122-vitrine-fechavel.md) | Aceita |
 | 0123 | [Correções do teste de invasão de 19/12/2026](0123-achados-do-teste-de-invasao.md) | Aceita |
+| 0124 | [Comando criar_turma: contas da turma em lote, com o link de criar senha](0124-criar-turma.md) | Proposta |
