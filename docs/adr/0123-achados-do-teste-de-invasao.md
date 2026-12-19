@@ -7,8 +7,8 @@
 
 ## Contexto
 
-Um teste de invasão numa cópia local com a configuração da turma (parecer em Claude Doc,
-"Cotidia: teste de invasão da configuração da turma") achou um problema médio e quatro baixos:
+Um teste de invasão numa cópia local com a configuração da turma (registro em
+[docs/seguranca](../seguranca/teste-de-invasao-2026-12.md)) achou um problema médio e quatro baixos:
 
 1. a página de uma coleção pública contava os itens privados dela e mostrava os minutos da
    semana a quem não era dono;
@@ -35,6 +35,9 @@ Um teste de invasão numa cópia local com a configuração da turma (parecer em
 - Um colega ainda consegue pausar o login de outra pessoa num navegador onde ela nunca entrou.
   Como o primeiro acesso é pelo link de criar senha, o celular ou computador de cada aluno já
   fica conhecido desde o início.
+- O reteste achou uma sobra (B5): o limite dos aparelhos conhecidos conta por conta, então
+  quem usa um computador onde a pessoa já entrou ainda pausa o login dela em todos os
+  navegadores. Aceito em 19/12/2026: incomoda por 15 minutos, mas não mostra dados.
 - Apagar os cookies do navegador volta às regras normais da ADR 0098.
 - Testes: `test_colecao_publica_nao_conta_privados_nem_minutos` (colega e visitante) e, em
   `test_servidor.py`, o colega na mesma rede, o limite do aparelho conhecido, o cookie forjado,
