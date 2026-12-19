@@ -347,3 +347,30 @@ def test_muitas_colecoes_viram_lista_compacta(client, logado):
     pagina = client.get("/colecoes/").content.decode()
     assert pagina.count('class="linha-colecao"') == 8 and 'class="faixa-capas"' not in pagina
     assert "1 de 1 concluído" in pagina and 'aria-label="100% concluídos"' in pagina
+
+
+# --- Resumo da coleção pública para quem não é dono (teste de invasão, 19/12/2026) -----
+
+
+@pytest.mark.parametrize("como", ["colega", "visitante"])
+def test_colecao_publica_nao_conta_privados_nem_minutos(client, criar_usuario, como):
+    import datetime as dt
+
+    from tracker.models import Sessao
+
+    ana = criar_usuario("ana")
+    pub, _ = servicos.adicionar(ana, "https://x.org/p", titulo="Público",
+                                visibilidade=Visibilidade.PUBLICO)
+    priv, _ = servicos.adicionar(ana, "https://x.org/s", titulo="Privado")
+    c = colecoes.criar_colecao(ana, "Pública", visibilidade=Visibilidade.PUBLICO)
+    for r in (pub, priv):
+        colecoes.adicionar_a_colecao(ana, c.id, r.id)
+    Sessao.objects.create(usuario=ana, registro=priv, data=dt.date.today(), minutos=40)
+    if como == "colega":
+        client.force_login(criar_usuario("bob"))
+    html = client.get(reverse("colecao", args=[c.id])).content.decode()
+    assert "1 item" in html and "2 itens" not in html
+    assert "nesta semana" not in html
+    client.force_login(ana)  # a dona continua vendo tudo
+    html = client.get(reverse("colecao", args=[c.id])).content.decode()
+    assert "2 itens" in html and "nesta semana" in html

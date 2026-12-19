@@ -128,3 +128,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0120 | [Termo de participação para o Cotidia como experimento de disciplina](0120-termo-de-participacao.md) | Aceita |
 | 0121 | [Biblioteca inteira em BibTeX e RIS e a página "Leve seus dados"](0121-leve-seus-dados.md) | Aceita |
 | 0122 | [Vitrine do catálogo fechável por servidor (AT_VITRINE)](0122-vitrine-fechavel.md) | Aceita |
+| 0123 | [Correções do teste de invasão de 19/12/2026](0123-achados-do-teste-de-invasao.md) | Aceita |

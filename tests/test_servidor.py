@@ -202,3 +202,62 @@ def test_laco_limpa_as_sessoes_uma_vez_por_dia_mesmo_se_o_backup_falha(monkeypat
         pass
     assert len(voltas) == 3  # três voltas no mesmo dia
     assert len(limpezas) == 1
+
+
+# --- Aparelho conhecido (ADR 0123): colega na mesma rede não pausa o login de outro --------
+
+
+def _entrar_e_sair(client, usuario):
+    r = client.post(reverse("entrar"), {"username": usuario, "password": SENHA})
+    assert r.status_code == 302
+    client.post(reverse("sair"))
+
+
+@override_settings(LOGIN_TENTATIVAS=3)
+def test_colega_na_mesma_rede_nao_pausa_quem_ja_entrou(client, criar_usuario):
+    from django.test import Client
+
+    criar_usuario("ana")
+    _entrar_e_sair(client, "ana")  # o navegador da Ana fica conhecido
+    colega = Client()  # outro navegador, mesmo endereço (a rede da universidade)
+    for _ in range(3):
+        colega.post(reverse("entrar"), {"username": "ana", "password": "errada"})
+    assert colega.post(reverse("entrar"), {"username": "ana", "password": SENHA}).status_code == 429
+    assert client.post(reverse("entrar"), {"username": "ana", "password": SENHA}).status_code == 302
+
+
+@override_settings(LOGIN_TENTATIVAS=3)
+def test_aparelho_conhecido_tem_limite_proprio(client, criar_usuario):
+    criar_usuario("ana")
+    _entrar_e_sair(client, "ana")
+    for _ in range(3):
+        client.post(reverse("entrar"), {"username": "ana", "password": "errada"})
+    assert client.post(reverse("entrar"), {"username": "ana", "password": SENHA}).status_code == 429
+
+
+@override_settings(LOGIN_TENTATIVAS=3)
+def test_cookie_de_aparelho_forjado_nao_vale(client, criar_usuario):
+    from tracker.login import COOKIE_APARELHO
+
+    criar_usuario("ana")
+    for _ in range(3):
+        client.post(reverse("entrar"), {"username": "ana", "password": "errada"})
+    client.cookies[COOKIE_APARELHO] = "ana"  # sem assinatura
+    assert client.post(reverse("entrar"), {"username": "ana", "password": SENHA}).status_code == 429
+
+
+def test_criar_senha_pelo_link_ja_marca_o_aparelho(client, criar_usuario):
+    from tracker import senha
+    from tracker.login import COOKIE_APARELHO
+
+    ana = criar_usuario("ana")
+    client.post(reverse("nova_senha"), {"codigo": senha.codigo_para(ana)})
+    r = client.post(reverse("nova_senha"), {"senha": "outra-Senha-forte-42"})
+    assert r.status_code == 302 and COOKIE_APARELHO in r.cookies
+
+
+def test_duracao_do_login_configuravel(client, criar_usuario, settings):
+    settings.SESSION_COOKIE_AGE = 12 * 3600
+    criar_usuario("ana")
+    r = client.post(reverse("entrar"), {"username": "ana", "password": SENHA})
+    assert r.cookies["sessionid"]["max-age"] == 12 * 3600

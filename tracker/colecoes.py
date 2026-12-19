@@ -140,14 +140,26 @@ class Resumo:
         return [(c, r, round(100 * n / self.n_itens)) for c, r, n in brutas if n]
 
 
-def resumo(colecao: Colecao, hoje: date | None = None, capas: int = 10) -> Resumo:
-    ativos = colecao.entradas.filter(registro__arquivado=False)
+_DONO = object()  # resumo() sem leitor: a visão do dono, como na página Coleções
+
+
+def resumo(colecao: Colecao, hoje: date | None = None, capas: int = 10,
+           leitor=_DONO) -> Resumo:
+    """Resumo da coleção. Para quem não é dono, conta só as entradas que ele pode ver e não
+    mostra o tempo de estudo: as sessões são do dono e a constância segue a escolha dele
+    (ADR 0117). Sem leitor, é a visão do dono (página Coleções); visitante é leitor=None."""
+    dono = leitor is _DONO or leitor == colecao.usuario
+    if dono:
+        ativos = colecao.entradas.filter(registro__arquivado=False)
+    else:
+        ativos = entradas_visiveis(colecao, leitor).filter(registro__arquivado=False)
     contagem = dict(ativos.values_list("registro__status").annotate(n=Count("id")))
     regs = [e.registro for e in ativos.select_related("registro__item", "secao")
             .order_by(SEM_SECAO_PRIMEIRO[0], "ordem", "id")[:capas]]
     return Resumo(colecao, regs, ativos.count(), contagem.get(Status.ESTUDANDO, 0),
                   contagem.get(Status.CONCLUIDO, 0), contagem.get(Status.QUERO_ESTUDAR, 0),
-                  atividade(colecao, hoje), contagem.get(Status.PAUSADO, 0))
+                  atividade(colecao, hoje) if dono else Atividade(0, None),
+                  contagem.get(Status.PAUSADO, 0))
 
 
 def atualizar_colecao(usuario, colecao_id: int, **campos) -> Colecao:

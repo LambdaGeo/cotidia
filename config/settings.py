@@ -187,6 +187,10 @@ PASSWORD_RESET_TIMEOUT = int(os.environ.get("AT_LINK_SENHA_HORAS", "72")) * 3600
 # Backup diário do banco (servidor). Vazio desliga; no Docker é /data/backups.
 BACKUPS_DIR = os.environ.get("AT_BACKUPS", "")
 BACKUPS_GUARDADOS = int(os.environ.get("AT_BACKUPS_GUARDADOS", "30"))
+# Quanto dura o login (ADR 0123). O padrão do Django são 2 semanas; num servidor de turma, com
+# computadores de laboratório, 12 horas evitam que o próximo aluno entre na conta de quem
+# esqueceu de sair. Cada acesso não renova o prazo: depois dele, entra de novo.
+SESSION_COOKIE_AGE = int(os.environ.get("AT_SESSAO_HORAS", "336")) * 3600
 LOGIN_REDIRECT_URL = "inicio"
 LOGOUT_REDIRECT_URL = "entrar"
 

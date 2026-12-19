@@ -13,6 +13,12 @@ Atingido um limite, o login fica pausado até o fim do prazo, contado a partir d
 o atingiu. Fica no cache em memória do processo (um processo do uvicorn basta);
 reiniciar o app zera tudo.
 
+Aparelho conhecido (ADR 0123): na rede da universidade a turma inteira sai pelo mesmo
+endereço, e 5 senhas erradas de um colega pausariam o login da vítima ali. Por isso, quem
+já entrou neste navegador recebe um cookie assinado com o nome da conta. Com ele, as três
+contagens acima não valem: conta um limite só daquela conta nos aparelhos conhecidos, que
+quem tenta adivinhar a senha não consegue mexer sem já ter entrado como ela.
+
 O endereço vem de ip_do_cliente: atrás do `tailscale serve`/Funnel, toda requisição chega
 do proxy, e o endereço de verdade está no X-Forwarded-For. Só acreditamos nesse cabeçalho
 quando quem conectou é um proxy de AT_PROXIES_CONFIAVEIS."""
@@ -58,9 +64,31 @@ def ip_do_cliente(request) -> str:
     return ip
 
 
+COOKIE_APARELHO = "at_aparelho"
+_SAL_APARELHO = "tracker.login.aparelho"
+_CONTAS_POR_APARELHO = 5  # computador de laboratório: as últimas contas que entraram
+
+
+def _contas_do_aparelho(request) -> list[str]:
+    valor = request.get_signed_cookie(COOKIE_APARELHO, default="", salt=_SAL_APARELHO)
+    return [c for c in valor.split(",") if c]
+
+
+def lembrar_aparelho(request, resposta, username: str) -> None:
+    """Entrou com a senha certa: este navegador passa a ser conhecido para esta conta."""
+    usuario = username.strip().lower()[:150]
+    contas = [usuario] + [c for c in _contas_do_aparelho(request) if c != usuario]
+    resposta.set_signed_cookie(
+        COOKIE_APARELHO, ",".join(contas[:_CONTAS_POR_APARELHO]), salt=_SAL_APARELHO,
+        max_age=365 * 24 * 3600, httponly=True, samesite="Lax",
+        secure=settings.SESSION_COOKIE_SECURE)
+
+
 def _limites(request) -> list[tuple[str, str, int]]:
     """(tipo, chave, limite) que valem para esta tentativa: "par" é conta + endereço."""
     usuario = (request.POST.get("username") or "").strip().lower()[:150]
+    if usuario and usuario in _contas_do_aparelho(request):
+        return [("aparelho", f"u:{usuario}:aparelho", settings.LOGIN_TENTATIVAS)]
     ip = ip_do_cliente(request)
     limites = [("ip", f"ip:{ip}", settings.LOGIN_TENTATIVAS_IP)]
     if usuario:
@@ -101,7 +129,7 @@ def registrar_falha(request) -> int | None:
         if falhas >= limite:
             cache.set(f"login-bloqueio:{chave}", time.time() + prazo, prazo)
             cache.delete(contagem)
-        if tipo == "par":
+        if tipo in ("par", "aparelho"):
             restam = max(limite - falhas, 0)
     return restam
 
@@ -117,7 +145,7 @@ def liberar_conta(request, username: str) -> None:
     e a deste endereço com ela. As pausas da conta em outros endereços expiram sozinhas."""
     usuario = username.strip().lower()[:150]
     ip = ip_do_cliente(request)
-    chaves = [f"u:{usuario}", f"u:{usuario}:ip:{ip}"]
+    chaves = [f"u:{usuario}", f"u:{usuario}:ip:{ip}", f"u:{usuario}:aparelho"]
     cache.delete_many([f"login-{tipo}:{c}" for c in chaves for tipo in ("falhas", "bloqueio")])
 
 
@@ -156,4 +184,6 @@ class EntrarComLimite(LoginView):
 
     def form_valid(self, form):
         limpar(self.request)
-        return super().form_valid(form)
+        resposta = super().form_valid(form)
+        lembrar_aparelho(self.request, resposta, form.get_user().get_username())
+        return resposta

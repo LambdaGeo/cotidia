@@ -21,7 +21,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 
 from . import termo
-from .login import liberar_conta
+from .login import lembrar_aparelho, liberar_conta
 from .recursos import requer_recurso
 from .rotulos import SemDoisPontos
 
@@ -105,5 +105,7 @@ def nova_senha(request):
             messages.success(request, "Senha salva. Falta só ler e aceitar o termo.")
         else:
             messages.success(request, "Senha nova salva. Você já está dentro.")
-        return redirect("inicio")
+        resposta = redirect("inicio")
+        lembrar_aparelho(request, resposta, user.get_username())
+        return resposta
     return render(request, "registration/nova_senha.html", {"form": form, "usuario": user})
