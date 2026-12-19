@@ -62,8 +62,8 @@ def test_so_os_meus_itens(client, ana_com_biblioteca, criar_usuario):
 
 
 def test_pagina_leve_seus_dados(client, logado):
-    html = client.get(reverse("levar_dados")).content.decode()
-    assert "Para baixar" in html  # visitante vê o guia e o convite para entrar
+    r = client.get(reverse("levar_dados"))  # visitante não tem dados para levar
+    assert r.status_code == 302 and r.url.startswith(reverse("entrar"))
     logado("ana")
     html = client.get(reverse("levar_dados")).content.decode()
     for nome in ("cartoes_anki", "exportar_sessoes_csv", "caderno_md"):

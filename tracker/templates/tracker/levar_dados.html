@@ -51,5 +51,4 @@
     <a class="botao secundario" href="{% url 'exportar' %}?formato=json&amp;escopo=tudo">Backup completo</a>
   </div>
 </section>
-{% if not user.is_authenticated %}<p class="meta">Para baixar, <a href="{% url 'entrar' %}">entre na sua conta</a>.</p>{% endif %}
 {% endblock %}

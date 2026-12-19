@@ -1757,8 +1757,9 @@ def exportar(request):
                    f"colecoes-{request.user.username}-{hoje}.zip", "application/zip")
 
 
+@login_required
 def levar_dados(request):
-    """Como levar seus dados para outros apps (ADR 0121). Abre sem login."""
+    """Como levar seus dados para outros apps (ADR 0121). Pede login: visitante não tem dados."""
     fim = termo.campos()["fim"] if settings.RECURSOS.get("termo") else None
     return render(request, "tracker/levar_dados.html", {"fim": fim})
 

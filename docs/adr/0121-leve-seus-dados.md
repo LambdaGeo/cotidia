@@ -23,8 +23,8 @@ lugar que explicasse qual arquivo serve para quê.
    termina cada registro em "ER  - ", como o Zotero e o EndNote esperam.
 2. **Página "Leve seus dados"** (`/leve-seus-dados/`): biblioteca (BibTeX, RIS), anotações
    (Markdown das coleções e diário do Caderno), cartões (Anki), tempo de estudo (CSV e .ics)
-   e o backup completo (JSON), cada um com o botão e onde abrir. Abre sem login; os botões
-   pedem login. Com o termo ligado, mostra a data em que as contas serão apagadas.
+   e o backup completo (JSON), cada um com o botão e onde abrir. Pede login, porque
+   quem não entrou não tem dados para levar (escolha de 19/12/2026). Com o termo ligado, mostra a data em que as contas serão apagadas.
 3. **Ligações:** Conta e backup e a tela Exportar levam à página. No termo, o trecho "Até
    quando" e o aviso da última semana levam a ela. O texto do termo mudou, então a versão
    subiu para 2. Sem o aceite do termo, a página e os downloads continuam abertos.
