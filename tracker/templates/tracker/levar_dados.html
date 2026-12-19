@@ -1,53 +1,54 @@
 {% extends "tracker/base.html" %}
 {% block titulo %}Leve seus dados · Cotidia{% endblock %}
 {% block conteudo %}
+<p class="meta"><a href="{% url 'conta' %}">← Conta</a></p>
 <h1>Leve seus dados</h1>
 <p>O que você guarda no Cotidia é seu. Cada parte sai num arquivo que outro app abre.{% if fim %} <strong>Depois de {{ fim|date:"d/m/Y" }}, as contas desta turma são apagadas</strong>: baixe antes o que quiser guardar.{% endif %}</p>
 
-<section class="cartao levar">
-  <h2 class="titulo-cartao">Sua biblioteca</h2>
-  <p>Livros, artigos, capítulos, teses e o resto da sua lista, com autores, ano, DOI, ISBN e editora. Os tópicos e o status vão como etiquetas.</p>
+<section class="secao-item levar">
+  <h2 class="titulo-secao">Sua biblioteca</h2>
+  <p>Livros, artigos, capítulos, teses e o resto da sua lista, com autores, ano, DOI, ISBN e editora. Os tópicos e a situação de cada item vão como etiquetas.</p>
   <div class="linha-ferramentas">
-    <a class="botao secundario" href="{% url 'exportar' %}?formato=bibtex">BibTeX (.bib)</a>
-    <a class="botao secundario" href="{% url 'exportar' %}?formato=ris">RIS (.ris)</a>
+    <a class="botao secundario" href="{% url 'exportar' %}?formato=bibtex">Para Zotero, JabRef ou LaTeX</a>
+    <a class="botao secundario" href="{% url 'exportar' %}?formato=ris">Para Mendeley ou EndNote</a>
   </div>
-  <p class="meta">No Zotero: Arquivo → Importar. No Mendeley: Arquivo → Importar → BibTeX ou RIS. No LaTeX, use o .bib direto. As práticas (apps de idiomas, exercícios) não entram, porque não são obras que se citam.</p>
+  <p class="meta">No app de destino, use Arquivo e depois Importar. As práticas, como apps de idiomas, não entram, porque não são obras que se citam.</p>
 </section>
 
-<section class="cartao levar">
-  <h2 class="titulo-cartao">Suas anotações</h2>
-  <p>As notas de cada item e as anotações das sessões, em Markdown, que abre no Obsidian, no GitHub ou em qualquer editor de texto.</p>
+<section class="secao-item levar">
+  <h2 class="titulo-secao">Suas anotações</h2>
+  <p>As notas de cada item e as anotações das sessões, num texto simples que abre em qualquer editor.</p>
   <div class="linha-ferramentas">
-    <a class="botao secundario" href="{% url 'exportar' %}?formato=md&amp;escopo=tudo">Coleções com notas (.zip)</a>
-    <a class="botao secundario" href="{% url 'caderno_md' %}">Diário do Caderno (.md)</a>
+    <a class="botao secundario" href="{% url 'exportar' %}?formato=md&amp;escopo=tudo">Coleções, para o Obsidian ou um editor de texto</a>
+    <a class="botao secundario" href="{% url 'caderno_md' %}">Diário do Caderno</a>
   </div>
-  <p class="meta">As coleções vêm uma por arquivo, como checklist, com as suas notas embaixo de cada item. Itens fora de qualquer coleção ficam de fora do .zip: para eles, use o backup completo ou o diário.</p>
+  <p class="meta">As coleções vêm uma por arquivo, como lista de tarefas, com as suas notas embaixo de cada item. Itens fora de qualquer coleção não entram: para eles, use o diário ou o backup completo.</p>
 </section>
 
-<section class="cartao levar">
-  <h2 class="titulo-cartao">Seus cartões</h2>
+<section class="secao-item levar">
+  <h2 class="titulo-secao">Seus cartões</h2>
   <p>Frente, resposta, contexto e origem, com os tópicos como etiquetas.</p>
   <div class="linha-ferramentas">
-    <a class="botao secundario" href="{% url 'cartoes_anki' %}">Cartões para o Anki (.txt)</a>
+    <a class="botao secundario" href="{% url 'cartoes_anki' %}">Para o Anki</a>
   </div>
-  <p class="meta">No Anki: Arquivo → Importar e escolha o arquivo. Ele já vem no formato que o Anki reconhece.</p>
+  <p class="meta">No Anki, use Arquivo e depois Importar. O arquivo já vem do jeito que ele reconhece.</p>
 </section>
 
-<section class="cartao levar">
-  <h2 class="titulo-cartao">Seu tempo de estudo</h2>
+<section class="secao-item levar">
+  <h2 class="titulo-secao">Seu tempo de estudo</h2>
   <p>Cada sessão, com data, hora, minutos, item e anotação.</p>
   <div class="linha-ferramentas">
-    <a class="botao secundario" href="{% url 'exportar_sessoes_csv' %}">Planilha (.csv)</a>
-    <a class="botao secundario" href="{% url 'exportar_sessoes_ics' %}">Agenda (.ics)</a>
+    <a class="botao secundario" href="{% url 'exportar_sessoes_csv' %}">Para uma planilha</a>
+    <a class="botao secundario" href="{% url 'exportar_sessoes_ics' %}">Para a agenda</a>
   </div>
-  <p class="meta">O CSV abre em qualquer planilha e no Toggl ou Clockify. O .ics abre no Google Agenda ou no Outlook.</p>
+  <p class="meta">A planilha também abre no Toggl e no Clockify. A agenda abre no Google Agenda e no Outlook.</p>
 </section>
 
-<section class="cartao levar">
-  <h2 class="titulo-cartao">Tudo junto, para guardar</h2>
-  <p>Um arquivo só com tudo: itens, notas, coleções, sessões, metas, cartões e quem você segue. A senha não vai. Só o Cotidia lê esse arquivo, aqui ou em outro servidor.</p>
+<section class="secao-item levar">
+  <h2 class="titulo-secao">Tudo junto, para guardar</h2>
+  <p>Um arquivo só com tudo: itens, notas, coleções, sessões, metas, cartões e quem você segue. A senha não vai. O Cotidia importa esse arquivo de volta, aqui ou em outro servidor. Como é texto, você também pode abrir num editor ou pedir a uma IA para ler.</p>
   <div class="linha-ferramentas">
-    <a class="botao secundario" href="{% url 'exportar' %}?formato=json&amp;escopo=tudo">Backup completo (.json)</a>
+    <a class="botao secundario" href="{% url 'exportar' %}?formato=json&amp;escopo=tudo">Backup completo</a>
   </div>
 </section>
 {% if not user.is_authenticated %}<p class="meta">Para baixar, <a href="{% url 'entrar' %}">entre na sua conta</a>.</p>{% endif %}

@@ -10,7 +10,7 @@
     <div class="acesso-form termo-aceite">
       <h2 id="titulo-acesso">Termo de participação</h2>
       <p class="acesso-nota">{% if ja_aceitou_antes %}O termo mudou desde o seu último aceite. Leia a versão nova antes de continuar.{% else %}Antes de começar, leia como o Cotidia funciona na disciplina e o que acontece com os seus dados.{% endif %}</p>
-      <div class="termo-rolagem" tabindex="0" aria-label="Texto do termo">
+      <div class="termo-no-aceite">
         {% include "tracker/_termo_texto.html" %}
       </div>
       <form class="campos" method="post">

@@ -1321,11 +1321,11 @@ main.acesso-tela .rodape-termo { margin: 0; padding: 1rem; }
 .termo-texto ul { padding-left: 1.2rem; }
 .termo-texto li { margin-bottom: .3rem; }
 mark.a-definir { background: #fff3c4; color: #6b4e00; padding: 0 .2rem; border-radius: 3px; }
-.termo-rolagem { max-height: 45vh; overflow-y: auto; margin: 1rem 0; padding: .2rem 1rem .6rem; border: 1px solid var(--linha); border-radius: .8rem; text-align: left; font-size: .9rem; }
-.termo-rolagem .termo-texto h3:first-child { margin-top: .6rem; }
+/* No aceite, o texto aparece inteiro (sem caixa com rolagem própria) e as caixas vêm no fim. */
+.termo-no-aceite { margin: 1rem 0 1.2rem; text-align: left; font-size: .92rem; }
 .termo-caixa label { display: flex; gap: .55rem; align-items: flex-start; font-weight: 500; cursor: pointer; }
 .termo-caixa input[type=checkbox] { width: 1.15rem; height: 1.15rem; margin-top: .2rem; flex: none; }
 .termo-aceite .acesso-troca button.link { font: inherit; }
 /* --- Leve seus dados (ADR 0121) --- */
-section.levar .linha-ferramentas { flex-wrap: wrap; gap: .5rem; }
-section.levar p.meta { margin-bottom: 0; }
+section.levar .linha-ferramentas { flex-wrap: wrap; gap: .5rem; margin: .6rem 0; }
+section.levar p.meta { margin: 0; }

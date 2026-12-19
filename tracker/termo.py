@@ -26,6 +26,7 @@ from django.views.decorators.cache import never_cache
 
 from .models import AceiteTermo
 from .recursos import ligado, requer_recurso
+from .rotulos import SemDoisPontos
 
 VERSAO_TEXTO = "2"  # 2: "Até quando" leva à página Leve seus dados (ADR 0121)
 # Dias antes do fim em que o app avisa a turma que as contas vão ser apagadas.
@@ -111,7 +112,7 @@ class ExigeTermo:
         return redirect(destino)
 
 
-class AceiteForm(forms.Form):
+class AceiteForm(SemDoisPontos, forms.Form):
     aceito = forms.BooleanField(
         label="Li e aceito o termo de participação.",
         error_messages={"required": "Marque para continuar."})

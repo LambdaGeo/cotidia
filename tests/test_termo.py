@@ -61,6 +61,8 @@ def test_rodape_leva_ao_termo(client, com_termo, logado):
     _aceitar(client)
     html = client.get(reverse("inicio")).content.decode()
     assert f'href="{reverse("termo")}"' in html and "mailto:lambdageo@ufma.br" in html
+    rodape = html[html.index('class="rodape-termo"'):].split("</footer>")[0]
+    assert "·" not in rodape
 
 
 # --- Aceite ------------------------------------------------------------------------

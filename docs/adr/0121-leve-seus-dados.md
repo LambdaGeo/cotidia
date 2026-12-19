@@ -9,7 +9,7 @@
 
 O termo da turma (ADR 0120) diz que as contas são apagadas no fim do semestre. Antes disso,
 cada pessoa precisa saber como levar o que é seu para outros apps. O Cotidia já exportava
-JSON (só ele lê), Markdown das coleções, BibTeX por coleção, cartões para o Anki e sessões em
+JSON (só ele importa de volta), Markdown das coleções, BibTeX por coleção, cartões para o Anki e sessões em
 CSV e .ics. Faltavam a biblioteca inteira num formato de gerenciador de referências e um
 lugar que explicasse qual arquivo serve para quê.
 

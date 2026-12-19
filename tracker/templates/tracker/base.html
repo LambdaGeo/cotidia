@@ -75,7 +75,7 @@
     {% endif %}
     {% block conteudo %}{% endblock %}
     {% if recursos.termo %}
-    <footer class="rodape-termo"><a href="{% url 'termo' %}">Termo de participação</a>{% if termo_contato %} · <a href="mailto:{{ termo_contato }}">{{ termo_contato }}</a>{% endif %}</footer>
+    <footer class="rodape-termo"><a href="{% url 'termo' %}">Termo de participação</a>.{% if termo_contato %} Contato: <a href="mailto:{{ termo_contato }}">{{ termo_contato }}</a>{% endif %}</footer>
     {% endif %}
   </main>
 <script {% csp_nonce_attr %}>

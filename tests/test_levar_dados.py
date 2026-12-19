@@ -70,6 +70,9 @@ def test_pagina_leve_seus_dados(client, logado):
         assert reverse(nome) in html
     assert "formato=bibtex" in html and "formato=ris" in html and "formato=json" in html
     assert reverse("levar_dados") in client.get(reverse("conta")).content.decode()
+    # Critérios de UX: sem nome de formato no texto e sem cartões (docs/ux).
+    conteudo = html[html.index("<main"):html.index("</main>")]
+    assert "Markdown" not in conteudo and 'class="cartao' not in conteudo
 
 
 def test_termo_leva_a_pagina_e_ela_abre_sem_aceite(client, settings, logado):
