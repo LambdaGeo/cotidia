@@ -127,3 +127,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0119 | [Visitante não vê quem registrou um item nem quem montou uma coleção](0119-visitante-nao-ve-quem-registrou.md) | Aceita |
 | 0120 | [Termo de participação para o Cotidia como experimento de disciplina](0120-termo-de-participacao.md) | Aceita |
 | 0121 | [Biblioteca inteira em BibTeX e RIS e a página "Leve seus dados"](0121-leve-seus-dados.md) | Aceita |
+| 0122 | [Vitrine do catálogo fechável por servidor (AT_VITRINE)](0122-vitrine-fechavel.md) | Aceita |

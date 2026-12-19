@@ -26,3 +26,19 @@ def requer_recurso(nome: str):
         return envolvida
 
     return decorador
+
+
+def vitrine(view):
+    """Páginas do catálogo abertas a visitantes (ADR 0119), a não ser com AT_VITRINE=0.
+
+    Fechada, quem não entrou vai para a tela de entrar e volta à página depois (ADR 0122)."""
+
+    @wraps(view)
+    def envolvida(request, *args, **kwargs):
+        if not ligado("vitrine") and not request.user.is_authenticated:
+            from django.contrib.auth.views import redirect_to_login
+
+            return redirect_to_login(request.get_full_path())
+        return view(request, *args, **kwargs)
+
+    return envolvida

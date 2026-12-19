@@ -35,6 +35,9 @@ RECURSOS["avisos"] = not _DESKTOP and bool(VAPID_PUBLICA and VAPID_PRIVADA and V
 # termo em /termo. Pensado para o Cotidia como experimento de disciplina. Os campos abaixo entram
 # no texto; vazios, aparecem como "[a definir]". Mudar qualquer um pede o aceite de novo.
 RECURSOS["termo"] = not _DESKTOP and os.environ.get("AT_TERMO", "0") == "1"
+# Vitrine do catálogo (ADR 0119 e 0122): páginas de item, autor, veículo e coleções públicas
+# abertas a quem não entrou. AT_VITRINE=0 pede login nelas (servidor de turma).
+RECURSOS["vitrine"] = os.environ.get("AT_VITRINE", "1") == "1"
 TERMO = {
     "disciplina": os.environ.get("AT_TERMO_DISCIPLINA", "").strip(),
     "inicio": os.environ.get("AT_TERMO_INICIO", "").strip(),  # AAAA-MM-DD

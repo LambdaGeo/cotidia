@@ -65,7 +65,7 @@ from .models import (
     Veiculo,
     Visibilidade,
 )
-from .recursos import requer_recurso
+from .recursos import requer_recurso, vitrine
 
 
 def inicio(request):
@@ -624,6 +624,7 @@ def remover_registro(request, registro_id):
     })
 
 
+@vitrine
 def detalhe_item(request, item_id):
     item = _404(servicos.item_visivel, request.user, item_id)
     publicos = item.registros.filter(visibilidade=Visibilidade.PUBLICO).select_related("usuario")
@@ -1009,6 +1010,7 @@ def lista_colecoes(request):
         "sem_colecao": servicos.SEM_COLECAO, "compacta": compacta})
 
 
+@vitrine
 def detalhe_colecao(request, colecao_id):
     leitor = request.user if request.user.is_authenticated else None
     c = _404(colecoes.colecao_visivel, leitor, colecao_id)
@@ -1167,6 +1169,7 @@ def editar_secao(request, secao_id):
     return redirect(reverse("colecao", args=[c.id]) + f"#secao-{secao_id}")
 
 
+@vitrine
 def bibtex_colecao(request, colecao_id):
     leitor = request.user if request.user.is_authenticated else None
     c = _404(colecoes.colecao_visivel, leitor, colecao_id)
@@ -1690,6 +1693,7 @@ def sugestoes(request, tabela):
     return JsonResponse({"sugestoes": dados})
 
 
+@vitrine
 def pagina_autor(request, autor_id):
     autor = get_object_or_404(Autor, id=autor_id)
     leitor = request.user if request.user.is_authenticated else None
@@ -1702,6 +1706,7 @@ def pagina_autor(request, autor_id):
         "autor": autor, "v": v, "dono": dono, "pode_ser_eu": pode_ser_eu})
 
 
+@vitrine
 def pagina_veiculo(request, veiculo_id):
     veiculo = get_object_or_404(Veiculo, id=veiculo_id)
     leitor = request.user if request.user.is_authenticated else None
@@ -1764,6 +1769,7 @@ def levar_dados(request):
     return render(request, "tracker/levar_dados.html", {"fim": fim})
 
 
+@vitrine
 def markdown_colecao(request, colecao_id):
     leitor = request.user if request.user.is_authenticated else None
     c = _404(colecoes.colecao_visivel, leitor, colecao_id)
