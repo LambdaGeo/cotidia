@@ -1326,3 +1326,6 @@ mark.a-definir { background: #fff3c4; color: #6b4e00; padding: 0 .2rem; border-r
 .termo-caixa label { display: flex; gap: .55rem; align-items: flex-start; font-weight: 500; cursor: pointer; }
 .termo-caixa input[type=checkbox] { width: 1.15rem; height: 1.15rem; margin-top: .2rem; flex: none; }
 .termo-aceite .acesso-troca button.link { font: inherit; }
+/* --- Leve seus dados (ADR 0121) --- */
+section.levar .linha-ferramentas { flex-wrap: wrap; gap: .5rem; }
+section.levar p.meta { margin-bottom: 0; }

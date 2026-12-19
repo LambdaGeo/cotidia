@@ -59,6 +59,7 @@ urlpatterns = [
     path("conta/senha/", views_conta.trocar_senha, name="trocar_senha"),
     path("conta/apagar/", views_conta.apagar_conta, name="apagar_conta"),
     path("conta/exportar/", views.exportar, name="exportar"),
+    path("leve-seus-dados/", views.levar_dados, name="levar_dados"),
     path("conta/importar/", views.importar, name="importar"),
     path("conta/importar/confirmar/", views.confirmar_importacao, name="confirmar_importacao"),
     path("u/<str:username>/", views.perfil, name="perfil"),

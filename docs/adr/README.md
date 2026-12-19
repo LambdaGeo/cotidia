@@ -126,3 +126,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0118 | [Dependabot agrupado, uma vez por mês, e imagem no Python 3.13](0118-dependabot-mensal-agrupado.md) | Aceita |
 | 0119 | [Visitante não vê quem registrou um item nem quem montou uma coleção](0119-visitante-nao-ve-quem-registrou.md) | Aceita |
 | 0120 | [Termo de participação para o Cotidia como experimento de disciplina](0120-termo-de-participacao.md) | Aceita |
+| 0121 | [Biblioteca inteira em BibTeX e RIS e a página "Leve seus dados"](0121-leve-seus-dados.md) | Aceita |

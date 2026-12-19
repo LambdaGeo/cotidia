@@ -30,6 +30,7 @@ from . import (
     indicacoes,
     portabilidade,
     publicacoes,
+    referencias,
     servicos,
     termo,
 )
@@ -1723,8 +1724,17 @@ def exportar(request):
     """Sem parâmetros, mostra a página de escolha; com `formato`, baixa o arquivo."""
     minhas = list(colecoes.minhas_colecoes(request.user).order_by("nome"))
     formato = request.GET.get("formato")
-    if formato not in ("json", "md"):
+    if formato not in ("json", "md", "bibtex", "ris"):
         return render(request, "tracker/exportar.html", {"colecoes": minhas})
+    if formato in ("bibtex", "ris"):  # sempre a biblioteca inteira (ADR 0121)
+        hoje = f"{timezone.localdate():%Y-%m-%d}"
+        if formato == "bibtex":
+            return _baixar(referencias.bibtex(request.user),
+                           f"biblioteca-{request.user.username}-{hoje}.bib",
+                           "application/x-bibtex; charset=utf-8")
+        return _baixar(referencias.ris(request.user),
+                       f"biblioteca-{request.user.username}-{hoje}.ris",
+                       "application/x-research-info-systems; charset=utf-8")
     tudo = request.GET.get("escopo", "tudo") == "tudo"
     pedidas = set(request.GET.getlist("colecao"))
     escolhidas = minhas if tudo else [c for c in minhas if str(c.id) in pedidas]
@@ -1745,6 +1755,12 @@ def exportar(request):
                        "text/markdown; charset=utf-8")
     return _baixar(exportar_md.colecoes_zip(escolhidas, request.user),
                    f"colecoes-{request.user.username}-{hoje}.zip", "application/zip")
+
+
+def levar_dados(request):
+    """Como levar seus dados para outros apps (ADR 0121). Abre sem login."""
+    fim = termo.campos()["fim"] if settings.RECURSOS.get("termo") else None
+    return render(request, "tracker/levar_dados.html", {"fim": fim})
 
 
 def markdown_colecao(request, colecao_id):

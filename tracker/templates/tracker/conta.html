@@ -77,7 +77,7 @@ revisão de 06/12 separou perfil público de preferências). Um formulário só,
 <section class="cartao">
   <h2 class="titulo-cartao">Backup</h2>
   <p style="margin-top:0">Baixe tudo o que é seu, ou só algumas coleções: em JSON, para guardar ou importar em outra conta, ou em Markdown, para ler no GitHub, MkDocs ou Obsidian.</p>
-  <a class="botao secundario" href="{% url 'exportar' %}">Exportar…</a>
+  <div class="linha-ferramentas"><a class="botao secundario" href="{% url 'exportar' %}">Exportar…</a> <a href="{% url 'levar_dados' %}">Como levar seus dados para outros apps</a></div>
   <hr>
   <form class="campos" method="post" action="{% url 'importar' %}" enctype="multipart/form-data">
     {% csrf_token %}

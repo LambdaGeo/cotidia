@@ -358,7 +358,11 @@ def _ascii(texto: str) -> str:
 
 
 def _chave(entrada: Entrada, usadas: set[str]) -> str:
-    item = entrada.registro.item
+    return chave_bibtex(entrada.registro.item, usadas)
+
+
+def chave_bibtex(item, usadas: set[str]) -> str:
+    """Chave de citação "sobrenome+ano+palavra", sem repetir as já usadas."""
     autores = item.lista_autores
     primeiro_autor = autores[0].sobrenome.split()[-1] if autores else "anon"
     palavra = next((p for p in re.findall(r"\w+", _ascii(item.titulo)) if len(p) > 3), "item")

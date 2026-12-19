@@ -27,7 +27,7 @@ from django.views.decorators.cache import never_cache
 from .models import AceiteTermo
 from .recursos import ligado, requer_recurso
 
-VERSAO_TEXTO = "1"
+VERSAO_TEXTO = "2"  # 2: "Até quando" leva à página Leve seus dados (ADR 0121)
 # Dias antes do fim em que o app avisa a turma que as contas vão ser apagadas.
 DIAS_DE_AVISO = 7
 SESSAO = "_termo_versao"
@@ -36,6 +36,7 @@ SESSAO = "_termo_versao"
 # apagar a conta (a pessoa pode sair sem aceitar nada).
 LIVRES = {
     "termo", "aceitar_termo", "sair", "entrar", "nova_senha", "apagar_conta", "exportar",
+    "levar_dados", "cartoes_anki", "caderno_md",
     "exportar_sessoes_csv", "exportar_sessoes_ics", "manifesto", "service_worker", "offline",
 }
 

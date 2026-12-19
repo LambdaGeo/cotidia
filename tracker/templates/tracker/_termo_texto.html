@@ -28,7 +28,7 @@
 <p>Só para o Cotidia funcionar durante a disciplina. Os dados não são vendidos, não são repassados e não são usados em pesquisa nem em publicação. Quando você cadastra um livro ou artigo, o servidor consulta serviços de catálogo (como Crossref e Open Library) só com o identificador do item, nunca com o seu nome.</p>
 
 <h3>Até quando</h3>
-<p>Depois de {% if t.fim %}{{ t.fim|date:"d/m/Y" }}{% else %}<mark class="a-definir">[a definir: fim]</mark>{% endif %}, todas as contas da turma são apagadas. Uma semana antes, o app avisa, e você pode exportar seus dados em Conta e backup. As cópias de backup são descartadas em até 30 dias.</p>
+<p>Depois de {% if t.fim %}{{ t.fim|date:"d/m/Y" }}{% else %}<mark class="a-definir">[a definir: fim]</mark>{% endif %}, todas as contas da turma são apagadas. Uma semana antes, o app avisa. Até lá, você pode levar sua biblioteca, suas anotações e seus cartões para outros apps: a página <a href="{% url 'levar_dados' %}">Leve seus dados</a> mostra como. As cópias de backup são descartadas em até 30 dias.</p>
 
 <h3>Contato</h3>
 <p>Dúvidas, pedidos sobre seus dados ou para sair: {% if t.contato %}<strong>{{ t.contato }}</strong>{% else %}<mark class="a-definir">[a definir: e-mail de contato]</mark>{% endif %}. A resposta vem em até 15 dias. Este termo segue a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
