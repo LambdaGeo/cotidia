@@ -150,6 +150,8 @@ Para usar no celular e em qualquer lugar sem expor o app na internet: o servidor
 
 **Trocar a senha ou apagar a conta:** cada pessoa faz isso em **Conta → Acesso**. Apagar leva tudo o que era da pessoa e pede o usuário e a senha; a conta de quem administra não se apaga por ali (ADR 0113).
 
+**Turma de disciplina (ADR 0120):** com `AT_TERMO=1`, cada aluno lê e aceita um termo curto de participação antes de usar o app, logo depois de criar a senha pelo link. O texto puxa `AT_TERMO_DISCIPLINA`, `AT_TERMO_INICIO` e `AT_TERMO_FIM` (AAAA-MM-DD) e `AT_TERMO_CONTATO`; mudar algum deles pede o aceite de novo. Uma semana antes do fim, o app avisa que as contas serão apagadas. Depois do fim, `python manage.py encerrar_turma` lista as contas e, com `--apagar`, apaga as dos alunos (a equipe fica).
+
 **Senha esquecida:** no `/admin`, abra a conta da pessoa e use **Gerar link para criar senha nova**. Mande o link só para ela, em mensagem direta: vale uma vez e vence em 72 horas (`AT_LINK_SENHA_HORAS`; ADR 0099). Gere-o pelo endereço que os alunos usam, não por `localhost`. Não precisa de e-mail.
 
 **Avisos do cronômetro (notificações, ADR 0093):** para o celular avisar o fim do bloco, o fim da pausa e o cronômetro esquecido mesmo com a tela apagada, gere as chaves e cole no `.env`:

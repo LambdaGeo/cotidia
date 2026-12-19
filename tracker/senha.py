@@ -20,6 +20,7 @@ from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 
+from . import termo
 from .login import liberar_conta
 from .recursos import requer_recurso
 from .rotulos import SemDoisPontos
@@ -100,6 +101,9 @@ def nova_senha(request):
         request.session.pop(SESSAO, None)
         liberar_conta(request, user.get_username())
         login(request, user)
-        messages.success(request, "Senha nova salva. Você já está dentro.")
+        if termo.precisa_aceitar(user):  # primeiro acesso na turma (ADR 0120)
+            messages.success(request, "Senha salva. Falta só ler e aceitar o termo.")
+        else:
+            messages.success(request, "Senha nova salva. Você já está dentro.")
         return redirect("inicio")
     return render(request, "registration/nova_senha.html", {"form": form, "usuario": user})

@@ -10,6 +10,7 @@ from django.urls import path
 
 from . import catalogo, senha
 from .models import (
+    AceiteTermo,
     Autor,
     Autoria,
     Colecao,
@@ -116,6 +117,21 @@ class SessaoAdmin(admin.ModelAdmin):
     date_hierarchy = "data"
     search_fields = ["registro__item__titulo"]
     exclude = ["nota"]
+
+
+@admin.register(AceiteTermo)
+class AceiteTermoAdmin(admin.ModelAdmin):
+    """Quem aceitou o termo, qual versão e quando (ADR 0120). Só leitura: o aceite é da pessoa."""
+
+    list_display = ["usuario", "versao", "aceito_em"]
+    list_filter = ["versao"]
+    search_fields = ["usuario__username"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(MetaEstudo)

@@ -1,0 +1,9 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}Termo de participação · Cotidia{% endblock %}
+{% block conteudo %}
+<section class="cartao termo">
+  <h2 class="titulo-cartao">Termo de participação</h2>
+  <p class="meta">Versão {{ versao }}.{% if aceite %} Você aceitou em {{ aceite.aceito_em|date:"d/m/Y \à\s H:i" }}.{% endif %}</p>
+  {% include "tracker/_termo_texto.html" %}
+</section>
+{% endblock %}

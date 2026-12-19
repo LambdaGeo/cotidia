@@ -1,0 +1,35 @@
+{# Texto do termo de participação (ADR 0120). Mudou o texto? Suba termo.VERSAO_TEXTO. #}
+<div class="termo-texto">
+<h3>O que é</h3>
+<p>O Cotidia é um diário de estudo: você registra o que estuda, faz anotações, mede o tempo e acompanha sua constância. Na disciplina <strong>{% if t.disciplina %}{{ t.disciplina }}{% else %}<mark class="a-definir">[a definir: nome da disciplina]</mark>{% endif %}</strong>, ele é usado de {% if t.inicio %}{{ t.inicio|date:"d/m/Y" }}{% else %}<mark class="a-definir">[a definir: início]</mark>{% endif %} a {% if t.fim %}{{ t.fim|date:"d/m/Y" }}{% else %}<mark class="a-definir">[a definir: fim]</mark>{% endif %}. É um projeto do grupo LambdaGeo, coordenado pelo Prof. Sérgio Souza Costa, e roda num servidor da UFMA, em São Luís.</p>
+
+<h3>Sua participação é voluntária</h3>
+<p>Usar o Cotidia é opcional e não faz parte de nenhuma atividade avaliada: quem não usar não perde nada na nota. Você pode parar quando quiser e apagar sua conta em Conta e backup. Para usar, é preciso ter 18 anos ou mais.</p>
+
+<h3>O que o app guarda</h3>
+<ul>
+  <li><strong>Sua conta:</strong> nome, nome de usuário e senha. A senha fica guardada cifrada, e ninguém consegue vê-la. O Cotidia não guarda seu e-mail.</li>
+  <li><strong>O que você registra:</strong> itens de estudo, anotações, sessões com data e minutos, cartões, metas e coleções.</li>
+  <li><strong>Perfil e conexões:</strong> avatar desenhado pelo app (nunca foto), bio, interesses, quem você segue e as indicações que você troca com colegas.</li>
+  <li><strong>Dados técnicos:</strong> o cookie que mantém você conectado e, se você ligar os avisos, o endereço para entregá-los no seu aparelho.</li>
+</ul>
+<p>Não há anúncios nem rastreadores.</p>
+
+<h3>Quem vê</h3>
+<ul>
+  <li><strong>Só você:</strong> anotações, sessões, cartões, metas e itens e coleções privados. Tudo nasce privado.</li>
+  <li><strong>Colegas com quem você se conecta</strong> (vocês se seguem): sua constância, se você deixar assim. Esse é o padrão, e dá para trocar em Conta e backup.</li>
+  <li><strong>Quem tem conta no Cotidia:</strong> seu perfil (nome, avatar, bio e interesses) e o que você marcar como público.</li>
+  <li><strong>Qualquer pessoa que acesse o servidor:</strong> os itens e as coleções que você marcar como públicos, sem o seu nome.</li>
+  <li><strong>O professor:</strong> como administrador do servidor, tem acesso técnico aos dados só para manter o app funcionando. Ele não lê suas anotações e não usa o que você registra para dar nota.</li>
+</ul>
+
+<h3>Para que os dados servem</h3>
+<p>Só para o Cotidia funcionar durante a disciplina. Os dados não são vendidos, não são repassados e não são usados em pesquisa nem em publicação. Quando você cadastra um livro ou artigo, o servidor consulta serviços de catálogo (como Crossref e Open Library) só com o identificador do item, nunca com o seu nome.</p>
+
+<h3>Até quando</h3>
+<p>Depois de {% if t.fim %}{{ t.fim|date:"d/m/Y" }}{% else %}<mark class="a-definir">[a definir: fim]</mark>{% endif %}, todas as contas da turma são apagadas. Uma semana antes, o app avisa, e você pode exportar seus dados em Conta e backup. As cópias de backup são descartadas em até 30 dias.</p>
+
+<h3>Contato</h3>
+<p>Dúvidas, pedidos sobre seus dados ou para sair: {% if t.contato %}<strong>{{ t.contato }}</strong>{% else %}<mark class="a-definir">[a definir: e-mail de contato]</mark>{% endif %}. A resposta vem em até 15 dias. Este termo segue a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
+</div>

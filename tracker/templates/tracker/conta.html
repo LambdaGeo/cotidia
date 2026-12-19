@@ -102,5 +102,12 @@ revisão de 06/12 separou perfil público de preferências). Um formulário só,
     <a class="alvo" href="{% url 'apagar_conta' %}" style="margin-left:auto">Apagar minha conta…</a>
   </div>
 </section>
+{% if recursos.termo %}
+<section class="cartao" id="termo">
+  <h2 class="titulo-cartao">Termo de participação</h2>
+  <p style="margin-top:0">{% if aceite_termo %}Você aceitou o termo em {{ aceite_termo.aceito_em|date:"d/m/Y" }}.{% else %}Você ainda não aceitou o termo.{% endif %}{% if termo_contato %} Dúvidas ou pedidos sobre seus dados: <a href="mailto:{{ termo_contato }}">{{ termo_contato }}</a>.{% endif %}</p>
+  <div class="linha-ferramentas"><a class="botao secundario" href="{% url 'termo' %}">Ler o termo</a></div>
+</section>
+{% endif %}
 {% endif %}
 {% endblock %}

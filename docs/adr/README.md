@@ -125,3 +125,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0117 | [Perfil só com login, /admin restrito e Content-Security-Policy](0117-perfil-com-login-admin-restrito-e-csp.md) | Aceita (item 1 ampliado pela 0119) |
 | 0118 | [Dependabot agrupado, uma vez por mês, e imagem no Python 3.13](0118-dependabot-mensal-agrupado.md) | Aceita |
 | 0119 | [Visitante não vê quem registrou um item nem quem montou uma coleção](0119-visitante-nao-ve-quem-registrou.md) | Aceita |
+| 0120 | [Termo de participação para o Cotidia como experimento de disciplina](0120-termo-de-participacao.md) | Aceita |

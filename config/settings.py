@@ -31,6 +31,16 @@ VAPID_PUBLICA = os.environ.get("AT_VAPID_PUBLICA", "")
 VAPID_PRIVADA = os.environ.get("AT_VAPID_PRIVADA", "")
 VAPID_CONTATO = os.environ.get("AT_VAPID_CONTATO", "")  # mailto:voce@exemplo.org
 RECURSOS["avisos"] = not _DESKTOP and bool(VAPID_PUBLICA and VAPID_PRIVADA and VAPID_CONTATO)
+# Termo de participação (ADR 0120): AT_TERMO=1 pede o aceite antes de usar o app e mostra o
+# termo em /termo. Pensado para o Cotidia como experimento de disciplina. Os campos abaixo entram
+# no texto; vazios, aparecem como "[a definir]". Mudar qualquer um pede o aceite de novo.
+RECURSOS["termo"] = not _DESKTOP and os.environ.get("AT_TERMO", "0") == "1"
+TERMO = {
+    "disciplina": os.environ.get("AT_TERMO_DISCIPLINA", "").strip(),
+    "inicio": os.environ.get("AT_TERMO_INICIO", "").strip(),  # AAAA-MM-DD
+    "fim": os.environ.get("AT_TERMO_FIM", "").strip(),  # AAAA-MM-DD; as contas são apagadas depois
+    "contato": os.environ.get("AT_TERMO_CONTATO", "").strip(),
+}
 # Segredo da janela do app desktop, gerado pelo lançador a cada execução.
 SEGREDO_JANELA = os.environ.get("AT_SEGREDO_JANELA", "")
 if _DESKTOP and len(SEGREDO_JANELA) < 32:
@@ -79,6 +89,7 @@ if _DESKTOP:
 else:
     # Logo depois do SecurityMiddleware: fora de AT_ADMIN_REDES, o admin nem chega a responder.
     MIDDLEWARE.insert(1, "tracker.admin_restrito.AdminRestrito")
+    MIDDLEWARE.append("tracker.termo.ExigeTermo")
 
 ROOT_URLCONF = "config.urls"
 ASGI_APPLICATION = "config.asgi.application"
@@ -97,6 +108,7 @@ TEMPLATES = [
                 "tracker.contexto.cronometro",
                 "tracker.contexto.recursos",
                 "tracker.contexto.indicacoes",
+                "tracker.contexto.termo",
             ],
         },
     },

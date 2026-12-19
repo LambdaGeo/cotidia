@@ -775,3 +775,24 @@ class Perfil(models.Model):
 def _apagar_capa_do_item(sender, instance, **kwargs):
     if instance.capa:
         instance.capa.storage.delete(instance.capa.name)
+
+
+class AceiteTermo(models.Model):
+    """Registro de que a pessoa aceitou o termo de participação (ADR 0120).
+
+    Um registro por versão aceita: guarda o histórico se o texto mudar. Vai junto com a conta."""
+
+    usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="aceites_termo")
+    versao = models.CharField(max_length=40)
+    aceito_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "aceite do termo"
+        verbose_name_plural = "aceites do termo"
+        ordering = ["-aceito_em"]
+        constraints = [
+            models.UniqueConstraint(fields=["usuario", "versao"], name="um_aceite_por_versao"),
+        ]
+
+    def __str__(self):
+        return f"{self.usuario} · versão {self.versao}"

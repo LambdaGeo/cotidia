@@ -67,10 +67,16 @@
   {% if cronometro %}{% include "tracker/_cronometro.html" %}{% endif %}
   {% if recursos.avisos and cronometro and not request.session.encerrando %}{{ cronometro|notificacao_fixa|json_script:"notificacao-fixa" }}{% endif %}
   <main class="{% if visao == 'tabela' or visao == 'kanban' %}largo{% endif %}{% block main_classe %}{% endblock %}">
+    {% if aviso_encerramento %}
+      <p class="aviso-encerramento" role="status">Depois de {{ aviso_encerramento|date:"d/m/Y" }}, as contas desta turma serão apagadas. Para guardar o que é seu, <a href="{% url 'exportar' %}">exporte seus dados</a>.</p>
+    {% endif %}
     {% if messages %}
       <ul class="mensagens">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>
     {% endif %}
     {% block conteudo %}{% endblock %}
+    {% if recursos.termo %}
+    <footer class="rodape-termo"><a href="{% url 'termo' %}">Termo de participação</a>{% if termo_contato %} · <a href="mailto:{{ termo_contato }}">{{ termo_contato }}</a>{% endif %}</footer>
+    {% endif %}
   </main>
 <script {% csp_nonce_attr %}>
   // Editor de notas: abas Escrever | Visualizar. A pré-visualização é feita pelo servidor,

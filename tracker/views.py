@@ -31,6 +31,7 @@ from . import (
     portabilidade,
     publicacoes,
     servicos,
+    termo,
 )
 from .forms import (
     SUGESTOES_INTERESSES,
@@ -723,7 +724,8 @@ def conta(request):
     return render(request, "tracker/conta.html", {
         "form": form, "bichos": avatares.BICHOS, "cores": avatares.CORES,
         "perfil": perfil, "meu_autor": publicacoes.meu_autor(request.user),
-        "aparelhos_com_aviso": request.user.assinaturas.count()})
+        "aparelhos_com_aviso": request.user.assinaturas.count(),
+        "aceite_termo": termo.aceite_atual(request.user)})
 
 
 @require_POST

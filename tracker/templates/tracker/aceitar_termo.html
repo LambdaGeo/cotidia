@@ -1,0 +1,28 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}Termo de participação · Cotidia{% endblock %}
+{% block nav_visitante %}{% endblock %}
+{% block topo_extra %} sem-topo{% endblock %}
+{% block main_classe %}acesso-tela{% endblock %}
+{% block conteudo %}
+<div class="acesso">
+  {% include "registration/_marca_acesso.html" %}
+  <section class="acesso-folha" aria-labelledby="titulo-acesso">
+    <div class="acesso-form termo-aceite">
+      <h2 id="titulo-acesso">Termo de participação</h2>
+      <p class="acesso-nota">{% if ja_aceitou_antes %}O termo mudou desde o seu último aceite. Leia a versão nova antes de continuar.{% else %}Antes de começar, leia como o Cotidia funciona na disciplina e o que acontece com os seus dados.{% endif %}</p>
+      <div class="termo-rolagem" tabindex="0" aria-label="Texto do termo">
+        {% include "tracker/_termo_texto.html" %}
+      </div>
+      <form class="campos" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="proximo" value="{{ proximo }}">
+        {% for campo in form %}
+        <p class="termo-caixa"><label>{{ campo }} {{ campo.label }}</label>{{ campo.errors }}</p>
+        {% endfor %}
+        <button type="submit" class="acesso-principal">Aceitar e entrar</button>
+      </form>
+      <form method="post" action="{% url 'sair' %}" class="acesso-troca">{% csrf_token %}Não quer participar? <button class="link">Sair</button>{% if ja_aceitou_antes %} ou <a href="{% url 'apagar_conta' %}">apagar minha conta</a>{% endif %}</form>
+    </div>
+  </section>
+</div>
+{% endblock %}

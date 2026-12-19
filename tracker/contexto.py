@@ -30,3 +30,15 @@ def indicacoes(request):
     from .indicacoes import n_selo
 
     return {"n_indicacoes": cache(lambda: n_selo(request.user))}
+
+
+def termo(request):
+    """Termo de participação (ADR 0120): link no rodapé e aviso de encerramento da turma."""
+    if not settings.RECURSOS.get("termo"):
+        return {}
+    from . import termo as t
+
+    dados = {"termo_contato": settings.TERMO.get("contato", "")}
+    if request.user.is_authenticated:
+        dados["aviso_encerramento"] = t.aviso_encerramento()
+    return dados

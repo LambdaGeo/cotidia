@@ -4,6 +4,7 @@ from django.views.generic import RedirectView
 
 from . import (
     senha,
+    termo,
     views,
     views_avisos,
     views_caderno,
@@ -25,6 +26,8 @@ urlpatterns = [
     path("desktop/configuracoes/", views_desktop.configuracoes, name="desktop_configuracoes"),
     path("desktop/encerrar/", views_desktop.encerrar, name="desktop_encerrar"),
     path("senha/nova/", senha.nova_senha, name="nova_senha"),
+    path("termo/", termo.termo, name="termo"),
+    path("termo/aceitar/", termo.aceitar_termo, name="aceitar_termo"),
     path("cadastro/", views.cadastro, name="cadastro"),
     path("boas-vindas/", views.boas_vindas, name="boas_vindas"),
     path("passos/ocultar/", views.ocultar_passos, name="ocultar_passos"),
