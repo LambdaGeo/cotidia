@@ -665,6 +665,7 @@ def editar_item(request, item_id):
         "titulo_obra": item.titulo_obra, "volume": item.volume, "numero": item.numero,
         "paginas": item.paginas, "edicao": item.edicao,
         "isbn": item.isbn or "", "paginas_total": item.paginas_total, "grau": item.grau,
+        "doi": item.doi or "",
     }
     form = ItemForm(request.POST or None, initial=inicial)
     form.fields["tipo"].choices = servicos.tipos_por_uso(request.user)

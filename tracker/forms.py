@@ -264,6 +264,12 @@ class ItemForm(SemDoisPontos, forms.Form):
     paginas_total = forms.IntegerField(label="Número de páginas", required=False, min_value=1,
                                        max_value=100_000,
                                        help_text="Sugere o total para quem registrar o livro.")
+    doi = forms.CharField(
+        label="DOI", max_length=200, required=False,
+        widget=forms.TextInput(attrs={"placeholder": "10.1234/abcd ou https://doi.org/…"}),
+        help_text="Para a obra que ganhou DOI depois de cadastrada, como um artigo que você "
+                  "terminou e publicou.",
+    )
     url = forms.URLField(label="URL", max_length=1000, required=False, assume_scheme="https")
 
 

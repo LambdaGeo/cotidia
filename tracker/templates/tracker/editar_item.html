@@ -49,8 +49,8 @@
     <p data-mostrar="livro capitulo">{{ form.isbn.label_tag }}{{ form.isbn }}{{ form.isbn.errors }}</p>
     <p data-mostrar="livro capitulo">{{ form.paginas_total.label_tag }}{{ form.paginas_total }}<span class="ajuda">{{ form.paginas_total.help_text }}</span></p>
   </div>
+  <p data-mostrar="artigo livro capitulo tese outro">{{ form.doi.label_tag }}{{ form.doi }}<span class="ajuda">{{ form.doi.help_text }}</span>{{ form.doi.errors }}</p>
   <p><label for="id_url" data-rotulo="url">URL</label>{{ form.url }}{{ form.url.errors }}</p>
-  {% if item.doi %}<p class="meta">DOI {{ item.doi }} (não editável)</p>{% endif %}
   <button type="submit">Salvar</button>
 </form>
 {{ rotulos|json_script:"rotulos-por-tipo" }}

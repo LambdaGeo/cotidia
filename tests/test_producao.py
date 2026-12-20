@@ -127,3 +127,29 @@ def test_outra_pessoa_nao_ve_a_marca(client, sergio, criar_usuario, settings):
     client.force_login(criar_usuario("ana"))
     pagina = client.get(f"/item/{r.item.id}/").content.decode()
     assert "selo-producao" not in pagina
+
+
+def test_doi_depois_de_produzido_em_editar_dados_do_item(client, sergio):
+    """O artigo nasce sem DOI (em produção) e ganha um ao ser publicado (ADR 0125)."""
+    _novo(client, titulo="Dez anos do Decreto", tipo="artigo", producao="on")
+    r = Registro.objects.get(usuario=sergio, item__titulo="Dez anos do Decreto")
+    url = f"/item/{r.item_id}/editar/"
+    assert 'name="doi"' in client.get(url).content.decode()
+    base = {"titulo": "Dez anos do Decreto", "tipo": "artigo", "autores": "Costa, Sérgio",
+            "onde_categoria": "periodico"}
+    resposta = client.post(url, {**base, "doi": "isso não é DOI"})
+    assert "DOI inválido" in resposta.content.decode()
+    client.post(url, {**base, "doi": "https://doi.org/10.66104/N1RRQZ66"})
+    r.item.refresh_from_db()
+    assert r.item.doi == "10.66104/n1rrqz66"
+    assert r.item.url == "https://doi.org/10.66104/n1rrqz66"  # sem link, o DOI vira o link
+    assert r.item.titulo == "Dez anos do Decreto" and r.producao  # o resto fica como estava
+    # outro item com o mesmo DOI não pode: o catálogo não duplica a obra
+    outro, _ = servicos.adicionar(sergio, "", titulo="Outra obra", tipo="artigo")
+    resposta = client.post(f"/item/{outro.item_id}/editar/",
+                           {**base, "titulo": "Outra obra", "doi": "10.66104/n1rrqz66"})
+    assert "já existe outro item com esse DOI" in resposta.content.decode()
+    # apagar o campo tira o DOI
+    client.post(url, {**base, "doi": "", "url": r.item.url})
+    r.item.refresh_from_db()
+    assert r.item.doi is None

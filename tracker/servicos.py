@@ -196,10 +196,12 @@ def editar_item(usuario, item_id: int, *, titulo: str, tipo: str,
                 onde: str = "", onde_categoria: str = "", editora: str = "",
                 titulo_obra: str = "", volume: str = "", numero: str = "",
                 paginas: str = "", edicao: str = "", isbn: str = "",
-                paginas_total: int | None = None, grau: str = "") -> Item:
+                paginas_total: int | None = None, grau: str = "",
+                doi: str | None = None) -> Item:
     """Corrige os dados de um item do catálogo. Só quem o cadastrou pode editar,
     porque o item é compartilhado por todos que o registraram.
-    `autores=None` mantém os autores; uma lista (mesmo vazia) os substitui."""
+    `autores=None` mantém os autores; uma lista (mesmo vazia) os substitui.
+    `doi=None` mantém o DOI; texto vazio o tira (ADR 0125)."""
     try:
         item = Item.objects.get(id=item_id)
     except Item.DoesNotExist:
@@ -228,6 +230,18 @@ def editar_item(usuario, item_id: int, *, titulo: str, tipo: str,
         item.isbn = codigo
     else:
         item.isbn = None
+    if doi is not None:
+        if doi.strip():
+            codigo_doi = crossref.normalizar_doi(doi)
+            if not codigo_doi:
+                raise Invalido("DOI inválido: use 10.1234/abcd ou https://doi.org/10.1234/abcd")
+            if Item.objects.filter(doi=codigo_doi).exclude(id=item.id).exists():
+                raise Invalido("já existe outro item com esse DOI no catálogo")
+            item.doi = codigo_doi
+            if not item.url:  # sem link, o DOI vira o link de "Abrir"
+                item.url = f"https://doi.org/{codigo_doi}"
+        else:
+            item.doi = None
     item.save()
     if autores is not None:
         catalogo.definir_autores(usuario, item, autores)
