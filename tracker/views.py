@@ -675,11 +675,20 @@ def editar_item(request, item_id):
         d["autores"] = ([] if d["tipo"] == TipoItem.PRATICA
                         else catalogo.autores_de_texto(d["autores"]))
         try:
-            servicos.editar_item(request.user, item.id, **d)
+            salvo = servicos.editar_item(request.user, item.id, **d)
         except servicos.Invalido as e:
             form.add_error(None, str(e))
         else:
-            messages.success(request, "Dados do item salvos.")
+            # DOI novo (ADR 0125): diz o que o Crossref completou, ou que não achou o DOI.
+            completados = getattr(salvo, "dados_do_crossref", False)
+            if completados:
+                messages.success(request, "Dados do item salvos. Pelo DOI, completei: "
+                                          + ", ".join(completados) + ".")
+            elif completados is None:
+                messages.info(request, "Dados do item salvos. Não achei esse DOI no Crossref "
+                                       "(ou estava sem conexão), então nada foi completado.")
+            else:
+                messages.success(request, "Dados do item salvos.")
             return _voltar(request, volta)
     usuarios = item.registros.exclude(usuario=request.user).count()
     return render(request, "tracker/editar_item.html",

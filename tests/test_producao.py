@@ -153,3 +153,48 @@ def test_doi_depois_de_produzido_em_editar_dados_do_item(client, sergio):
     client.post(url, {**base, "doi": "", "url": r.item.url})
     r.item.refresh_from_db()
     assert r.item.doi is None
+
+
+def test_doi_na_edicao_completa_so_os_campos_vazios(client, sergio, monkeypatch):
+    """Pôr o DOI na edição traz do Crossref o que falta, sem mexer no que foi digitado."""
+    from tracker import crossref
+
+    doi = "10.66104/n1rrqz66"
+    meta = crossref.Metadados(
+        titulo="DEZ ANOS DO DECRETO 8.777/2016", ano=2026, tipo="artigo",
+        autores=[("Suelen", "Sousa"), ("Sérgio Souza", "Costa")],
+        url=f"https://doi.org/{doi}", onde="REMUNOM", onde_categoria="periodico",
+        editora="Editora X", volume="13", numero="26", paginas="1-30")
+    monkeypatch.setattr(crossref, "buscar_metadados", lambda d: meta if d == doi else None)
+    _novo(client, titulo="Dez anos do Decreto", tipo="artigo", producao="on")
+    r = Registro.objects.get(usuario=sergio, item__titulo="Dez anos do Decreto")
+    url = f"/item/{r.item_id}/editar/"
+    base = {"titulo": "Dez anos do Decreto", "tipo": "artigo", "onde_categoria": "periodico",
+            "volume": "99"}  # o volume digitado fica
+    resposta = client.post(url, {**base, "doi": doi}, follow=True)
+    texto = resposta.content.decode()
+    assert "Pelo DOI, completei" in texto and "periódico ou evento" in texto
+    item = r.item
+    item.refresh_from_db()
+    assert (item.titulo, item.volume) == ("Dez anos do Decreto", "99")  # digitados ficam
+    assert (item.ano, item.onde.nome, item.numero, item.paginas) == (2026, "REMUNOM", "26", "1-30")
+    assert item.editora is None  # artigo: a editora do Crossref não vira "onde"
+    assert [a.sobrenome for a in item.lista_autores] == ["Sousa", "Costa"]
+    # salvar de novo, já completo, não busca de novo nem troca os autores
+    monkeypatch.setattr(crossref, "buscar_metadados", lambda d: pytest.fail("buscou de novo"))
+    client.post(url, {**base, "doi": doi, "ano": "2026", "onde": "REMUNOM",
+                      "autores": "Sousa, Suelen"})
+    item.refresh_from_db()
+    assert [a.sobrenome for a in item.lista_autores] == ["Sousa"]
+
+
+def test_doi_nao_achado_no_crossref_salva_e_avisa(client, sergio):
+    _novo(client, titulo="Artigo sem registro", tipo="artigo")
+    r = Registro.objects.get(usuario=sergio, item__titulo="Artigo sem registro")
+    resposta = client.post(f"/item/{r.item_id}/editar/",
+                           {"titulo": "Artigo sem registro", "tipo": "artigo",
+                            "onde_categoria": "periodico", "doi": "10.9999/inexistente"},
+                           follow=True)
+    assert "Não achei esse DOI no Crossref" in resposta.content.decode()
+    r.item.refresh_from_db()
+    assert r.item.doi == "10.9999/inexistente"

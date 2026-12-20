@@ -230,6 +230,7 @@ def editar_item(usuario, item_id: int, *, titulo: str, tipo: str,
         item.isbn = codigo
     else:
         item.isbn = None
+    meta = None
     if doi is not None:
         if doi.strip():
             codigo_doi = crossref.normalizar_doi(doi)
@@ -237,15 +238,48 @@ def editar_item(usuario, item_id: int, *, titulo: str, tipo: str,
                 raise Invalido("DOI inválido: use 10.1234/abcd ou https://doi.org/10.1234/abcd")
             if Item.objects.filter(doi=codigo_doi).exclude(id=item.id).exists():
                 raise Invalido("já existe outro item com esse DOI no catálogo")
+            # DOI novo, ou ainda sem periódico ou ano (o DOI já salvo sem completar, antes
+            # desta busca existir): o Crossref completa o que está vazio.
+            if codigo_doi != item.doi or item.onde is None or item.ano is None:
+                meta = crossref.buscar_metadados(codigo_doi)
+                item.dados_do_crossref = [] if meta else None
             item.doi = codigo_doi
             if not item.url:  # sem link, o DOI vira o link de "Abrir"
                 item.url = f"https://doi.org/{codigo_doi}"
         else:
             item.doi = None
+    if meta:
+        _completar_pelo_crossref(usuario, item, meta)
     item.save()
+    if meta and not autores and meta.autores:
+        autores = meta.autores
+        item.dados_do_crossref.append("autores")
     if autores is not None:
         catalogo.definir_autores(usuario, item, autores)
     return item
+
+
+def _completar_pelo_crossref(usuario, item: Item, meta) -> None:
+    """Ao ganhar um DOI na edição (ADR 0125), o Crossref preenche só os campos vazios: o que
+    a pessoa digitou fica como está. Anota em `item.dados_do_crossref` o que foi preenchido."""
+    feitos = item.dados_do_crossref
+    if item.ano is None and meta.ano:
+        item.ano = meta.ano
+        feitos.append("ano")
+    if item.onde is None and meta.onde:
+        item.onde = catalogo.obter_ou_criar_veiculo(
+            usuario, meta.onde, meta.onde_categoria or catalogo.categoria_padrao(item.tipo))
+        feitos.append("periódico ou evento")
+    if item.editora is None and meta.editora and item.tipo != TipoItem.ARTIGO:
+        item.editora = catalogo.obter_ou_criar_veiculo(usuario, meta.editora, "editora")
+        feitos.append("editora")
+    for campo, nome, limite in (("titulo_obra", "livro ou anais", 500), ("volume", "volume", 30),
+                                ("numero", "número", 30), ("paginas", "páginas", 30),
+                                ("edicao", "edição", 30)):
+        valor = getattr(meta, campo)[:limite]
+        if not getattr(item, campo) and valor:
+            setattr(item, campo, valor)
+            feitos.append(nome)
 
 
 def item_visivel(leitor, item_id: int) -> Item:

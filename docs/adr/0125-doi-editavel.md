@@ -21,8 +21,12 @@ do item.
 - Se o item não tem URL, o DOI vira o link (`https://doi.org/…`), para o "Abrir" da página
   do item levar ao artigo.
 - Apagar o campo tira o DOI. Só quem cuida do item pode editá-lo (ADR 0086).
-- Salvar não busca dados no Crossref: título, autores e periódico ficam como a pessoa os
-  deixou.
+- Ao pôr um DOI novo (ou quando o item com DOI ainda está sem periódico ou ano), salvar
+  busca o DOI no Crossref e preenche **só os campos vazios**: ano, periódico ou evento,
+  livro ou anais, volume, número, páginas, edição, editora (fora de artigo) e autores, se
+  não houver nenhum. O título e tudo o que a pessoa digitou ficam como estão. A mensagem
+  depois de salvar diz o que foi completado, ou que o DOI não foi achado no Crossref.
+  (Adendo de 20/12/2026: a primeira versão não buscava nada e o artigo ficava sem dados.)
 
 ## Consequências
 
