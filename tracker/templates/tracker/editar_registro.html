@@ -219,11 +219,11 @@ pertencem a #form-registro (atributo form) e entram no mesmo salvamento automát
 </div>
 {% comment %}Referências entre itens (ADR 0126), ao lado de Coleções: onde o item se liga a outros.
 Só os números aqui; a lista abre numa página própria, para o item não pesar.{% endcomment %}
-{% if refs.total or refs.citado_por %}
+{% if refs.total or refs.citado_por or registro.item.tipo in tipos_com_referencias %}
 <div class="secao-item" id="referencias">
   <div class="linha" style="margin-top:0"><h2 class="titulo-secao">Referências</h2>
-    <span class="meta">{% if refs.total %}{{ refs.total }}, {{ refs.no_cotidia }} no Cotidia{% endif %}{% if refs.total and refs.citado_por %} · {% endif %}{% if refs.citado_por %}citado por {{ refs.citado_por }}{% endif %}</span></div>
-  <p class="meta" style="margin:.5rem 0 0"><a href="{% url 'referencias' registro.item.id %}">Ver as referências</a></p>
+    <span class="meta">{% if refs.total %}{{ refs.total }}, {{ refs.no_cotidia }} no Cotidia{% endif %}{% if refs.total and refs.citado_por %} · {% endif %}{% if refs.citado_por %}citado por {{ refs.citado_por }}{% endif %}{% if not refs.total and not refs.citado_por %}nenhuma{% endif %}</span></div>
+  <p class="meta" style="margin:.5rem 0 0">{% if refs.total or refs.citado_por %}<a href="{% url 'referencias' registro.item.id %}">Ver as referências</a>{% else %}<a href="{% url 'referencias' registro.item.id %}#ligar">Ligar uma referência</a>{% endif %}</p>
 </div>
 {% endif %}
 

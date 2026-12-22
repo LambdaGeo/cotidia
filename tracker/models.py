@@ -243,6 +243,9 @@ class Referencia(models.Model):
     texto = models.CharField(max_length=1000, blank=True)
     ordem = models.PositiveIntegerField(default=0)
     origem = models.CharField(max_length=10, choices=Origem.choices, default=Origem.CROSSREF)
+    # Quem ligou à mão (só para poder desfazer; nunca aparece na tela, ADR 0126).
+    criado_por = models.ForeignKey(Usuario, on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name="referencias_ligadas", editable=False)
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:

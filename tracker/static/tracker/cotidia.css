@@ -1336,3 +1336,5 @@ section.levar p.meta { margin: 0; }
 .referencias-texto .referencia-acoes { white-space: nowrap; }
 .referencias-texto .referencia-acoes a { display: inline-block; min-height: 24px; margin-left: .35rem; }
 .registro + details.referencias-recolhivel { border-top: 0; }
+.referencia-desfazer { display: flex; gap: .5rem; align-items: center; justify-content: flex-end; margin: -.4rem 0 .4rem; font-size: .88rem; }
+.referencia-desfazer button.link { min-height: 32px; padding: 0 .3rem; }

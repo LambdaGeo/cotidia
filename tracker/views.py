@@ -512,6 +512,7 @@ def editar_registro(request, registro_id):
             "cartao_form": CartaoForm(usuario=None),
             "medidas": Medida.choices,
             "refs": citacoes.resumo(registro.item, request.user),
+            "tipos_com_referencias": citacoes.TIPOS_COM_REFERENCIAS,
         },
     )
 
@@ -656,8 +657,37 @@ def referencias_do_item(request, item_id):
     item = _404(servicos.item_visivel, request.user, item_id)
     meu = (item.registros.filter(usuario=request.user).first()
            if request.user.is_authenticated else None)
-    return render(request, "tracker/referencias.html",
-                  {"item": item, "meu": meu, "refs": citacoes.listar(item, request.user)})
+    refs = citacoes.listar(item, request.user)
+    busca = request.GET.get("q", "").strip()[:200] if refs.pode_ligar else ""
+    return render(request, "tracker/referencias.html", {
+        "item": item, "meu": meu, "refs": refs, "busca": busca,
+        "candidatos": citacoes.candidatos(request.user, item, busca) if busca else None,
+    })
+
+
+@login_required
+@require_POST
+def ligar_referencia(request, item_id):
+    """Liga à mão uma obra do catálogo às referências do item (adendo da ADR 0126)."""
+    item = _404(servicos.item_visivel, request.user, item_id)
+    try:
+        alvo = citacoes.ligar(request.user, item, int(request.POST.get("alvo_id", "0")))
+    except (ValueError, citacoes.NaoPode) as e:
+        messages.error(request, str(e) if isinstance(e, citacoes.NaoPode) else "Item inválido.")
+    else:
+        messages.success(request, f"Ligado: {alvo.alvo.titulo}.")
+    return redirect("referencias", item.id)
+
+
+@login_required
+@require_POST
+def desfazer_referencia(request, ref_id):
+    try:
+        item = citacoes.desligar(request.user, ref_id)
+    except citacoes.NaoPode:
+        raise Http404 from None
+    messages.success(request, "Ligação desfeita.")
+    return redirect("referencias", item.id)
 
 
 @login_required

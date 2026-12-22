@@ -7,11 +7,14 @@ vitrine (ADR 0119).{% endcomment %}
 <p class="meta"><a href="{% if meu %}{% url 'editar_registro' meu.id %}{% else %}{% url 'item' item.id %}{% endif %}">← {{ item.titulo|truncatechars:80 }}</a></p>
 <h1>Referências</h1>
 {% if refs.vazio %}
-  <p class="meta">Esta obra ainda não tem referências no Cotidia. Elas vêm do Crossref quando a obra tem DOI e a editora depositou a lista.</p>
+  <p class="meta">Esta obra ainda não tem referências no Cotidia. Elas vêm do Crossref quando a obra tem DOI e a editora depositou a lista{% if refs.pode_ligar %}, ou você liga à mão logo abaixo{% endif %}.</p>
 {% endif %}
 {% if refs.total %}
-<p class="meta"><span class="num">{{ refs.total }}</span> referência{{ refs.total|pluralize }}, <span class="num">{{ refs.no_cotidia|length }}</span> no Cotidia. A lista vem do Crossref.</p>
-{% for l in refs.no_cotidia %}{% include "tracker/_obra.html" with i=l.item meu=l.meu %}{% endfor %}
+<p class="meta"><span class="num">{{ refs.total }}</span> referência{{ refs.total|pluralize }}, <span class="num">{{ refs.no_cotidia|length }}</span> no Cotidia.</p>
+{% for l in refs.no_cotidia %}
+  {% include "tracker/_obra.html" with i=l.item meu=l.meu %}
+  {% if l.desfazer %}<form method="post" action="{% url 'desfazer_referencia' l.desfazer %}" class="referencia-desfazer">{% csrf_token %}<span class="meta">Você ligou esta obra.</span> <button type="submit" class="link">Desfazer</button></form>{% endif %}
+{% endfor %}
 {% if refs.so_texto %}
 <details class="recolhivel referencias-recolhivel"{% if not refs.no_cotidia %} open{% endif %}>
   <summary>Só como texto ({{ refs.so_texto|length }})</summary>
@@ -22,6 +25,25 @@ vitrine (ADR 0119).{% endcomment %}
   </ol>
 </details>
 {% endif %}
+{% endif %}
+{% comment %}Ligar à mão (adendo da ADR 0126): só quem tem o item na biblioteca. A busca é um GET
+na própria página, sem JavaScript; cada resultado tem "Ligar" (POST).{% endcomment %}
+{% if refs.pode_ligar %}
+<details class="recolhivel" id="ligar"{% if busca or refs.vazio %} open{% endif %}>
+  <summary>+ referência</summary>
+  <form method="get" action="{% url 'referencias' item.id %}#ligar" class="campo-buscar" role="search" style="margin-top:.6rem">
+    <input type="search" name="q" value="{{ busca }}" aria-label="Título ou DOI da obra citada" placeholder="Título ou DOI de uma obra do catálogo">
+    <button type="submit" class="secundario">Buscar</button>
+  </form>
+  {% if candidatos is not None %}
+    {% for c in candidatos %}
+      {% include "tracker/_obra.html" with i=c %}
+      <form method="post" action="{% url 'ligar_referencia' item.id %}" class="referencia-desfazer">{% csrf_token %}<input type="hidden" name="alvo_id" value="{{ c.id }}"><button type="submit" class="link">Ligar como referência</button></form>
+    {% empty %}
+      <p class="meta">Nada no catálogo com "{{ busca }}". Se a obra não está no Cotidia, cadastre-a em <a href="{% url 'meus_itens' %}#novo">+ Novo</a> e volte aqui.</p>
+    {% endfor %}
+  {% endif %}
+</details>
 {% endif %}
 {% if refs.citado_por %}
 <h2>Citado por <span class="meta">{{ refs.citado_por|length }}</span></h2>

@@ -23,6 +23,7 @@ from tracker.models import (
     Item,
     MetaAnual,
     MetaRecorte,
+    Referencia,
     Registro,
     Secao,
     Sessao,
@@ -64,6 +65,9 @@ def dados_da_ana(criar_usuario):
     ma = MetaAnual.objects.create(usuario=ana, ano=dt.date.today().year, quantidade=5)
     ind = Indicacao.objects.create(de=ana, para=carlos, item=item)
     des = Desafio.objects.create(proponente=ana, convidado=carlos, dias=7)
+    citado = Item.objects.create(titulo="SEGREDO-CITADO")
+    Registro.objects.create(usuario=ana, item=citado, visibilidade="privado")
+    ref = Referencia.objects.create(item=item, alvo=citado, origem="manual", criado_por=ana)
     ids = {
         "registro_id": [reg.id],
         "item_id": [item.id],
@@ -74,6 +78,7 @@ def dados_da_ana(criar_usuario):
         "cartao_id": [car.id],
         "indicacao_id": [ind.id],
         "desafio_id": [des.id],
+        "ref_id": [ref.id],
         "meta_id": [mr.id, ma.id],
         "autor_id": [999999],
         "veiculo_id": [999999],
@@ -82,7 +87,7 @@ def dados_da_ana(criar_usuario):
     }
     objetos = {
         "reg": reg, "col": col, "sec": sec, "ent": ent, "ses": ses, "car": car,
-        "mr": mr, "ma": ma, "ind": ind, "des": des,
+        "mr": mr, "ma": ma, "ind": ind, "des": des, "ref": ref,
     }
     return bob, ids, objetos
 
@@ -138,6 +143,7 @@ def test_outra_pessoa_nao_ve_nem_muda_nada_privado(client, dados_da_ana):
     assert Cartao.objects.filter(pk=o["car"].pk, frente="SEGREDO-CARTAO").exists()
     assert MetaRecorte.objects.filter(pk=o["mr"].pk, valor=3).exists()
     assert MetaAnual.objects.filter(pk=o["ma"].pk, quantidade=5).exists()
+    assert Referencia.objects.filter(pk=o["ref"].pk).exists()
     assert Indicacao.objects.get(pk=o["ind"].pk).estado == o["ind"].estado
     assert Desafio.objects.get(pk=o["des"].pk).status == o["des"].status
     assert not Registro.objects.filter(usuario=bob).exists()

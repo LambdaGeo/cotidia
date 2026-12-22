@@ -39,7 +39,7 @@ coleção, que é pessoal e serve à escrita (ADR 0010).
    biblioteca" quando são do leitor), depois "Só como texto", recolhido, e "Citado por". A
    página pública do item ganha a mesma linha de números. Nada aparece quando não há
    referências.
-6. **Fora desta etapa:** ligar à mão (o campo `origem` já prevê), levar as referências no JSON
+6. **Fora desta etapa:** levar as referências no JSON
    do backup e em "Leve seus dados", e usar a lista na obra em produção. Para escrever, a
    coleção continua sendo a lista de referências.
 
@@ -62,3 +62,21 @@ coleção, que é pessoal e serve à escrita (ADR 0010).
   com quem cadastrou o artigo como dono.
 - **Lista aberta dentro da página do item:** 30 a 100 linhas pesariam a página que se usa todo
   dia; a página própria carrega só quando se pede.
+
+## Adendo: ligar à mão (2026-12-22)
+
+Quando a obra não tem DOI (uma obra em produção) ou a editora não depositou a lista, nada vinha
+do Crossref. Decisão do Sergio: **quem tem o item na biblioteca liga**.
+
+- Na página de referências, "+ referência" abre uma busca por título ou DOI nos itens do
+  catálogo que a pessoa vê (a regra de `item_visivel`), menos o próprio item e os que já estão
+  na lista. Cada resultado tem "Ligar como referência". Uma obra fora do catálogo é cadastrada
+  antes, em "+ Novo".
+- `Referencia.criado_por` guarda quem ligou (migração 0058), só para desfazer: **só quem ligou
+  desfaz** (ou a curadoria). As que vieram do Crossref não se desfazem à mão. Nunca aparece na
+  tela quem ligou.
+- Uma ligação feita à mão não tem texto do Crossref. Se o leitor não pode ver o item citado, ela
+  **some por inteiro**, inclusive das contagens, para o título de um item privado não vazar.
+- Em artigos, livros, capítulos, teses, documentação, repositórios e "outro", a linha
+  "Referências" da aba Anotações aparece mesmo vazia ("nenhuma · Ligar uma referência"); em
+  cursos, vídeos, podcasts, palestras e práticas, só quando há referências.

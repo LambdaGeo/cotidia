@@ -129,7 +129,7 @@ def test_item_privado_de_outra_pessoa_vira_texto_e_nao_conta(cenario):
     assert "Ana (2020). Um artigo que a Ana lê" in [linha.texto for linha in para_bob.so_texto]
     assert para_bob.citado_por == []  # o artigo privado da Ana cita este, mas Bob não vê
     assert citacoes.resumo(artigo, cenario["bob"]) == {"total": 4, "no_cotidia": 1,
-                                                        "citado_por": 0}
+                                                        "citado_por": 0, "pode_ligar": False}
     # A Ana vê o próprio item como ligação, nos dois sentidos
     para_ana = citacoes.listar(artigo, cenario["ana"])
     assert {linha.item.doi for linha in para_ana.no_cotidia} == {DOI_TOMLIN, DOI_PRIVADO}
@@ -173,8 +173,73 @@ def test_numeros_na_pagina_do_item_e_no_registro(client, cenario):
     assert "4 referências" in html and "Ver as referências" in html
 
 
-def test_item_sem_referencias_nao_mostra_nada(client, logado):
-    r, _ = servicos.adicionar(logado("ana"), DOI_TOMLIN)
+def test_curso_sem_referencias_nao_mostra_nada(client, logado):
+    r, _ = servicos.adicionar(logado("ana"), "", titulo="Curso de Haskell", tipo=TipoItem.CURSO)
     html = client.get(reverse("editar_registro", args=[r.id])).content.decode()
     assert "Ver as referências" not in html and 'id="referencias"' not in html
     assert reverse("referencias", args=[r.item_id]) not in html
+
+
+# --- Ligar à mão (adendo de 22/12) ----------------------------------------------
+
+
+@pytest.fixture
+def biblioteca(criar_usuario):
+    ana, bob = criar_usuario("ana"), criar_usuario("bob")
+    obra, _ = servicos.adicionar(ana, "", titulo="Minha dissertação", tipo=TipoItem.TESE)
+    livro, _ = servicos.adicionar(bob, DOI_TOMLIN, visibilidade=Visibilidade.PUBLICO)
+    segredo, _ = servicos.adicionar(ana, "", titulo="Rascunho secreto", tipo=TipoItem.ARTIGO)
+    return {"ana": ana, "bob": bob, "obra": obra.item, "livro": livro.item,
+            "segredo": segredo.item}
+
+
+def test_quem_tem_o_item_liga_e_so_quem_ligou_desfaz(client, biblioteca):
+    ana, bob, obra, livro = (biblioteca[k] for k in ("ana", "bob", "obra", "livro"))
+    client.force_login(ana)
+    url = reverse("referencias", args=[obra.id])
+    html = client.get(url + "?q=cartographic").content.decode()
+    assert "Geographic Information Systems" in html and "Ligar como referência" in html
+    client.post(reverse("ligar_referencia", args=[obra.id]), {"alvo_id": livro.id})
+    ref = Referencia.objects.get(item=obra)
+    assert (ref.alvo, ref.origem, ref.criado_por) == (livro, "manual", ana)
+    client.post(reverse("ligar_referencia", args=[obra.id]), {"alvo_id": livro.id})
+    assert Referencia.objects.filter(item=obra).count() == 1  # não duplica
+    assert "Desfazer" in client.get(url).content.decode()
+    # O livro agora mostra quem o cita, para quem vê a obra (a Ana)
+    assert [linha.item for linha in citacoes.listar(livro, ana).citado_por] == [obra]
+    # Bob não tem a obra: não liga, não desfaz
+    client.force_login(bob)
+    r = client.post(reverse("ligar_referencia", args=[obra.id]), {"alvo_id": livro.id})
+    assert r.status_code == 404  # nem vê a obra privada da Ana
+    assert client.post(reverse("desfazer_referencia", args=[ref.id])).status_code == 404
+    client.force_login(ana)
+    client.post(reverse("desfazer_referencia", args=[ref.id]))
+    assert not Referencia.objects.filter(item=obra).exists()
+
+
+def test_nao_liga_item_que_nao_ve_nem_a_si_mesmo(biblioteca, criar_usuario):
+    bob, livro = biblioteca["bob"], biblioteca["livro"]
+    with pytest.raises(citacoes.NaoPode):
+        citacoes.ligar(bob, livro, biblioteca["segredo"].id)  # privado da Ana
+    with pytest.raises(citacoes.NaoPode):
+        citacoes.ligar(bob, livro, livro.id)
+    assert citacoes.candidatos(bob, livro, "Rascunho") == []
+
+
+def test_ligacao_a_mao_para_item_privado_some_por_inteiro(biblioteca):
+    """A Ana liga o livro público ao rascunho dela, privado: o Bob não vê nem o título,
+    nem como texto, nem na contagem."""
+    ana, bob, livro, segredo = (biblioteca[k] for k in ("ana", "bob", "livro", "segredo"))
+    servicos.adicionar(ana, DOI_TOMLIN)  # Ana passa a ter o livro
+    citacoes.ligar(ana, livro, segredo.id)
+    para_bob = citacoes.listar(livro, bob)
+    assert para_bob.total == 0 and para_bob.no_cotidia == [] and para_bob.so_texto == []
+    assert citacoes.resumo(livro, bob)["total"] == 0
+    assert citacoes.resumo(livro, ana) | {"pode_ligar": None} == {
+        "total": 1, "no_cotidia": 1, "citado_por": 0, "pode_ligar": None}
+
+
+def test_linha_de_referencias_aparece_vazia_em_artigos_para_ligar(client, logado):
+    r, _ = servicos.adicionar(logado("ana"), "", titulo="Um artigo", tipo=TipoItem.ARTIGO)
+    html = client.get(reverse("editar_registro", args=[r.id])).content.decode()
+    assert "Ligar uma referência" in html
