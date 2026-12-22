@@ -21,6 +21,7 @@ from . import (
     avisos,
     cartoes,
     catalogo,
+    citacoes,
     colecoes,
     desafios,
     diario,
@@ -510,6 +511,7 @@ def editar_registro(request, registro_id):
             "cartoes_do_item": list(cartoes.listar(request.user, registro_id=registro.id)),
             "cartao_form": CartaoForm(usuario=None),
             "medidas": Medida.choices,
+            "refs": citacoes.resumo(registro.item, request.user),
         },
     )
 
@@ -642,8 +644,20 @@ def detalhe_item(request, item_id):
             "n_publicos": publicos.count(),
             "meu": meu,
             "sou_autor": logado and publicacoes.meu_autor(request.user) in item.lista_autores,
+            "refs": citacoes.resumo(item, request.user),
         },
     )
+
+
+@vitrine
+def referencias_do_item(request, item_id):
+    """O que o item cita e quem o cita, já filtrado para quem lê (ADR 0126). Para quem não
+    entrou, só obras e números, como o resto da vitrine (ADR 0119)."""
+    item = _404(servicos.item_visivel, request.user, item_id)
+    meu = (item.registros.filter(usuario=request.user).first()
+           if request.user.is_authenticated else None)
+    return render(request, "tracker/referencias.html",
+                  {"item": item, "meu": meu, "refs": citacoes.listar(item, request.user)})
 
 
 @login_required

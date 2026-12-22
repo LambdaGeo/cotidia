@@ -44,6 +44,7 @@ urlpatterns = [
     path("meus/<int:registro_id>/diario/", views.diario_do_item, name="diario"),
     path("meus/<int:registro_id>/diario.md", views.diario_md, name="diario_md"),
     path("item/<int:item_id>/", views.detalhe_item, name="item"),
+    path("item/<int:item_id>/referencias/", views.referencias_do_item, name="referencias"),
     path("item/<int:item_id>/quero-estudar/", views.quero_estudar, name="quero_estudar"),
     path("item/<int:item_id>/editar/", views.editar_item, name="editar_item"),
     path("item/<int:item_id>/sou-autor/", views.sou_autor, name="sou_autor"),

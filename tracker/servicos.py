@@ -30,7 +30,7 @@ from django.db.models import (
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
-from . import catalogo, crossref, oembed, papeis, recursos
+from . import catalogo, citacoes, crossref, oembed, papeis, recursos
 from . import isbn as isbn_mod
 from .models import (
     Autor,
@@ -135,6 +135,8 @@ def obter_ou_criar_item(
         if plataforma:
             item.onde = catalogo.obter_ou_criar_veiculo(usuario, plataforma, "plataforma")
     item.save()
+    if meta:  # a lista de referências do artigo, quando a editora depositou (ADR 0126)
+        citacoes.guardar_do_crossref(item, meta)
     if autores:
         catalogo.definir_autores(usuario, item, autores)
     elif meta:
@@ -240,7 +242,9 @@ def editar_item(usuario, item_id: int, *, titulo: str, tipo: str,
                 raise Invalido("já existe outro item com esse DOI no catálogo")
             # DOI novo, ou ainda sem periódico ou ano (o DOI já salvo sem completar, antes
             # desta busca existir): o Crossref completa o que está vazio.
-            if codigo_doi != item.doi or item.onde is None or item.ano is None:
+            # Também quando as referências nunca foram buscadas (ADR 0126).
+            if (codigo_doi != item.doi or item.onde is None or item.ano is None
+                    or item.referencias_buscadas_em is None):
                 meta = crossref.buscar_metadados(codigo_doi)
                 item.dados_do_crossref = [] if meta else None
             item.doi = codigo_doi
@@ -251,6 +255,10 @@ def editar_item(usuario, item_id: int, *, titulo: str, tipo: str,
     if meta:
         _completar_pelo_crossref(usuario, item, meta)
     item.save()
+    if meta:
+        citacoes.guardar_do_crossref(item, meta)
+        if meta.referencias:
+            item.dados_do_crossref.append(f"{len(meta.referencias)} referências")
     if meta and not autores and meta.autores:
         autores = meta.autores
         item.dados_do_crossref.append("autores")

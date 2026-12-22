@@ -130,3 +130,5 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0122 | [Vitrine do catálogo fechável por servidor (AT_VITRINE)](0122-vitrine-fechavel.md) | Aceita |
 | 0123 | [Correções do teste de invasão de 19/12/2026](0123-achados-do-teste-de-invasao.md) | Aceita |
 | 0124 | [Comando criar_turma: contas da turma em lote, com o link de criar senha](0124-criar-turma.md) | Proposta |
+| 0125 | [DOI editável em "Editar dados do item"](0125-doi-editavel.md) | Aceita |
+| 0126 | [Referências entre itens: o que um item cita e quem o cita](0126-referencias-entre-itens.md) | Proposta |

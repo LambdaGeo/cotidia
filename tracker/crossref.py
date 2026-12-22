@@ -23,6 +23,14 @@ _TIPOS = {
 
 
 @dataclass
+class ReferenciaCitada:
+    """Uma obra da lista de referências que a editora depositou no Crossref (ADR 0126)."""
+
+    doi: str = ""  # normalizado, ou vazio
+    texto: str = ""  # a referência para ler, montada do que veio
+
+
+@dataclass
 class Metadados:
     titulo: str
     autores: list[tuple[str, str]]  # (nome, sobrenome), na ordem da publicação
@@ -37,6 +45,8 @@ class Metadados:
     numero: str = ""
     paginas: str = ""
     edicao: str = ""
+    # None: o Crossref não mandou a lista (a editora não depositou); [] também é possível.
+    referencias: list[ReferenciaCitada] | None = None
 
 
 class BuscaMetadados(Protocol):
@@ -96,7 +106,36 @@ def buscar_no_crossref(doi: str) -> Metadados | None:
         numero=str(m.get("issue", "")),
         paginas=str(m.get("page", "")),
         edicao=str(m.get("edition-number", "")),
+        referencias=referencias_do_json(m),
     )
+
+
+MAX_REFERENCIAS = 500
+
+
+def _texto_da_referencia(r: dict) -> str:
+    """O texto que a editora mandou; sem ele, autor, ano, título e onde saiu."""
+    if r.get("unstructured"):
+        return " ".join(str(r["unstructured"]).split())[:1000]
+    partes = [r.get("author", ""), f"({r['year']})" if r.get("year") else "",
+              r.get("article-title") or r.get("volume-title") or "",
+              r.get("journal-title") or r.get("series-title") or ""]
+    return ". ".join(str(p).strip().rstrip(".") for p in partes if str(p).strip())[:1000]
+
+
+def referencias_do_json(m: dict) -> list[ReferenciaCitada] | None:
+    """A lista `reference` do Crossref, na ordem do artigo. Sem a lista, None."""
+    if "reference" not in m:
+        return None
+    refs = []
+    for r in (m.get("reference") or [])[:MAX_REFERENCIAS]:
+        if not isinstance(r, dict):
+            continue
+        doi = normalizar_doi(str(r.get("DOI", ""))) or ""
+        texto = _texto_da_referencia(r)
+        if doi or texto:
+            refs.append(ReferenciaCitada(doi=doi[:200], texto=texto))
+    return refs
 
 
 # Ponto único de troca: os testes substituem esta função para não acessar a rede.

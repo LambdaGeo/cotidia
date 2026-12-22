@@ -36,7 +36,8 @@
 {% if recursos.social %}<p class="item-social">
   <a href="#detalhes" class="visibilidade-item" title="Mudar em Detalhes ou no menu ⋯">{% if registro.publico %}{% include "tracker/_icone.html" with nome="globo" %} Público{% else %}{% include "tracker/_icone.html" with nome="cadeado" %} Privado{% endif %}</a>
   <a href="{% url 'item' registro.item.id %}">{% include "tracker/_icone.html" with nome="dupla" %} Quem mais estuda</a>
-</p>{% endif %}
+  {% if refs.total %}<a href="{% url 'referencias' registro.item.id %}">{{ refs.total }} referência{{ refs.total|pluralize }}</a>{% elif refs.citado_por %}<a href="{% url 'referencias' registro.item.id %}">Citado por {{ refs.citado_por }}</a>{% endif %}
+</p>{% elif refs.total or refs.citado_por %}<p class="item-social"><a href="{% url 'referencias' registro.item.id %}">{% if refs.total %}{{ refs.total }} referência{{ refs.total|pluralize }}{% else %}Citado por {{ refs.citado_por }}{% endif %}</a></p>{% endif %}
 {% comment %}Tópicos no topo, visíveis em todas as abas (ADR 0056).{% endcomment %}
 {% with topicos=registro.topicos.all %}
 <div class="topicos-do-item" id="topicos">
@@ -216,6 +217,15 @@ pertencem a #form-registro (atributo form) e entram no mesmo salvamento automát
   </details>
   {% elif not nas_colecoes %}<p class="meta" style="margin:.5rem 0 0"><a href="{% url 'colecoes' %}">Criar uma coleção</a></p>{% endif %}
 </div>
+{% comment %}Referências entre itens (ADR 0126), ao lado de Coleções: onde o item se liga a outros.
+Só os números aqui; a lista abre numa página própria, para o item não pesar.{% endcomment %}
+{% if refs.total or refs.citado_por %}
+<div class="secao-item" id="referencias">
+  <div class="linha" style="margin-top:0"><h2 class="titulo-secao">Referências</h2>
+    <span class="meta">{% if refs.total %}{{ refs.total }}, {{ refs.no_cotidia }} no Cotidia{% endif %}{% if refs.total and refs.citado_por %} · {% endif %}{% if refs.citado_por %}citado por {{ refs.citado_por }}{% endif %}</span></div>
+  <p class="meta" style="margin:.5rem 0 0"><a href="{% url 'referencias' registro.item.id %}">Ver as referências</a></p>
+</div>
+{% endif %}
 
 </section>
 

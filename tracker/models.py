@@ -193,6 +193,8 @@ class Item(models.Model):
     capa = models.FileField(upload_to="capas/catalogo", blank=True, editable=False)
     # Cor da lombada tirada da capa oficial (ADR 0100); vazia = a cor gerada pelo título.
     cor_capa = models.CharField(max_length=7, blank=True, editable=False)
+    # Quando a lista de referências foi buscada no Crossref (ADR 0126); vazio = ainda não.
+    referencias_buscadas_em = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
         verbose_name = "item"
@@ -223,6 +225,36 @@ class Autoria(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["item", "autor"], name="autor_uma_vez_por_item")
         ]
+
+
+class Referencia(models.Model):
+    """Uma obra que um item do catálogo cita (ADR 0126). É dado bibliográfico, comum a todos,
+    como a lista de autores. `alvo` é o item citado quando ele está no catálogo; sem ele, a
+    referência fica como texto e se liga sozinha quando alguém cadastra aquele DOI."""
+
+    class Origem(models.TextChoices):
+        CROSSREF = "crossref", "Crossref"
+        MANUAL = "manual", "Manual"
+
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="referencias")
+    alvo = models.ForeignKey(Item, on_delete=models.SET_NULL, null=True, blank=True,
+                             related_name="citado_por")
+    doi = models.CharField("DOI", max_length=200, blank=True, db_index=True)
+    texto = models.CharField(max_length=1000, blank=True)
+    ordem = models.PositiveIntegerField(default=0)
+    origem = models.CharField(max_length=10, choices=Origem.choices, default=Origem.CROSSREF)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "referência"
+        ordering = ["ordem", "id"]
+        constraints = [
+            models.CheckConstraint(condition=~models.Q(alvo=models.F("item")),
+                                   name="referencia_nao_cita_a_si"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.item_id} → {self.alvo_id or self.doi or self.texto[:40]}"
 
 
 class Topico(models.Model):
@@ -769,6 +801,14 @@ class Perfil(models.Model):
         # Papel de moderação (ADR 0096). Fica no Perfil porque é sobre o que as pessoas
         # publicam; a fila de denúncias ainda não existe.
         permissions = [("moderar_conteudo", "Pode moderar o conteúdo público")]
+
+
+@receiver(models.signals.post_save, sender=Item)
+def _ligar_referencias_ao_item(sender, instance, **kwargs):
+    """Um item com DOI completa as referências que já o citavam só como texto (ADR 0126)."""
+    if instance.doi:
+        Referencia.objects.filter(doi=instance.doi, alvo__isnull=True).exclude(
+            item=instance).update(alvo=instance)
 
 
 @receiver(models.signals.post_delete, sender=Item)

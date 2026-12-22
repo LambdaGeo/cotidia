@@ -1329,3 +1329,10 @@ mark.a-definir { background: #fff3c4; color: #6b4e00; padding: 0 .2rem; border-r
 /* --- Leve seus dados (ADR 0121) --- */
 section.levar .linha-ferramentas { flex-wrap: wrap; gap: .5rem; margin: .6rem 0; }
 section.levar p.meta { margin: 0; }
+
+/* Referências entre itens (ADR 0126): as que estão só como texto, em letra menor. */
+.referencias-texto { margin: .6rem 0 0; padding-left: 1.4rem; font-size: .9rem; color: var(--suave); }
+.referencias-texto li { margin: .45rem 0; overflow-wrap: anywhere; }
+.referencias-texto .referencia-acoes { white-space: nowrap; }
+.referencias-texto .referencia-acoes a { display: inline-block; min-height: 24px; margin-left: .35rem; }
+.registro + details.referencias-recolhivel { border-top: 0; }

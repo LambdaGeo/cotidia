@@ -1,0 +1,30 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}Referências de {{ item.titulo }} · Cotidia{% endblock %}
+{% block conteudo %}
+{% comment %}Referências entre itens (ADR 0126). A lista já vem filtrada: uma obra que o leitor
+não pode ver aparece só como texto, sem link, e nunca em "Citado por". Sem pessoas, como a
+vitrine (ADR 0119).{% endcomment %}
+<p class="meta"><a href="{% if meu %}{% url 'editar_registro' meu.id %}{% else %}{% url 'item' item.id %}{% endif %}">← {{ item.titulo|truncatechars:80 }}</a></p>
+<h1>Referências</h1>
+{% if refs.vazio %}
+  <p class="meta">Esta obra ainda não tem referências no Cotidia. Elas vêm do Crossref quando a obra tem DOI e a editora depositou a lista.</p>
+{% endif %}
+{% if refs.total %}
+<p class="meta"><span class="num">{{ refs.total }}</span> referência{{ refs.total|pluralize }}, <span class="num">{{ refs.no_cotidia|length }}</span> no Cotidia. A lista vem do Crossref.</p>
+{% for l in refs.no_cotidia %}{% include "tracker/_obra.html" with i=l.item meu=l.meu %}{% endfor %}
+{% if refs.so_texto %}
+<details class="recolhivel referencias-recolhivel"{% if not refs.no_cotidia %} open{% endif %}>
+  <summary>Só como texto ({{ refs.so_texto|length }})</summary>
+  <ol class="referencias-texto">
+  {% for l in refs.so_texto %}
+    <li>{{ l.texto|default:l.doi }}{% if l.doi %} <span class="referencia-acoes"><a href="https://doi.org/{{ l.doi }}" rel="noopener nofollow" target="_blank">↗ DOI</a>{% if user.is_authenticated %} <a href="{% url 'meus_itens' %}?doi_ou_url={{ l.doi|urlencode }}#novo">Adicionar</a>{% endif %}</span>{% endif %}</li>
+  {% endfor %}
+  </ol>
+</details>
+{% endif %}
+{% endif %}
+{% if refs.citado_por %}
+<h2>Citado por <span class="meta">{{ refs.citado_por|length }}</span></h2>
+{% for l in refs.citado_por %}{% include "tracker/_obra.html" with i=l.item meu=l.meu %}{% endfor %}
+{% endif %}
+{% endblock %}
