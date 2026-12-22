@@ -179,6 +179,16 @@ def candidatos(usuario, item: Item, texto: str, limite: int = 10) -> list[Item]:
                 .order_by("titulo")[:limite])
 
 
+def parece_codigo(texto: str) -> bool:
+    """O que foi buscado é um DOI, um ISBN ou um link (e não um título)?"""
+    from . import crossref
+    from . import isbn as isbn_mod
+
+    t = texto.strip()
+    return bool(crossref.normalizar_doi(t) or isbn_mod.normalizar_isbn(t)
+                or t.lower().startswith(("http://", "https://")))
+
+
 def ligar(usuario, item: Item, alvo_id: int) -> Referencia:
     if not pode_ligar(usuario, item):
         raise NaoPode("Só quem tem o item na biblioteca liga referências a ele.")

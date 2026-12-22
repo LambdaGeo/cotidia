@@ -662,6 +662,9 @@ def referencias_do_item(request, item_id):
     return render(request, "tracker/referencias.html", {
         "item": item, "meu": meu, "refs": refs, "busca": busca,
         "candidatos": citacoes.candidatos(request.user, item, busca) if busca else None,
+        # "Cadastrar e ligar": o que foi buscado vira o DOI/ISBN/link ou o título do cadastro.
+        "busca_e_codigo": bool(busca) and citacoes.parece_codigo(busca),
+        "tipos": TipoItem.choices,
     })
 
 
@@ -677,6 +680,34 @@ def ligar_referencia(request, item_id):
     else:
         messages.success(request, f"Ligado: {alvo.alvo.titulo}.")
     return redirect("referencias", item.id)
+
+
+@login_required
+@require_POST
+def cadastrar_referencia(request, item_id):
+    """Cadastra uma obra que não está no catálogo e já a liga como referência (adendo da ADR
+    0126). A obra entra na biblioteca de quem cadastrou, privada por padrão, como no "+ Novo"."""
+    item = _404(servicos.item_visivel, request.user, item_id)
+    volta = reverse("referencias", args=[item.id])
+    if not citacoes.pode_ligar(request.user, item):
+        messages.error(request, "Só quem tem o item na biblioteca liga referências a ele.")
+        return redirect(volta)
+    p = request.POST
+    status = p.get("status") if p.get("status") in (Status.QUERO_ESTUDAR,
+                                                    Status.CONCLUIDO) else Status.QUERO_ESTUDAR
+    tipo = p.get("tipo") if p.get("tipo") in TipoItem.values else None
+    try:
+        registro, _ = servicos.adicionar(
+            request.user, p.get("doi_ou_url", "")[:1000], titulo=p.get("titulo", "")[:500],
+            tipo=tipo, status=status, autores=catalogo.autores_de_texto(p.get("autores", "")))
+        ref = citacoes.ligar(request.user, item, registro.item_id)
+    except (servicos.Invalido, citacoes.NaoPode) as e:
+        messages.error(request, str(e))
+        busca = p.get("doi_ou_url") or p.get("titulo") or ""
+        return redirect(f"{volta}?{urlencode({'q': busca[:200]})}#ligar")
+    messages.success(request, f"Cadastrado e ligado: {ref.alvo.titulo}. A obra entrou na sua "
+                              "biblioteca.")
+    return redirect(volta)
 
 
 @login_required

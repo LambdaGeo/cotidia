@@ -70,8 +70,11 @@ do Crossref. Decisão do Sergio: **quem tem o item na biblioteca liga**.
 
 - Na página de referências, "+ referência" abre uma busca por título ou DOI nos itens do
   catálogo que a pessoa vê (a regra de `item_visivel`), menos o próprio item e os que já estão
-  na lista. Cada resultado tem "Ligar como referência". Uma obra fora do catálogo é cadastrada
-  antes, em "+ Novo".
+  na lista. Cada resultado tem "Ligar como referência". Para a obra que não aparece, "Cadastrar
+  e ligar", no fim da busca, abre um cadastro curto (DOI, ISBN ou link; título; autores; tipo)
+  já com o que foi buscado no campo certo. Ao salvar, a obra entra no catálogo e na biblioteca de
+  quem cadastrou ("Quero fazer" ou "Concluído", com a visibilidade padrão dos itens novos) e já
+  fica ligada. Só quem pode ligar ao item vê e usa o cadastro.
 - `Referencia.criado_por` guarda quem ligou (migração 0058), só para desfazer: **só quem ligou
   desfaz** (ou a curadoria). As que vieram do Crossref não se desfazem à mão. Nunca aparece na
   tela quem ligou.

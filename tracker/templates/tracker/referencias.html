@@ -40,8 +40,25 @@ na própria página, sem JavaScript; cada resultado tem "Ligar" (POST).{% endcom
       {% include "tracker/_obra.html" with i=c %}
       <form method="post" action="{% url 'ligar_referencia' item.id %}" class="referencia-desfazer">{% csrf_token %}<input type="hidden" name="alvo_id" value="{{ c.id }}"><button type="submit" class="link">Ligar como referência</button></form>
     {% empty %}
-      <p class="meta">Nada no catálogo com "{{ busca }}". Se a obra não está no Cotidia, cadastre-a em <a href="{% url 'meus_itens' %}#novo">+ Novo</a> e volte aqui.</p>
+      <p class="meta">Nada no catálogo com "{{ busca }}".</p>
     {% endfor %}
+    {% comment %}"Cadastrar e ligar" (adendo da ADR 0126): para a obra que não apareceu. O que foi
+    buscado já vem no campo certo; com DOI ou ISBN, título e autores vêm sozinhos.{% endcomment %}
+    <details class="recolhivel cadastrar-e-ligar"{% if not candidatos %} open{% endif %}>
+      <summary>{% if candidatos %}Não é nenhuma destas? {% endif %}Cadastrar e ligar</summary>
+      <form method="post" action="{% url 'cadastrar_referencia' item.id %}" class="campos" style="margin-top:.6rem">
+        {% csrf_token %}
+        <p><label for="ref-codigo">DOI, ISBN ou link</label><input type="text" id="ref-codigo" name="doi_ou_url" value="{% if busca_e_codigo %}{{ busca }}{% endif %}" placeholder="10.1234/abcd, 978-85-… ou https://…" autocomplete="off"></p>
+        <p><label for="ref-titulo">Título</label><input type="text" id="ref-titulo" name="titulo" maxlength="500" value="{% if not busca_e_codigo %}{{ busca }}{% endif %}"><span class="ajuda">Com DOI ou ISBN, título e autores vêm sozinhos.</span></p>
+        <p><label for="ref-autores">Autores</label><textarea id="ref-autores" name="autores" rows="2" placeholder="um por linha: Sobrenome, Nome"></textarea></p>
+        <div class="dupla">
+          <p><label for="ref-tipo">Tipo</label><select id="ref-tipo" name="tipo"><option value="">detectar</option>{% for v, r in tipos %}<option value="{{ v }}">{{ r }}</option>{% endfor %}</select></p>
+          <p><label for="ref-status">Na sua biblioteca</label><select id="ref-status" name="status"><option value="quero_estudar">Quero fazer</option><option value="concluido">Concluído</option></select></p>
+        </div>
+        <button type="submit" class="secundario">Cadastrar e ligar</button>
+        <p class="ajuda">A obra entra no catálogo e na sua biblioteca, com a visibilidade dos seus itens novos.</p>
+      </form>
+    </details>
   {% endif %}
 </details>
 {% endif %}

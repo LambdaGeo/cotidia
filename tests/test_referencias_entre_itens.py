@@ -243,3 +243,43 @@ def test_linha_de_referencias_aparece_vazia_em_artigos_para_ligar(client, logado
     r, _ = servicos.adicionar(logado("ana"), "", titulo="Um artigo", tipo=TipoItem.ARTIGO)
     html = client.get(reverse("editar_registro", args=[r.id])).content.decode()
     assert "Ligar uma referência" in html
+
+
+# --- Cadastrar e ligar (adendo de 22/12) -----------------------------------------
+
+
+def test_busca_sem_resultado_oferece_cadastrar_com_o_que_foi_digitado(client, biblioteca):
+    client.force_login(biblioteca["ana"])
+    url = reverse("referencias", args=[biblioteca["obra"].id])
+    html = client.get(url + "?q=Relatório da costa norte").content.decode()
+    assert "Cadastrar e ligar" in html
+    assert 'name="titulo" maxlength="500" value="Relatório da costa norte"' in html
+    html = client.get(url + "?q=10.5555/nada").content.decode()
+    assert 'name="doi_ou_url" value="10.5555/nada"' in html
+
+
+def test_cadastrar_e_ligar_cria_o_item_na_biblioteca_e_liga(client, biblioteca):
+    ana, obra = biblioteca["ana"], biblioteca["obra"]
+    client.force_login(ana)
+    r = client.post(reverse("cadastrar_referencia", args=[obra.id]),
+                    {"titulo": "Relatório da costa norte", "tipo": "outro",
+                     "autores": "Castro, Beatriz", "status": "concluido"}, follow=True)
+    assert "Cadastrado e ligado" in r.content.decode()
+    novo = Registro.objects.get(usuario=ana, item__titulo="Relatório da costa norte")
+    assert novo.status == "concluido" and novo.visibilidade == "privado"
+    ref = Referencia.objects.get(item=obra)
+    assert (ref.alvo, ref.origem, ref.criado_por) == (novo.item, "manual", ana)
+    # Por DOI: título e autores vêm do Crossref; e um DOI já ligado não duplica
+    client.post(reverse("cadastrar_referencia", args=[obra.id]), {"doi_ou_url": DOI_TOMLIN})
+    client.post(reverse("cadastrar_referencia", args=[obra.id]), {"doi_ou_url": DOI_TOMLIN})
+    assert obra.referencias.filter(alvo__doi=DOI_TOMLIN).count() == 1
+
+
+def test_quem_nao_tem_o_item_nao_cadastra_nada(client, biblioteca):
+    bob, livro = biblioteca["bob"], biblioteca["livro"]
+    ana = biblioteca["ana"]
+    client.force_login(ana)  # Ana vê o livro público do Bob, mas não o tem
+    client.post(reverse("cadastrar_referencia", args=[livro.id]), {"titulo": "Obra nova"})
+    assert not Item.objects.filter(titulo="Obra nova").exists()
+    assert not livro.referencias.exists()
+    assert bob  # o livro segue só com o Bob

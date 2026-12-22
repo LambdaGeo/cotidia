@@ -47,6 +47,8 @@ urlpatterns = [
     path("item/<int:item_id>/referencias/", views.referencias_do_item, name="referencias"),
     path("item/<int:item_id>/referencias/ligar/", views.ligar_referencia,
          name="ligar_referencia"),
+    path("item/<int:item_id>/referencias/cadastrar/", views.cadastrar_referencia,
+         name="cadastrar_referencia"),
     path("referencias/<int:ref_id>/desfazer/", views.desfazer_referencia,
          name="desfazer_referencia"),
     path("item/<int:item_id>/quero-estudar/", views.quero_estudar, name="quero_estudar"),
