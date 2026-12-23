@@ -65,7 +65,9 @@ barra dividida pela situação dos itens, como na lista compacta de Coleções.{
       <h2 style="margin:0">{{ g.secao.nome }}</h2>
       {% if g.progresso.total %}<span class="meta">{{ g.progresso.concluidos }}/{{ g.progresso.total }}</span>{% endif %}
       {% if eh_dono %}
-      <details class="acoes-secao">
+      {# ?secao=<id> abre o menu já no campo de data: é o link "Marcar nova data" do marco vencido (ADR 0127). #}
+      {% with abrir=request.GET.secao %}
+      <details class="acoes-secao"{% if abrir == g.secao.id|stringformat:"s" %} open{% endif %}>
         <summary aria-label="Opções da seção {{ g.secao.nome }}" title="Opções da seção">⋯</summary>
         <form class="inline" method="post" action="{% url 'editar_secao' g.secao.id %}">
           {% csrf_token %}
@@ -73,10 +75,10 @@ barra dividida pela situação dos itens, como na lista compacta de Coleções.{
           <button class="secundario" name="acao" value="renomear">Renomear</button>
         </form>
         {# Data do marco (ADR 0127) #}
-        <form class="inline" method="post" action="{% url 'editar_secao' g.secao.id %}">
+        <form class="inline marco-form" method="post" action="{% url 'editar_secao' g.secao.id %}">
           {% csrf_token %}
-          <label class="meta" for="ate-{{ g.secao.id }}" style="flex-basis:100%;margin:0">Concluir a seção até</label>
-          <input type="date" name="ate" id="ate-{{ g.secao.id }}" min="{{ hoje|date:'Y-m-d' }}" value="{{ g.secao.ate|date:'Y-m-d' }}">
+          <label class="meta" for="ate-{{ g.secao.id }}">Concluir a seção até</label>
+          <input type="date" name="ate" id="ate-{{ g.secao.id }}" min="{{ hoje|date:'Y-m-d' }}" value="{{ g.secao.ate|date:'Y-m-d' }}"{% if abrir == g.secao.id|stringformat:"s" %} autofocus{% endif %}>
           <button class="secundario" name="acao" value="datar">{% if g.secao.ate %}Trocar data{% else %}Pôr data{% endif %}</button>
           {% if g.secao.ate %}<button class="link" name="acao" value="tirar_data">Tirar data</button>{% endif %}
         </form>
@@ -84,16 +86,25 @@ barra dividida pela situação dos itens, como na lista compacta de Coleções.{
           {% csrf_token %}
           <button class="link" name="acao" value="subir">↑ Subir</button>
           <button class="link" name="acao" value="descer">↓ Descer</button>
-          <button class="link" name="acao" value="excluir" style="color:var(--erro)">Excluir seção</button>
         </form>
+        {# Excluir em dois passos e longe de Subir/Descer: um toque errado não apaga a seção. #}
+        <details class="excluir-secao">
+          <summary>Excluir seção</summary>
+          <form method="post" action="{% url 'editar_secao' g.secao.id %}">
+            {% csrf_token %}
+            <p class="meta">Os itens vão para Fora das seções{% if g.secao.ate %} e a data se perde{% endif %}.</p>
+            <button class="perigo" name="acao" value="excluir">Excluir {{ g.secao.nome|truncatechars:30 }}</button>
+          </form>
+        </details>
       </details>
+      {% endwith %}
       {% endif %}
     </div>
-    {% if g.progresso.concluidos %}<div class="barra fina"><span style="width:{{ g.progresso.percentual }}%"></span></div>{% endif %}
+    {% if g.progresso.concluidos %}<div class="barra fina{% if g.progresso.concluidos == g.progresso.total %} cumprida{% endif %}"><span style="width:{{ g.progresso.percentual }}%"></span></div>{% endif %}
     {% with m=g.marco %}{% if m %}
-      {% if m.estado == "cumprido" %}<p class="meta marco-secao"><span class="cumprida">Até {{ m.ate|date:"d/m/Y" }}: cumprida ✓</span></p>
-      {% elif m.estado == "aberto" %}<p class="meta marco-secao">Até <strong class="tinta">{{ m.ate|date:"d/m/Y" }}</strong>, {{ m.quando }}{% if g.progresso.total %}. Faltam {{ g.progresso.faltam }}{% endif %}</p>
-      {% elif eh_dono %}<p class="meta marco-secao">Era até {{ m.ate|date:"d/m/Y" }}. Que tal marcar uma nova data no ⋯ da seção?</p>{% endif %}
+      {% if m.estado == "cumprido" %}<p class="meta marco-secao"><span class="cumprida">{% include "tracker/_icone.html" with nome="certo" %} Até {{ m.ate|date:"d/m/Y" }}: cumprida</span></p>
+      {% elif m.estado == "aberto" %}<p class="meta marco-secao">{% if m.dias == 0 %}Até hoje, <strong class="tinta">{{ m.ate|date:"d/m/Y" }}</strong>{% elif m.dias == 1 %}Até amanhã, <strong class="tinta">{{ m.ate|date:"d/m/Y" }}</strong>{% else %}Até <strong class="tinta">{{ m.ate|date:"d/m/Y" }}</strong>, {{ m.quando }}{% endif %}.{% if g.progresso.faltam %} Falta{{ g.progresso.faltam|pluralize:"m" }} {{ g.progresso.faltam }} ite{{ g.progresso.faltam|pluralize:"m,ns" }}.{% endif %}</p>
+      {% elif eh_dono %}<p class="meta marco-secao">Era até {{ m.ate|date:"d/m/Y" }}. <a href="?secao={{ g.secao.id }}#secao-{{ g.secao.id }}">Marcar nova data</a></p>{% endif %}
     {% endif %}{% endwith %}
   {% elif tem_secoes %}
   <section class="secao"><h2 class="meta" style="margin-bottom:.5rem">Fora das seções</h2>

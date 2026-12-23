@@ -99,7 +99,8 @@ def test_pagina_mostra_o_marco(client, ana_com_trilha):
     colecoes.adicionar_a_colecao(ana, c.id, r2.id, secao_id=s.id)
     client.force_login(ana)
     html = client.get(reverse("colecao", args=[c.id])).content.decode()
-    esperado = f'Até <strong class="tinta">{ate:%d/%m/%Y}</strong>, daqui a 4 semanas. Faltam 1'
+    esperado = (f'Até <strong class="tinta">{ate:%d/%m/%Y}</strong>, daqui a 4 semanas. '
+                "Falta 1 item.")
     assert esperado in html
     assert 'value="datar"' in html and "Tirar data" in html
 
@@ -115,7 +116,9 @@ def test_data_passada_so_o_dono_ve(client, ana_com_trilha):
     Secao.objects.filter(id=s.id).update(ate=_hoje() - timedelta(days=2))
     client.force_login(ana)
     html = client.get(reverse("colecao", args=[c.id])).content.decode()
-    assert "Que tal marcar uma nova data" in html
+    assert "Marcar nova data" in html and f"?secao={s.id}#secao-{s.id}" in html
+    html = client.get(reverse("colecao", args=[c.id]) + f"?secao={s.id}").content.decode()
+    assert f'id="ate-{s.id}"' in html and "autofocus" in html
     client.logout()
     html = client.get(reverse("colecao", args=[c.id])).content.decode()
     assert "Era até" not in html

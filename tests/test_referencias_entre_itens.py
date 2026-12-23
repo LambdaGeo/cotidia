@@ -157,7 +157,7 @@ def test_ana_ve_o_proprio_item_na_biblioteca(client, cenario):
     client.force_login(cenario["ana"])
     html = client.get(reverse("referencias", args=[cenario["artigo"].id])).content.decode()
     meu = Registro.objects.get(usuario=cenario["ana"], item=cenario["privado"])
-    assert "Artigo só da Ana" in html and "Na biblioteca" in html
+    assert "Artigo só da Ana" in html and "Na sua biblioteca" in html
     assert reverse("editar_registro", args=[meu.id]) in html
     assert "Citado por" in html
 
@@ -166,7 +166,7 @@ def test_numeros_na_pagina_do_item_e_no_registro(client, cenario):
     artigo = cenario["artigo"]
     client.force_login(cenario["bob"])
     html = client.get(reverse("item", args=[artigo.id])).content.decode()
-    assert "4 referências, 1 no Cotidia" in html and "citado por" not in html
+    assert "4 referências</a>, 1 dela no Cotidia." in html and "Citado por" not in html
     client.force_login(cenario["bia"])
     meu = Registro.objects.get(usuario=cenario["bia"], item=artigo)
     html = client.get(reverse("editar_registro", args=[meu.id])).content.decode()
@@ -198,13 +198,13 @@ def test_quem_tem_o_item_liga_e_so_quem_ligou_desfaz(client, biblioteca):
     client.force_login(ana)
     url = reverse("referencias", args=[obra.id])
     html = client.get(url + "?q=cartographic").content.decode()
-    assert "Geographic Information Systems" in html and "Ligar como referência" in html
+    assert "Geographic Information Systems" in html and ">Ligar</button>" in html
     client.post(reverse("ligar_referencia", args=[obra.id]), {"alvo_id": livro.id})
     ref = Referencia.objects.get(item=obra)
     assert (ref.alvo, ref.origem, ref.criado_por) == (livro, "manual", ana)
     client.post(reverse("ligar_referencia", args=[obra.id]), {"alvo_id": livro.id})
     assert Referencia.objects.filter(item=obra).count() == 1  # não duplica
-    assert "Desfazer" in client.get(url).content.decode()
+    assert "Tirar da lista" in client.get(url).content.decode()
     # O livro agora mostra quem o cita, para quem vê a obra (a Ana)
     assert [linha.item for linha in citacoes.listar(livro, ana).citado_por] == [obra]
     # Bob não tem a obra: não liga, não desfaz
@@ -242,7 +242,7 @@ def test_ligacao_a_mao_para_item_privado_some_por_inteiro(biblioteca):
 def test_linha_de_referencias_aparece_vazia_em_artigos_para_ligar(client, logado):
     r, _ = servicos.adicionar(logado("ana"), "", titulo="Um artigo", tipo=TipoItem.ARTIGO)
     html = client.get(reverse("editar_registro", args=[r.id])).content.decode()
-    assert "Ligar uma referência" in html
+    assert "Ligar uma obra" in html
 
 
 # --- Cadastrar e ligar (adendo de 22/12) -----------------------------------------
@@ -283,3 +283,20 @@ def test_quem_nao_tem_o_item_nao_cadastra_nada(client, biblioteca):
     assert not Item.objects.filter(titulo="Obra nova").exists()
     assert not livro.referencias.exists()
     assert bob  # o livro segue só com o Bob
+
+
+# --- Rodada 39 de UX (23/12) -------------------------------------------------------
+
+
+def test_resultado_da_busca_so_diz_na_biblioteca_quando_e(client, biblioteca):
+    """O "meu" da página (o registro da obra que cita) não vaza para os resultados."""
+    ana, obra = biblioteca["ana"], biblioteca["obra"]
+    client.force_login(ana)
+    html = client.get(reverse("referencias", args=[obra.id]) + "?q=cartographic").content.decode()
+    assert "Geographic Information Systems" in html and ". Na sua biblioteca." not in html
+
+
+def test_ligar_na_lista_em_texto_abre_o_cadastro_com_o_doi(client, cenario):
+    client.force_login(cenario["bia"])
+    html = client.get(reverse("referencias", args=[cenario["artigo"].id])).content.decode()
+    assert "?q=10." in html and ">Ligar</a>" in html

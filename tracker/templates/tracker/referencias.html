@@ -3,67 +3,56 @@
 {% block conteudo %}
 {% comment %}Referências entre itens (ADR 0126). A lista já vem filtrada: uma obra que o leitor
 não pode ver aparece só como texto, sem link, e nunca em "Citado por". Sem pessoas, como a
-vitrine (ADR 0119).{% endcomment %}
-<p class="meta"><a href="{% if meu %}{% url 'editar_registro' meu.id %}{% else %}{% url 'item' item.id %}{% endif %}">← {{ item.titulo|truncatechars:80 }}</a></p>
+vitrine (ADR 0119). Um verbo só para a ação: ligar (rodada 39).{% endcomment %}
+<p class="meta"><a href="{% if meu %}{% url 'editar_registro' meu.id %}{% else %}{% url 'item' item.id %}{% endif %}">← {{ item.titulo|truncatechars:40 }}</a></p>
 <h1>Referências</h1>
 {% if refs.vazio %}
-  <p class="meta">Esta obra ainda não tem referências no Cotidia. Elas vêm do Crossref quando a obra tem DOI e a editora depositou a lista{% if refs.pode_ligar %}, ou você liga à mão logo abaixo{% endif %}.</p>
+  <p class="meta">Ainda sem referências.{% if refs.pode_ligar %} Busque abaixo uma obra que este item cita.{% endif %} Com DOI, a lista às vezes vem sozinha.</p>
 {% endif %}
 {% if refs.total %}
 <p class="meta"><span class="num">{{ refs.total }}</span> referência{{ refs.total|pluralize }}, <span class="num">{{ refs.no_cotidia|length }}</span> no Cotidia.</p>
 {% for l in refs.no_cotidia %}
-  {% include "tracker/_obra.html" with i=l.item meu=l.meu %}
-  {% if l.desfazer %}<form method="post" action="{% url 'desfazer_referencia' l.desfazer %}" class="referencia-desfazer">{% csrf_token %}<span class="meta">Você ligou esta obra.</span> <button type="submit" class="link">Desfazer</button></form>{% endif %}
+  {% include "tracker/_obra.html" with i=l.item meu=l.meu tirar=l.desfazer ligar_em=None %}
 {% endfor %}
 {% if refs.so_texto %}
 <details class="recolhivel referencias-recolhivel"{% if not refs.no_cotidia %} open{% endif %}>
   <summary>Só como texto ({{ refs.so_texto|length }})</summary>
   <ol class="referencias-texto">
   {% for l in refs.so_texto %}
-    <li>{{ l.texto|default:l.doi }}{% if l.doi %} <span class="referencia-acoes"><a href="https://doi.org/{{ l.doi }}" rel="noopener nofollow" target="_blank">↗ DOI</a>{% if user.is_authenticated %} <a href="{% url 'meus_itens' %}?doi_ou_url={{ l.doi|urlencode }}#novo">Adicionar</a>{% endif %}</span>{% endif %}</li>
+    <li>{{ l.texto|default:l.doi }}{% if l.doi %} <span class="referencia-acoes"><a href="https://doi.org/{{ l.doi }}" rel="noopener nofollow" target="_blank" aria-label="Abrir o DOI {{ l.doi }} (abre em outra aba)"><span aria-hidden="true">↗</span> DOI</a>{% if refs.pode_ligar %} <a href="?q={{ l.doi|urlencode }}#ligar" aria-label="Ligar a obra de DOI {{ l.doi }}">Ligar</a>{% elif user.is_authenticated %} <a href="{% url 'meus_itens' %}?doi_ou_url={{ l.doi|urlencode }}#novo" aria-label="Adicionar à sua biblioteca a obra de DOI {{ l.doi }}">Adicionar</a>{% endif %}</span>{% endif %}</li>
   {% endfor %}
   </ol>
 </details>
 {% endif %}
 {% endif %}
 {% comment %}Ligar à mão (adendo da ADR 0126): só quem tem o item na biblioteca. A busca é um GET
-na própria página, sem JavaScript; cada resultado tem "Ligar" (POST).{% endcomment %}
+na própria página, sem JavaScript; cada resultado tem "Ligar" (POST). Sem resultado, o cadastro
+aparece direto, já com o que foi buscado no campo certo.{% endcomment %}
 {% if refs.pode_ligar %}
 <details class="recolhivel" id="ligar"{% if busca or refs.vazio %} open{% endif %}>
-  <summary>+ referência</summary>
+  <summary>Ligar uma obra</summary>
   <form method="get" action="{% url 'referencias' item.id %}#ligar" class="campo-buscar" role="search" style="margin-top:.6rem">
     <input type="search" name="q" value="{{ busca }}" aria-label="Título ou DOI da obra citada" placeholder="Título ou DOI de uma obra do catálogo">
     <button type="submit" class="secundario">Buscar</button>
   </form>
   {% if candidatos is not None %}
-    {% for c in candidatos %}
-      {% include "tracker/_obra.html" with i=c %}
-      <form method="post" action="{% url 'ligar_referencia' item.id %}" class="referencia-desfazer">{% csrf_token %}<input type="hidden" name="alvo_id" value="{{ c.id }}"><button type="submit" class="link">Ligar como referência</button></form>
-    {% empty %}
-      <p class="meta">Nada no catálogo com "{{ busca }}".</p>
+    {% for l in candidatos %}
+      {% include "tracker/_obra.html" with i=l.item meu=l.meu ligar_em=item.id tirar=None %}
     {% endfor %}
-    {% comment %}"Cadastrar e ligar" (adendo da ADR 0126): para a obra que não apareceu. O que foi
-    buscado já vem no campo certo; com DOI ou ISBN, título e autores vêm sozinhos.{% endcomment %}
-    <details class="recolhivel cadastrar-e-ligar"{% if not candidatos %} open{% endif %}>
-      <summary>{% if candidatos %}Não é nenhuma destas? {% endif %}Cadastrar e ligar</summary>
-      <form method="post" action="{% url 'cadastrar_referencia' item.id %}" class="campos" style="margin-top:.6rem">
-        {% csrf_token %}
-        <p><label for="ref-codigo">DOI, ISBN ou link</label><input type="text" id="ref-codigo" name="doi_ou_url" value="{% if busca_e_codigo %}{{ busca }}{% endif %}" placeholder="10.1234/abcd, 978-85-… ou https://…" autocomplete="off"></p>
-        <p><label for="ref-titulo">Título</label><input type="text" id="ref-titulo" name="titulo" maxlength="500" value="{% if not busca_e_codigo %}{{ busca }}{% endif %}"><span class="ajuda">Com DOI ou ISBN, título e autores vêm sozinhos.</span></p>
-        <p><label for="ref-autores">Autores</label><textarea id="ref-autores" name="autores" rows="2" placeholder="um por linha: Sobrenome, Nome"></textarea></p>
-        <div class="dupla">
-          <p><label for="ref-tipo">Tipo</label><select id="ref-tipo" name="tipo"><option value="">detectar</option>{% for v, r in tipos %}<option value="{{ v }}">{{ r }}</option>{% endfor %}</select></p>
-          <p><label for="ref-status">Na sua biblioteca</label><select id="ref-status" name="status"><option value="quero_estudar">Quero fazer</option><option value="concluido">Concluído</option></select></p>
-        </div>
-        <button type="submit" class="secundario">Cadastrar e ligar</button>
-        <p class="ajuda">A obra entra no catálogo e na sua biblioteca, com a visibilidade dos seus itens novos.</p>
-      </form>
+    {% if candidatos %}
+    <details class="recolhivel cadastrar-e-ligar">
+      <summary>Não é nenhuma destas? Cadastrar e ligar</summary>
+      {% include "tracker/_cadastrar_referencia.html" %}
     </details>
+    {% else %}
+      <p class="meta" style="margin:.6rem 0 0">Nada no catálogo com "{{ busca }}". Cadastre a obra aqui e ela já fica ligada.</p>
+      {% include "tracker/_cadastrar_referencia.html" %}
+    {% endif %}
   {% endif %}
 </details>
 {% endif %}
 {% if refs.citado_por %}
 <h2>Citado por <span class="meta">{{ refs.citado_por|length }}</span></h2>
-{% for l in refs.citado_por %}{% include "tracker/_obra.html" with i=l.item meu=l.meu %}{% endfor %}
+{% for l in refs.citado_por %}{% include "tracker/_obra.html" with i=l.item meu=l.meu tirar=None ligar_em=None %}{% endfor %}
 {% endif %}
 {% endblock %}

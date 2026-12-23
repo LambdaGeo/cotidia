@@ -1,0 +1,14 @@
+{% comment %}"Cadastrar e ligar" (adendo da ADR 0126): para a obra que não apareceu na busca. O que
+foi buscado já vem no campo certo; com DOI ou ISBN, título e autores vêm sozinhos.{% endcomment %}
+<form method="post" action="{% url 'cadastrar_referencia' item.id %}" class="campos cadastrar-e-ligar-form">
+  {% csrf_token %}
+  <p><label for="ref-codigo">DOI, ISBN ou link</label><input type="text" id="ref-codigo" name="doi_ou_url" value="{% if busca_e_codigo %}{{ busca }}{% endif %}" placeholder="10.1234/abcd, 978-85-… ou https://…" autocomplete="off" aria-describedby="ref-codigo-ajuda"><span class="ajuda" id="ref-codigo-ajuda">Com DOI ou ISBN, título e autores vêm sozinhos.</span></p>
+  <p><label for="ref-titulo">Título</label><input type="text" id="ref-titulo" name="titulo" maxlength="500" value="{% if not busca_e_codigo %}{{ busca }}{% endif %}"></p>
+  <p><label for="ref-autores">Autores</label><textarea id="ref-autores" name="autores" rows="2" placeholder="um por linha: Sobrenome, Nome"></textarea></p>
+  <div class="dupla">
+    <p><label for="ref-tipo">Tipo</label><select id="ref-tipo" name="tipo"><option value="">Automático</option>{% for v, r in tipos %}<option value="{{ v }}">{{ r }}</option>{% endfor %}</select></p>
+    <p><label for="ref-status">Na sua biblioteca</label><select id="ref-status" name="status"><option value="quero_estudar">Quero fazer</option><option value="concluido">Concluído</option></select></p>
+  </div>
+  <button type="submit" class="secundario">Cadastrar e ligar</button>
+  <p class="ajuda">A obra entra no catálogo e na sua biblioteca, com a visibilidade dos seus itens novos.</p>
+</form>

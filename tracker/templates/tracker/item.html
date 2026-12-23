@@ -23,7 +23,7 @@
   {% else %}<span class="meta">Ainda sem avaliações públicas.</span>{% endif %}
 </p>
 {% comment %}Referências entre itens (ADR 0126): só os números; a lista fica numa página própria.{% endcomment %}
-{% if refs.total or refs.citado_por %}<p class="meta"><a href="{% url 'referencias' item.id %}">{% if refs.total %}{{ refs.total }} referência{{ refs.total|pluralize }}, {{ refs.no_cotidia }} no Cotidia{% else %}Referências{% endif %}</a>{% if refs.citado_por %} · citado por {{ refs.citado_por }}{% endif %}</p>{% endif %}
+{% if refs.total or refs.citado_por %}<p class="meta">{% include "tracker/_frase_referencias.html" with link=item.id %}</p>{% endif %}
 {% comment %}Minhas publicações (ADR 0090): ser autor não cria registro; dá para registrar a
 obra para reler, como qualquer item.{% endcomment %}
 {% if sou_autor %}<p class="meta">Você é autor desta obra; ela está nas suas publicações.</p>

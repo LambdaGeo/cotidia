@@ -406,3 +406,34 @@ Telas secundárias ficaram para trás:
   "Markdown" à vista no editor; no Início, um botão primário só.
 - Prevenção de erros (H5): `/meus/adicionar/` aberto direto leva ao quadro de novo item.
 - Consistência (H4): o espelho do Obsidian leva o nome do app, Cotidia.
+
+## Trigésima nona rodada: telas de referências e da seção com data (ADR 0126 e 0127)
+
+Avaliadas no celular (390 px) as telas que entraram em 22 e 23/12: link e linha de referências no
+item, página de referências (com login e visitante), ligar à mão, "Cadastrar e ligar" e a seção
+com data na coleção. Feito:
+
+1. Consistência (H4) e linguagem (H2): um verbo só, **ligar**. "Ligar uma obra" abre a busca, o
+   resultado tem "Ligar", e "Tirar da lista" substitui "Desfazer".
+2. Cor com função: "cumprida" da seção sai em verde, com o ícone `certo` no lugar do "✓", e a
+   barra da seção cumprida fica verde. (Antes a classe só tinha cor no gráfico do Progresso.)
+3. Controle e liberdade (H3): "Ligar" na lista em texto abre o cadastro na própria página, com o
+   DOI; quem não tem o item continua vendo "Adicionar".
+4. Proximidade (Gestalt): "Ligar" e "Tirar da lista" ficam dentro da linha da obra, antes do
+   separador; o botão "Ligar" tem 44 px.
+5. Reconhecer em vez de lembrar (H6): o marco vencido tem o link "Marcar nova data", que abre o
+   menu da seção já no campo de data (`?secao=<id>`).
+6. Linguagem: "Falta 1 item." / "Faltam 3 itens."; "Até hoje, 23/12/2026." e "Até amanhã, …".
+7. Os números viram frase, sem "·": "6 referências, 2 delas no Cotidia. Citado por 1 obra."
+8. Prevenção de erros (H5): "Excluir seção" em dois passos, numa linha própria no fim do menu,
+   dizendo que os itens vão para Fora das seções e a data se perde.
+9. Estado vazio sem termos de editora: "Ainda sem referências. Busque abaixo uma obra que este
+   item cita."
+10. Sem pílula: "Na sua biblioteca." vai no fim da linha de metadados. Corrigido também o
+    resultado da busca, que herdava o registro da página e dizia "Na biblioteca" para qualquer obra.
+11. Cadastro: a ajuda fica sob o campo de DOI; "Automático" no tipo; sem o segundo
+    recolhível quando a busca não acha nada; tipo "Outro" com autores sai como "De Fulano".
+12. Acessibilidade: `aria-label` com o título da obra em "Ligar" e "Tirar da lista"; o link do
+    DOI diz que abre outra aba e a seta fica `aria-hidden`; links da lista em texto com 32 px.
+13. Ícone de traço (`link`) no "N referências" do topo do item, como os vizinhos.
+14. Voltar com o título cortado em 40 caracteres.

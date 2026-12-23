@@ -659,9 +659,15 @@ def referencias_do_item(request, item_id):
            if request.user.is_authenticated else None)
     refs = citacoes.listar(item, request.user)
     busca = request.GET.get("q", "").strip()[:200] if refs.pode_ligar else ""
+    candidatos = None
+    if busca:
+        # Cada resultado com o registro do leitor, para dizer "Na sua biblioteca" só quando é.
+        achados = citacoes.candidatos(request.user, item, busca)
+        meus = citacoes._meus(request.user, {c.id for c in achados})
+        candidatos = [citacoes.Linha(item=c, meu=meus.get(c.id)) for c in achados]
     return render(request, "tracker/referencias.html", {
         "item": item, "meu": meu, "refs": refs, "busca": busca,
-        "candidatos": citacoes.candidatos(request.user, item, busca) if busca else None,
+        "candidatos": candidatos,
         # "Cadastrar e ligar": o que foi buscado vira o DOI/ISBN/link ou o título do cadastro.
         "busca_e_codigo": bool(busca) and citacoes.parece_codigo(busca),
         "tipos": TipoItem.choices,
@@ -717,7 +723,7 @@ def desfazer_referencia(request, ref_id):
         item = citacoes.desligar(request.user, ref_id)
     except citacoes.NaoPode:
         raise Http404 from None
-    messages.success(request, "Ligação desfeita.")
+    messages.success(request, "Tirada da lista de referências.")
     return redirect("referencias", item.id)
 
 

@@ -1334,7 +1334,27 @@ section.levar p.meta { margin: 0; }
 .referencias-texto { margin: .6rem 0 0; padding-left: 1.4rem; font-size: .9rem; color: var(--suave); }
 .referencias-texto li { margin: .45rem 0; overflow-wrap: anywhere; }
 .referencias-texto .referencia-acoes { white-space: nowrap; }
-.referencias-texto .referencia-acoes a { display: inline-block; min-height: 24px; margin-left: .35rem; }
-.registro + details.referencias-recolhivel { border-top: 0; }
-.referencia-desfazer { display: flex; gap: .5rem; align-items: center; justify-content: flex-end; margin: -.4rem 0 .4rem; font-size: .88rem; }
-.referencia-desfazer button.link { min-height: 32px; padding: 0 .3rem; }
+.registro + details.recolhivel { border-top: 0; }
+
+/* Ajustes de UX das referências e da seção com data (rodada 39, 23/12/2026) */
+.marco-secao .cumprida { color: var(--cumprida); font-weight: 600; display: inline-flex; align-items: center; gap: .3rem; }
+.marco-secao .cumprida svg { width: 1em; height: 1em; }
+.barra.cumprida span { background: var(--cumprida); }
+.acoes-secao .marco-form label { margin: 0; }
+.excluir-secao { margin-top: 1rem; padding-top: .6rem; border-top: 1px solid var(--linha); }
+.excluir-secao > summary { cursor: pointer; color: var(--erro); font-size: .92rem; min-height: 2rem; display: flex; align-items: center; list-style: none; }
+.excluir-secao > summary::-webkit-details-marker { display: none; }
+.excluir-secao p.meta { margin: .3rem 0 .5rem; }
+/* A ação da obra fica dentro da linha dela, antes do separador (Gestalt, proximidade). */
+.registro-acao { flex: none; align-self: center; }
+.registro-acao button { min-height: 44px; }
+.registro .ligada { margin-top: .3rem; }
+.registro .ligada button.link { min-height: 32px; padding: 0 .2rem; font-size: .88rem; }
+.referencias-texto .referencia-acoes a { min-height: 32px; display: inline-flex; align-items: center; gap: .25rem; margin-left: .6rem; }
+.cadastrar-e-ligar-form { margin-top: .6rem; }
+/* "Tirar data" na linha do rótulo, à direita; no código vem depois de "Trocar data", para o
+   Enter no campo de data nunca tirar a data. */
+.acoes-secao .marco-form label { flex: 1 1 calc(100% - 8rem); order: 0; align-self: center; }
+.acoes-secao .marco-form button[value="tirar_data"] { order: 1; min-height: 32px; }
+.acoes-secao .marco-form input[type="date"] { order: 2; flex: 1 1 9rem; }
+.acoes-secao .marco-form button[value="datar"] { order: 3; }

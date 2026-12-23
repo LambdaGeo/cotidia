@@ -1,11 +1,16 @@
 {% load tracker_extras %}{% comment %}Um item do catálogo numa linha, com a lombada na cor da capa (ADR 0088). Variáveis:
 i (Item), social (mostra quantas pessoas estudam e a média, se o item vier anotado), meu (o
-registro do leitor: o título leva a ele, com a pílula "Na biblioteca"; ADR 0126).{% endcomment %}
+registro do leitor: o título leva a ele e a linha diz "Na sua biblioteca"; ADR 0126).
+Nas referências (ADR 0126, rodada 39): ligar_em (id do item que cita: botão "Ligar" dentro da
+linha) e tirar (id da referência ligada à mão: "Tirar da lista"). A ação fica antes do
+separador, para não parecer do item seguinte. Tipo "Outro" com autores não aparece ("De Fulano").{% endcomment %}
 <article class="registro">
   <span class="registro-lombada {{ i|forma_lombada }}" style="--capa:{{ i|cor_lombada }}" aria-hidden="true"></span>
   <div class="registro-corpo">
-    <h3><a href="{% if meu %}{% url 'editar_registro' meu.id %}{% else %}{% url 'item' i.id %}{% endif %}">{{ i.titulo }}</a>{% if meu %} <span class="pilula">Na biblioteca</span>{% endif %}</h3>
-    <p class="meta">{{ i.get_tipo_display }}{% if i.autores %} de {{ i.autores|truncatechars:90 }}{% endif %}{% if i.onde %}, {{ i.onde.nome }}{% endif %}{% if i.ano %}, {{ i.ano }}{% endif %}</p>
+    <h3><a href="{% if meu %}{% url 'editar_registro' meu.id %}{% else %}{% url 'item' i.id %}{% endif %}">{{ i.titulo }}</a></h3>
+    <p class="meta">{% if i.tipo == "outro" and i.autores %}De {{ i.autores|truncatechars:90 }}{% else %}{{ i.get_tipo_display }}{% if i.autores %} de {{ i.autores|truncatechars:90 }}{% endif %}{% endif %}{% if i.onde %}, {{ i.onde.nome }}{% endif %}{% if i.ano %}, {{ i.ano }}{% endif %}{% if meu %}. Na sua biblioteca.{% endif %}</p>
     {% if social and recursos.social and i.pessoas %}<p class="meta vitrine-social"><span class="num">{{ i.pessoas }}</span> pessoa{{ i.pessoas|pluralize }} estuda{{ i.pessoas|pluralize:"m" }}{% if i.media is not None %}. <span class="estrelas" aria-hidden="true">★</span> <span class="num">{{ i.media|floatformat:1 }}</span> em {{ i.avaliacoes }} avaliaç{{ i.avaliacoes|pluralize:"ão,ões" }}{% endif %}.</p>{% endif %}
+    {% if tirar %}<form method="post" action="{% url 'desfazer_referencia' tirar %}" class="ligada">{% csrf_token %}<span class="meta">Você ligou esta obra.</span> <button type="submit" class="link" aria-label="Tirar {{ i.titulo|truncatechars:60 }} da lista de referências">Tirar da lista</button></form>{% endif %}
   </div>
+  {% if ligar_em %}<form method="post" action="{% url 'ligar_referencia' ligar_em %}" class="registro-acao">{% csrf_token %}<input type="hidden" name="alvo_id" value="{{ i.id }}"><button type="submit" class="secundario" aria-label="Ligar {{ i.titulo|truncatechars:60 }} como referência">Ligar</button></form>{% endif %}
 </article>
