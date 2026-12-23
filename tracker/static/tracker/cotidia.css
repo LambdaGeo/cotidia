@@ -1358,3 +1358,17 @@ section.levar p.meta { margin: 0; }
 .acoes-secao .marco-form button[value="tirar_data"] { order: 1; min-height: 32px; }
 .acoes-secao .marco-form input[type="date"] { order: 2; flex: 1 1 9rem; }
 .acoes-secao .marco-form button[value="datar"] { order: 3; }
+
+/* Consultas (ADR 0128): linhas curtas com o ⋯ à direita, no formato de Coleções e Referências. */
+.consultas .consultas-rotulo { font-size: .85rem; font-weight: 600; color: var(--suave, inherit); margin: .9rem 0 .2rem; }
+.consultas-lista { list-style: none; margin: 0; padding: 0; }
+.consulta-linha { display: flex; align-items: center; gap: .5rem; padding: .25rem 0; border-bottom: 1px solid var(--linha); }
+.consulta-linha:last-child { border-bottom: 0; }
+.consulta-corpo { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: .1rem; padding: .25rem 0; }
+.consulta-corpo > a { overflow-wrap: anywhere; }
+.consulta-nota { font-size: .88rem; }
+.consulta-linha details.menu-acoes > summary { min-width: 2.75rem; min-height: 2.75rem; border-color: transparent; background: none; }
+.consulta-editar-nota { display: flex; flex-direction: column; gap: .3rem; padding: .4rem .75rem; }
+.consulta-editar-nota input { width: 100%; }
+.consulta-editar-nota button.link { padding: .4rem 0 !important; }
+.consultas .guardar-link { margin-top: .8rem; }

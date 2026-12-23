@@ -567,6 +567,37 @@ class Entrada(models.Model):
         ordering = ["ordem", "adicionada_em"]
 
 
+class Consulta(models.Model):
+    """Ligação de estudo (ADR 0128): estudando `de`, a pessoa foi consultar `para` (um item da
+    própria Biblioteca) ou um link solto (`url` e `titulo`). É só dela: nunca aparece para
+    outras pessoas, ao contrário das referências do catálogo (ADR 0126)."""
+
+    usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="consultas")
+    de = models.ForeignKey(Registro, on_delete=models.CASCADE, related_name="consultas_feitas")
+    para = models.ForeignKey(Registro, on_delete=models.CASCADE, null=True, blank=True,
+                             related_name="consultas_recebidas")
+    url = models.URLField("endereço", max_length=1000, blank=True)
+    titulo = models.CharField("título", max_length=300, blank=True)
+    nota = models.CharField(max_length=300, blank=True)
+    criada_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["de", "para"], condition=models.Q(para__isnull=False),
+                                    name="consulta_uma_vez_por_par"),
+            models.CheckConstraint(condition=models.Q(para__isnull=False) | ~models.Q(url=""),
+                                   name="consulta_com_item_ou_link"),
+        ]
+        ordering = ["criada_em", "id"]
+
+    @property
+    def link_solto(self) -> bool:
+        return self.para_id is None
+
+    def __str__(self) -> str:
+        return f"{self.de} → {self.para or self.titulo or self.url}"
+
+
 class Sessao(models.Model):
     """Um bloco de estudo num item. É a base da ofensiva e do dashboard."""
 

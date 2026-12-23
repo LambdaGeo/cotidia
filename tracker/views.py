@@ -23,6 +23,7 @@ from . import (
     catalogo,
     citacoes,
     colecoes,
+    consultas,
     desafios,
     diario,
     estudo,
@@ -55,6 +56,7 @@ from .models import (
     CATEGORIA_POR_TIPO,
     ROTULOS_POR_TIPO,
     Autor,
+    Consulta,
     Desafio,
     Item,
     Medida,
@@ -471,6 +473,7 @@ def editar_registro(request, registro_id):
     semana = estudo.semanas([registro])[registro.id] if registro.meta_semanal else None
     previsao = estudo.previsao(registro)
     tem_sessao = registro.sessoes.exists()
+    busca_consulta = request.GET.get("consulta", "").strip()[:200]
     automatico = request.headers.get("X-Salvamento") == "automatico"
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
@@ -513,6 +516,11 @@ def editar_registro(request, registro_id):
             "medidas": Medida.choices,
             "refs": citacoes.resumo(registro.item, request.user),
             "tipos_com_referencias": citacoes.TIPOS_COM_REFERENCIAS,
+            # Consultas (ADR 0128): só da pessoa. A busca é um GET na própria página.
+            "consultas": consultas.bloco(request.user, registro),
+            "busca_consulta": busca_consulta,
+            "candidatos_consulta": consultas.candidatos(request.user, registro, busca_consulta)
+            if busca_consulta else None,
         },
     )
 
@@ -725,6 +733,84 @@ def desfazer_referencia(request, ref_id):
         raise Http404 from None
     messages.success(request, "Tirada da lista de referências.")
     return redirect("referencias", item.id)
+
+
+def _voltar_consulta(request, padrao_id: int) -> str:
+    """De volta ao item de onde veio a ação (um dos dois lados da consulta), no bloco."""
+    try:
+        destino = servicos.meu_registro(request.user, int(request.POST.get("volta", padrao_id)))
+    except (ValueError, servicos.NaoEncontrado):
+        destino = servicos.meu_registro(request.user, padrao_id)
+    return reverse("editar_registro", args=[destino.id]) + "#consultas"
+
+
+@login_required
+@require_POST
+def ligar_consulta(request, registro_id):
+    """Liga um item da Biblioteca como consultado ao estudar este (ADR 0128)."""
+    registro = _meu_registro_ou_404(request, registro_id)
+    try:
+        c = consultas.ligar(request.user, registro.id, int(request.POST.get("para_id", "0")),
+                            request.POST.get("nota", ""))
+    except ValueError:
+        messages.error(request, "Item inválido.")
+    except consultas.NaoPode as e:
+        messages.error(request, str(e))
+    else:
+        messages.success(request, f"Ligado: {c.para.item.titulo}.")
+    return redirect(reverse("editar_registro", args=[registro.id]) + "#consultas")
+
+
+@login_required
+@require_POST
+def link_consulta(request, registro_id):
+    """Guarda um link solto como consultado, sem pôr na Biblioteca (ADR 0128)."""
+    registro = _meu_registro_ou_404(request, registro_id)
+    try:
+        c = consultas.guardar_link(request.user, registro.id, request.POST.get("url", ""),
+                                   request.POST.get("titulo", ""), request.POST.get("nota", ""))
+    except consultas.NaoPode as e:
+        messages.error(request, str(e))
+        return redirect(reverse("editar_registro", args=[registro.id]) + "#consultas")
+    messages.success(request, f"Link guardado: {c.titulo}.")
+    return redirect(reverse("editar_registro", args=[registro.id]) + "#consultas")
+
+
+@login_required
+@require_POST
+def nota_consulta(request, consulta_id):
+    try:
+        c = consultas.mudar_nota(request.user, consulta_id, request.POST.get("nota", ""))
+    except consultas.NaoPode:
+        raise Http404 from None
+    messages.success(request, "Nota salva.")
+    return redirect(_voltar_consulta(request, c.de_id))
+
+
+@login_required
+@require_POST
+def desligar_consulta(request, consulta_id):
+    try:
+        c = consultas.desligar(request.user, consulta_id)
+    except consultas.NaoPode:
+        raise Http404 from None
+    messages.success(request, "Ligação desfeita. Os dois itens continuam na Biblioteca."
+                     if c.para_id else "Link tirado.")
+    return redirect(_voltar_consulta(request, c.de_id))
+
+
+@login_required
+@require_POST
+def consulta_para_biblioteca(request, consulta_id):
+    try:
+        c = consultas.por_na_biblioteca(request.user, consulta_id)
+    except consultas.NaoPode as e:
+        if not Consulta.objects.filter(pk=consulta_id, usuario=request.user).exists():
+            raise Http404 from None
+        messages.error(request, str(e))
+        return redirect(_voltar_consulta(request, Consulta.objects.get(pk=consulta_id).de_id))
+    messages.success(request, f"{c.para.item.titulo} entrou na sua Biblioteca, em Quero fazer.")
+    return redirect(_voltar_consulta(request, c.de_id))
 
 
 @login_required

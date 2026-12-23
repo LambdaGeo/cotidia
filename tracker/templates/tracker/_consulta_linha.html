@@ -1,0 +1,23 @@
+{% comment %}Uma linha de Consultas (ADR 0128). alvo: o registro do outro lado (vazio num link
+solto); lado: "feita" (Consultei) ou "recebida" (Consultado ao estudar). As ações ficam no ⋯,
+como nas metas do Progresso.{% endcomment %}
+<li class="consulta-linha">
+  <div class="consulta-corpo">
+    {% if alvo %}<a href="{% url 'editar_registro' alvo.id %}">{{ alvo.item.titulo }}</a>
+    {% else %}<a href="{{ c.url }}" rel="noopener nofollow noreferrer" target="_blank">{{ c.titulo }} <span class="meta" aria-hidden="true">↗</span><span class="sr"> (link, abre em outra aba)</span></a>{% endif %}
+    {% if c.nota %}<span class="meta consulta-nota">{{ c.nota }}</span>{% endif %}
+  </div>
+  <details class="menu-acoes">
+    <summary aria-label="Opções de {% if alvo %}{{ alvo.item.titulo|truncatechars:40 }}{% else %}{{ c.titulo|truncatechars:40 }}{% endif %}" title="Opções">⋯</summary>
+    <div class="painel">
+      <form method="post" action="{% url 'nota_consulta' c.id %}" class="consulta-editar-nota">{% csrf_token %}
+        <input type="hidden" name="volta" value="{{ registro.id }}">
+        <label class="meta">Nota <input type="text" name="nota" value="{{ c.nota }}" maxlength="300" placeholder="Por que consultou"></label>
+        <button type="submit" class="link">Salvar nota</button>
+      </form>
+      <hr>
+      {% if not alvo %}<form method="post" action="{% url 'consulta_para_biblioteca' c.id %}">{% csrf_token %}<input type="hidden" name="volta" value="{{ registro.id }}"><button type="submit" class="link">{% include "tracker/_icone.html" with nome="mais" %} Pôr na Biblioteca</button></form>{% endif %}
+      <form method="post" action="{% url 'desligar_consulta' c.id %}">{% csrf_token %}<input type="hidden" name="volta" value="{{ registro.id }}"><button type="submit" class="link">{% include "tracker/_icone.html" with nome="remover" %} {% if alvo %}Desligar{% else %}Tirar o link{% endif %}</button></form>
+    </div>
+  </details>
+</li>

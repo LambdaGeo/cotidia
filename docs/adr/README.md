@@ -133,3 +133,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0125 | [DOI editável em "Editar dados do item"](0125-doi-editavel.md) | Aceita |
 | 0126 | [Referências entre itens: o que um item cita e quem o cita](0126-referencias-entre-itens.md) | Proposta |
 | 0127 | [Seção com data: o marco de uma coleção](0127-secao-com-data.md) | Aceita |
+| 0128 | [Consultas: a ligação de estudo entre itens](0128-consultas.md) | Aceita |

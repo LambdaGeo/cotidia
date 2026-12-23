@@ -17,6 +17,7 @@ from django.urls import URLPattern, URLResolver, get_resolver
 from tracker.models import (
     Cartao,
     Colecao,
+    Consulta,
     Desafio,
     Entrada,
     Indicacao,
@@ -68,6 +69,10 @@ def dados_da_ana(criar_usuario):
     citado = Item.objects.create(titulo="SEGREDO-CITADO")
     Registro.objects.create(usuario=ana, item=citado, visibilidade="privado")
     ref = Referencia.objects.create(item=item, alvo=citado, origem="manual", criado_por=ana)
+    reg_citado = Registro.objects.get(usuario=ana, item=citado)
+    con = Consulta.objects.create(usuario=ana, de=reg, para=reg_citado, nota="SEGREDO-CONSULTA")
+    link = Consulta.objects.create(usuario=ana, de=reg, url="https://exemplo.org/segredo",
+                                   titulo="SEGREDO-LINK", nota="SEGREDO-LINK-NOTA")
     ids = {
         "registro_id": [reg.id],
         "item_id": [item.id],
@@ -79,6 +84,7 @@ def dados_da_ana(criar_usuario):
         "indicacao_id": [ind.id],
         "desafio_id": [des.id],
         "ref_id": [ref.id],
+        "consulta_id": [con.id, link.id],
         "meta_id": [mr.id, ma.id],
         "autor_id": [999999],
         "veiculo_id": [999999],
@@ -88,6 +94,7 @@ def dados_da_ana(criar_usuario):
     objetos = {
         "reg": reg, "col": col, "sec": sec, "ent": ent, "ses": ses, "car": car,
         "mr": mr, "ma": ma, "ind": ind, "des": des, "ref": ref,
+        "con": con, "link": link,
     }
     return bob, ids, objetos
 
@@ -144,6 +151,8 @@ def test_outra_pessoa_nao_ve_nem_muda_nada_privado(client, dados_da_ana):
     assert MetaRecorte.objects.filter(pk=o["mr"].pk, valor=3).exists()
     assert MetaAnual.objects.filter(pk=o["ma"].pk, quantidade=5).exists()
     assert Referencia.objects.filter(pk=o["ref"].pk).exists()
+    assert Consulta.objects.filter(pk=o["con"].pk, nota="SEGREDO-CONSULTA").exists()
+    assert Consulta.objects.filter(pk=o["link"].pk, para=None, nota="SEGREDO-LINK-NOTA").exists()
     assert Indicacao.objects.get(pk=o["ind"].pk).estado == o["ind"].estado
     assert Desafio.objects.get(pk=o["des"].pk).status == o["des"].status
     assert not Registro.objects.filter(usuario=bob).exists()

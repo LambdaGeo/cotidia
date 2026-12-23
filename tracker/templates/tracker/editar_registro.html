@@ -217,6 +217,9 @@ pertencem a #form-registro (atributo form) e entram no mesmo salvamento automát
   </details>
   {% elif not nas_colecoes %}<p class="meta" style="margin:.5rem 0 0"><a href="{% url 'colecoes' %}">Criar uma coleção</a></p>{% endif %}
 </div>
+{% comment %}Consultas (ADR 0128): na obra em produção vêm antes das referências, porque ali são o
+material da obra; nos outros itens, depois.{% endcomment %}
+{% if registro.producao %}{% include "tracker/_consultas.html" %}{% endif %}
 {% comment %}Referências entre itens (ADR 0126), ao lado de Coleções: onde o item se liga a outros.
 Só os números aqui; a lista abre numa página própria, para o item não pesar.{% endcomment %}
 {% if refs.total or refs.citado_por or registro.item.tipo in tipos_com_referencias %}
@@ -227,6 +230,7 @@ Só os números aqui; a lista abre numa página própria, para o item não pesar
   <p class="meta" style="margin:.5rem 0 0">{% if refs.total or refs.citado_por %}<a href="{% url 'referencias' registro.item.id %}">Ver as referências</a>{% else %}<a href="{% url 'referencias' registro.item.id %}#ligar">Ligar uma obra</a>{% endif %}</p>
 </div>
 {% endif %}
+{% if not registro.producao %}{% include "tracker/_consultas.html" %}{% endif %}
 
 </section>
 
@@ -260,6 +264,7 @@ Só os números aqui; a lista abre numa página própria, para o item não pesar
       nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", b.dataset.aba === aba ? "true" : "false"));
     };
     const doHash = () => ({ "#anotacoes": "anotacoes", "#por-em-colecao": "anotacoes",
+                            "#consultas": "anotacoes", "#ligar-consulta": "anotacoes",
                             "#cartoes": "cartoes", "#detalhes": "estudo" })[location.hash];
     nav.hidden = false;
     mostrar(doHash() || nav.dataset.inicial || "estudo");

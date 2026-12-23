@@ -132,6 +132,8 @@ erDiagram
     Colecao ||--o{ Entrada : contem
     Registro ||--o{ Entrada : "aparece em"
     Secao |o--o{ Entrada : agrupa
+    Registro ||--o{ Consulta : "levou a (de)"
+    Registro |o--o{ Consulta : "foi consultado (para)"
     User ||--o{ Cartao : aprende
     Registro |o--o{ Cartao : "de onde veio"
     Cartao }o--o{ Topico : classifica
@@ -141,6 +143,7 @@ erDiagram
 - **Autor** e **Veiculo** (periódico, evento, editora, plataforma, instituição, organização) são tabelas compartilhadas; uma chave normalizada impede variações de grafia. Qualquer pessoa logada cria, só a curadoria e o admin editam e mesclam ([0096](adr/0096-papeis-curadoria-e-moderacao.md)); as páginas de autor e veículo mostram só itens com registro público, mais os do leitor ([0021](adr/0021-autores-e-veiculos.md)).
 - **Cartao** guarda o que se aprendeu, opcionalmente ligado ao registro de onde veio; `caixa` e `proxima_revisao` agendam a revisão espaçada ([0027](adr/0027-cartoes.md)).
 - **Entrada** liga um registro a uma coleção, com ordem, nota de contexto e seção ([0010](adr/0010-colecoes-trilhas-e-projetos.md), [0059](adr/0059-colecao-sem-tipo.md)).
+- **Consulta** liga dois registros da mesma pessoa (estudando um, ela consultou o outro) ou um registro a um link solto, com uma nota curta; só a pessoa vê ([0128](adr/0128-consultas.md)).
 - Restrições no banco: um registro por pessoa e item; uma entrada por coleção e registro; ninguém segue a si mesmo; avaliação até 5.
 
 ## 6. Visão de execução
@@ -275,6 +278,7 @@ Ver o [índice de ADRs](adr/README.md).
 | Coleção | Conjunto de registros do dono, em ordem, com seções, progresso e BibTeX; sem tipo (ADR 0059) |
 | Seção | Subtítulo que agrupa itens dentro de uma coleção |
 | Entrada | Um registro dentro de uma coleção, com ordem, nota de contexto, situação e seção |
+| Consulta | Ligação de estudo, só da pessoa: estudando um item, ela consultou outro item seu ou um link solto |
 | Autor | Pessoa ou canal que assina itens; compartilhado e citado como "Sobrenome, Nome" |
 | Veículo | Onde o item saiu: periódico, evento, editora, plataforma, instituição ou organização |
 | Sessão | Um bloco de estudo num item, com data, hora de início, minutos, onde parou e anotação |

@@ -1,0 +1,53 @@
+{% load tracker_extras %}{% comment %}Consultas (ADR 0128): o que a pessoa consultou estudando este item, e por quais itens ela
+chegou até ele. Só dela: nunca vai para a página pública, o perfil ou as referências. Mesmo
+formato de Coleções e Referências: título da seção, linhas curtas e um link para ligar. A busca é
+um GET na própria página (?consulta=), sem JavaScript; cada resultado tem "Ligar" (POST).
+Variáveis: registro, consultas (o bloco), busca_consulta, candidatos_consulta.{% endcomment %}
+<div class="secao-item consultas" id="consultas">
+  <div class="linha" style="margin-top:0"><h2 class="titulo-secao">Consultas</h2>
+    {% if consultas.vazio %}<span class="meta">nenhuma</span>{% endif %}</div>
+  {% if consultas.vazio and not busca_consulta %}<p class="meta" style="margin:.4rem 0 0">O que você foi ler ou pesquisar por causa deste item. Só você vê.</p>{% endif %}
+  {% if consultas.feitas %}
+  <h3 class="consultas-rotulo">Consultei</h3>
+  <ul class="consultas-lista">
+    {% for c in consultas.feitas %}{% include "tracker/_consulta_linha.html" with alvo=c.para lado="feita" %}{% endfor %}
+  </ul>
+  {% endif %}
+  {% if consultas.recebidas %}
+  <h3 class="consultas-rotulo">Consultado ao estudar</h3>
+  <ul class="consultas-lista">
+    {% for c in consultas.recebidas %}{% include "tracker/_consulta_linha.html" with alvo=c.de lado="recebida" %}{% endfor %}
+  </ul>
+  {% endif %}
+  <details class="recolhivel" id="ligar-consulta"{% if busca_consulta %} open{% endif %}>
+    <summary>Ligar uma consulta</summary>
+    <form method="get" action="{% url 'editar_registro' registro.id %}#ligar-consulta" class="campo-buscar" role="search" style="margin-top:.6rem">
+      <input type="search" name="consulta" value="{{ busca_consulta }}" aria-label="Título de um item da sua Biblioteca" placeholder="Título de um item da sua Biblioteca">
+      <button type="submit" class="secundario">Buscar</button>
+    </form>
+    {% if candidatos_consulta is not None %}
+      {% for r in candidatos_consulta %}
+      <article class="registro">
+        <span class="registro-lombada {{ r.item|forma_lombada }}" style="--capa:{{ r.item|cor_lombada }}" aria-hidden="true"></span>
+        <div class="registro-corpo">
+          <h3>{{ r.item.titulo }}</h3>
+          <p class="meta">{{ r.item.get_tipo_display }}{% if r.item.autores %} de {{ r.item.autores|truncatechars:90 }}{% endif %}{% if r.item.ano %}, {{ r.item.ano }}{% endif %}</p>
+        </div>
+        <form method="post" action="{% url 'ligar_consulta' registro.id %}" class="registro-acao">{% csrf_token %}<input type="hidden" name="para_id" value="{{ r.id }}"><button type="submit" class="secundario" aria-label="Ligar {{ r.item.titulo|truncatechars:60 }} como consultado">Ligar</button></form>
+      </article>
+      {% empty %}
+      <p class="meta" style="margin:.6rem 0 0">Nada na sua Biblioteca com "{{ busca_consulta }}". Se foi um link, guarde só o link abaixo.</p>
+      {% endfor %}
+    {% endif %}
+    <details class="recolhivel guardar-link"{% if candidatos_consulta is not None and not candidatos_consulta %} open{% endif %}>
+      <summary>Guardar só o link</summary>
+      <form method="post" action="{% url 'link_consulta' registro.id %}" class="campos" style="margin-top:.5rem">{% csrf_token %}
+        <label>Endereço <input type="url" name="url" required maxlength="1000" placeholder="https://" inputmode="url"></label>
+        <label>Título <input type="text" name="titulo" maxlength="300" placeholder="Opcional"></label>
+        <label>Nota <input type="text" name="nota" maxlength="300" placeholder="Opcional, ex.: resposta sobre monads"></label>
+        <span class="ajuda">O link fica só aqui, fora da Biblioteca. Depois dá para pôr na Biblioteca pelo ⋯.</span>
+        <button type="submit" class="secundario">Guardar link</button>
+      </form>
+    </details>
+  </details>
+</div>

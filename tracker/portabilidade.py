@@ -19,6 +19,7 @@ from .models import (
     Cartao,
     CategoriaVeiculo,
     Colecao,
+    Consulta,
     Entrada,
     Item,
     Medida,
@@ -133,6 +134,14 @@ def exportar(usuario, colecao_ids: list[int] | None = None) -> dict:
                     for s in Sessao.objects.filter(usuario=usuario, registro__in=registros)
                     .select_related("registro").order_by("data", "id")],
         "colecoes": colecoes,
+        # Consultas (ADR 0128): só as que têm as duas pontas neste arquivo (ou o link solto).
+        "consultas": [{"de": ref[c.de.item_id],
+                       "para": ref[c.para.item_id] if c.para_id else None,
+                       "url": c.url, "titulo": c.titulo, "nota": c.nota,
+                       "criada_em": _iso(c.criada_em)}
+                      for c in Consulta.objects.filter(usuario=usuario, de__in=registros)
+                      .select_related("de", "para").order_by("criada_em", "id")
+                      if c.para_id is None or c.para.item_id in ref],
         "cartoes": [{
             "frente": c.frente, "verso": c.verso, "exemplo": c.exemplo,
             "referencia": c.referencia,
@@ -250,6 +259,7 @@ class Resumo:
     colecoes_novas: int = 0
     colecoes_mescladas: int = 0
     entradas_novas: int = 0
+    consultas_novas: int = 0
     cartoes_novos: int = 0
     pessoas_seguidas: int = 0
     avisos: list[str] = field(default_factory=list)
@@ -257,7 +267,8 @@ class Resumo:
     @property
     def vazio(self) -> bool:
         return not any((self.registros_novos, self.sessoes_novas, self.colecoes_novas,
-                        self.entradas_novas, self.cartoes_novos, self.pessoas_seguidas))
+                        self.entradas_novas, self.consultas_novas, self.cartoes_novos,
+                        self.pessoas_seguidas))
 
 
 def _achar_item(usuario, doi: str | None, url: str, titulo: str) -> Item | None:
@@ -445,6 +456,27 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
                 ordem=_inteiro(e, "ordem", 0, 1_000_000, onde) or 0, nota=nota)
             ja.add(r.id)
             resumo.entradas_novas += 1
+
+    for n, d in enumerate(_lista(dados, "consultas", "arquivo")[:5000], 1):
+        onde = f"consulta {n}"
+        if not isinstance(d, dict):
+            continue
+        de = registro_de({"item": d.get("de")}, onde)
+        nota = _texto(d, "nota", 300, onde)
+        if d.get("para"):
+            para = registro_de({"item": d.get("para")}, onde)
+            if para.pk == de.pk:
+                continue
+            _, criada = Consulta.objects.get_or_create(usuario=usuario, de=de, para=para,
+                                                      defaults={"nota": nota})
+        else:
+            url = _texto(d, "url", 1000, onde)
+            if not url.startswith(("https://", "http://")):
+                continue
+            _, criada = Consulta.objects.get_or_create(
+                usuario=usuario, de=de, para=None, url=url,
+                defaults={"titulo": _texto(d, "titulo", 300, onde) or url, "nota": nota})
+        resumo.consultas_novas += criada
 
     from .cartoes import guardar as guardar_cartao
 
