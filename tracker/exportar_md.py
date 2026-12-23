@@ -85,6 +85,8 @@ def colecao_markdown(colecao: Colecao, leitor) -> str:
     for g in colecoes.agrupar(colecao, entradas, incluir_vazias=False):
         if g.secao:
             linhas += [f"## {g.secao.nome}", ""]
+            if g.secao.ate:  # marco (ADR 0127)
+                linhas += [f"*Até {g.secao.ate:%d/%m/%Y}*", ""]
         linhas += ["\n\n".join(_linha(e, dono) for e in g.entradas), ""]
     # Visitante não leva o nome de quem montou a coleção (ADR 0119).
     assinatura = f" · @{colecao.usuario.username}" if leitor is not None else ""

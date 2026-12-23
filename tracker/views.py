@@ -1107,6 +1107,7 @@ def detalhe_colecao(request, colecao_id):
         "vazia": not entradas.exists(),
         "grupos": grupos,
         "tem_secoes": c.secoes.exists(),
+        "hoje": timezone.localdate(),
     }
     if eh_dono:
         contexto["disponiveis"] = colecoes.registros_fora_da_colecao(leitor, c)
@@ -1194,11 +1195,22 @@ def remover_entrada(request, entrada_id):
     return redirect("colecao", c.id)
 
 
+def _data_do_marco(texto: str) -> date | None:
+    """A data do formulário da seção (ADR 0127): vazia é "sem data"."""
+    if not texto.strip():
+        return None
+    try:
+        return date.fromisoformat(texto.strip())
+    except ValueError:
+        raise servicos.Invalido("data inválida") from None
+
+
 @login_required
 @require_POST
 def criar_secao(request, colecao_id):
     try:
-        _404(colecoes.criar_secao, request.user, colecao_id, request.POST.get("nome", ""))
+        _404(colecoes.criar_secao, request.user, colecao_id, request.POST.get("nome", ""),
+             _data_do_marco(request.POST.get("ate", "")))
     except servicos.Invalido as e:
         messages.error(request, str(e))
     return redirect("colecao", colecao_id)
@@ -1214,6 +1226,9 @@ def editar_secao(request, secao_id):
             messages.success(request, "Seção excluída; os itens foram para “sem seção”.")
         elif acao in ("subir", "descer"):
             c = _404(colecoes.mover_secao, request.user, secao_id, -1 if acao == "subir" else 1)
+        elif acao in ("datar", "tirar_data"):
+            ate = _data_do_marco(request.POST.get("ate", "")) if acao == "datar" else None
+            c = _404(colecoes.datar_secao, request.user, secao_id, ate).colecao
         else:
             c = _404(colecoes.renomear_secao, request.user, secao_id,
                      request.POST.get("nome", "")).colecao

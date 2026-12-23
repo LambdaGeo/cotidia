@@ -531,6 +531,8 @@ class Secao(models.Model):
     colecao = models.ForeignKey(Colecao, on_delete=models.CASCADE, related_name="secoes")
     nome = models.CharField(max_length=200)
     ordem = models.PositiveIntegerField(default=0)
+    # Marco (ADR 0127): a data até a qual a pessoa quer concluir os itens da seção.
+    ate = models.DateField("até", null=True, blank=True)
 
     class Meta:
         verbose_name = "seção"

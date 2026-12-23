@@ -97,7 +97,8 @@ def exportar(usuario, colecao_ids: list[int] | None = None) -> dict:
         colecoes.append({
             "nome": c.nome, "descricao": c.descricao,
             "visibilidade": c.visibilidade,
-            "secoes": [{"nome": s.nome, "ordem": s.ordem} for s in c.secoes.order_by("ordem")],
+            "secoes": [{"nome": s.nome, "ordem": s.ordem, "ate": _iso(s.ate)}
+                       for s in c.secoes.order_by("ordem")],
             "entradas": [{"item": ref[e.registro.item_id],
                           "secao": e.secao.nome if e.secao else None, "ordem": e.ordem,
                           "nota": e.nota}
@@ -418,9 +419,13 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
             if not isinstance(s, dict):
                 continue
             nome_secao = _texto(s, "nome", 200, onde, obrigatorio=True)
+            ate = _prazo(s.get("ate"), onde)  # marco (ADR 0127): data futura ou passada
             if nome_secao.lower() not in secoes:
                 secoes[nome_secao.lower()] = Secao.objects.create(
-                    colecao=c, nome=nome_secao, ordem=len(secoes))
+                    colecao=c, nome=nome_secao, ordem=len(secoes), ate=ate)
+            elif ate and secoes[nome_secao.lower()].ate is None:
+                secoes[nome_secao.lower()].ate = ate
+                secoes[nome_secao.lower()].save(update_fields=["ate"])
         ja = set(c.entradas.values_list("registro_id", flat=True))
         for e in _lista(d, "entradas", onde):
             if not isinstance(e, dict):

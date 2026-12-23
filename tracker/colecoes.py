@@ -89,6 +89,10 @@ class Progresso:
     def percentual(self) -> int:
         return round(100 * self.concluidos / self.total) if self.total else 0
 
+    @property
+    def faltam(self) -> int:
+        return self.total - self.concluidos
+
 
 def progresso(entradas: QuerySet[Entrada]) -> Progresso:
     """Concluídos sobre o total. Práticas não entram: não têm fim (Duolingo, conversa com IA).
@@ -258,17 +262,38 @@ def _minha_secao(usuario, secao_id: int) -> Secao:
         raise NaoEncontrado("seção não encontrada") from None
 
 
-def criar_secao(usuario, colecao_id: int, nome: str) -> Secao:
-    """Cria a seção no fim da coleção; se já existir uma com esse nome, devolve ela."""
+def _data_do_marco(ate: date | None) -> date | None:
+    """Data do marco (ADR 0127): opcional, de hoje em diante, como o prazo do item (ADR 0107)."""
+    if ate is not None and ate < timezone.localdate():
+        raise Invalido("escolha uma data de hoje em diante")
+    return ate
+
+
+def criar_secao(usuario, colecao_id: int, nome: str, ate: date | None = None) -> Secao:
+    """Cria a seção no fim da coleção; se já existir uma com esse nome, devolve ela
+    (e dá a data a ela, se ainda não tinha)."""
     c = minha_colecao(usuario, colecao_id)
     nome = nome.strip()
     if not nome:
         raise Invalido("dê um nome à seção")
+    ate = _data_do_marco(ate)
     existente = c.secoes.filter(nome__iexact=nome).first()
     if existente:
+        if ate and existente.ate is None:
+            existente.ate = ate
+            existente.save(update_fields=["ate"])
         return existente
     ultima = c.secoes.aggregate(m=Max("ordem"))["m"]
-    return Secao.objects.create(colecao=c, nome=nome, ordem=0 if ultima is None else ultima + 1)
+    return Secao.objects.create(colecao=c, nome=nome, ate=ate,
+                                ordem=0 if ultima is None else ultima + 1)
+
+
+def datar_secao(usuario, secao_id: int, ate: date | None) -> Secao:
+    """Põe, troca ou tira a data do marco (ADR 0127)."""
+    s = _minha_secao(usuario, secao_id)
+    s.ate = _data_do_marco(ate)
+    s.save(update_fields=["ate"])
+    return s
 
 
 def renomear_secao(usuario, secao_id: int, nome: str) -> Secao:
@@ -318,6 +343,26 @@ def mudar_secao(usuario, entrada_id: int, secao_id: int | None) -> Entrada:
 
 
 @dataclass
+class Marco:
+    """A data de uma seção (ADR 0127). Estado: "aberto" (ainda dá tempo), "cumprido" (todos
+    os itens concluídos) ou "passou" (a data passou e falta item)."""
+
+    ate: date
+    estado: str
+    dias: int
+
+    @property
+    def quando(self) -> str:
+        if self.dias == 0:
+            return "hoje"
+        if self.dias == 1:
+            return "amanhã"
+        if self.dias < 14:
+            return f"daqui a {self.dias} dias"
+        return f"daqui a {self.dias // 7} semanas"
+
+
+@dataclass
 class Grupo:
     secao: Secao | None
     entradas: list[Entrada]
@@ -329,6 +374,20 @@ class Grupo:
             sum(1 for e in ativos if e.registro.status == Status.CONCLUIDO),
             len(ativos),
         )
+
+    @property
+    def marco(self) -> Marco | None:
+        if self.secao is None or self.secao.ate is None:
+            return None
+        p = self.progresso
+        dias = (self.secao.ate - timezone.localdate()).days
+        if p.total and p.concluidos >= p.total:
+            estado = "cumprido"
+        elif dias < 0:
+            estado = "passou"
+        else:
+            estado = "aberto"
+        return Marco(self.secao.ate, estado, dias)
 
 
 def agrupar(colecao: Colecao, entradas: QuerySet[Entrada], incluir_vazias: bool) -> list[Grupo]:
