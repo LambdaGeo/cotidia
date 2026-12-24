@@ -450,11 +450,25 @@ def sou_autor(request, item_id):
             messages.error(request, str(e))
         else:
             messages.success(request, f"“{item.titulo}” está nas suas publicações.")
-            return redirect("item", item.id)
+            return redirect(_voltar_para(request, reverse("item", args=[item.id])))
     sugerido = publicacoes.sugestao(request.user, item)
     return render(request, "tracker/sou_autor.html", {
         "item": item, "sugerido": sugerido, "meu_autor": publicacoes.meu_autor(request.user),
-        "pode_mudar": publicacoes.pode_mudar_autoria(request.user, item)})
+        "pode_mudar": publicacoes.pode_mudar_autoria(request.user, item),
+        "voltar": _voltar_para(request, reverse("item", args=[item.id]))})
+
+
+# Itens em que a pessoa respondeu "Não sou eu" ao aviso "É você?" (adendo à ADR 0090). Fica
+# na sessão: some até a pessoa entrar de novo, e não precisa de tabela.
+AUTORIA_DISPENSADA = "autoria_dispensada"
+
+
+@login_required
+@require_POST
+def dispensar_autoria(request, item_id):
+    lista = [i for i in request.session.get(AUTORIA_DISPENSADA, []) if i != item_id]
+    request.session[AUTORIA_DISPENSADA] = (lista + [item_id])[-200:]
+    return redirect(_voltar_para(request, reverse("item", args=[item_id])))
 
 
 @login_required
@@ -582,6 +596,9 @@ def editar_registro(request, registro_id):
             "cartao_form": CartaoForm(usuario=None),
             "medidas": Medida.choices,
             "refs": citacoes.resumo(registro.item, request.user),
+            # Autoria à vista (adendo de 24/12/2026 à ADR 0090): link em Detalhes e "É você?".
+            "autoria": publicacoes.autoria_no_registro(
+                request.user, registro.item, request.session.get(AUTORIA_DISPENSADA, [])),
             "tipos_com_referencias": citacoes.TIPOS_COM_REFERENCIAS,
             # Consultas (ADR 0128): só da pessoa. A busca é um GET na própria página.
             "consultas": consultas.bloco(request.user, registro),

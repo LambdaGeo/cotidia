@@ -33,6 +33,15 @@
 {% if registro.arquivado %}<p class="pilula">arquivado</p>{% endif %}
 {% if registro.producao %}<p class="selo-item">{% include "tracker/_icone.html" with nome="editar" %}{{ registro.selo_producao }}</p>{% endif %}
 <p class="meta item-sub">{{ registro.item.get_tipo_display }}{% with autores=registro.item.lista_autores %}{% if autores %} de {% for a in autores %}<a href="{% url 'autor' a.id %}">{{ a.nome_completo }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% endwith %}{% if registro.item.ano %}, {{ registro.item.ano }}{% endif %}</p>
+{% comment %}"É você?" (adendo de 24/12/2026 à ADR 0090): um autor da obra tem o nome da conta e a
+obra ainda não está nas publicações. "Não sou eu" esconde o aviso desta obra até a próxima entrada.{% endcomment %}
+{% if autoria.parecido and registro.item.tipo != "pratica" %}
+<form method="post" action="{% url 'sou_autor' registro.item.id %}" class="aviso-autoria">{% csrf_token %}
+  <input type="hidden" name="autor" value="{{ autoria.parecido.id }}"><input type="hidden" name="next" value="{{ request.path }}">
+  <p><strong>É você, {{ autoria.parecido.nome_completo }}?</strong> {% if autoria.tenho_autor %}Nesta obra, esse nome passa a ser o seu e ela entra{% else %}As obras desse autor entram{% endif %} nas suas publicações. O registro de estudo não muda.</p>
+  <div class="linha"><button type="submit">Sou eu</button><button type="submit" class="link" formaction="{% url 'dispensar_autoria' registro.item.id %}">Não sou eu</button></div>
+</form>
+{% endif %}
 {% if recursos.social %}<p class="item-social">
   <a href="#detalhes" class="visibilidade-item" title="Mudar em Detalhes ou no menu ⋯">{% if registro.publico %}{% include "tracker/_icone.html" with nome="globo" %} Público{% else %}{% include "tracker/_icone.html" with nome="cadeado" %} Privado{% endif %}</a>
   <a href="{% url 'item' registro.item.id %}">{% include "tracker/_icone.html" with nome="dupla" %} Quem mais estuda</a>
@@ -139,6 +148,8 @@ pertencem a #form-registro (atributo form) e entram no mesmo salvamento automát
   {% comment %}Marca "Produzindo" (ADR 0114). O campo oculto diz que Detalhes veio no envio: a caixa
   desmarcada não é enviada, e sem ele um envio só das notas desmarcaria a obra.{% endcomment %}
   <p class="opcao-produzindo"><input type="hidden" name="producao_no_envio" value="1" form="form-registro"><label><input type="checkbox" name="producao" form="form-registro"{% if form.producao.value %} checked{% endif %}> Estou produzindo</label><span class="ajuda">Marca a obra que você está produzindo; o filtro "Produzindo" pode escondê-la. Não muda o status nem as publicações.</span></p>
+  {% comment %}Autoria à vista (adendo de 24/12/2026 à ADR 0090): antes só na página do item.{% endcomment %}
+  {% if registro.item.tipo != "pratica" %}<p class="opcao-autoria">{% if autoria.sou_autor %}{% include "tracker/_icone.html" with nome="certo" %} Você é um dos autores: a obra está nas suas {% if recursos.social %}<a href="{% url 'perfil' user.username %}#titulo-publicacoes">publicações</a>{% else %}publicações{% endif %}.{% else %}<a href="{% url 'sou_autor' registro.item.id %}?next={{ request.path|urlencode }}">Sou um dos autores</a><span class="ajuda">A obra entra nas suas publicações. O status e o tempo de estudo não mudam.</span>{% endif %}</p>{% endif %}
   {% if recursos.social %}<p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}<span class="ajuda">Público aparece no seu perfil e para quem segue você. Anotações e cartões continuam só seus.</span></p>{% endif %}
   {% comment %}Datas (ADR 0129): início e conclusão guardam o que aconteceu; "Quero terminar até" é a
   data que a pessoa quer. Só ela vê; a data entra nos Prazos do Início e em mais nenhum lugar.{% endcomment %}

@@ -148,3 +148,88 @@ def test_mesclar_autores_leva_a_ligacao(criar_usuario):
     publicacoes.sou_eu(ana, variante.id)
     catalogo.mesclar_autores(certo, [variante])
     assert publicacoes.meu_autor(ana) == certo
+
+
+# Autoria à vista na tela do registro (adendo de 24/12/2026 à ADR 0090): o artigo entrou
+# pelo DOI com o nome da pessoa entre os autores, mas o "Sou autor" só existia na página
+# do item, atrás de "Quem mais estuda".
+
+def _registro_com_autores(usuario, autores, tipo="artigo", titulo="Uso e cobertura da terra"):
+    r, _ = servicos.adicionar(usuario, "", titulo=titulo, tipo=tipo, autores=autores,
+                              status="concluido")
+    return r
+
+
+def test_aviso_e_voce_quando_um_autor_tem_o_nome_da_conta(client, sergio):
+    r = _registro_com_autores(sergio, ["Rocha, Thomas Victor", "Costa, Sérgio Souza"])
+    client.force_login(sergio)
+    pagina = client.get(f"/meus/{r.id}/").content.decode()
+    assert "É você, Sérgio Souza Costa?" in pagina
+    assert "Sou um dos autores" in pagina
+    autor = r.item.lista_autores[1]
+    resp = client.post(f"/item/{r.item.id}/sou-autor/",
+                       {"autor": str(autor.id), "next": f"/meus/{r.id}/"})
+    assert resp.status_code == 302 and resp.url == f"/meus/{r.id}/"
+    assert publicacoes.meu_autor(sergio) == autor
+    assert publicacoes.publicacoes(sergio) == [r.item]
+    # o registro de estudo continua como estava
+    r.refresh_from_db()
+    assert r.status == "concluido"
+    pagina = client.get(f"/meus/{r.id}/").content.decode()
+    assert "É você" not in pagina and "Você é um dos autores" in pagina
+
+
+def test_nao_sou_eu_esconde_o_aviso_desta_obra(client, sergio):
+    r = _registro_com_autores(sergio, ["Costa, Sérgio Souza"])
+    outro = _registro_com_autores(sergio, ["Costa, Sérgio Souza"], titulo="Outro artigo")
+    client.force_login(sergio)
+    resp = client.post(f"/item/{r.item.id}/nao-sou-autor/", {"next": f"/meus/{r.id}/"})
+    assert resp.status_code == 302 and resp.url == f"/meus/{r.id}/"
+    pagina = client.get(f"/meus/{r.id}/").content.decode()
+    assert "É você" not in pagina and "Sou um dos autores" in pagina
+    assert publicacoes.meu_autor(sergio) is None
+    assert "É você" in client.get(f"/meus/{outro.id}/").content.decode()
+
+
+def test_sem_aviso_quando_o_nome_nao_bate_mas_o_link_fica(client, sergio):
+    r = _registro_com_autores(sergio, ["Tomlin, C. Dana"])
+    client.force_login(sergio)
+    pagina = client.get(f"/meus/{r.id}/").content.decode()
+    assert "É você" not in pagina
+    assert f"/item/{r.item.id}/sou-autor/?next=/meus/{r.id}/" in pagina
+    escolha = client.get(f"/item/{r.item.id}/sou-autor/?next=/meus/{r.id}/").content.decode()
+    assert "Qual destes é você?" in escolha and f'value="/meus/{r.id}/"' in escolha
+
+
+def test_sem_aviso_quando_o_autor_ja_e_de_outra_pessoa(client, criar_usuario, sergio):
+    homonimo = criar_usuario("outro")
+    r = _registro_com_autores(sergio, ["Costa, Sérgio Souza"])
+    publicacoes.sou_eu(homonimo, r.item.lista_autores[0].id)
+    client.force_login(sergio)
+    assert "É você" not in client.get(f"/meus/{r.id}/").content.decode()
+
+
+def test_outra_grafia_quando_ja_tem_autor(client, sergio):
+    meu = catalogo.obter_ou_criar_autor(sergio, "Costa, Sérgio Souza")
+    publicacoes.sou_eu(sergio, meu.id)
+    r = _registro_com_autores(sergio, ["Costa, S."])
+    client.force_login(sergio)
+    pagina = client.get(f"/meus/{r.id}/").content.decode()
+    assert "É você, S. Costa?" in pagina and "esse nome passa a ser o seu" in pagina
+    client.post(f"/item/{r.item.id}/sou-autor/",
+                {"autor": str(r.item.lista_autores[0].id), "next": f"/meus/{r.id}/"})
+    assert Item.objects.get(id=r.item.id).lista_autores == [meu]
+
+
+def test_pratica_nao_tem_autoria(client, sergio):
+    r = _registro_com_autores(sergio, [], tipo="pratica", titulo="Busuu")
+    client.force_login(sergio)
+    pagina = client.get(f"/meus/{r.id}/").content.decode()
+    assert "Sou um dos autores" not in pagina and "É você" not in pagina
+
+
+def test_next_de_fora_volta_para_o_item(client, sergio):
+    r = _registro_com_autores(sergio, ["Costa, Sérgio Souza"])
+    client.force_login(sergio)
+    resp = client.post(f"/item/{r.item.id}/nao-sou-autor/", {"next": "https://exemplo.com/"})
+    assert resp.url == f"/item/{r.item.id}/"

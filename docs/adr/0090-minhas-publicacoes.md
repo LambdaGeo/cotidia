@@ -68,3 +68,25 @@ consumir conteúdo, não produzir; ver o Taskflow).
   ligação com o autor também não vai no backup.
 - Próximo passo possível: "Importar do ORCID" na seção de publicações, com o `crossref.py` que
   já existe preenchendo os dados de cada DOI.
+
+## Adendo de 24/12/2026: autoria à vista na tela do registro
+
+**Problema.** Um artigo entrou pelo DOI com o nome da pessoa entre os autores, mas não foi
+para as publicações: só "Eu escrevi" no "+ Novo" liga a autoria sozinho. O "Sou autor desta
+obra" existia, mas só na página do item, que da tela do registro se abre por "Quem mais
+estuda". Quem estava olhando o próprio artigo não achou onde marcar.
+
+**Decisão.** Os dois, na tela do registro (não vale para Prática, que não tem autores):
+
+1. **Linha em Detalhes.** "Sou um dos autores", com a ajuda "A obra entra nas suas
+   publicações. O status e o tempo de estudo não mudam.", abre o "Qual destes é você?" e volta
+   para o registro. Quando a obra já está nas publicações, a linha diz "Você é um dos autores"
+   e liga ao perfil.
+2. **Aviso "É você?".** Logo abaixo dos autores, quando um deles tem o seu nome (mesma regra
+   de `_parece_comigo`: sobrenome e inicial), está livre e a obra ainda não está nas suas
+   publicações. "Sou eu" confirma num toque, pelo mesmo caminho do item 4 desta ADR; se você já
+   tem um autor, o aviso só aparece quando pode trocar a grafia nesta obra. "Não sou eu" esconde
+   o aviso daquela obra até a próxima entrada na conta (fica na sessão, sem tabela nova).
+
+O registro não muda: a obra pode estar nas publicações e continuar como leitura ou como obra
+"Produzindo" (ADR 0114), que seguem separadas.

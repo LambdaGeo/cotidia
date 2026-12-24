@@ -61,6 +61,7 @@ urlpatterns = [
     path("item/<int:item_id>/quero-estudar/", views.quero_estudar, name="quero_estudar"),
     path("item/<int:item_id>/editar/", views.editar_item, name="editar_item"),
     path("item/<int:item_id>/sou-autor/", views.sou_autor, name="sou_autor"),
+    path("item/<int:item_id>/nao-sou-autor/", views.dispensar_autoria, name="dispensar_autoria"),
     path("amigos/", views.feed, name="feed"),
     path("feed/", RedirectView.as_view(pattern_name="feed", permanent=False)),
     path("autores/<int:autor_id>/", views.pagina_autor, name="autor"),

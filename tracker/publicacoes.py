@@ -87,6 +87,24 @@ def sugestao(usuario, item: Item) -> Autor | None:
     return next((a for a in autores if _parece_comigo(usuario, a)), None)
 
 
+def autoria_no_registro(usuario, item: Item, dispensados=()) -> dict:
+    """Autoria na tela do registro (adendo de 24/12/2026 à ADR 0090). `sou_autor` diz se a
+    obra já está nas publicações. `parecido` é o autor da obra com o nome da conta, para o
+    aviso "É você?": só se ele está livre, a pessoa não o dispensou nesta obra e, se ela já
+    tem outro autor, pode trocar a grafia nesta obra."""
+    autores = item.lista_autores
+    meu = meu_autor(usuario)
+    if meu is not None and meu in autores:
+        return {"sou_autor": True, "parecido": None, "tenho_autor": True}
+    parecido = None
+    if item.id not in dispensados:
+        parecido = next((a for a in autores
+                         if _parece_comigo(usuario, a) and dono_do_autor(a) is None), None)
+        if parecido is not None and meu is not None and not pode_mudar_autoria(usuario, item):
+            parecido = None
+    return {"sou_autor": False, "parecido": parecido, "tenho_autor": meu is not None}
+
+
 def pode_mudar_autoria(usuario, item: Item) -> bool:
     """Mudar os autores de uma obra é editar o catálogo: só quem pode editar o item, ou
     quem acabou de cadastrá-lo e ainda é o único com ele."""
