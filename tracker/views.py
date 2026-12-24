@@ -101,6 +101,8 @@ def inicio(request):
                              "STQQSSD", estudo.semana_de(request.user, hoje)[0].semana,
                              strict=True))],
         "n_registros": Registro.objects.filter(usuario=request.user).count(),
+        # Seções com data, num bloco recolhido no fim (adendo à ADR 0127).
+        "prazos": colecoes.prazos_do_inicio(request.user, hoje),
     })
 
 

@@ -437,3 +437,20 @@ com data na coleção. Feito:
     DOI diz que abre outra aba e a seta fica `aria-hidden`; links da lista em texto com 32 px.
 13. Ícone de traço (`link`) no "N referências" do topo do item, como os vizinhos.
 14. Voltar com o título cortado em 40 caracteres.
+
+## Quadragésima rodada: prazos no Início (adendo à ADR 0127)
+
+Três formas comparadas com o esboço sobre o Início real (celular 390 px e computador): linha
+recolhida, o próximo prazo sempre à vista e só quando está perto. Escolhida a linha recolhida.
+Critérios aplicados:
+
+1. Estética e minimalismo (H8): fechado, ocupa uma linha cinza no fim da tela; quem não usa datas
+   não vê nada.
+2. Visibilidade do estado (H1): a linha fechada diz quantos prazos há e quando é o próximo; a menos
+   de duas semanas, diz qual é.
+3. Positivo, sem culpa: data vencida numa linha discreta, sem vermelho, com "Marcar nova data"
+   (H6, o mesmo link da coleção); cumprida em verde até a data.
+4. Consistência (H4): mesmas palavras e conta da coleção; `details`/`summary` como os recolhíveis
+   de Referências e Amigos; nenhum botão primário novo.
+5. Toque: resumo com 69 px, linhas com 68 a 83 px, "Marcar nova data" com 58 px (medidos no
+   celular). Sem emoji; contraste com as cores já conferidas, no claro e no escuro.

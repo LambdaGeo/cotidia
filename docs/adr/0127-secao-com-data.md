@@ -50,3 +50,29 @@ diz a ADR 0114.
 - **Tarefas ou etapas com data.** Transformariam a coleção num quadro de tarefas, o que a
   ADR 0114 deixa de fora.
 - **Marcos como um conceito novo.** A seção já agrupa e já conta concluídos; faltava só a data.
+
+## Adendo: prazos no Início (2026-12-24)
+
+O aviso no Início, deixado de fora acima, entrou como um bloco **recolhido**: quem planeja por
+seções com data quer ver os prazos sem abrir cada coleção, mas o Início continua sendo o dia
+(ADR 0041). Das três formas comparadas (linha recolhida, o próximo prazo sempre à vista, aparecer
+só quando está perto), ficou a linha recolhida.
+
+1. **Quando aparece.** Só para quem tem ao menos uma seção com data que ainda conta: aberta,
+   vencida com item faltando, ou cumprida com a data ainda por vir. Sem nenhuma, nada aparece,
+   nem estado vazio. Só as coleções do próprio usuário (`colecoes.prazos_do_inicio`).
+2. **Fechado** (sempre começa assim): "Prazos · 3 prazos · próximo em 14 semanas · 1 para
+   remarcar". Quando o próximo prazo ainda não cumprido está a menos de duas semanas, a linha diz
+   qual é: "Unidade 3, até amanhã · faltam 2 · mais 1".
+3. **Aberto:** as seções pela data, no máximo 5 ("Mais N nas coleções"), cada uma com a coleção,
+   a data, quanto falta e o link para a seção. Cumprida aparece em verde com o ícone até a data
+   chegar; depois sai. A data que passou não sobe nem fica vermelha: vai para uma linha discreta
+   no fim, "Era até 21/12: Preparação de dezembro. Marcar nova data".
+4. **Lugar.** No celular, o último bloco da tela, depois do Continuar (a coluna da direita vem
+   antes do Continuar no celular, por isso o `order: 5`); no computador, o fim da coluna da
+   direita.
+5. **Lembrar.** O aparelho guarda se o bloco ficou aberto (`at-prazos` no localStorage), como o
+   tema. Sem JavaScript, abre e fecha normalmente e volta fechado.
+
+Contagem igual à da coleção (itens da seção sem os arquivados). Uma consulta, sem migração. O
+prazo de item (ADR 0107) não entra por enquanto.

@@ -406,12 +406,29 @@ main.acesso-tela { max-width: none; padding: 0; margin: 0; }
   .vitrine-colunas:has(.vitrine-lado) { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); column-gap: 3rem; align-items: start; }
   .vitrine-lado { margin-top: 0; padding-top: 4.2rem; }
 }
+/* Prazos no Início (adendo à ADR 0127): recolhido, por último ----------------------- */
+.prazos-inicio { margin-top: 1.8rem; border-top: 1px solid var(--linha); }
+.prazos-inicio > summary { list-style: none; display: flex; align-items: baseline; flex-wrap: wrap; gap: .1rem .5rem; min-height: 44px; padding: .65rem 0; cursor: pointer; }
+.prazos-inicio > summary::-webkit-details-marker { display: none; }
+.prazos-inicio > summary::before { content: "▸"; color: var(--suave); transition: transform .15s; }
+.prazos-inicio[open] > summary::before { transform: rotate(90deg); }
+.prazos-inicio > summary .titulo-secao { margin: 0; }
+.prazos-inicio > summary .meta { font-size: .85rem; }
+.lista-prazos { list-style: none; margin: 0; padding: 0; }
+.lista-prazos .pz { display: flex; flex-direction: column; line-height: 1.35; }
+.lista-prazos .pz .meta { font-size: .85rem; }
+.pz .cumprida { color: var(--cumprida); font-weight: 600; display: inline-flex; align-items: center; gap: .25rem; }
+.pz .cumprida svg { width: 1em; height: 1em; }
+.pz-passou { margin: .5rem 0 0; }
+.pz-mais { display: inline-block; font-size: .95rem; }
+@media (prefers-reduced-motion: reduce) { .prazos-inicio > summary::before { transition: none; } }
 /* Computador (ADR 0084) ------------------------------------------------------------ */
 .inicio-colunas, .col-dia, .col-lado { display: contents; }
 @media (max-width: 55.99rem) {
   main:has(.inicio-colunas) { display: flex; flex-direction: column; }
   .col-dia > .inicio-topo { order: 1; } .col-dia > * { order: 2; }
   .col-lado > * { order: 3; } .col-dia > .continuar { order: 4; }
+  .col-lado > .prazos-inicio { order: 5; } /* no celular, depois do Continuar */
   main:has(.inicio-colunas) > .inicio-colunas ~ * { order: 5; }
 }
 @media (min-width: 56rem) {

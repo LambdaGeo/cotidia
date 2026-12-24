@@ -1,0 +1,33 @@
+{% comment %}Prazos no Início (adendo à ADR 0127): as seções com data, recolhidas no fim, sem tirar o
+lugar do estudo. Fechado diz quantos e quando é o próximo; a menos de duas semanas, qual é. A data que
+passou vai para uma linha discreta no fim, sem vermelho. O aparelho lembra se ficou aberto.{% endcomment %}
+{% with p=prazos.proximo %}
+<details class="prazos-inicio" id="prazos">
+  <summary><h2 class="titulo-secao">Prazos</h2>
+    <span class="meta">{% if prazos.perto %}<strong class="tinta">{{ p.secao.nome|truncatechars:32 }}, {% if p.marco.dias == 0 %}até hoje{% elif p.marco.dias == 1 %}até amanhã{% else %}daqui a {{ p.marco.dias }} dias{% endif %}</strong>{% if p.progresso.faltam %} · falta{{ p.progresso.faltam|pluralize:"m" }} {{ p.progresso.faltam }}{% endif %}{% if prazos.total > 1 %} · mais {{ prazos.total|add:"-1" }}{% endif %}{% elif prazos.total %}{{ prazos.total }} prazo{{ prazos.total|pluralize }}{% if p %} · próximo {{ prazos.proximo_em }}{% else %} · cumprido{{ prazos.total|pluralize }}{% endif %}{% endif %}{% if prazos.passaram %}{% if prazos.total %} · {% endif %}{{ prazos.passaram|length }} para remarcar{% endif %}</span>
+  </summary>
+  {% if prazos.linhas %}
+  <ul class="lista-prazos">
+    {% for z in prazos.linhas %}
+    <li><a class="linha-acao" href="{% url 'colecao' z.secao.colecao_id %}#secao-{{ z.secao.id }}">
+      <span class="pz"><strong>{{ z.secao.nome }}</strong>
+        <span class="meta">{{ z.secao.colecao.nome }} · {% if z.marco.estado == "cumprido" %}<span class="cumprida">{% include "tracker/_icone.html" with nome="certo" %} cumprida</span> · até {{ z.marco.ate|date:"d/m" }}{% elif z.marco.dias == 0 %}até hoje{% elif z.marco.dias == 1 %}até amanhã{% else %}até {{ z.marco.ate|date:"d/m" }}, {{ z.marco.quando }}{% endif %}{% if z.marco.estado == "aberto" and z.progresso.faltam %} · falta{{ z.progresso.faltam|pluralize:"m" }} {{ z.progresso.faltam }}{% endif %}</span></span>
+      <span class="seta" aria-hidden="true">›</span></a></li>
+    {% endfor %}
+  </ul>
+  {% if prazos.mais %}<a class="alvo pz-mais" href="{% url 'colecoes' %}">Mais {{ prazos.mais }} nas coleções ›</a>{% endif %}
+  {% endif %}
+  {% for z in prazos.passaram %}
+  <p class="meta pz-passou">Era até {{ z.marco.ate|date:"d/m" }}: {{ z.secao.nome }}. <a class="alvo" href="{% url 'colecao' z.secao.colecao_id %}?secao={{ z.secao.id }}#secao-{{ z.secao.id }}">Marcar nova data</a></p>
+  {% endfor %}
+</details>
+{% endwith %}
+<script {% csp_nonce_attr %}>
+  (function () {
+    var d = document.getElementById("prazos");
+    try { if (localStorage.getItem("at-prazos") === "aberto") d.open = true; } catch (e) {}
+    d.addEventListener("toggle", function () {
+      try { d.open ? localStorage.setItem("at-prazos", "aberto") : localStorage.removeItem("at-prazos"); } catch (e) {}
+    });
+  })();
+</script>

@@ -52,6 +52,7 @@ amigos e caderno à direita. No celular as colunas somem (display: contents) e a
   {% if indicacoes|length > 3 %}<a class="alvo" href="{% url 'feed' %}#indicacoes">Mais indicações em Amigos ›</a>{% endif %}
 </section>
 {% endif %}
+{% if prazos %}{% include "tracker/_prazos_inicio.html" %}{% endif %}
 </div></div>
 
 {% if not do_dia and not continuar and n_registros %}
