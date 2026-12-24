@@ -846,7 +846,7 @@ def proximos_passos(usuario) -> list[Passo] | None:
     passos = [
         Passo("item", "Adicionar o primeiro item", usuario.registros.exists()),
         Passo("tempo", "Registrar um tempo de estudo", usuario.sessoes.exists()),
-        Passo("colecao", "Criar uma coleção: uma trilha ou um projeto",
+        Passo("colecao", "Criar uma coleção: uma trilha, um projeto ou uma obra",
               usuario.colecoes.exists()),
         *([Passo("seguir", "Seguir alguém", usuario.seguindo.exists())]
           if recursos.ligado("social") else []),

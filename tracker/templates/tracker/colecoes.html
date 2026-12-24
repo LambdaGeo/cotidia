@@ -6,11 +6,11 @@
   <a class="botao novo-topo so-com-js" href="#nova" data-abrir-alvo>+ Nova coleção</a>
 </div>
 {% include "tracker/_abas_biblioteca.html" with aba="colecoes" %}
-{% if not lista %}<p class="meta">Trilhas de estudo e projetos (artigo, TCC, software, disciplina…). Um item pode estar em várias coleções.</p>{% endif %}
 
 
 <details class="cartao adicionar via-fab" id="nova" {% if not lista or form.errors %}open{% endif %}>
   <summary>+ Nova coleção</summary>
+  <p class="meta">Uma trilha de estudo, um projeto (artigo, TCC, software, disciplina…) ou uma obra que você está escrevendo, como um livro ou um curso, com uma seção por capítulo e uma data em cada uma. Um item pode estar em várias coleções.</p>
   <form class="campos" method="post">
     {% csrf_token %}
     <p>{{ form.nome.label_tag }}{{ form.nome }}{{ form.nome.errors }}</p>
@@ -42,7 +42,7 @@ um resumo em frase e a atividade da semana. No fim, "Sem coleção", discreta, p
     {% endif %}
   </section>
 {% endwith %}{% empty %}
-  {% if not soltos %}<p class="vazio">Nenhuma coleção ainda. Uma coleção junta itens com um propósito: um assunto em etapas (com progresso), os recursos de um trabalho (artigo, TCC, disciplina, com exportação BibTeX) ou uma área como "Inglês".</p>{% endif %}
+  {% if not soltos %}<p class="vazio">Nenhuma coleção ainda. Uma coleção junta itens com um propósito: um assunto em etapas (com progresso), os recursos de um trabalho (artigo, TCC, disciplina, com exportação BibTeX), uma obra em produção (livro, curso, com seções e datas) ou uma área como "Inglês".</p>{% endif %}
 {% endfor %}{% endif %}
 
 {% if soltos and compacta %}
