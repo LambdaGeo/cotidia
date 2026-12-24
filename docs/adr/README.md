@@ -119,7 +119,7 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0111 | [Indicar um item a um amigo](0111-indicar-item-a-um-amigo.md) | Aceita (item 5 mudado pela 0112) |
 | 0112 | [Avisos de indicação e retorno a quem indicou](0112-avisos-de-indicacao.md) | Aceita |
 | 0113 | [Revisão das telas para o beta](0113-revisao-de-telas-para-o-beta.md) | Aceita |
-| 0114 | [Marca "Produzindo": a obra em produção na Biblioteca](0114-producao-sem-tarefas.md) | Aceita |
+| 0114 | [Marca "Produzindo": a obra em produção na Biblioteca](0114-producao-sem-tarefas.md) (adendo: "Produzindo" como botão de ligar e desligar) | Aceita |
 | 0115 | [Rótulos neutros nos cartões: Frente, Resposta e Contexto](0115-rotulos-neutros-dos-cartoes.md) | Aceita |
 | 0116 | [Ajustes rápidos de segurança do roteiro de produção](0116-ajustes-rapidos-de-seguranca.md) | Aceita (item 3 mudado pela 0118) |
 | 0117 | [Perfil só com login, /admin restrito e Content-Security-Policy](0117-perfil-com-login-admin-restrito-e-csp.md) | Aceita (item 1 ampliado pela 0119) |

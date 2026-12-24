@@ -564,15 +564,16 @@ def sem_colecao(qs: QuerySet[Registro]) -> QuerySet[Registro]:
 def meus_registros(
     usuario, status: str | None = None, topico: str | None = None, texto: str | None = None,
     arquivados: bool = False, tipo: str | None = None, colecao_id: int | str | None = None,
-    visibilidade: str | None = None, produzindo: bool = False,
+    visibilidade: str | None = None, produzindo: bool | None = None,
 ) -> QuerySet[Registro]:
     """A lista do usuário; arquivados ficam de fora, a menos que se peça só eles.
-    `produzindo` deixa só as obras com a marca "Produzindo" (ADR 0114)."""
+    `produzindo` True deixa só as obras com a marca "Produzindo" (ADR 0114); False deixa tudo
+    menos elas ("Sem produção", adendo); None não filtra."""
     qs = (Registro.objects.filter(usuario=usuario, arquivado=arquivados)
           .select_related("item", "item__onde")
           .annotate(tempo=Coalesce(Sum("sessoes__minutos"), 0), status_ordem=_ORDEM_STATUS))
-    if produzindo:
-        qs = qs.filter(producao=True)
+    if produzindo is not None:
+        qs = qs.filter(producao=produzindo)
     if status:
         qs = qs.filter(status=status)
     if tipo:

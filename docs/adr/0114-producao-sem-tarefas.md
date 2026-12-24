@@ -78,3 +78,26 @@ O que a primeira versão desta ADR propunha fica registrado aqui, para decidir c
 - **O nome "Escrevendo".** Foi o primeiro; não serve para um podcast ou um curso gravado.
 - **A versão completa da primeira proposta.** Mais do que a falta de hoje pede; fica para
   depois do uso.
+
+## Adendo: "Produzindo" vira um botão de ligar e desligar (2026-12-24)
+
+O filtro só sabia mostrar as obras marcadas. Com o uso, faltou o contrário: ver as leituras e os
+estudos sem as obras que a pessoa está produzindo. O item 4 da decisão muda assim:
+
+- **Um botão só.** No grupo "Produção" do "Filtrar ▾" (e na faixa, no computador) fica um botão
+  de ligar e desligar chamado **"Produzindo"**, com a contagem. **Ligado**, o padrão, mostra
+  tudo, como sempre. **Desligado**, esconde as obras marcadas, ativas e concluídas. O botão do
+  filtro mostra "Produzindo oculto" enquanto ele está desligado, para a lista não parecer menor
+  sem motivo.
+- **O que sai.** O filtro que mostrava só as obras marcadas deixa de existir. O selo
+  "Produzindo"/"Produzido" continua em todas as visões, e quem quiser ver só as obras pode juntá-las
+  numa coleção.
+- **Na URL.** O mesmo parâmetro: `produzindo=0` desliga. Sem parâmetro, ou com outro valor, nada é
+  escondido; um `produzindo=1` lembrado de antes deste adendo passa a mostrar tudo. O botão soma
+  com tipo, status, visibilidade, coleção e busca, e fica lembrado como os outros filtros.
+- **A busca.** O formulário da lupa passa a levar a visibilidade e o botão desligado. Antes,
+  buscar tirava os dois filtros.
+- **Nomes considerados.** "Sem produção" (uma terceira opção ao lado de "Tudo" e "Produzindo")
+  foi a primeira versão; a pessoa não gostou do nome nem das três opções. "Só estudo" não serve,
+  porque uma prática ou um podcast não marcados também aparecem.
+- Sem migração.

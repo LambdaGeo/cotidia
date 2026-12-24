@@ -91,13 +91,72 @@ def test_concluida_vira_produzido_e_continua_marcada(client, sergio):
     assert publicacoes.meu_autor(sergio) is None
 
 
-def test_filtro_produzindo(client, sergio):
+def test_chave_produzindo_ligada_mostra_tudo(client, sergio):
+    """Adendo à ADR 0114: "Produzindo" é um botão de ligar e desligar, ligado por padrão."""
     _novo(client, titulo="Tese em produção", producao="on")
     _novo(client, titulo="Leitura qualquer")
+    client.get("/meus/?f=1")  # consome os avisos de "adicionado", que trazem os títulos
     pagina = client.get("/meus/?f=1").content.decode()
-    assert "Produzindo" in pagina and "Leitura qualquer" in pagina
-    filtrada = client.get("/meus/?f=1&produzindo=1").content.decode()
-    assert "Tese em produção" in filtrada and "Leitura qualquer" not in filtrada
+    assert "Tese em produção" in pagina and "Leitura qualquer" in pagina
+    assert 'role="switch" aria-checked="true"' in pagina and "Produzindo oculto" not in pagina
+
+
+def test_chave_produzindo_desligada_esconde_as_obras(client, sergio):
+    _novo(client, titulo="Tese em produção", producao="on")
+    _novo(client, titulo="Leitura qualquer")
+    client.get("/meus/?f=1")
+    filtrada = client.get("/meus/?f=1&produzindo=0").content.decode()
+    assert "Leitura qualquer" in filtrada and "Tese em produção" not in filtrada
+    assert 'role="switch" aria-checked="false"' in filtrada
+    assert '<span class="ativo">Produzindo oculto</span>' in filtrada
+    assert '<input type="hidden" name="produzindo" value="0">' in filtrada  # a busca mantém
+
+
+def test_valor_antigo_ou_estranho_nao_filtra(client, sergio):
+    """"produzindo=1" (só as obras, antes do adendo) pode estar lembrado: agora mostra tudo."""
+    _novo(client, titulo="Tese em produção", producao="on")
+    _novo(client, titulo="Leitura qualquer")
+    for valor in ("1", "x"):
+        html = client.get(f"/meus/?f=1&produzindo={valor}").content.decode()
+        assert "Tese em produção" in html and "Leitura qualquer" in html
+
+
+def test_desligada_soma_com_tipo_status_e_visibilidade(client, sergio, settings):
+    settings.RECURSOS = {**settings.RECURSOS, "social": True}
+    _novo(client, titulo="Livro meu", tipo="livro", producao="on")
+    _novo(client, titulo="Livro lido", tipo="livro", visibilidade="publico")
+    _novo(client, titulo="Livro privado", tipo="livro")
+    _novo(client, titulo="Artigo lido", tipo="artigo", visibilidade="publico")
+    _novo(client, titulo="Livro na fila", tipo="livro", status="quero_estudar",
+          visibilidade="publico")
+    client.get("/meus/?f=1")
+    pagina = client.get("/meus/?f=1&produzindo=0&tipo=livro&status=estudando&vis=publico")
+    html = pagina.content.decode()
+    assert "Livro lido" in html
+    for fora in ("Livro meu", "Livro privado", "Artigo lido", "Livro na fila"):
+        assert fora not in html
+    assert '<span class="ativo">Produzindo oculto · ' in html
+
+
+def test_desligada_fica_lembrada(client, sergio):
+    _novo(client, titulo="Tese em produção", producao="on")
+    _novo(client, titulo="Leitura qualquer")
+    client.get("/meus/?f=1&produzindo=0")
+    volta = client.get("/meus/")
+    assert volta.status_code == 302 and "produzindo=0" in volta["Location"]
+    assert "Tese em produção" not in client.get(volta["Location"]).content.decode()
+
+
+def test_servico_filtra_nos_dois_sentidos(client, sergio):
+    _novo(client, titulo="Tese em produção", producao="on")
+    _novo(client, titulo="Leitura qualquer")
+
+    def titulos(**k):
+        return {r.item.titulo for r in servicos.meus_registros(sergio, **k)}
+
+    assert titulos() == {"Tese em produção", "Leitura qualquer"}
+    assert titulos(produzindo=True) == {"Tese em produção"}
+    assert titulos(produzindo=False) == {"Leitura qualquer"}
 
 
 def test_filtro_some_para_quem_nao_tem_obra(client, sergio):

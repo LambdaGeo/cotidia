@@ -33,12 +33,12 @@
 {% if recursos.social %}<nav class="faixa faixa-status faixa-desktop faixa-vis" aria-label="Filtrar por visibilidade">
   {% for valor, rotulo, n in visibilidades %}<a href="{% if vis_atual == valor %}{% com vis='' f='1' %}{% else %}{% com vis=valor f='1' %}{% endif %}" class="{% if vis_atual == valor %}ativa{% endif %}"{% if vis_atual == valor %} aria-current="true" title="Tirar o filtro"{% endif %}>{% if valor == "publico" %}{% include "tracker/_icone.html" with nome="globo" %}{% else %}{% include "tracker/_icone.html" with nome="cadeado" %}{% endif %}{{ rotulo }} <span>{{ n }}</span></a>{% endfor %}
 </nav>{% endif %}
-{% if tem_producao %}<nav class="faixa faixa-status faixa-desktop faixa-vis faixa-producao" aria-label="Filtrar o que você está produzindo">
-  <a href="{% if produzindo %}{% com produzindo='' f='1' %}{% else %}{% com produzindo='1' f='1' %}{% endif %}" class="{% if produzindo %}ativa{% endif %}"{% if produzindo %} aria-current="true" title="Tirar o filtro"{% endif %}>{% include "tracker/_icone.html" with nome="editar" %}Produzindo <span>{{ n_produzindo }}</span></a>
+{% if tem_producao %}<nav class="faixa faixa-status faixa-desktop faixa-vis faixa-producao" aria-label="Mostrar ou esconder o que você está produzindo">
+  {% include "tracker/_chave_producao.html" %}
 </nav>{% endif %}
 {# No celular, tipo e status viram um botão só, "Filtrar ▾" (ADR 0048) #}
 <details class="menu-acoes menu-filtro">
-  <summary aria-label="Filtrar por tipo, status e visibilidade">{% if tipo_atual or status_atual or vis_atual or produzindo %}<span class="ativo">{% if produzindo %}Produzindo{% if tipo_atual or status_atual or vis_atual %} · {% endif %}{% endif %}{% for v, rotulo, n in tipos %}{% if v == tipo_atual %}{{ rotulo }}{% endif %}{% endfor %}{% if tipo_atual and status_atual %} · {% endif %}{% for v, rotulo, n in abas %}{% if v == status_atual %}{{ rotulo }}{% endif %}{% endfor %}{% if vis_atual %}{% if tipo_atual or status_atual %} · {% endif %}{% for v, rotulo, n in visibilidades %}{% if v == vis_atual %}{{ rotulo }}{% endif %}{% endfor %}{% endif %}</span>{% else %}Tudo <span class="meta">{{ total }}</span>{% endif %} <span aria-hidden="true">▾</span></summary>
+  <summary aria-label="Filtrar por tipo, status e visibilidade">{% if tipo_atual or status_atual or vis_atual or esconder_producao %}<span class="ativo">{% if esconder_producao %}Produzindo oculto{% if tipo_atual or status_atual or vis_atual %} · {% endif %}{% endif %}{% for v, rotulo, n in tipos %}{% if v == tipo_atual %}{{ rotulo }}{% endif %}{% endfor %}{% if tipo_atual and status_atual %} · {% endif %}{% for v, rotulo, n in abas %}{% if v == status_atual %}{{ rotulo }}{% endif %}{% endfor %}{% if vis_atual %}{% if tipo_atual or status_atual %} · {% endif %}{% for v, rotulo, n in visibilidades %}{% if v == vis_atual %}{{ rotulo }}{% endif %}{% endfor %}{% endif %}</span>{% else %}Tudo <span class="meta">{{ total }}</span>{% endif %} <span aria-hidden="true">▾</span></summary>
   <div class="painel painel-filtro">
     <p class="meta">Tipo</p>
     <div class="fichas"><a href="{% com tipo='' f='1' %}" class="{% if not tipo_atual %}ativa{% endif %}">Tudo <span>{{ total_geral }}</span></a>
@@ -50,8 +50,7 @@
     <div class="fichas"><a href="{% com vis='' f='1' %}" class="{% if not vis_atual %}ativa{% endif %}">Todos</a>
     {% for valor, rotulo, n in visibilidades %}<a href="{% com vis=valor f='1' %}" class="{% if vis_atual == valor %}ativa{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endfor %}</div>{% endif %}
     {% if tem_producao %}<p class="meta">Produção</p>
-    <div class="fichas"><a href="{% com produzindo='' f='1' %}" class="{% if not produzindo %}ativa{% endif %}">Tudo</a>
-    <a href="{% com produzindo='1' f='1' %}" class="{% if produzindo %}ativa{% endif %}">Produzindo <span>{{ n_produzindo }}</span></a></div>{% endif %}
+    <div class="fichas">{% include "tracker/_chave_producao.html" %}</div>{% endif %}
   </div>
 </details>
 <details class="painel-filtros busca" data-ativos="{% if texto or topico_atual %}1{% else %}0{% endif %}"{% if texto or topico_atual %} open{% endif %}>
@@ -62,6 +61,8 @@
   <input type="hidden" name="f" value="1">
   {% if status_atual %}<input type="hidden" name="status" value="{{ status_atual }}">{% endif %}
   {% if tipo_atual %}<input type="hidden" name="tipo" value="{{ tipo_atual }}">{% endif %}
+  {% if vis_atual %}<input type="hidden" name="vis" value="{{ vis_atual }}">{% endif %}
+  {% if esconder_producao %}<input type="hidden" name="produzindo" value="0">{% endif %}
   {% if request.GET.ordem %}<input type="hidden" name="ordem" value="{{ request.GET.ordem }}">{% endif %}
   <input type="search" name="q" value="{{ texto }}" placeholder="Buscar por título ou autor" aria-label="Buscar">
   {% if colecoes_filtro %}<select name="colecao" aria-label="Coleção">

@@ -177,7 +177,9 @@ def meus_itens(request):
     vis = request.GET.get("vis")
     if vis not in Visibilidade.values or not settings.RECURSOS["social"]:
         vis = None
-    produzindo = request.GET.get("produzindo") == "1"  # marca "Produzindo" (ADR 0114)
+    # Marca "Produzindo" (ADR 0114, adendo): um botão de ligar e desligar. Ligado (padrão)
+    # mostra tudo; desligado, "produzindo=0", esconde as obras marcadas.
+    esconder_producao = request.GET.get("produzindo") == "0"
     minhas = list(request.user.colecoes.order_by("nome").values_list("id", "nome"))
     if request.GET.get("colecao") == servicos.SEM_COLECAO:
         colecao = (servicos.SEM_COLECAO, "Sem coleção")
@@ -187,7 +189,8 @@ def meus_itens(request):
     if visao == "kanban":
         status = None  # no kanban, os estados são as colunas
     registros = servicos.meus_registros(request.user, status, topico, texto, arquivados, tipo,
-                                        colecao[0] if colecao else None, vis, produzindo)
+                                        colecao[0] if colecao else None, vis,
+                                        False if esconder_producao else None)
     if visao == "tabela":
         registros = servicos.ordenar(registros, request.GET.get("ordem"))
     elif visao != "kanban":  # no kanban, cada coluna segue pelo último mexido
@@ -202,8 +205,8 @@ def meus_itens(request):
     base = Registro.objects.filter(usuario=request.user, arquivado=arquivados)
     recorte = base.filter(item__tipo=tipo) if tipo else base
     n_produzindo = recorte.filter(producao=True).count()
-    if produzindo:
-        recorte = recorte.filter(producao=True)
+    if esconder_producao:
+        recorte = recorte.filter(producao=False)
     if colecao and colecao[0] == servicos.SEM_COLECAO:
         recorte = servicos.sem_colecao(recorte)
     elif colecao:
@@ -235,9 +238,9 @@ def meus_itens(request):
             "status_atual": status,
             "tipo_atual": tipo,
             "vis_atual": vis,
-            "produzindo": produzindo,
+            "esconder_producao": esconder_producao,
             "n_produzindo": n_produzindo,
-            "tem_producao": produzindo or base.filter(producao=True).exists(),
+            "tem_producao": esconder_producao or base.filter(producao=True).exists(),
             "visibilidades": [(v, rotulo, por_vis.get(v, 0)) for v, rotulo in (
                 (Visibilidade.PUBLICO, "Públicos"), (Visibilidade.PRIVADO, "Privados"))],
             "colecoes_filtro": minhas,

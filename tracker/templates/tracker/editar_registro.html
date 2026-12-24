@@ -138,7 +138,7 @@ pertencem a #form-registro (atributo form) e entram no mesmo salvamento automát
   </div>
   {% comment %}Marca "Produzindo" (ADR 0114). O campo oculto diz que Detalhes veio no envio: a caixa
   desmarcada não é enviada, e sem ele um envio só das notas desmarcaria a obra.{% endcomment %}
-  <p class="opcao-produzindo"><input type="hidden" name="producao_no_envio" value="1" form="form-registro"><label><input type="checkbox" name="producao" form="form-registro"{% if form.producao.value %} checked{% endif %}> Estou produzindo</label><span class="ajuda">Marca a obra que você está produzindo, para achar no filtro "Produzindo". Não muda o status nem as publicações.</span></p>
+  <p class="opcao-produzindo"><input type="hidden" name="producao_no_envio" value="1" form="form-registro"><label><input type="checkbox" name="producao" form="form-registro"{% if form.producao.value %} checked{% endif %}> Estou produzindo</label><span class="ajuda">Marca a obra que você está produzindo; o filtro "Produzindo" pode escondê-la. Não muda o status nem as publicações.</span></p>
   {% if recursos.social %}<p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}<span class="ajuda">Público aparece no seu perfil e para quem segue você. Anotações e cartões continuam só seus.</span></p>{% endif %}
   {% comment %}Datas (ADR 0129): início e conclusão guardam o que aconteceu; "Quero terminar até" é a
   data que a pessoa quer. Só ela vê; a data entra nos Prazos do Início e em mais nenhum lugar.{% endcomment %}
