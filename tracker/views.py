@@ -448,6 +448,8 @@ def _salvar_registro(request, registro, d) -> None:
         topicos=(servicos.topicos_de_texto(d["topicos_texto"])
                  if "topicos_texto" in request.POST else None),
         iniciado_em=d["iniciado_em"], concluido_em=d["concluido_em"],
+        # Prazo do item (ADR 0129): só muda quando o campo de Detalhes veio no envio.
+        **({"terminar_ate": d["terminar_ate"]} if "terminar_ate" in request.POST else {}),
         # A caixa desmarcada não vem no envio; só conta quando Detalhes veio junto (ADR 0114).
         producao=d["producao"] if "producao_no_envio" in request.POST else None,
     )
@@ -468,9 +470,14 @@ def editar_registro(request, registro_id):
     registro = _meu_registro_ou_404(request, registro_id)
     form = RegistroForm(request.POST or None, instance=registro)
     # Os campos da ficha aparecem na aba Estudo, fora do <form> das notas (ADR 0075).
-    for campo in ("status", "avaliacao", "visibilidade", "iniciado_em", "concluido_em"):
+    for campo in ("status", "avaliacao", "visibilidade", "iniciado_em", "concluido_em",
+                  "terminar_ate"):
         if campo in form.fields:
             form.fields[campo].widget.attrs["form"] = "form-registro"
+    # O prazo não pode ir para o passado; um prazo que já passou continua lá até a pessoa mudar.
+    hoje = timezone.localdate()
+    if not (registro.terminar_ate and registro.terminar_ate < hoje):
+        form.fields["terminar_ate"].widget.attrs["min"] = hoje.isoformat()
     tempo_total = estudo.minutos_por_registro(request.user).get(registro.id, 0)
     semana = estudo.semanas([registro])[registro.id] if registro.meta_semanal else None
     previsao = estudo.previsao(registro)
@@ -508,7 +515,7 @@ def editar_registro(request, registro_id):
             "tempo_total": tempo_total,
             "previsao": previsao,
             "prazo": estudo.prazo(registro, previsao),
-            "hoje": timezone.localdate(),
+            "hoje": hoje,
             "semana": semana,
             "forca": estudo.forca_do_habito(registro),
             "calendario": estudo.calendario(request.user, dias=182, registro_id=registro.id)

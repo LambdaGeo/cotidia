@@ -41,3 +41,5 @@ Minutos por semana para um item foram cogitados e deixados de fora: a meta de mi
 - O cálculo fica em `estudo.prazo()`, ao lado de `estudo.previsao()`.
 - O prazo ainda não aparece na Biblioteca, no Início nem em Progresso. Se fizer falta, o
   próximo passo é avisar no Início quando um prazo estiver perto e o ritmo não der.
+- Atualização (ADR 0129): o prazo passou a ser editado em Detalhes → "Datas e prazo", para
+  qualquer item, e entra nos Prazos do Início. No Estudo fica o atalho "definir prazo".

@@ -151,13 +151,15 @@ class RegistroForm(SemDoisPontos, forms.ModelForm):
         # Progresso (medida, onde estou, total) e meta do hábito têm formulários próprios
         # na aba Estudo; este formulário não os toca.
         fields = ["status", "avaliacao", "visibilidade", "notas", "iniciado_em", "concluido_em",
-                  "producao"]
+                  "terminar_ate", "producao"]
         widgets = {
             "notas": forms.Textarea(attrs={"rows": 4}),
             "iniciado_em": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "concluido_em": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "terminar_ate": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
         }
-        labels = {"producao": "Estou produzindo"}
+        # Prazo do item (ADR 0107, em Detalhes pela ADR 0129): a data que a pessoa quer.
+        labels = {"producao": "Estou produzindo", "terminar_ate": "Quero terminar até"}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

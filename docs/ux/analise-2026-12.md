@@ -454,3 +454,22 @@ Critérios aplicados:
    de Referências e Amigos; nenhum botão primário novo.
 5. Toque: resumo com 69 px, linhas com 68 a 83 px, "Marcar nova data" com 58 px (medidos no
    celular). Sem emoji; contraste com as cores já conferidas, no claro e no escuro.
+
+## Quadragésima primeira rodada: prazo do item (ADR 0129)
+
+Pedido dele: um prazo por item, mesmo que seja para ler, na mesma linha recolhida de Prazos do
+Início. Critérios aplicados:
+
+1. Um lugar para cada coisa (H4, consistência): a data mora em Detalhes → "Datas e prazo", ao lado
+   do início e da conclusão; o "definir prazo" do Estudo virou atalho para lá, em vez de um segundo
+   formulário com o mesmo campo.
+2. Rótulo na voz da pessoa: "Quero terminar até", que diz que é desejo e não registro, como
+   "Estou produzindo".
+3. Estética e minimalismo (H8): campo dentro de um recolhível que já existia; nenhum aviso, cor ou
+   número novo fora da linha de Prazos. Quem não usa não vê nada diferente além do nome do
+   recolhível.
+4. Visibilidade do estado (H1): fechado, o recolhível diz "Datas e prazo · até 31/01"; no Início,
+   o item usa as mesmas palavras e o mesmo verde das seções.
+5. Positivo, sem culpa (H6, H9): prazo que passou vai para a linha discreta com "Marcar nova data",
+   que abre o campo; e um prazo vencido não impede salvar as notas e os outros campos.
+6. Privacidade: só a pessoa vê; nada no perfil, na página pública do item ou nas coleções públicas.

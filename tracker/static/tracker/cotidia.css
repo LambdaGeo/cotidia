@@ -420,6 +420,7 @@ main.acesso-tela { max-width: none; padding: 0; margin: 0; }
 .pz .cumprida { color: var(--cumprida); font-weight: 600; display: inline-flex; align-items: center; gap: .25rem; }
 .pz .cumprida svg { width: 1em; height: 1em; }
 .pz-passou { margin: .5rem 0 0; }
+.pz-passou a { display: inline-flex; align-items: center; min-height: 44px; } /* toque com 44 px mesmo numa linha só */
 .pz-mais { display: inline-block; font-size: .95rem; }
 @media (prefers-reduced-motion: reduce) { .prazos-inicio > summary::before { transition: none; } }
 /* Computador (ADR 0084) ------------------------------------------------------------ */
@@ -1031,7 +1032,12 @@ details.meta-habito > summary, details.ajuste-progresso > summary { cursor: poin
 article.entrada { scroll-margin-top: 6rem; }
 .tinta { color: var(--tinta); }
 details.meta-habito form { margin-top: .5rem; }
-details.meta-habito + details.meta-prazo { margin-top: 0; }
+/* Prazo do item à vista no Estudo: atalho para Detalhes → Datas e prazo (ADR 0129), com a mesma
+   altura e o mesmo marcador das metas recolhidas ao lado. */
+p.meta-prazo { margin: 0; }
+p.meta-prazo a { display: inline-block; padding: .65rem 0; min-height: 44px; box-sizing: border-box; }
+p.meta-prazo > a:first-child { color: inherit; text-decoration: none; }
+p.meta-prazo::before { content: "▸"; display: inline-block; width: 1.1em; }
 .item-progresso .prazo.atrasado strong { color: var(--erro); }
 details.feito-agora > summary { list-style: none; cursor: pointer; }
 details.feito-agora > summary::-webkit-details-marker { display: none; }

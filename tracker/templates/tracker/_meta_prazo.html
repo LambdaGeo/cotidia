@@ -1,11 +1,3 @@
-{# Meta "terminar até" (ADR 0107): prazo para itens com progresso medido. #}
-  <details class="meta-habito meta-prazo" id="meta-prazo">
-    <summary class="meta">{% if registro.terminar_ate %}Prazo: <strong>terminar até {{ registro.terminar_ate|date:"d/m/Y" }}</strong> <span class="link-falso">Alterar</span>{% else %}definir prazo (ex.: terminar até o fim do mês){% endif %}</summary>
-    <form class="inline" method="post" action="{% url 'meta_de_prazo' registro.id %}">
-      {% csrf_token %}
-      <input type="date" name="terminar_ate" aria-label="Terminar até" min="{{ hoje|date:'Y-m-d' }}" value="{{ registro.terminar_ate|date:'Y-m-d' }}">
-      <button class="secundario" type="submit">Salvar</button>
-      {% if registro.terminar_ate %}<button class="link" type="submit" name="terminar_ate" value="">Tirar prazo</button>{% endif %}
-    </form>
-    <p class="ajuda" style="margin:.4rem 0 0">Mostramos quanto avançar por semana para chegar lá. Com algumas sessões marcando "onde parei", dizemos também se você está no ritmo.</p>
-  </details>
+{% comment %}Meta "terminar até" (ADR 0107) à vista no Estudo, para itens com progresso medido. A data mora em
+Detalhes → Datas e prazo (ADR 0129); aqui fica só o atalho, para não haver dois lugares de editar.{% endcomment %}
+  <p class="meta meta-prazo" id="meta-prazo">{% if registro.terminar_ate %}Prazo: <strong>terminar até {{ registro.terminar_ate|date:"d/m/Y" }}</strong> <a class="link-falso" href="#datas" data-abrir-alvo>Alterar</a>{% else %}<a href="#datas" data-abrir-alvo>definir prazo (ex.: terminar até o fim do mês)</a>{% endif %}</p>

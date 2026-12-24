@@ -726,7 +726,9 @@ def atualizar_registro(
         r.medida = medida
     if meta_semanal is not _MANTER and meta_semanal is not None and not 1 <= meta_semanal <= 7:
         raise Invalido("a meta é de 1 a 7 dias por semana")
-    if terminar_ate not in (_MANTER, None) and terminar_ate < timezone.localdate():
+    # Prazo no passado só é recusado quando muda: o que já passou segue salvo junto do resto.
+    if (terminar_ate not in (_MANTER, None) and terminar_ate != r.terminar_ate
+            and terminar_ate < timezone.localdate()):
         raise Invalido("o prazo não pode ser no passado")
     for campo, valor in (("posicao", posicao), ("total", total),
                          ("iniciado_em", iniciado_em), ("concluido_em", concluido_em),

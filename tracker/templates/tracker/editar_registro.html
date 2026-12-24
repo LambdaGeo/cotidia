@@ -140,12 +140,15 @@ pertencem a #form-registro (atributo form) e entram no mesmo salvamento automát
   desmarcada não é enviada, e sem ele um envio só das notas desmarcaria a obra.{% endcomment %}
   <p class="opcao-produzindo"><input type="hidden" name="producao_no_envio" value="1" form="form-registro"><label><input type="checkbox" name="producao" form="form-registro"{% if form.producao.value %} checked{% endif %}> Estou produzindo</label><span class="ajuda">Marca a obra que você está produzindo, para achar no filtro "Produzindo". Não muda o status nem as publicações.</span></p>
   {% if recursos.social %}<p>{{ form.visibilidade.label_tag }}{{ form.visibilidade }}<span class="ajuda">Público aparece no seu perfil e para quem segue você. Anotações e cartões continuam só seus.</span></p>{% endif %}
-  <details class="recolhivel"{% if form.iniciado_em.errors or form.concluido_em.errors %} open{% endif %}>
-    <summary>Datas de início e conclusão</summary>
+  {% comment %}Datas (ADR 0129): início e conclusão guardam o que aconteceu; "Quero terminar até" é a
+  data que a pessoa quer. Só ela vê; a data entra nos Prazos do Início e em mais nenhum lugar.{% endcomment %}
+  <details class="recolhivel" id="datas"{% if form.iniciado_em.errors or form.concluido_em.errors or form.terminar_ate.errors %} open{% endif %}>
+    <summary>Datas e prazo{% if registro.terminar_ate and registro.status != "concluido" %} <span class="meta">· até {{ registro.terminar_ate|date:"d/m" }}</span>{% endif %}</summary>
     <div class="grade" style="margin-top:.6rem">
       <p>{{ form.iniciado_em.label_tag }}{{ form.iniciado_em }}<span class="ajuda">Preenchida ao começar.</span>{{ form.iniciado_em.errors }}</p>
       <p>{{ form.concluido_em.label_tag }}{{ form.concluido_em }}<span class="ajuda">Preenchida ao concluir.</span>{{ form.concluido_em.errors }}</p>
     </div>
+    <p>{{ form.terminar_ate.label_tag }}{{ form.terminar_ate }}<span class="ajuda">Opcional, só você vê. Aparece nos Prazos do Início{% if registro.total %} e, aqui no Estudo, quanto avançar por semana{% endif %}. Apague a data para tirar o prazo.</span>{{ form.terminar_ate.errors }}</p>
   </details>
 </div>
 </section>
@@ -265,7 +268,7 @@ Só os números aqui; a lista abre numa página própria, para o item não pesar
     };
     const doHash = () => ({ "#anotacoes": "anotacoes", "#por-em-colecao": "anotacoes",
                             "#consultas": "anotacoes", "#ligar-consulta": "anotacoes",
-                            "#cartoes": "cartoes", "#detalhes": "estudo" })[location.hash];
+                            "#cartoes": "cartoes", "#detalhes": "estudo", "#datas": "estudo" })[location.hash];
     nav.hidden = false;
     mostrar(doHash() || nav.dataset.inicial || "estudo");
     nav.addEventListener("click", e => {

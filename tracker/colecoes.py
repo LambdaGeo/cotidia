@@ -405,7 +405,7 @@ def agrupar(colecao: Colecao, entradas: QuerySet[Entrada], incluir_vazias: bool)
     return grupos
 
 
-# --- Prazos no Início (adendo à ADR 0127) -------------------------------------
+# --- Prazos no Início (adendo à ADR 0127; itens pela ADR 0129) ---------------
 
 PRAZOS_NO_INICIO = 5
 PERTO_DIAS = 14  # a menos de duas semanas, a linha fechada diz qual é
@@ -413,22 +413,33 @@ PERTO_DIAS = 14  # a menos de duas semanas, a linha fechada diz qual é
 
 @dataclass
 class Prazo:
-    """Uma seção com data, como o Início mostra: a mesma conta e o mesmo estado da coleção."""
+    """Uma seção com data ou um item com "Quero terminar até", como o Início mostra. A seção
+    usa a mesma conta e o mesmo estado da coleção; o item está cumprido quando concluído."""
 
-    secao: Secao
     marco: Marco
-    progresso: Progresso
+    secao: Secao | None = None
+    progresso: Progresso | None = None  # só de seção: quantos itens faltam
+    registro: Registro | None = None
+
+    @property
+    def nome(self) -> str:
+        return self.secao.nome if self.secao else self.registro.item.titulo
 
 
 @dataclass
 class Prazos:
     linhas: list[Prazo]  # ainda dá tempo ou cumprida antes da data, pela data
-    mais: int            # linhas além das que cabem
-    passaram: list[Prazo]  # a data passou e falta item: ficam numa linha discreta
+    mais: list[Prazo]    # linhas além das que cabem
+    passaram: list[Prazo]  # a data passou e falta terminar: ficam numa linha discreta
 
     @property
     def total(self) -> int:
-        return len(self.linhas) + self.mais
+        return len(self.linhas) + len(self.mais)
+
+    @property
+    def mais_nas_colecoes(self) -> bool:
+        """As que não couberam são todas seções: o link "Mais N nas coleções" serve."""
+        return all(z.secao for z in self.mais)
 
     @property
     def proximo(self) -> Prazo | None:
@@ -447,10 +458,17 @@ class Prazos:
         return p is not None and p.marco.dias < PERTO_DIAS
 
 
+def _estado(cumprido: bool, dias: int) -> str | None:
+    """None quando sai do Início: cumprido e a data já foi."""
+    if cumprido:
+        return None if dias < 0 else "cumprido"
+    return "passou" if dias < 0 else "aberto"
+
+
 def prazos_do_inicio(usuario, hoje: date | None = None) -> Prazos | None:
-    """As seções com data das coleções da pessoa, para o bloco recolhido do Início.
-    None quando nada conta: sem seção com data, ou só cumpridas cuja data já passou.
-    Só as coleções do próprio usuário (a coleção não tem coautor)."""
+    """As seções com data das coleções da pessoa e os itens dela com "Quero terminar até", juntos
+    pela data, para o bloco recolhido do Início. None quando nada conta. Só da própria pessoa (a
+    coleção não tem coautor; o prazo do item é do registro dela). Arquivados ficam de fora."""
     hoje = hoje or timezone.localdate()
     ativos = Q(entradas__registro__arquivado=False)
     secoes = (
@@ -461,23 +479,29 @@ def prazos_do_inicio(usuario, hoje: date | None = None) -> Prazos | None:
                       entradas__registro__status=Status.CONCLUIDO)))
         .order_by("ate", "colecao__nome", "ordem", "id")
     )
-    linhas, passaram = [], []
+    todos = []
     for s in secoes:
         p = Progresso(s.n_feitos, s.n_total)
         dias = (s.ate - hoje).days
-        if p.total and p.concluidos >= p.total:
-            if dias < 0:
-                continue  # cumprida e a data já foi: sai do Início
-            estado = "cumprido"
-        elif dias < 0:
-            estado = "passou"
-        else:
-            estado = "aberto"
-        prazo = Prazo(s, Marco(s.ate, estado, dias), p)
-        (passaram if estado == "passou" else linhas).append(prazo)
+        estado = _estado(bool(p.total) and p.concluidos >= p.total, dias)
+        if estado:
+            todos.append(Prazo(Marco(s.ate, estado, dias), secao=s, progresso=p))
+    registros = (
+        Registro.objects.filter(usuario=usuario, arquivado=False, terminar_ate__isnull=False)
+        .select_related("item").order_by("terminar_ate", "item__titulo", "id")
+    )
+    for r in registros:
+        dias = (r.terminar_ate - hoje).days
+        estado = _estado(r.status == Status.CONCLUIDO, dias)
+        if estado:
+            todos.append(Prazo(Marco(r.terminar_ate, estado, dias), registro=r))
+    # Pela data; no mesmo dia, as seções antes dos itens (sort estável mantém a ordem de cada um).
+    todos.sort(key=lambda z: (z.marco.ate, z.secao is None))
+    linhas = [z for z in todos if z.marco.estado != "passou"]
+    passaram = [z for z in todos if z.marco.estado == "passou"]
     if not linhas and not passaram:
         return None
-    return Prazos(linhas[:PRAZOS_NO_INICIO], max(0, len(linhas) - PRAZOS_NO_INICIO), passaram)
+    return Prazos(linhas[:PRAZOS_NO_INICIO], linhas[PRAZOS_NO_INICIO:], passaram)
 
 
 def registros_fora_da_colecao(usuario, colecao: Colecao) -> QuerySet[Registro]:

@@ -75,4 +75,4 @@ só quando está perto), ficou a linha recolhida.
    tema. Sem JavaScript, abre e fecha normalmente e volta fechado.
 
 Contagem igual à da coleção (itens da seção sem os arquivados). Uma consulta, sem migração. O
-prazo de item (ADR 0107) não entra por enquanto.
+prazo de item (ADR 0107) entrou depois, pela ADR 0129.
