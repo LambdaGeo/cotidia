@@ -38,6 +38,18 @@ def com(context, **mudancas):
     return "?" + params.urlencode() if params else "?"
 
 
+@register.simple_tag(takes_context=True)
+def alterna(context, chave, valor):
+    """A URL atual com `valor` marcado ou desmarcado no filtro múltiplo `chave` (ADR 0130):
+    {% alterna 'tipo' 'livro' %}. Mantém os outros valores e lembra o filtro (f=1)."""
+    params = context["request"].GET.copy()
+    valores = [v for v in params.getlist(chave) if v]
+    valores = [v for v in valores if v != valor] if valor in valores else [*valores, valor]
+    params.setlist(chave, valores)
+    params["f"] = "1"
+    return "?" + params.urlencode()
+
+
 @register.inclusion_tag("tracker/_cabecalho_ordem.html", takes_context=True)
 def coluna(context, campo, rotulo, recentes_primeiro=False):
     """Cabeçalho de tabela que alterna a ordenação asc/desc por `campo`. Datas começam

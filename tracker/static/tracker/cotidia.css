@@ -1414,3 +1414,26 @@ section.levar p.meta { margin: 0; }
 details.menu-filtro .painel-filtro .fichas a.chave-producao { gap: .5rem; padding-left: .55rem; }
 .faixa a.chave-producao { gap: .5rem; padding-left: .5rem; }
 @media (prefers-reduced-motion: reduce) { .chave-producao .chave, .chave-producao .chave::after { transition: none; } }
+
+/* Filtro da Biblioteca com escolha múltipla (ADR 0130): no celular, o painel é um formulário
+   com fichas que marcam e desmarcam (com ✓), Mostrar e Limpar. */
+.filtro-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.filtro-form legend.meta { margin: .3rem 0 .35rem; padding: 0; font-size: .85rem; font-weight: 600; }
+.filtro-topo { display: flex; justify-content: space-between; align-items: center; min-height: 2.75rem; }
+details.menu-acoes .filtro-topo a { color: var(--acento); font-weight: 600; min-height: 2.75rem; display: inline-flex; align-items: center; padding: 0 .3rem; text-decoration: none; }
+.filtro-ajuda { margin: 0 0 .2rem; color: var(--suave); font-size: .82rem; }
+.filtro-form .fichas label { position: relative; display: inline-flex; align-items: center; gap: .3rem; min-height: 2.4rem; padding: .3rem .8rem; border: 1px solid var(--linha); border-radius: 999px; color: var(--tinta); font-size: .92rem; cursor: pointer; }
+.filtro-form .fichas label > input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.filtro-form .fichas label > span { color: var(--suave); font-size: .8rem; }
+.filtro-form .fichas label:has(> input[type=checkbox]:not([role=switch]):checked) { background: var(--acento); border-color: var(--acento); color: #fff; }
+.filtro-form .fichas label:has(> input[type=checkbox]:not([role=switch]):checked)::before { content: "✓"; font-weight: 700; }
+.filtro-form .fichas label:has(> input[type=checkbox]:not([role=switch]):checked) > span { color: rgb(255 255 255 / .8); }
+.filtro-form .fichas label:has(> input:focus-visible) { outline: 2px solid var(--acento); outline-offset: 2px; }
+.filtro-form .chave-producao { gap: .5rem; padding-left: .55rem; }
+.filtro-form .chave-producao:has(> input:checked) .chave { background: var(--acento); }
+.filtro-form .chave-producao:has(> input:checked) .chave::after { transform: translateX(.9rem); }
+.filtro-form .chave-producao:not(:has(> input:checked)) { color: var(--suave); }
+.filtro-mostrar { width: 100%; margin-top: .8rem; min-height: 2.75rem; }
+.limpar-filtro { align-self: center; color: var(--acento); font-weight: 600; font-size: .92rem; text-decoration: none; padding: .45rem .3rem; min-height: 2.5rem; display: inline-flex; align-items: center; }
+/* O resumo do filtro quebra em até duas linhas em vez de cortar (ADR 0130). */
+.menu-filtro summary .ativo { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.15; font-size: .88rem; text-align: left; }

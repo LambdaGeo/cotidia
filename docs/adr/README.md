@@ -135,3 +135,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0127 | [Seção com data: o marco de uma coleção](0127-secao-com-data.md) | Aceita |
 | 0128 | [Consultas: a ligação de estudo entre itens](0128-consultas.md) | Aceita |
 | 0129 | [Prazo do item em Detalhes e nos Prazos do Início](0129-prazo-do-item.md) | Proposta |
+| 0130 | [Filtro da Biblioteca com escolha múltipla](0130-filtro-com-escolha-multipla.md) | Proposta |

@@ -562,24 +562,27 @@ def sem_colecao(qs: QuerySet[Registro]) -> QuerySet[Registro]:
 
 
 def meus_registros(
-    usuario, status: str | None = None, topico: str | None = None, texto: str | None = None,
-    arquivados: bool = False, tipo: str | None = None, colecao_id: int | str | None = None,
-    visibilidade: str | None = None, produzindo: bool | None = None,
+    usuario, status: str | list[str] | None = None, topico: str | None = None,
+    texto: str | None = None, arquivados: bool = False, tipo: str | list[str] | None = None,
+    colecao_id: int | str | None = None, visibilidade: str | list[str] | None = None,
+    produzindo: bool | None = None,
 ) -> QuerySet[Registro]:
     """A lista do usuário; arquivados ficam de fora, a menos que se peça só eles.
     `produzindo` True deixa só as obras com a marca "Produzindo" (ADR 0114); False deixa tudo
-    menos elas ("Sem produção", adendo); None não filtra."""
+    menos elas (adendo); None não filtra. Status, tipo e visibilidade aceitam um valor ou uma
+    lista (ADR 0130); lista vazia não filtra."""
     qs = (Registro.objects.filter(usuario=usuario, arquivado=arquivados)
           .select_related("item", "item__onde")
           .annotate(tempo=Coalesce(Sum("sessoes__minutos"), 0), status_ordem=_ORDEM_STATUS))
     if produzindo is not None:
         qs = qs.filter(producao=produzindo)
     if status:
-        qs = qs.filter(status=status)
+        qs = qs.filter(status__in=[status] if isinstance(status, str) else status)
     if tipo:
-        qs = qs.filter(item__tipo=tipo)
+        qs = qs.filter(item__tipo__in=[tipo] if isinstance(tipo, str) else tipo)
     if visibilidade:
-        qs = qs.filter(visibilidade=visibilidade)
+        qs = qs.filter(visibilidade__in=[visibilidade] if isinstance(visibilidade, str)
+                       else visibilidade)
     if colecao_id == SEM_COLECAO:
         qs = sem_colecao(qs)
     elif colecao_id:  # só coleções da própria pessoa

@@ -19,39 +19,43 @@
 {% if vazia %}
 <p class="vazio">Sua biblioteca começa aqui. Adicione o que está estudando agora: um livro, um curso, um artigo ou um app como o Duolingo. Escolha o tipo no quadro acima.</p>
 {% else %}
+{% comment %}Escolha múltipla (ADR 0130): cada ficha marca ou desmarca; nada marcado num grupo
+mostra todos daquele grupo. "Limpar" desmarca tudo e liga Produzindo.{% endcomment %}
 <nav class="faixa faixa-tipos" aria-label="Filtrar por tipo">
-  <a href="{% com tipo='' f='1' %}" class="{% if not tipo_atual %}ativa{% endif %}">Tudo <span>{{ total_geral }}</span></a>
-  {% for valor, rotulo, n in tipos %}<a href="{% com tipo=valor f='1' %}" class="{% if tipo_atual == valor %}ativa{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endfor %}
+  {% for valor, rotulo, n, marcado in tipos %}<a href="{% alterna 'tipo' valor %}" class="{% if marcado %}ativa{% endif %}" aria-pressed="{% if marcado %}true{% else %}false{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endfor %}
 </nav>
 <div class="barra-lista">
 {% if visao != "kanban" %}
 <nav class="faixa faixa-status faixa-desktop" aria-label="Filtrar por status">
-  <a href="{% com status='' f='1' %}" class="{% if not status_atual %}ativa{% endif %}">Todos <span>{{ total }}</span></a>
-  {% for valor, rotulo, n in abas %}{% if n or status_atual == valor %}<a href="{% com status=valor f='1' %}" class="status-{{ valor }}{% if status_atual == valor %} ativa{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endif %}{% endfor %}
+  {% for valor, rotulo, n, marcado in abas %}{% if n or marcado %}<a href="{% alterna 'status' valor %}" class="status-{{ valor }}{% if marcado %} ativa{% endif %}" aria-pressed="{% if marcado %}true{% else %}false{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endif %}{% endfor %}
 </nav>
 {% endif %}
 {% if recursos.social %}<nav class="faixa faixa-status faixa-desktop faixa-vis" aria-label="Filtrar por visibilidade">
-  {% for valor, rotulo, n in visibilidades %}<a href="{% if vis_atual == valor %}{% com vis='' f='1' %}{% else %}{% com vis=valor f='1' %}{% endif %}" class="{% if vis_atual == valor %}ativa{% endif %}"{% if vis_atual == valor %} aria-current="true" title="Tirar o filtro"{% endif %}>{% if valor == "publico" %}{% include "tracker/_icone.html" with nome="globo" %}{% else %}{% include "tracker/_icone.html" with nome="cadeado" %}{% endif %}{{ rotulo }} <span>{{ n }}</span></a>{% endfor %}
+  {% for valor, rotulo, n, marcado in visibilidades %}<a href="{% alterna 'vis' valor %}" class="{% if marcado %}ativa{% endif %}" aria-pressed="{% if marcado %}true{% else %}false{% endif %}">{% if valor == "publico" %}{% include "tracker/_icone.html" with nome="globo" %}{% else %}{% include "tracker/_icone.html" with nome="cadeado" %}{% endif %}{{ rotulo }} <span>{{ n }}</span></a>{% endfor %}
 </nav>{% endif %}
 {% if tem_producao %}<nav class="faixa faixa-status faixa-desktop faixa-vis faixa-producao" aria-label="Mostrar ou esconder o que você está produzindo">
   {% include "tracker/_chave_producao.html" %}
 </nav>{% endif %}
-{# No celular, tipo e status viram um botão só, "Filtrar ▾" (ADR 0048) #}
+{% if resumo_filtro %}<a class="limpar-filtro faixa-desktop" href="{% com tipo='' status='' vis='' produzindo='' f='1' %}">Limpar filtros</a>{% endif %}
+{# No celular, os grupos viram um botão só, "Filtrar ▾" (ADR 0048), com Mostrar e Limpar (ADR 0130) #}
 <details class="menu-acoes menu-filtro">
-  <summary aria-label="Filtrar por tipo, status e visibilidade">{% if tipo_atual or status_atual or vis_atual or esconder_producao %}<span class="ativo">{% if esconder_producao %}Produzindo oculto{% if tipo_atual or status_atual or vis_atual %} · {% endif %}{% endif %}{% for v, rotulo, n in tipos %}{% if v == tipo_atual %}{{ rotulo }}{% endif %}{% endfor %}{% if tipo_atual and status_atual %} · {% endif %}{% for v, rotulo, n in abas %}{% if v == status_atual %}{{ rotulo }}{% endif %}{% endfor %}{% if vis_atual %}{% if tipo_atual or status_atual %} · {% endif %}{% for v, rotulo, n in visibilidades %}{% if v == vis_atual %}{{ rotulo }}{% endif %}{% endfor %}{% endif %}</span>{% else %}Tudo <span class="meta">{{ total }}</span>{% endif %} <span aria-hidden="true">▾</span></summary>
-  <div class="painel painel-filtro">
-    <p class="meta">Tipo</p>
-    <div class="fichas"><a href="{% com tipo='' f='1' %}" class="{% if not tipo_atual %}ativa{% endif %}">Tudo <span>{{ total_geral }}</span></a>
-    {% for valor, rotulo, n in tipos %}<a href="{% com tipo=valor f='1' %}" class="{% if tipo_atual == valor %}ativa{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endfor %}</div>
-    {% if visao != "kanban" %}<p class="meta">Status</p>
-    <div class="fichas"><a href="{% com status='' f='1' %}" class="{% if not status_atual %}ativa{% endif %}">Todos <span>{{ total }}</span></a>
-    {% for valor, rotulo, n in abas %}{% if n or status_atual == valor %}<a href="{% com status=valor f='1' %}" class="{% if status_atual == valor %}ativa{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endif %}{% endfor %}</div>{% endif %}
-    {% if recursos.social %}<p class="meta">Visibilidade</p>
-    <div class="fichas"><a href="{% com vis='' f='1' %}" class="{% if not vis_atual %}ativa{% endif %}">Todos</a>
-    {% for valor, rotulo, n in visibilidades %}<a href="{% com vis=valor f='1' %}" class="{% if vis_atual == valor %}ativa{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endfor %}</div>{% endif %}
-    {% if tem_producao %}<p class="meta">Produção</p>
-    <div class="fichas">{% include "tracker/_chave_producao.html" %}</div>{% endif %}
-  </div>
+  <summary aria-label="Filtrar por tipo, status e visibilidade">{% if resumo_filtro %}<span class="ativo">{{ resumo_filtro }}</span>{% else %}Tudo <span class="meta">{{ total }}</span>{% endif %} <span aria-hidden="true">▾</span></summary>
+  <form class="painel painel-filtro filtro-form" method="get">
+    <input type="hidden" name="f" value="1">
+    {% if texto %}<input type="hidden" name="q" value="{{ texto }}">{% endif %}{% if topico_atual %}<input type="hidden" name="topico" value="{{ topico_atual }}">{% endif %}{% if colecao_atual %}<input type="hidden" name="colecao" value="{{ colecao_atual.0 }}">{% endif %}{% if request.GET.visao %}<input type="hidden" name="visao" value="{{ request.GET.visao }}">{% endif %}{% if request.GET.ordem %}<input type="hidden" name="ordem" value="{{ request.GET.ordem }}">{% endif %}
+    <div class="filtro-topo"><strong>Filtrar</strong>{% if resumo_filtro %}<a href="{% com tipo='' status='' vis='' produzindo='' f='1' %}">Limpar</a>{% endif %}</div>
+    <p class="filtro-ajuda">Nada marcado num grupo mostra todos.</p>
+    <fieldset><legend class="meta">Tipo</legend>
+    <div class="fichas">{% for valor, rotulo, n, marcado in tipos %}<label><input type="checkbox" name="tipo" value="{{ valor }}"{% if marcado %} checked{% endif %}>{{ rotulo }} <span>{{ n }}</span></label>{% endfor %}</div></fieldset>
+    {% if visao != "kanban" %}<fieldset><legend class="meta">Status</legend>
+    <div class="fichas">{% for valor, rotulo, n, marcado in abas %}{% if n or marcado %}<label><input type="checkbox" name="status" value="{{ valor }}"{% if marcado %} checked{% endif %}>{{ rotulo }} <span>{{ n }}</span></label>{% endif %}{% endfor %}</div></fieldset>{% endif %}
+    {% if recursos.social %}<fieldset><legend class="meta">Visibilidade</legend>
+    <div class="fichas">{% for valor, rotulo, n, marcado in visibilidades %}<label><input type="checkbox" name="vis" value="{{ valor }}"{% if marcado %} checked{% endif %}>{{ rotulo }} <span>{{ n }}</span></label>{% endfor %}</div></fieldset>{% endif %}
+    {% if tem_producao %}<fieldset><legend class="meta">Produção</legend>
+    {% comment %}Desligado manda só "0"; ligado manda "0" e "", e vale o último (ADR 0130).{% endcomment %}
+    <div class="fichas"><input type="hidden" name="produzindo" value="0"><label class="chave-producao"><input type="checkbox" role="switch" name="produzindo" value=""{% if not esconder_producao %} checked{% endif %}><span class="chave" aria-hidden="true"></span>Produzindo <span class="n">{{ n_produzindo }}</span></label></div></fieldset>{% endif %}
+    <button type="submit" class="filtro-mostrar">Mostrar</button>
+  </form>
 </details>
 <details class="painel-filtros busca" data-ativos="{% if texto or topico_atual %}1{% else %}0{% endif %}"{% if texto or topico_atual %} open{% endif %}>
   <summary aria-label="Buscar e filtrar por tópico">{% include "tracker/_icone.html" with nome="lupa" %}{% if texto or topico_atual %} <span class="ativo">{{ texto|default:topico_atual|truncatechars:18 }}</span>{% endif %}</summary>
@@ -59,9 +63,9 @@
 {# Os campos ficam fora do <details>: a lupa não sai da linha quando a busca abre (ADR 0089, adendo) #}
 <form class="filtros busca-campos" method="get">
   <input type="hidden" name="f" value="1">
-  {% if status_atual %}<input type="hidden" name="status" value="{{ status_atual }}">{% endif %}
-  {% if tipo_atual %}<input type="hidden" name="tipo" value="{{ tipo_atual }}">{% endif %}
-  {% if vis_atual %}<input type="hidden" name="vis" value="{{ vis_atual }}">{% endif %}
+  {% for v in status_marcados %}<input type="hidden" name="status" value="{{ v }}">{% endfor %}
+  {% for v in tipos_marcados %}<input type="hidden" name="tipo" value="{{ v }}">{% endfor %}
+  {% for v in vis_marcadas %}<input type="hidden" name="vis" value="{{ v }}">{% endfor %}
   {% if esconder_producao %}<input type="hidden" name="produzindo" value="0">{% endif %}
   {% if request.GET.ordem %}<input type="hidden" name="ordem" value="{{ request.GET.ordem }}">{% endif %}
   <input type="search" name="q" value="{{ texto }}" placeholder="Buscar por título ou autor" aria-label="Buscar">
@@ -106,7 +110,7 @@
     <button type="button" class="secundario" data-acao="arquivar">{% include "tracker/_icone.html" with nome="arquivar" %} Arquivar</button>
     <select data-acao="status" aria-label="Mudar status">
       <option value="">Status…</option>
-      {% for v, rotulo, n in abas %}<option value="{{ v }}">{{ rotulo }}</option>{% endfor %}
+      {% for v, rotulo, n, marcado in abas %}<option value="{{ v }}">{{ rotulo }}</option>{% endfor %}
     </select>
     {% if colecoes_filtro %}<select data-acao="colecao" aria-label="Pôr em coleção">
       <option value="">Coleção…</option>
@@ -124,7 +128,7 @@
 {% include "tracker/_kanban.html" with colunas=colunas modo="registro" editavel=True %}
 {% elif visao == "estante" %}
 <div class="estante">
-  {% for r in registros %}{% include "tracker/_capa.html" with sem_status=status_atual %}{% empty %}<p class="vazio">Nada por aqui com esses filtros.</p>{% endfor %}
+  {% for r in registros %}{% include "tracker/_capa.html" with sem_status=status_unico %}{% empty %}<p class="vazio">Nada por aqui com esses filtros.</p>{% endfor %}
 </div>
 {% elif visao == "tabela" %}
 <div class="tabela-rolagem">

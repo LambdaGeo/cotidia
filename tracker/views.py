@@ -157,6 +157,47 @@ def ocultar_passos(request):
 
 
 FILTROS_ITENS = ("tipo", "status", "topico", "q", "colecao", "vis", "produzindo")
+# Escolha múltipla no filtro (ADR 0130): aceitam vários valores (tipo=livro&tipo=artigo).
+FILTROS_MULTIPLOS = ("tipo", "status", "vis")
+
+
+def _valores_filtro(request, chave: str, validos) -> list[str]:
+    """Os valores marcados de um grupo do filtro, sem repetição e só os válidos.
+    Nenhum marcado quer dizer todos (ADR 0130)."""
+    vistos: list[str] = []
+    for v in request.GET.getlist(chave):
+        if v in validos and v not in vistos:
+            vistos.append(v)
+    return vistos
+
+
+def _filtro_lembrado(request) -> dict[str, list[str]]:
+    """O filtro como fica guardado na sessão: listas nos grupos múltiplos e o último valor nos
+    outros (a chave de Produção manda "0" e "" juntos quando ligada; vale o último)."""
+    guardado = {}
+    for k in FILTROS_ITENS:
+        if k in FILTROS_MULTIPLOS:
+            valores = [v for v in request.GET.getlist(k) if v]
+        else:
+            valores = [request.GET[k]] if request.GET.get(k) else []
+        if valores:
+            guardado[k] = valores
+    return guardado
+
+
+def _resumo_do_filtro(tipos: list[str], status: list[str], vis: list[str],
+                      esconder_producao: bool) -> str:
+    """O que o botão "Filtrar" do celular mostra (ADR 0130): "Artigos + Livros · Em andamento".
+    Três ou mais de um grupo viram a contagem ("3 tipos"), para o botão não cortar."""
+    partes = []
+    if esconder_producao:
+        partes.append("Produzindo oculto")
+    for marcados, nome in ((tipos, "tipos"), (status, "status"), (vis, "")):
+        if len(marcados) > 2:
+            partes.append(f"{len(marcados)}\u00a0{nome}")  # "3 tipos" não quebra
+        elif marcados:
+            partes.append(" + ".join(marcados))
+    return " · ".join(partes)
 
 
 @login_required
@@ -165,18 +206,22 @@ def meus_itens(request):
     # Lembra o último filtro (ex.: Livros · Em andamento): voltar a Itens reabre nele.
     if not arquivados:
         if "f" in request.GET or any(k in request.GET for k in FILTROS_ITENS):
-            request.session["filtro_itens"] = {
-                k: request.GET[k] for k in FILTROS_ITENS if request.GET.get(k)}
+            request.session["filtro_itens"] = _filtro_lembrado(request)
         elif request.session.get("filtro_itens"):
-            destino = {**request.session["filtro_itens"], **request.GET.dict()}
-            return redirect(f"{reverse('meus_itens')}?{urlencode(destino)}")
-    status = request.GET.get("status") or None
-    tipo = request.GET.get("tipo") or None
+            # Filtros lembrados antes da ADR 0130 guardavam um texto só; vira lista de um.
+            destino = {k: v if isinstance(v, list) else [v]
+                       for k, v in request.session["filtro_itens"].items()}
+            destino.update({k: request.GET.getlist(k) for k in request.GET})
+            return redirect(f"{reverse('meus_itens')}?{urlencode(destino, doseq=True)}")
+    tipos_validos = {v for v, _ in TipoItem.choices}
+    tipos_marcados = _valores_filtro(request, "tipo", tipos_validos)
+    status_marcados = _valores_filtro(request, "status", Status.values)
+    vis_marcadas = (_valores_filtro(request, "vis", Visibilidade.values)
+                    if settings.RECURSOS["social"] else [])
+    if len(vis_marcadas) == len(Visibilidade.values):
+        vis_marcadas = []  # públicos e privados juntos são todos
     topico = request.GET.get("topico") or None
     texto = request.GET.get("q") or None
-    vis = request.GET.get("vis")
-    if vis not in Visibilidade.values or not settings.RECURSOS["social"]:
-        vis = None
     # Marca "Produzindo" (ADR 0114, adendo): um botão de ligar e desligar. Ligado (padrão)
     # mostra tudo; desligado, "produzindo=0", esconde as obras marcadas.
     esconder_producao = request.GET.get("produzindo") == "0"
@@ -187,10 +232,10 @@ def meus_itens(request):
         colecao = next((c for c in minhas if str(c[0]) == request.GET.get("colecao")), None)
     visao = servicos.visao(request.user, "meus", request.GET.get("visao"))
     if visao == "kanban":
-        status = None  # no kanban, os estados são as colunas
-    registros = servicos.meus_registros(request.user, status, topico, texto, arquivados, tipo,
-                                        colecao[0] if colecao else None, vis,
-                                        False if esconder_producao else None)
+        status_marcados = []  # no kanban, os estados são as colunas
+    registros = servicos.meus_registros(request.user, status_marcados, topico, texto, arquivados,
+                                        tipos_marcados, colecao[0] if colecao else None,
+                                        vis_marcadas, False if esconder_producao else None)
     if visao == "tabela":
         registros = servicos.ordenar(registros, request.GET.get("ordem"))
     elif visao != "kanban":  # no kanban, cada coluna segue pelo último mexido
@@ -203,7 +248,7 @@ def meus_itens(request):
             for v, rotulo in Status.choices
         ]
     base = Registro.objects.filter(usuario=request.user, arquivado=arquivados)
-    recorte = base.filter(item__tipo=tipo) if tipo else base
+    recorte = base.filter(item__tipo__in=tipos_marcados) if tipos_marcados else base
     n_produzindo = recorte.filter(producao=True).count()
     if esconder_producao:
         recorte = recorte.filter(producao=False)
@@ -212,16 +257,24 @@ def meus_itens(request):
     elif colecao:
         recorte = recorte.filter(entradas__colecao_id=colecao[0])
     # Público/privado conta dentro do status escolhido; o status conta dentro da visibilidade.
-    por_vis = dict((recorte.filter(status=status) if status else recorte)
+    por_vis = dict((recorte.filter(status__in=status_marcados) if status_marcados else recorte)
                    .values_list("visibilidade").annotate(n=Count("id")))
-    if vis:
-        recorte = recorte.filter(visibilidade=vis)
+    if vis_marcadas:
+        recorte = recorte.filter(visibilidade__in=vis_marcadas)
     contagem = dict(
         recorte
         .values_list("status")
         .annotate(n=Count("id"))
     )
     topicos = Topico.objects.filter(registros__usuario=request.user).distinct()
+    tipos = servicos.tipos_na_biblioteca(request.user, arquivados)
+    abas = [(v, rotulo, contagem.get(v, 0), v in status_marcados) for v, rotulo in Status.choices]
+    visibilidades = [(v, rotulo, por_vis.get(v, 0), v in vis_marcadas) for v, rotulo in (
+        (Visibilidade.PUBLICO, "Públicos"), (Visibilidade.PRIVADO, "Privados"))]
+    resumo = _resumo_do_filtro(
+        [r for v, r, _ in tipos if v in tipos_marcados],
+        [r for v, r, _, m in abas if m], [r for v, r, _, m in visibilidades if m],
+        esconder_producao)
     return render(
         request,
         "tracker/meus_itens.html",
@@ -233,19 +286,21 @@ def meus_itens(request):
                 initial={"visibilidade": servicos.perfil_de(request.user).visibilidade_padrao,
                          "doi_ou_url": request.GET.get("doi_ou_url", "")[:1000]}
             ), request.user),
-            "abas": [(v, rotulo, contagem.get(v, 0)) for v, rotulo in Status.choices],
+            "abas": abas,
             "total": sum(contagem.values()),
-            "status_atual": status,
-            "tipo_atual": tipo,
-            "vis_atual": vis,
+            "status_marcados": status_marcados,
+            # Com um status só, a capa não repete o status (ADR 0130: com dois, repete).
+            "status_unico": status_marcados[0] if len(status_marcados) == 1 else None,
+            "tipos_marcados": tipos_marcados,
+            "vis_marcadas": vis_marcadas,
+            "resumo_filtro": resumo,
             "esconder_producao": esconder_producao,
             "n_produzindo": n_produzindo,
             "tem_producao": esconder_producao or base.filter(producao=True).exists(),
-            "visibilidades": [(v, rotulo, por_vis.get(v, 0)) for v, rotulo in (
-                (Visibilidade.PUBLICO, "Públicos"), (Visibilidade.PRIVADO, "Privados"))],
+            "visibilidades": visibilidades,
             "colecoes_filtro": minhas,
             "colecao_atual": colecao,
-            "tipos": servicos.tipos_na_biblioteca(request.user, arquivados),
+            "tipos": [(v, r, n, v in tipos_marcados) for v, r, n in tipos],
             "total_geral": base.count(),
             "topico_atual": topico,
             "texto": texto or "",
