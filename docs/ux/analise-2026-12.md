@@ -473,3 +473,15 @@ Início. Critérios aplicados:
 5. Positivo, sem culpa (H6, H9): prazo que passou vai para a linha discreta com "Marcar nova data",
    que abre o campo; e um prazo vencido não impede salvar as notas e os outros campos.
 6. Privacidade: só a pessoa vê; nada no perfil, na página pública do item ou nas coleções públicas.
+
+## Quadragésima segunda rodada: datas automáticas como texto (adendo à ADR 0129)
+
+Achado dele no servidor: "Conclusão" vazia e "Quero terminar até" lado a lado confundem.
+
+1. Correspondência com o mundo real (H2): o que aconteceu vira frase ("Começou em…"), o que a pessoa
+   quer fica como campo; a diferença aparece na forma, não só no rótulo.
+2. Prevenção de erros (H5): sem o campo de conclusão em item não concluído, não há como preencher
+   uma data que o app apagaria.
+3. Reconhecer em vez de lembrar (H6) e flexibilidade (H7): "corrigir as datas" fica ao lado da frase,
+   para quem precisa mudar; ninguém precisa saber que as datas são automáticas.
+4. Toque: "corrigir as datas" com 44 px; campos com 45 px.

@@ -40,3 +40,12 @@ tinha `Registro.terminar_ate` (ADR 0107), mas só aparecia no Estudo de itens co
 - A rota `meta_de_prazo` continua (o formulário do Estudo saiu, mas ela não atrapalha e os testes
   a usam).
 - O cálculo fica em `colecoes.prazos_do_inicio`, agora com seções e itens; `Prazos.mais` vira lista.
+
+## Adendo (24/12): início e conclusão como texto
+
+No servidor, "Conclusão" vazia ao lado de "Quero terminar até" confundiu: as duas pareciam campos
+para preencher. As datas de início e conclusão já eram automáticas (ADR 0024), então viram texto
+("Começou em 14/12/2026 · concluído em 24/12/2026."), com "corrigir as datas" (ou "pôr a data à
+mão", quando não há nenhuma) abrindo os campos. "Quero terminar até" passa a ser o primeiro e único
+campo à vista em Datas e prazo. O campo de conclusão só aparece em item concluído, porque fora disso
+a conclusão é apagada de todo jeito.

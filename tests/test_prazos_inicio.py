@@ -247,3 +247,27 @@ def test_prazo_do_item_so_o_dono_ve(client, ana, criar_usuario):
             if quem:  # a Bia vê o livro, mas não o prazo
                 assert "Livro público com prazo" in corpo
             assert data not in corpo and "terminar até" not in corpo.lower()
+
+
+def test_datas_automaticas_como_texto(client, ana):
+    """Início e conclusão entram sozinhos e aparecem como texto; o prazo é o único campo à vista."""
+    a, _, feito, falta = ana
+    client.force_login(a)
+    url = reverse("editar_registro", args=[falta.id])
+    html = client.get(url).content.decode()
+    assert html.index('name="terminar_ate"') < html.index('name="iniciado_em"')
+    assert "pôr a data à mão" in html and 'name="concluido_em"' not in html
+    # começar e concluir pelo salvamento automático preenche as duas datas, sem tocar nelas
+    client.post(url, _detalhes(falta, status=Status.ESTUDANDO), HTTP_X_SALVAMENTO="automatico")
+    falta.refresh_from_db()
+    assert falta.iniciado_em == _hoje()
+    assert f"Começou em {_hoje():%d/%m/%Y}." in client.get(url).content.decode()
+    r = client.post(url, _detalhes(falta, status=Status.CONCLUIDO,
+                                   iniciado_em=falta.iniciado_em.isoformat()),
+                    HTTP_X_SALVAMENTO="automatico")
+    assert r.json() == {"ok": True}
+    falta.refresh_from_db()
+    assert falta.concluido_em == _hoje()
+    html = client.get(url).content.decode()
+    assert f"· concluído em {_hoje():%d/%m/%Y}." in html and ">corrigir as datas<" in html
+    assert 'name="concluido_em"' in html

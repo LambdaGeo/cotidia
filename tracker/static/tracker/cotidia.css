@@ -1192,6 +1192,15 @@ details.recolhivel > summary { cursor: pointer; color: var(--acento); font-size:
 details.recolhivel > summary::-webkit-details-marker { display: none; }
 details.recolhivel > summary::before { content: "▸"; color: var(--suave); transition: transform .15s; }
 details.recolhivel[open] > summary::before { transform: rotate(90deg); }
+/* Datas e prazo (ADR 0129): o prazo é o campo; início e conclusão são texto, com "corrigir" ao lado. */
+#datas .campo-prazo { margin-top: .6rem; }
+.datas-automaticas { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5rem; }
+.datas-automaticas > .meta { margin: 0; }
+details.corrigir-datas > summary { cursor: pointer; color: var(--acento); list-style: none; display: inline-flex; align-items: center; min-height: 44px; }
+details.corrigir-datas > summary::-webkit-details-marker { display: none; }
+details.corrigir-datas[open] { flex-basis: 100%; }
+details.corrigir-datas[open] > summary { display: none; }
+details.corrigir-datas .grade { margin-top: .2rem; }
 /* Leitor de código de barras (ISBN) pela câmera */
 .ler-isbn { margin-top: .4rem; }
 .camera-isbn { position: fixed; inset: 0; z-index: 50; background: rgb(0 0 0 / .88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1rem; color: #fff; }
