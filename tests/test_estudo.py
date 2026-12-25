@@ -342,7 +342,7 @@ def test_meta_do_habito_fica_na_aba_estudo(client, logado):
                                 status="estudando")
     url = reverse("editar_registro", args=[duo.id])
     html = client.get(url).content.decode()
-    assert "definir meta do hábito" in html and html.count('name="meta_semanal"') == 1
+    assert "Meta: <strong>nenhuma</strong>" in html and html.count('name="meta_semanal"') == 1
     client.post(reverse("meta_do_habito", args=[duo.id]), {"meta_semanal": "7"})
     assert servicos.meu_registro(ana, duo.id).meta_semanal == 7
     # salvar as anotações (formulário grande) não apaga a meta

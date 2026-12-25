@@ -485,3 +485,43 @@ Achado dele no servidor: "Conclusão" vazia e "Quero terminar até" lado a lado 
 3. Reconhecer em vez de lembrar (H6) e flexibilidade (H7): "corrigir as datas" fica ao lado da frase,
    para quem precisa mudar; ninguém precisa saber que as datas são automáticas.
 4. Toque: "corrigir as datas" com 44 px; campos com 45 px.
+
+## Quadragésima terceira rodada: avaliação do app inteiro (24/12/2026)
+
+Avaliação de todas as telas principais na main 11aad0a, com dados inventados, em quatro tamanhos
+(celular 390 × 844, celular pequeno 360 × 640, tema escuro e computador 1280 × 800), axe-core
+(WCAG 2.2) e medição de alvos de toque. 21 achados (5 altos, 9 médios, 7 baixos); a pessoa pediu
+todos. Feito:
+
+1. Contraste no escuro (WCAG 1.4.3): variável `--sobre-acento` (branco no claro, #0d1117 no escuro)
+   em toda regra de texto sobre `--acento`; números das fichas ativas sem transparência.
+2. Filtro (H3, H9, Fitts): tudo marcado por padrão, "Desmarcar todos", "Mostrar N itens", Limpar
+   que tira também a busca, lista vazia com "Limpar filtros", painel que cabe no celular pequeno
+   (adendo à ADR 0130).
+3. Cabeçalho do item (H8): título menor no celular, selo Produzindo na linha do tipo, "Quem mais
+   estuda" só quando outra pessoa tem o item.
+4. Aba Anotações (H2, H4): um bloco "Anotações das sessões" com as três mais novas e "Ver todas
+   no diário", no lugar do botão "Diário de leitura" e do recolhível repetido; "Notas do item".
+5. Entrar e termo no celular pequeno: painel da marca menor; no termo, só o logo.
+6. Semana (H4): Amigos pinta de verde a semana com a meta cumprida, como o Início; a grade de 16
+   semanas do Progresso ganhou legenda de tempo.
+7. Contadores (H2): "1 de 3 feitos hoje", "0 de 3 com a meta da semana cumprida", "força do
+   hábito, em formação".
+8. Um primário por tela: o ▶ de Continuar virou contorno.
+9. O + some ao rolar para baixo no celular e volta ao rolar para cima.
+10. Linguagem: "Baixar como texto"; Backup sem JSON, Markdown e nomes de apps; boas-vindas com o
+    título primeiro e o código (ISBN, DOI ou link) opcional.
+11. Conta e backup: o título repete o nome do menu e do termo, índice no topo, opção "Amigos"
+    curta com a explicação embaixo.
+12. Acessibilidade: links no meio do texto sublinhados; nome acessível começando pelo texto à vista
+    (filtro, Ver como, Foco); "Mostrar/Esconder respostas" com texto de verdade; calendário
+    rolável com foco.
+13. Aba Estudo (H4): Meta, Prazo e Progresso com a mesma forma, rótulo, valor e ação.
+14. Alvos de toque de 44 px em Hoje/Ontem, Baixar como texto, ações dos cartões e lápis dos
+    tópicos (agora o ícone de traço).
+15. Cartões do item sem o título repetido; prévia das notas separa os itens de lista; obra em
+    produção conta "de trabalho"; conta nova sem "0 min" e "0 semanas"; seção com data sem o
+    "0/3" repetido; textos da revisão, dos Prazos (frases em vez de "·") e do Período.
+
+Ficaram para decisão dela: mover Coleções, Referências e Consultas para fora da aba Anotações;
+Backup numa página própria; uma Lista compacta; trocar o atalho E-book por Curso.

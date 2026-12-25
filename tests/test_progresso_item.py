@@ -106,7 +106,7 @@ def test_pagina_do_registro_mostra_progresso_e_previsao(client, logado):
     resposta = client.post(url, {"status": "estudando", "visibilidade": "privado", "notas": "",
                                  "iniciado_em": (HOJE - timedelta(days=6)).isoformat()})
     assert resposta.status_code == 302
-    assert "acompanhar o progresso" in client.get(url).content.decode()
+    assert "Progresso: <strong>sem medida</strong>" in client.get(url).content.decode()
     # progresso agora tem formulário próprio, na aba Estudo
     client.post(reverse("progresso_do_item", args=[r.id]),
                 {"medida": "", "posicao": "120", "total": "300"})
@@ -126,7 +126,7 @@ def test_pagina_do_registro_mostra_progresso_e_previsao(client, logado):
                 {"medida": "percentual", "posicao": "37", "total": ""})
     r.refresh_from_db()
     assert (r.medida, r.posicao, r.total) == ("percentual", 37, 100)
-    assert "alterar progresso" in client.get(url).content.decode()
+    assert "Progresso: <strong>37%</strong>" in client.get(url).content.decode()
     assert "37%" in client.get(reverse("meus_itens")).content.decode()
 
 
@@ -201,7 +201,7 @@ def test_pratica_pode_ter_etapas(client, logado):
     u = logado("ana")
     r, _ = servicos.adicionar(u, "https://duolingo.com", titulo="Duolingo", tipo="pratica")
     html = client.get(reverse("editar_registro", args=[r.id])).content.decode()
-    assert "acompanhar etapas" in html
+    assert "Etapas: <strong>nenhuma</strong>" in html
     client.post(reverse("progresso_do_item", args=[r.id]),
                 {"medida": "unidades", "posicao": "3", "total": "8"})
     r.refresh_from_db()
@@ -231,7 +231,7 @@ def test_meta_de_prazo_mostra_ritmo_necessario(client, logado):
     url = reverse("editar_registro", args=[r.id])
     html = client.get(url).content.decode()
     # as duas metas à vista, sem passar pelo menu ⋯
-    assert "definir meta do hábito" in html and "definir prazo" in html
+    assert "Meta: <strong>nenhuma</strong>" in html and "Prazo: <strong>nenhum</strong>" in html
     assert "Meta do hábito…" not in html
     prazo = HOJE + timedelta(days=51)
     client.post(reverse("meta_de_prazo", args=[r.id]), {"terminar_ate": prazo.isoformat()})

@@ -17,7 +17,7 @@
 <div class="linha" style="margin:.3rem 0 .6rem;font-size:.9rem">
   <span class="meta">Período:</span>
   {% for v, r in periodos %}<a href="?{% if filtro %}ver={{ request.GET.ver }}&amp;{% endif %}periodo={{ v }}"{% if periodo == v %} aria-current="true" style="font-weight:600"{% endif %}>{{ r }}</a>{% endfor %}
-  <a class="meta" href="{% url 'caderno_md' %}?{{ request.GET.urlencode }}&amp;periodo={{ periodo }}" style="margin-left:auto" download>Baixar .md</a>
+  <a class="meta" href="{% url 'caderno_md' %}?{{ request.GET.urlencode }}&amp;periodo={{ periodo }}" style="margin-left:auto" download>Baixar como texto</a>
 </div>
 
 {% if filtro %}

@@ -19,7 +19,8 @@ def test_pagina_do_diario_filtros_e_md(client, logado, criar_usuario):
     html = client.get(url).content.decode()
     assert "citação A" in html and "dúvida B" in html and "Destaques <span>1</span>" in html
     item = client.get(reverse("editar_registro", args=[r.id])).content.decode()
-    assert "Diário de leitura (2 anotações)" in item
+    assert "Anotações das sessões <span class=\"meta\">2</span>" in item
+    assert "Abrir o diário" in item
     trechos = client.get(url + "?ver=trechos").content.decode()
     assert "citação A" in trechos and "dúvida B" not in trechos
     md = client.get(reverse("diario_md", args=[r.id]))

@@ -95,6 +95,8 @@ def inicio(request):
         "ultima_nota": diario.ultima_anotacao(request.user, hoje - timedelta(days=2)),
         "ofensiva": of,
         "minutos_semana": of.semana_atual.minutos,
+        # Conta nova (rodada 43): os números só aparecem depois da primeira sessão.
+        "ja_estudou": Sessao.objects.filter(usuario=request.user).exists(),
         # faixa da semana no topo (revisão de design, ADR 0081)
         "minha_semana": [(letra, feito, i == hoje.weekday(), i > hoje.weekday())
                          for i, (letra, feito) in enumerate(zip(
@@ -161,14 +163,66 @@ FILTROS_ITENS = ("tipo", "status", "topico", "q", "colecao", "vis", "produzindo"
 FILTROS_MULTIPLOS = ("tipo", "status", "vis")
 
 
+NENHUM = "nenhum"  # grupo com todas as fichas desmarcadas: não mostra nada (adendo à ADR 0130)
+
+
 def _valores_filtro(request, chave: str, validos) -> list[str]:
     """Os valores marcados de um grupo do filtro, sem repetição e só os válidos.
-    Nenhum marcado quer dizer todos (ADR 0130)."""
+    Lista vazia quer dizer todos (todas as fichas marcadas); [NENHUM], nenhum (adendo à
+    ADR 0130: as fichas começam marcadas e desmarcar esconde)."""
     vistos: list[str] = []
     for v in request.GET.getlist(chave):
         if v in validos and v not in vistos:
             vistos.append(v)
+    if not vistos and NENHUM in request.GET.getlist(chave):
+        return [NENHUM]
     return vistos
+
+
+def _normalizar_formulario(request):
+    """O painel do celular manda as fichas marcadas e, em `opcoes_<grupo>`, as que estavam à
+    vista. Todas marcadas vira "todos" (sem parâmetro); nenhuma vira NENHUM. Devolve a URL
+    limpa, ou None quando o pedido não veio do painel."""
+    if not any(k.startswith("opcoes_") for k in request.GET):
+        return None
+    params = request.GET.copy()
+    for chave in FILTROS_MULTIPLOS:
+        opcoes = params.pop(f"opcoes_{chave}", None)
+        if opcoes is None:
+            continue
+        vistas = [o for o in opcoes[-1].split(",") if o]
+        marcadas = [v for v in params.getlist(chave) if v and v != NENHUM]
+        if not marcadas:
+            params.setlist(chave, [NENHUM])
+        elif set(vistas) <= set(marcadas):
+            params.pop(chave, None)
+        else:
+            params.setlist(chave, marcadas)
+    return f"{reverse('meus_itens')}?{params.urlencode()}"
+
+
+def _fichas(request, chave: str, opcoes: list[tuple], marcados: list[str]) -> list[tuple]:
+    """(valor, rótulo, n, marcado, link) de um grupo. Sem filtro, todas aparecem marcadas;
+    o link marca ou desmarca a ficha a partir do que está à vista (adendo à ADR 0130)."""
+    valores = [o[0] for o in opcoes]
+    efetivo = set(valores) if not marcados else {v for v in marcados if v != NENHUM}
+    fichas = []
+    for valor, rotulo, n in opcoes:
+        novo = efetivo ^ {valor}
+        fichas.append((valor, rotulo, n, valor in efetivo,
+                       _com_grupo(request, chave, [v for v in valores if v in novo], valores)))
+    return fichas
+
+
+def _com_grupo(request, chave: str, marcadas: list[str], valores: list[str]) -> str:
+    """A URL atual com o grupo `chave` trocado por `marcadas` (todas = sem parâmetro)."""
+    params = request.GET.copy()
+    if set(valores) <= set(marcadas):
+        params.pop(chave, None)
+    else:
+        params.setlist(chave, marcadas or [NENHUM])
+    params["f"] = "1"
+    return "?" + params.urlencode()
 
 
 def _filtro_lembrado(request) -> dict[str, list[str]]:
@@ -200,9 +254,19 @@ def _resumo_do_filtro(tipos: list[str], status: list[str], vis: list[str],
     return " · ".join(partes)
 
 
+def _rotulos_marcados(marcados: list[str], fichas: list[tuple], nenhum: str) -> list[str]:
+    """Os rótulos que o resumo do botão mostra: nenhum para "todos", a frase para NENHUM."""
+    if marcados == [NENHUM]:
+        return [nenhum]
+    return [f[1] for f in fichas if f[0] in marcados]
+
+
 @login_required
 def meus_itens(request):
     arquivados = request.GET.get("arquivados") == "1"
+    limpa = _normalizar_formulario(request)
+    if limpa:
+        return redirect(limpa)
     # Lembra o último filtro (ex.: Livros · Em andamento): voltar a Itens reabre nele.
     if not arquivados:
         if "f" in request.GET or any(k in request.GET for k in FILTROS_ITENS):
@@ -218,7 +282,7 @@ def meus_itens(request):
     status_marcados = _valores_filtro(request, "status", Status.values)
     vis_marcadas = (_valores_filtro(request, "vis", Visibilidade.values)
                     if settings.RECURSOS["social"] else [])
-    if len(vis_marcadas) == len(Visibilidade.values):
+    if set(vis_marcadas) >= set(Visibilidade.values):
         vis_marcadas = []  # públicos e privados juntos são todos
     topico = request.GET.get("topico") or None
     texto = request.GET.get("q") or None
@@ -268,13 +332,31 @@ def meus_itens(request):
     )
     topicos = Topico.objects.filter(registros__usuario=request.user).distinct()
     tipos = servicos.tipos_na_biblioteca(request.user, arquivados)
-    abas = [(v, rotulo, contagem.get(v, 0), v in status_marcados) for v, rotulo in Status.choices]
-    visibilidades = [(v, rotulo, por_vis.get(v, 0), v in vis_marcadas) for v, rotulo in (
-        (Visibilidade.PUBLICO, "Públicos"), (Visibilidade.PRIVADO, "Privados"))]
+    # Status com 0 ficam de fora, a menos que estejam no filtro (o link é quem os desmarca).
+    abas = _fichas(request, "status", [(v, rotulo, contagem.get(v, 0)) for v, rotulo in
+                                       Status.choices
+                                       if contagem.get(v, 0) or v in status_marcados],
+                   status_marcados)
+    visibilidades = _fichas(request, "vis", [(v, rotulo, por_vis.get(v, 0)) for v, rotulo in (
+        (Visibilidade.PUBLICO, "Públicos"), (Visibilidade.PRIVADO, "Privados"))], vis_marcadas)
+    fichas_tipo = _fichas(request, "tipo", tipos, tipos_marcados)
     resumo = _resumo_do_filtro(
-        [r for v, r, _ in tipos if v in tipos_marcados],
-        [r for v, r, _, m in abas if m], [r for v, r, _, m in visibilidades if m],
+        _rotulos_marcados(tipos_marcados, fichas_tipo, "Nenhum tipo"),
+        _rotulos_marcados(status_marcados, abas, "Nenhum status"),
+        _rotulos_marcados(vis_marcadas, visibilidades, "Nenhuma visibilidade"),
         esconder_producao)
+    grupos = {chave: {"todas": _com_grupo(request, chave, [f[0] for f in fichas],
+                                          [f[0] for f in fichas]),
+                      "nenhuma": _com_grupo(request, chave, [], [f[0] for f in fichas]),
+                      "alguma": any(f[3] for f in fichas)}
+              for chave, fichas in (("tipo", fichas_tipo), ("status", abas),
+                                    ("vis", visibilidades))}
+    # Para o "Mostrar N itens" do painel: tipo, status, visibilidade e produção de cada item
+    # dentro da busca, do tópico e da coleção (só números e códigos, nada de título).
+    universo = [list(t) for t in servicos.meus_registros(
+        request.user, None, topico, texto, arquivados, None,
+        colecao[0] if colecao else None, None, None).values_list(
+            "item__tipo", "status", "visibilidade", "producao")]
     return render(
         request,
         "tracker/meus_itens.html",
@@ -288,6 +370,10 @@ def meus_itens(request):
             ), request.user),
             "abas": abas,
             "total": sum(contagem.values()),
+            "grupos_filtro": grupos,
+            "todos_status": Status.choices,
+            "universo_filtro": universo,
+            "com_busca": bool(texto or topico or colecao),
             "status_marcados": status_marcados,
             # Com um status só, a capa não repete o status (ADR 0130: com dois, repete).
             "status_unico": status_marcados[0] if len(status_marcados) == 1 else None,
@@ -300,7 +386,7 @@ def meus_itens(request):
             "visibilidades": visibilidades,
             "colecoes_filtro": minhas,
             "colecao_atual": colecao,
-            "tipos": [(v, r, n, v in tipos_marcados) for v, r, n in tipos],
+            "tipos": fichas_tipo,
             "total_geral": base.count(),
             "topico_atual": topico,
             "texto": texto or "",
@@ -599,6 +685,8 @@ def editar_registro(request, registro_id):
             # Autoria à vista (adendo de 24/12/2026 à ADR 0090): link em Detalhes e "É você?".
             "autoria": publicacoes.autoria_no_registro(
                 request.user, registro.item, request.session.get(AUTORIA_DISPENSADA, [])),
+            # "Quem mais estuda" só quando há mais alguém (rodada 43): uma tese só sua não tem.
+            "outros_estudam": registro.item.registros.exclude(usuario=request.user).exists(),
             "tipos_com_referencias": citacoes.TIPOS_COM_REFERENCIAS,
             # Consultas (ADR 0128): só da pessoa. A busca é um GET na própria página.
             "consultas": consultas.bloco(request.user, registro),

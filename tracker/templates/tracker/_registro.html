@@ -11,7 +11,7 @@ capa oficial, senão a gerada pelo título; ADR 0100), ao lado título, uma fras
     {% if editavel and r.producao %}<span class="selo-producao">{% include "tracker/_icone.html" with nome="editar" %}{{ r.selo_producao }}</span>{% endif %}
     {% if r.avaliacao is not None %}<span class="estrelas" title="{{ r.avaliacao }} de 5" aria-label="{{ r.avaliacao }} de 5 estrelas">{% for _ in "12345"|make_list %}{% if forloop.counter <= r.avaliacao %}★{% else %}☆{% endif %}{% endfor %}</span>{% endif %}
     {% if editavel %}
-      {% with t=tempos|de:r.id %}{% if t %}<span class="meta" title="Tempo de estudo"><span class="num">{{ t|horas }}</span> de estudo</span>{% endif %}{% endwith %}
+      {% with t=tempos|de:r.id %}{% if t %}<span class="meta" title="Tempo registrado"><span class="num">{{ t|horas }}</span> de {% if r.producao %}trabalho{% else %}estudo{% endif %}</span>{% endif %}{% endwith %}
       {% if recursos.social and r.publico %}<span class="meta publico" title="Aparece no seu perfil">{% include "tracker/_icone.html" with nome="globo" %} Público</span>{% endif %}
     {% endif %}
   </div>

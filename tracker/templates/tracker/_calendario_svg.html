@@ -1,4 +1,4 @@
-{% load tracker_extras %}  <div class="rolagem" data-rolar-fim>
+{% load tracker_extras %}  <div class="rolagem" data-rolar-fim tabindex="0" role="region" aria-label="Calendário de estudo, rolável para os lados">
     <svg width="{{ c.largura }}" height="{{ c.altura }}" role="img" aria-label="{{ rotulo }}: {{ c.dias_com_estudo }} dias com estudo, {{ c.total_minutos|horas }} no total">
       {% for x, nome in c.rotulos_meses %}<text x="{{ x }}" y="10">{{ nome }}</text>{% endfor %}
       <text x="0" y="{{ c.TOPO|add:9 }}">seg</text>

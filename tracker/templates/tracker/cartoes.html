@@ -44,7 +44,7 @@
 <div class="linha-ferramentas" style="margin:.25rem 0 .5rem">
   <a class="botao" href="{% url 'revisar_cartoes' %}?{{ request.GET.urlencode }}">{% if para_hoje %}Revisar ({{ para_hoje }}{% if not filtrado %} para hoje{% endif %}){% else %}Revisar: em dia{% endif %}</a>
   <span class="meta">{% if filtrado %}{{ n_filtrados }} de {{ total }}{% else %}{{ total }} cart{{ total|pluralize:"ão,ões" }}{% endif %}</span>
-  <span style="margin-left:auto"><button type="button" class="link alternar-respostas so-com-js meta"><span class="rotulo-esconder-mostrar"></span></button> <a href="{% url 'cartoes_anki' %}?{{ request.GET.urlencode }}" class="meta" style="margin-left:1rem">Exportar para o Anki</a></span>
+  <span style="margin-left:auto"><button type="button" class="link alternar-respostas so-com-js meta"><span class="rot-esconder">Esconder respostas</span><span class="rot-mostrar">Mostrar respostas</span></button> <a href="{% url 'cartoes_anki' %}?{{ request.GET.urlencode }}" class="meta" style="margin-left:1rem">Exportar para o Anki</a></span>
 </div>
 {% if cartoes %}
 {% comment %}Vários cartões: tópico ou apagar (ADR 0060 e 0089). Segurar um cartão ou tocar em "Selecionar".{% endcomment %}

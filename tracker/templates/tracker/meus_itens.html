@@ -10,7 +10,7 @@
 
 
 {% if not arquivados %}
-<details class="cartao adicionar via-fab" id="novo" {% if total == 0 %}open{% endif %}>
+<details class="cartao adicionar via-fab" id="novo" {% if total_geral == 0 %}open{% endif %}>
   <summary>+ Novo item</summary>
   {% include "tracker/_novo_item.html" %}
 </details>
@@ -19,42 +19,48 @@
 {% if vazia %}
 <p class="vazio">Sua biblioteca começa aqui. Adicione o que está estudando agora: um livro, um curso, um artigo ou um app como o Duolingo. Escolha o tipo no quadro acima.</p>
 {% else %}
-{% comment %}Escolha múltipla (ADR 0130): cada ficha marca ou desmarca; nada marcado num grupo
-mostra todos daquele grupo. "Limpar" desmarca tudo e liga Produzindo.{% endcomment %}
+{% comment %}Escolha múltipla (ADR 0130 e adendo): as fichas começam marcadas; cada toque marca ou
+desmarca, e um grupo sem nada marcado não mostra nada. "Limpar" volta a tudo marcado, liga
+Produzindo e tira a busca.{% endcomment %}
 <nav class="faixa faixa-tipos" aria-label="Filtrar por tipo">
-  {% for valor, rotulo, n, marcado in tipos %}<a href="{% alterna 'tipo' valor %}" class="{% if marcado %}ativa{% endif %}" aria-pressed="{% if marcado %}true{% else %}false{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endfor %}
+  {% for valor, rotulo, n, marcado, link in tipos %}<a href="{{ link }}" class="{% if marcado %}ativa{% endif %}" aria-pressed="{% if marcado %}true{% else %}false{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endfor %}{% include "tracker/_todas_fichas.html" with g=grupos_filtro.tipo %}
 </nav>
 <div class="barra-lista">
 {% if visao != "kanban" %}
 <nav class="faixa faixa-status faixa-desktop" aria-label="Filtrar por status">
-  {% for valor, rotulo, n, marcado in abas %}{% if n or marcado %}<a href="{% alterna 'status' valor %}" class="status-{{ valor }}{% if marcado %} ativa{% endif %}" aria-pressed="{% if marcado %}true{% else %}false{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endif %}{% endfor %}
+  {% for valor, rotulo, n, marcado, link in abas %}<a href="{{ link }}" class="status-{{ valor }}{% if marcado %} ativa{% endif %}" aria-pressed="{% if marcado %}true{% else %}false{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endfor %}{% include "tracker/_todas_fichas.html" with g=grupos_filtro.status %}
 </nav>
 {% endif %}
 {% if recursos.social %}<nav class="faixa faixa-status faixa-desktop faixa-vis" aria-label="Filtrar por visibilidade">
-  {% for valor, rotulo, n, marcado in visibilidades %}<a href="{% alterna 'vis' valor %}" class="{% if marcado %}ativa{% endif %}" aria-pressed="{% if marcado %}true{% else %}false{% endif %}">{% if valor == "publico" %}{% include "tracker/_icone.html" with nome="globo" %}{% else %}{% include "tracker/_icone.html" with nome="cadeado" %}{% endif %}{{ rotulo }} <span>{{ n }}</span></a>{% endfor %}
+  {% for valor, rotulo, n, marcado, link in visibilidades %}<a href="{{ link }}" class="{% if marcado %}ativa{% endif %}" aria-pressed="{% if marcado %}true{% else %}false{% endif %}">{% if valor == "publico" %}{% include "tracker/_icone.html" with nome="globo" %}{% else %}{% include "tracker/_icone.html" with nome="cadeado" %}{% endif %}{{ rotulo }} <span>{{ n }}</span></a>{% endfor %}
 </nav>{% endif %}
 {% if tem_producao %}<nav class="faixa faixa-status faixa-desktop faixa-vis faixa-producao" aria-label="Mostrar ou esconder o que você está produzindo">
   {% include "tracker/_chave_producao.html" %}
 </nav>{% endif %}
-{% if resumo_filtro %}<a class="limpar-filtro faixa-desktop" href="{% com tipo='' status='' vis='' produzindo='' f='1' %}">Limpar filtros</a>{% endif %}
+{% if resumo_filtro %}<a class="limpar-filtro faixa-desktop" href="{% com tipo='' status='' vis='' produzindo='' q='' topico='' colecao='' f='1' %}">Limpar filtros</a>{% endif %}
 {# No celular, os grupos viram um botão só, "Filtrar ▾" (ADR 0048), com Mostrar e Limpar (ADR 0130) #}
 <details class="menu-acoes menu-filtro">
-  <summary aria-label="Filtrar por tipo, status e visibilidade">{% if resumo_filtro %}<span class="ativo">{{ resumo_filtro }}</span>{% else %}Tudo <span class="meta">{{ total }}</span>{% endif %} <span aria-hidden="true">▾</span></summary>
+  <summary><span class="sr">Filtrar: </span>{% if resumo_filtro %}<span class="ativo">{{ resumo_filtro }}</span>{% else %}Tudo <span class="meta">{{ total }}</span>{% endif %} <span aria-hidden="true">▾</span></summary>
   <form class="painel painel-filtro filtro-form" method="get">
     <input type="hidden" name="f" value="1">
     {% if texto %}<input type="hidden" name="q" value="{{ texto }}">{% endif %}{% if topico_atual %}<input type="hidden" name="topico" value="{{ topico_atual }}">{% endif %}{% if colecao_atual %}<input type="hidden" name="colecao" value="{{ colecao_atual.0 }}">{% endif %}{% if request.GET.visao %}<input type="hidden" name="visao" value="{{ request.GET.visao }}">{% endif %}{% if request.GET.ordem %}<input type="hidden" name="ordem" value="{{ request.GET.ordem }}">{% endif %}
-    <div class="filtro-topo"><strong>Filtrar</strong>{% if resumo_filtro %}<a href="{% com tipo='' status='' vis='' produzindo='' f='1' %}">Limpar</a>{% endif %}</div>
-    <p class="filtro-ajuda">Nada marcado num grupo mostra todos.</p>
-    <fieldset><legend class="meta">Tipo</legend>
-    <div class="fichas">{% for valor, rotulo, n, marcado in tipos %}<label><input type="checkbox" name="tipo" value="{{ valor }}"{% if marcado %} checked{% endif %}>{{ rotulo }} <span>{{ n }}</span></label>{% endfor %}</div></fieldset>
-    {% if visao != "kanban" %}<fieldset><legend class="meta">Status</legend>
-    <div class="fichas">{% for valor, rotulo, n, marcado in abas %}{% if n or marcado %}<label><input type="checkbox" name="status" value="{{ valor }}"{% if marcado %} checked{% endif %}>{{ rotulo }} <span>{{ n }}</span></label>{% endif %}{% endfor %}</div></fieldset>{% endif %}
-    {% if recursos.social %}<fieldset><legend class="meta">Visibilidade</legend>
-    <div class="fichas">{% for valor, rotulo, n, marcado in visibilidades %}<label><input type="checkbox" name="vis" value="{{ valor }}"{% if marcado %} checked{% endif %}>{{ rotulo }} <span>{{ n }}</span></label>{% endfor %}</div></fieldset>{% endif %}
+    <div class="filtro-topo"><strong>Filtrar</strong>{% if resumo_filtro or com_busca %}<a href="{% com tipo='' status='' vis='' produzindo='' q='' topico='' colecao='' f='1' %}">Limpar</a>{% endif %}</div>
+    {% comment %}Adendo à ADR 0130: as fichas começam marcadas; desmarcar esconde. "opcoes_*" diz
+    quais estavam à vista, para o servidor saber quando todas ficaram marcadas.{% endcomment %}
+    <fieldset data-grupo="tipo"><legend class="meta grupo-legenda"><span>Tipo</span>{% include "tracker/_alternar_grupo.html" with g=grupos_filtro.tipo %}</legend>
+    <input type="hidden" name="opcoes_tipo" value="{% for f in tipos %}{{ f.0 }}{% if not forloop.last %},{% endif %}{% endfor %}">
+    <div class="fichas">{% for valor, rotulo, n, marcado, link in tipos %}<label><input type="checkbox" name="tipo" value="{{ valor }}"{% if marcado %} checked{% endif %}>{{ rotulo }} <span>{{ n }}</span></label>{% endfor %}</div></fieldset>
+    {% if visao != "kanban" %}<fieldset data-grupo="status"><legend class="meta grupo-legenda"><span>Status</span>{% include "tracker/_alternar_grupo.html" with g=grupos_filtro.status %}</legend>
+    <input type="hidden" name="opcoes_status" value="{% for f in abas %}{{ f.0 }}{% if not forloop.last %},{% endif %}{% endfor %}">
+    <div class="fichas">{% for valor, rotulo, n, marcado, link in abas %}<label><input type="checkbox" name="status" value="{{ valor }}"{% if marcado %} checked{% endif %}>{{ rotulo }} <span>{{ n }}</span></label>{% endfor %}</div></fieldset>{% endif %}
+    {% if recursos.social %}<fieldset data-grupo="vis"><legend class="meta grupo-legenda"><span>Visibilidade</span>{% include "tracker/_alternar_grupo.html" with g=grupos_filtro.vis %}</legend>
+    <input type="hidden" name="opcoes_vis" value="publico,privado">
+    <div class="fichas">{% for valor, rotulo, n, marcado, link in visibilidades %}<label><input type="checkbox" name="vis" value="{{ valor }}"{% if marcado %} checked{% endif %}>{{ rotulo }} <span>{{ n }}</span></label>{% endfor %}</div></fieldset>{% endif %}
     {% if tem_producao %}<fieldset><legend class="meta">Produção</legend>
     {% comment %}Desligado manda só "0"; ligado manda "0" e "", e vale o último (ADR 0130).{% endcomment %}
     <div class="fichas"><input type="hidden" name="produzindo" value="0"><label class="chave-producao"><input type="checkbox" role="switch" name="produzindo" value=""{% if not esconder_producao %} checked{% endif %}><span class="chave" aria-hidden="true"></span>Produzindo <span class="n">{{ n_produzindo }}</span></label></div></fieldset>{% endif %}
-    <button type="submit" class="filtro-mostrar">Mostrar</button>
+    {{ universo_filtro|json_script:"universo-filtro" }}
+    <button type="submit" class="filtro-mostrar" data-mostrar>Mostrar</button>
   </form>
 </details>
 <details class="painel-filtros busca" data-ativos="{% if texto or topico_atual %}1{% else %}0{% endif %}"{% if texto or topico_atual %} open{% endif %}>
@@ -86,7 +92,7 @@ mostra todos daquele grupo. "Limpar" desmarca tudo e liga Produzindo.{% endcomme
 {% include "tracker/_alternar_visao.html" with com_estante=True %}
 {# No celular, a troca de visão vira um menu compacto na mesma linha da lupa (ADR 0041) #}
 <details class="menu-acoes menu-visao">
-  <summary aria-label="Ver como">{% if visao == "estante" %}Estante{% elif visao == "tabela" %}Tabela{% elif visao == "kanban" %}Kanban{% else %}Lista{% endif %} <span aria-hidden="true">▾</span></summary>
+  <summary><span class="sr">Ver como: </span>{% if visao == "estante" %}Estante{% elif visao == "tabela" %}Tabela{% elif visao == "kanban" %}Kanban{% else %}Lista{% endif %} <span aria-hidden="true">▾</span></summary>
   <div class="painel">
     <a href="{% com visao='estante' ordem='' %}"{% if visao == 'estante' %} aria-current="true"{% endif %}>Estante</a>
     <a href="{% com visao='cards' ordem='' %}"{% if visao == 'cards' %} aria-current="true"{% endif %}>Lista</a>
@@ -110,7 +116,7 @@ mostra todos daquele grupo. "Limpar" desmarca tudo e liga Produzindo.{% endcomme
     <button type="button" class="secundario" data-acao="arquivar">{% include "tracker/_icone.html" with nome="arquivar" %} Arquivar</button>
     <select data-acao="status" aria-label="Mudar status">
       <option value="">Status…</option>
-      {% for v, rotulo, n, marcado in abas %}<option value="{{ v }}">{{ rotulo }}</option>{% endfor %}
+      {% for v, rotulo in todos_status %}<option value="{{ v }}">{{ rotulo }}</option>{% endfor %}
     </select>
     {% if colecoes_filtro %}<select data-acao="colecao" aria-label="Pôr em coleção">
       <option value="">Coleção…</option>
@@ -151,7 +157,7 @@ mostra todos daquele grupo. "Limpar" desmarca tudo e liga Produzindo.{% endcomme
       <td class="tempo meta">{{ r.atualizado_em|date:"d/m/y" }}</td>
     </tr>
   {% empty %}
-    <tr><td colspan="9" class="vazio">{% if total %}Nada com esses filtros.{% else %}Sua lista está vazia.{% endif %}</td></tr>
+    <tr><td colspan="9" class="vazio">{% if total_geral %}Nenhum item com esses filtros. <a class="botao secundario" href="{% com tipo='' status='' vis='' produzindo='' q='' topico='' colecao='' f='1' %}">Limpar filtros</a>{% else %}Sua lista está vazia.{% endif %}</td></tr>
   {% endfor %}
   </tbody>
 </table>
@@ -161,11 +167,51 @@ mostra todos daquele grupo. "Limpar" desmarca tudo e liga Produzindo.{% endcomme
 {% for r in registros %}
   {% include "tracker/_registro.html" with r=r editavel=True selecionavel=True %}
 {% empty %}
-  <p class="vazio">{% if total %}Nada com esses filtros.{% else %}Sua lista está vazia.{% endif %}</p>
+  <p class="vazio">{% if total_geral %}Nenhum item com esses filtros.<br><a class="botao secundario" href="{% com tipo='' status='' vis='' produzindo='' q='' topico='' colecao='' f='1' %}">Limpar filtros</a>{% else %}Sua lista está vazia.{% endif %}</p>
 {% endfor %}
 </div>
 {% endif %}
 {% endif %}
 {% if n_arquivados and not arquivados %}<p class="meta" style="margin-top:1.5rem"><a href="?arquivados=1">Arquivados ({{ n_arquivados }})</a></p>{% endif %}
 <a class="fab so-com-js" href="#novo" aria-label="Novo item" title="Novo item" data-abrir-alvo>+</a>
+<script {% csp_nonce_attr %}>
+  // Painel do filtro (adendo à ADR 0130): "Desmarcar todos" por grupo e "Mostrar N itens", contado
+  // sobre os itens da busca atual. Todas as fichas de um grupo marcadas valem como "todos".
+  (function () {
+    const form = document.querySelector(".filtro-form");
+    const dados = document.getElementById("universo-filtro");
+    if (!form || !dados) return;
+    const universo = JSON.parse(dados.textContent);
+    const botao = form.querySelector("[data-mostrar]");
+    const coluna = { tipo: 0, status: 1, vis: 2 };
+    function grupo(nome) {
+      const caixas = [...form.querySelectorAll(`fieldset[data-grupo="${nome}"] input[type=checkbox]`)];
+      if (!caixas.length) return null;
+      const marcadas = caixas.filter(c => c.checked).map(c => c.value);
+      return marcadas.length === caixas.length ? null : new Set(marcadas);
+    }
+    function atualizar() {
+      form.querySelectorAll("fieldset[data-grupo]").forEach(f => {
+        const b = f.querySelector("[data-alternar-grupo]");
+        if (b) b.textContent = f.querySelector("input[type=checkbox]:checked") ? "Desmarcar todos" : "Marcar todos";
+      });
+      const filtros = Object.entries(coluna).map(([nome, i]) => [grupo(nome), i]).filter(([g]) => g);
+      const chave = form.querySelector(".chave-producao input");
+      const semProducao = chave && !chave.checked;
+      const n = universo.filter(r => filtros.every(([g, i]) => g.has(r[i])) && !(semProducao && r[3])).length;
+      botao.textContent = n ? `Mostrar ${n} ${n === 1 ? "item" : "itens"}` : "Nenhum item";
+      botao.disabled = !n;
+    }
+    form.addEventListener("change", atualizar);
+    form.addEventListener("click", e => {
+      const b = e.target.closest("[data-alternar-grupo]");
+      if (!b) return;
+      const caixas = b.closest("fieldset").querySelectorAll("input[type=checkbox]");
+      const alguma = [...caixas].some(c => c.checked);
+      caixas.forEach(c => { c.checked = !alguma; });
+      atualizar();
+    });
+    atualizar();
+  })();
+</script>
 {% endblock %}

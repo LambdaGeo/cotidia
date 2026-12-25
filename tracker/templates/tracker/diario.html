@@ -4,7 +4,7 @@
 <p><a href="{% url 'editar_registro' registro.id %}">← {{ registro.item.titulo|truncatechars:60 }}</a></p>
 <div class="linha" style="align-items:baseline">
   <h1 style="margin-bottom:.25rem">Diário</h1>
-  {% if entradas %}<a class="meta" href="{% url 'diario_md' registro.id %}" style="margin-left:auto" download>baixar .md</a>{% endif %}
+  {% if entradas %}<a class="meta" href="{% url 'diario_md' registro.id %}" style="margin-left:auto" download>Baixar como texto</a>{% endif %}
 </div>
 <p class="meta" style="margin-top:0">{{ registro.item.titulo }}{% with a=registro.item.autorias.all|first %}{% if a %}, de {{ a.autor }}{% endif %}{% endwith %}</p>
 

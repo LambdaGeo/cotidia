@@ -4,7 +4,7 @@ barra de progresso. Variáveis: r (Registro), e (Entrada da coleção ou None), 
   <span class="registro-lombada {{ r.item|forma_lombada }}" style="--capa:{{ r.item|cor_lombada }}" aria-hidden="true"></span>
   <div class="kcorpo">
     <a class="ktitulo" href="{% if editavel %}{% url 'editar_registro' r.id %}{% else %}{% url 'item' r.item.id %}{% endif %}">{{ r.item.titulo|truncatechars:70 }}</a>
-    <span class="meta">{{ r.item.get_tipo_display }}{% if e and e.secao %}, {{ e.secao.nome }}{% endif %}{% if not e %}{% with t=tempos|de:r.id %}{% if t %}, {{ t|horas }} de estudo{% endif %}{% endwith %}{% endif %}{% if editavel and recursos.social and r.publico %}. Público{% endif %}</span>
+    <span class="meta">{{ r.item.get_tipo_display }}{% if e and e.secao %}, {{ e.secao.nome }}{% endif %}{% if not e %}{% with t=tempos|de:r.id %}{% if t %}, {{ t|horas }} de {% if r.producao %}trabalho{% else %}estudo{% endif %}{% endif %}{% endwith %}{% endif %}{% if editavel and recursos.social and r.publico %}. Público{% endif %}</span>
     {% if editavel and r.producao %}<span class="selo-producao">{% include "tracker/_icone.html" with nome="editar" %}{{ r.selo_producao }}</span>{% endif %}
     {% if r.total and r.status != "concluido" %}<div class="barra fina" title="{{ r.progresso_texto }}"><span style="width:{{ r.percentual }}%"></span></div>{% endif %}
     {% if e and e.nota %}<p class="contexto">{{ e.nota|resumo:140 }}</p>{% endif %}

@@ -159,7 +159,8 @@ class RegistroForm(SemDoisPontos, forms.ModelForm):
             "terminar_ate": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
         }
         # Prazo do item (ADR 0107, em Detalhes pela ADR 0129): a data que a pessoa quer.
-        labels = {"producao": "Estou produzindo", "terminar_ate": "Quero terminar até"}
+        labels = {"producao": "Estou produzindo", "terminar_ate": "Quero terminar até",
+                  "notas": "Notas do item"}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -292,10 +293,11 @@ class ContaForm(SemDoisPontos, forms.Form):
     constancia_para = forms.ChoiceField(
         label="Quem vê minha constância e meus números no perfil", required=False,
         choices=[("ninguem", "Só eu"),
-                 ("amigos", "Amigos: quem eu sigo e me segue de volta"),
+                 ("amigos", "Amigos"),
                  ("todos", "Todos com login")],
         help_text="Ofensiva, horas no ano, calendário e quantos itens em andamento e "
-        "concluídos. Para aceitar alguém como amigo, siga a pessoa de volta. Itens privados "
+        "concluídos. Amigos são quem você segue e segue você de volta; para aceitar alguém, "
+        "siga a pessoa de volta. Itens privados "
         "contam só como número; anotações e cartões nunca aparecem.")
     compartilhar_minutos = forms.BooleanField(
         label="Comparar minutos com amigos", required=False,

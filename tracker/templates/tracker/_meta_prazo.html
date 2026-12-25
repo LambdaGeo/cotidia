@@ -1,3 +1,3 @@
 {% comment %}Meta "terminar até" (ADR 0107) à vista no Estudo, para itens com progresso medido. A data mora em
 Detalhes → Datas e prazo (ADR 0129); aqui fica só o atalho, para não haver dois lugares de editar.{% endcomment %}
-  <p class="meta meta-prazo" id="meta-prazo">{% if registro.terminar_ate %}Prazo: <strong>terminar até {{ registro.terminar_ate|date:"d/m/Y" }}</strong> <a class="link-falso" href="#datas" data-abrir-alvo>Alterar</a>{% else %}<a href="#datas" data-abrir-alvo>definir prazo (ex.: terminar até o fim do mês)</a>{% endif %}</p>
+  <p class="meta meta-prazo" id="meta-prazo">{% if registro.terminar_ate %}Prazo: <strong>terminar até {{ registro.terminar_ate|date:"d/m/Y" }}</strong> <a class="link-falso" href="#datas" data-abrir-alvo>Alterar</a>{% else %}Prazo: <strong>nenhum</strong> <a class="link-falso" href="#datas" data-abrir-alvo>Definir</a>{% endif %}</p>

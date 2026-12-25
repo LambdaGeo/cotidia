@@ -71,7 +71,7 @@ def test_sem_todos_nem_tudo_no_painel(client, biblioteca):
     assert 'value=""' not in painel.replace('name="produzindo" value=""', "")
     assert ">Todos <" not in painel and ">Tudo <" not in painel
     assert 'type="checkbox" name="tipo"' in painel and ">Mostrar</button>" in painel
-    assert "Nada marcado num grupo mostra todos." in painel
+    assert "Nada marcado num grupo mostra todos." not in painel  # adendo: tudo começa marcado
     assert ">Limpar</a>" not in painel  # só aparece com filtro
 
 

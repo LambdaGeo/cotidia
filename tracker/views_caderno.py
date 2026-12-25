@@ -48,7 +48,7 @@ def diario_geral(request):
         "entradas": entradas, "filtro": filtro, "periodo": periodo,
         "contagem": diario.contagem(entradas), "rotulos": diario.ROTULOS,
         "para_hoje": cartoes.para_hoje(request.user).count(),
-        "periodos": [("90", "3 meses"), ("365", "1 ano"), ("tudo", "tudo")],
+        "periodos": [("90", "3 meses"), ("365", "1 ano"), ("tudo", "Tudo")],
         "item_filtro": next((e.sessao.registro for e in entradas), None) if registro_id else None,
         "aba": "diario",
         "hoje": timezone.localdate(),

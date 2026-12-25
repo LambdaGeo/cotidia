@@ -1,12 +1,14 @@
 {% extends "tracker/base.html" %}{% load tracker_extras %}
 {% block titulo %}Conta · Cotidia{% endblock %}
 {% block conteudo %}
-<h1>Minha conta</h1>
+<h1>Conta e backup</h1>
+{% comment %}Rodada 43: o título repete o nome do menu (e do termo), e um índice no topo ajuda a achar os blocos.{% endcomment %}
+<nav class="indice-conta" aria-label="Partes da página"><a href="#perfil">{% if recursos.social %}Perfil público{% else %}Perfil{% endif %}</a><a href="#preferencias">Preferências</a><a href="#backup">Backup</a><a href="#acesso">Acesso</a></nav>
 {% comment %}Cartões: perfil (o que os outros veem), preferências e backup (ADR 0060;
 revisão de 06/12 separou perfil público de preferências). Um formulário só, salvo no fim.{% endcomment %}
 <form class="campos" method="post">
   {% csrf_token %}
-  <section class="cartao">
+  <section class="cartao" id="perfil">
   <h2 class="titulo-cartao">{% if recursos.social %}Perfil público{% else %}Perfil{% endif %}</h2>
   {% if recursos.social %}
   {% comment %}Avatar desenhado pelo app, nunca foto (ADR 0070).{% endcomment %}
@@ -33,7 +35,7 @@ revisão de 06/12 separou perfil público de preferências). Um formulário só,
   <p id="compartilhar-minutos"><label>{{ form.compartilhar_minutos }} {{ form.compartilhar_minutos.label }}</label><span class="ajuda">{{ form.compartilhar_minutos.help_text }}</span></p>
   <p style="margin-bottom:0"><a href="{% url 'perfil' user.username %}" class="alvo">Ver meu perfil público</a></p>{% else %}<input type="hidden" name="constancia_para" value="{{ perfil.constancia_para }}">{% if perfil.compartilhar_minutos %}<input type="hidden" name="compartilhar_minutos" value="on">{% endif %}{% endif %}
   </section>
-  <section class="cartao">
+  <section class="cartao" id="preferencias">
   <h2 class="titulo-cartao">Preferências</h2>
   <p>{{ form.visibilidade_padrao.label_tag }}{{ form.visibilidade_padrao }}<span class="ajuda">{{ form.visibilidade_padrao.help_text }}</span></p>
   <div class="linha-ferramentas"><button type="submit">Salvar</button></div>
@@ -74,9 +76,9 @@ revisão de 06/12 separou perfil público de preferências). Um formulário só,
 </section>
 {% endif %}
 
-<section class="cartao">
+<section class="cartao" id="backup">
   <h2 class="titulo-cartao">Backup</h2>
-  <p style="margin-top:0">Baixe tudo o que é seu, ou só algumas coleções: em JSON, para guardar ou importar em outra conta, ou em Markdown, para ler no GitHub, MkDocs ou Obsidian.</p>
+  <p style="margin-top:0">Baixe uma cópia de tudo o que é seu, ou só de algumas coleções, para guardar, levar para outra conta ou abrir em outros apps.</p>
   <div class="linha-ferramentas"><a class="botao secundario" href="{% url 'exportar' %}">Exportar…</a> <a href="{% url 'levar_dados' %}">Como levar seus dados para outros apps</a></div>
   <hr>
   <form class="campos" method="post" action="{% url 'importar' %}" enctype="multipart/form-data">

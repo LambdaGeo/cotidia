@@ -152,7 +152,7 @@ def test_inicio_e_a_biblioteca(client, logado):
     cartoes.guardar(ana, "break the ice", "quebrar o gelo")
     html = client.get(reverse("inicio")).content.decode()
     assert "1</strong> cartão para revisar hoje" in html and "Começar agora: Livro" in html
-    assert "0 min</strong>nesta semana" in html
+    assert "nesta semana" not in html  # conta sem sessão: sem números zerados (rodada 43)
     biblioteca = client.get(reverse("meus_itens")).content.decode()
     assert "<h1>Biblioteca</h1>" in biblioteca and 'href="/colecoes/">Coleções</a>' in biblioteca
     client.logout()
@@ -609,7 +609,7 @@ def test_acoes_do_estudo_no_menu_do_item(client, logado):
     html = client.get(reverse("editar_registro", args=[r.id])).content.decode()
     assert f'{reverse("lancar_sessao_geral")}?item={r.id}' in html
     assert f'{reverse("sessoes")}?item={r.id}' in html and 'href="#meta-habito"' not in html
-    assert "definir meta do hábito" in html and "definir prazo" in html
+    assert "Meta: <strong>nenhuma</strong>" in html and "Prazo: <strong>nenhum</strong>" in html
     assert "<summary>Lançar uma sessão feita</summary>" not in html
     client.post(reverse("lancar_sessao_geral"), {"registro": r.id, "minutos": 15, "posicao": 40})
     assert Sessao.objects.filter(registro=r, minutos=15, posicao=40).exists()

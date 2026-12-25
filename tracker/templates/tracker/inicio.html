@@ -10,10 +10,10 @@ amigos e caderno à direita. No celular as colunas somem (display: contents) e a
   <h1 class="inicio-data">{{ hoje|date:"l, j \d\e F"|lower|capfirst }}</h1>
   <a class="semana-faixa{% if ofensiva.semana_atual.cumprida %} cumprida{% endif %}" href="{% url 'progresso' %}" aria-label="Sua semana: ver o progresso">
     <span class="quadros">{% for letra, feito, eh_hoje, futuro in minha_semana %}<i class="{% if feito %}feito{% endif %}{% if eh_hoje %} hoje{% endif %}{% if futuro %} futuro{% endif %}"><b>{{ letra }}</b></i>{% endfor %}</span>
-    <span class="numeros">
+    {% if ja_estudou %}<span class="numeros">
       <span><strong class="num">{% if minutos_semana %}{{ minutos_semana|horas }}{% else %}0 min{% endif %}</strong>nesta semana</span>
       <span><strong class="num">{{ ofensiva.semanas }}</strong>semana{{ ofensiva.semanas|pluralize }} seguida{{ ofensiva.semanas|pluralize }}</span>
-    </span>
+    </span>{% endif %}
   </a>
 </header>
 

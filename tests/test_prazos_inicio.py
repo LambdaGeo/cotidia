@@ -82,7 +82,7 @@ def test_bloco_fechado_no_inicio(client, ana):
     client.force_login(a)
     html = client.get(reverse("inicio")).content.decode()
     assert '<details class="prazos-inicio" id="prazos">' in html  # começa fechado
-    assert "1 prazo · próximo em 14 semanas · 1 para remarcar" in html
+    assert "1 prazo, o próximo em 14 semanas. 1 para remarcar." in html
     assert f'/colecoes/{c.id}/#secao-{s.id}' in html
     assert f'?secao={d.id}#secao-{d.id}">Marcar nova data' in html
 
@@ -93,7 +93,7 @@ def test_perto_diz_qual_e(client, ana):
     _secao(a, c, "T2", 60, falta)
     client.force_login(a)
     html = client.get(reverse("inicio")).content.decode()
-    assert "Base, até amanhã</strong> · falta 1 · mais 1" in html
+    assert "Base, até amanhã</strong>, falta 1 item. Mais 1 prazo." in html
 
 
 def test_so_as_colecoes_da_pessoa(client, ana, criar_usuario):
@@ -143,7 +143,7 @@ def test_so_itens_sem_colecao(client, ana):
     Registro.objects.filter(id=r.id).update(total=100, posicao=40)
     client.force_login(a)
     html = client.get(reverse("inicio")).content.decode()
-    assert "1 prazo · próximo em 4 semanas" in html
+    assert "1 prazo, o próximo em 4 semanas." in html
     assert f'/meus/{r.id}/"' in html and "Curso · até" in html and "· 40%" in html
 
 
@@ -153,7 +153,7 @@ def test_item_perto_e_para_remarcar(client, ana):
     atrasado = _item(a, "Leitura atrasada", -3)
     client.force_login(a)
     html = client.get(reverse("inicio")).content.decode()
-    assert "Capítulo 3 do livro, até amanhã</strong> · 1 para remarcar" in html
+    assert "Capítulo 3 do livro, até amanhã</strong>. 1 para remarcar." in html
     assert "Produzindo · até amanhã" in html
     assert f'/meus/{atrasado.id}/#datas">Marcar nova data' in html
 
@@ -227,7 +227,8 @@ def test_estudo_tem_atalho_para_o_prazo(client, ana):
     Registro.objects.filter(id=falta.id).update(total=200, posicao=20)
     client.force_login(a)
     html = client.get(reverse("editar_registro", args=[falta.id])).content.decode()
-    assert '<a href="#datas" data-abrir-alvo>definir prazo' in html
+    assert ('Prazo: <strong>nenhum</strong> <a class="link-falso" href="#datas" '
+            'data-abrir-alvo>Definir</a>') in html
 
 
 def test_prazo_do_item_so_o_dono_ve(client, ana, criar_usuario):

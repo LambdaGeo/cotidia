@@ -1,7 +1,7 @@
 {% extends "tracker/base.html" %}
 {% block titulo %}Trocar senha · Cotidia{% endblock %}
 {% block conteudo %}
-<p class="meta"><a href="{% url 'conta' %}">← Minha conta</a></p>
+<p class="meta"><a href="{% url 'conta' %}">← Conta e backup</a></p>
 <h1>Trocar senha</h1>
 <form class="campos cartao" method="post">
   {% csrf_token %}

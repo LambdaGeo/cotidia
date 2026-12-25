@@ -1,7 +1,7 @@
 {% comment %}Painel da marca nas telas de acesso (ADR 0080, revisão de design): o símbolo do
 Cotidia "cresce" num calendário de estudo, semanas em colunas e dias em linhas, mais cheio à
 direita, a constância se formando. É o único elemento forte da tela; o resto fica quieto.{% endcomment %}
-<section class="acesso-painel">
+<section class="acesso-painel{% if compacto %} compacto{% endif %}">
   <a class="acesso-logo" href="{% url 'inicio' %}">{% include "tracker/_logo.html" with classe="logo-painel" %}<span>Cotidia</span></a>
   <div class="acesso-texto">
     <h1>Anote, acompanhe, estude junto.</h1>

@@ -648,5 +648,20 @@ window.addEventListener("pageshow", () => {
     barra.querySelectorAll("select[data-acao]").forEach(s => s.addEventListener("change", () => s.value && enviar(s.dataset.acao, s.value)));
   })();
 </script>
+<script {% csp_nonce_attr %}>
+  // Rodada 43: no celular, o + some ao rolar para baixo e volta ao rolar para cima, para não
+  // cobrir o fim das linhas (seta, ícone de cartão, seletores). Rolagem pequena não conta.
+  (function () {
+    const fab = document.querySelector(".fab");
+    if (!fab || !matchMedia("(max-width: 40rem)").matches) return;
+    let antes = scrollY;
+    addEventListener("scroll", () => {
+      const agora = scrollY;
+      if (Math.abs(agora - antes) < 12) return;
+      fab.classList.toggle("fab-oculto", agora > antes && agora > 120);
+      antes = agora;
+    }, { passive: true });
+  })();
+</script>
 </body>
 </html>

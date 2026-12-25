@@ -10,8 +10,9 @@
   {{ form.non_field_errors }}
   <section class="cartao">
     <h2 style="margin-top:0">1. O que você está estudando agora?</h2>
-    <p>{{ form.doi_ou_url.label_tag }}{{ form.doi_ou_url }}</p>
-    <p>{{ form.titulo.label_tag }}{{ form.titulo }}<span class="ajuda">{{ form.titulo.help_text }}</span>{{ form.titulo.errors }}</p>
+    {% comment %}Rodada 43: título primeiro; o código (ISBN, DOI ou link) é opcional e vem depois.{% endcomment %}
+    <p>{{ form.titulo.label_tag }}{{ form.titulo }}{{ form.titulo.errors }}</p>
+    <p><label for="{{ form.doi_ou_url.id_for_label }}">Tem o código do livro ou artigo? (opcional)</label>{{ form.doi_ou_url }}<span class="ajuda">ISBN, DOI ou link. Com ISBN ou DOI, o título e os autores vêm sozinhos.</span></p>
     <p><label>{{ form.pratica }} {{ form.pratica.label }}</label><span class="ajuda">{{ form.pratica.help_text }}</span></p>
   </section>
 

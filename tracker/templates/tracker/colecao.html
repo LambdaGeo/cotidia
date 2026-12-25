@@ -63,7 +63,7 @@ barra dividida pela situação dos itens, como na lista compacta de Coleções.{
   <section class="secao" id="secao-{{ g.secao.id }}">
     <div class="linha cabecalho-secao">
       <h2 style="margin:0">{{ g.secao.nome }}</h2>
-      {% if g.progresso.total %}<span class="meta">{{ g.progresso.concluidos }}/{{ g.progresso.total }}</span>{% endif %}
+      {% if g.progresso.total and not g.secao.ate %}<span class="meta">{{ g.progresso.concluidos }}/{{ g.progresso.total }}</span>{% endif %}{# com data, a frase "Faltam N" já conta (rodada 43) #}
       {% if eh_dono %}
       {# ?secao=<id> abre o menu já no campo de data: é o link "Marcar nova data" do marco vencido (ADR 0127). #}
       {% with abrir=request.GET.secao %}
@@ -168,11 +168,11 @@ barra dividida pela situação dos itens, como na lista compacta de Coleções.{
 {% if eh_dono %}
   <div class="secao-item" id="novo-item">
     <details class="recolhivel" id="novo" style="margin-top:0;border-top:0;padding-top:0"{% if vazia and not disponiveis %} open{% endif %}>
-      <summary>Novo item nesta coleção</summary>
+      <summary>Criar um item novo nesta coleção</summary>
       <div style="margin-top:.6rem">{% include "tracker/_novo_item.html" with form=novo_item_form botao="Criar e adicionar" %}</div>
     </details>
     <details class="recolhivel"{% if vazia and disponiveis %} open{% endif %}>
-      <summary>Adicionar da minha lista</summary>
+      <summary>Adicionar um item que já está na Biblioteca</summary>
       {% if disponiveis %}
       <form class="campos inline" method="post" action="{% url 'adicionar_a_colecao' colecao.id %}" style="margin-top:.5rem">
         {% csrf_token %}

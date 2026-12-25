@@ -53,3 +53,28 @@ Artigos e Livros juntos, que a escolha única não permite.
   num grupo.
 - **Contagens de Tipo que acompanham os outros filtros.** Útil, mas fica para depois; muda o que a
   faixa do computador mostra hoje.
+
+## Adendo (2026-12-24): tudo marcado por padrão
+
+Ao usar o filtro no servidor, a pessoa esperou o contrário: "para mostrar tudo por padrão deveria
+estar tudo selecionado; se nada está selecionado, não deveria mostrar nada". A avaliação de UX do
+mesmo dia (rodada 43) apontou ainda que a frase "Nada marcado num grupo mostra todos" explicava
+uma regra que o painel deveria mostrar sozinho. Ela escolheu **tudo marcado**.
+
+1. **As fichas começam marcadas.** Sem filtro, todas aparecem marcadas no painel do celular e nas
+   faixas do computador; desmarcar esconde. Um grupo sem nada marcado **não mostra nada**.
+2. **"Desmarcar todos" / "Marcar todos"** em cada grupo (no celular, com JavaScript; no computador,
+   um link no fim da faixa). Ver só livros leva dois toques.
+3. **Na URL**, continua valendo "sem parâmetro = todos". O novo valor `nenhum` quer dizer "nada
+   marcado" (`tipo=nenhum`). O painel manda `opcoes_<grupo>` com as fichas que estavam à vista; o
+   servidor troca "todas marcadas" por "sem parâmetro" e "nenhuma" por `nenhum`, e redireciona
+   para a URL limpa. Links antigos continuam valendo.
+4. **"Mostrar N itens"**: o painel conta, enquanto a pessoa marca, quantos itens vão aparecer
+   ("Nenhum item" desabilita o botão). A conta usa só tipo, status, visibilidade e produção dos
+   itens da busca atual, sem títulos.
+5. **"Limpar"** volta a tudo marcado e também tira a busca, o tópico e a coleção da lupa. A lista
+   sem resultado diz "Nenhum item com esses filtros." e oferece "Limpar filtros".
+6. **O painel cabe na tela**: altura máxima e "Mostrar" fixo no fim dele, no celular pequeno.
+
+Alternativa descartada outra vez: manter "nada marcado = todos" e só trocar a frase por "Tipo:
+todos". Resolvia a explicação, mas não a expectativa de quem abre o painel pela primeira vez.

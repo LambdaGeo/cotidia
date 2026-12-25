@@ -5,7 +5,7 @@ viram uma linha que abre. Variável: do_dia (estudo.do_dia).
 {% endcomment %}
 {% with feitos=do_dia|feitos_hoje %}
 <section class="hoje" aria-label="Hábitos de hoje">
-  <h2 class="titulo-secao">Hábitos de hoje <span class="meta">{% if feitos == do_dia|length %}tudo feito{% else %}{{ feitos }} de {{ do_dia|length }}{% endif %}</span></h2>
+  <h2 class="titulo-secao">Hábitos de hoje <span class="meta">{% if feitos == do_dia|length %}tudo feito{% else %}{{ feitos }} de {{ do_dia|length }} feitos hoje{% endif %}</span></h2>
   <ul class="lista-hoje">
   {% for d in do_dia %}{% if not d.feito %}
     <li>

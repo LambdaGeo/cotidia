@@ -1,7 +1,7 @@
 {% extends "tracker/base.html" %}{% load tracker_extras %}
 {% block titulo %}Apagar conta · Cotidia{% endblock %}
 {% block conteudo %}
-<p class="meta"><a href="{% url 'conta' %}">← Minha conta</a></p>
+<p class="meta"><a href="{% url 'conta' %}">← Conta e backup</a></p>
 <h1>Apagar sua conta?</h1>
 {% if administra %}
 <div class="cartao">
@@ -17,7 +17,7 @@
     <li>seu perfil{% if recursos.social %}, quem você segue e quem segue você{% endif %}.</li>
   </ul>
   <p class="meta">Os itens do catálogo que outras pessoas também estudam continuam para elas.</p>
-  <p><strong>Quer guardar uma cópia antes?</strong> <a href="{% url 'exportar' %}">Exporte seus dados</a>: o arquivo JSON pode ser importado de novo depois.</p>
+  <p><strong>Quer guardar uma cópia antes?</strong> <a href="{% url 'exportar' %}">Exporte seus dados</a>: a cópia pode ser importada de novo depois, aqui ou em outro Cotidia.</p>
 </div>
 <form class="campos cartao" method="post">
   {% csrf_token %}

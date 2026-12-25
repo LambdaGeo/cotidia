@@ -15,7 +15,7 @@ inteiro, quando foi a última sessão e o botão redondo de começar. Antes eram
     {% if cronometro.registro_id == c.registro.id %}<span class="status-texto status-estudando">Rodando</span>
     {% else %}<form method="post" action="{% url 'iniciar_cronometro' c.registro.id %}">
       {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-      <button type="submit" class="redondo" title="Começar agora" aria-label="Começar agora: {{ c.registro.item.titulo }}">{% include "tracker/_icone.html" with nome="tocar" %}</button>
+      <button type="submit" class="redondo secundario" title="Começar agora" aria-label="Começar agora: {{ c.registro.item.titulo }}">{% include "tracker/_icone.html" with nome="tocar" %}</button>
     </form>{% endif %}
   </li>
   {% endfor %}

@@ -13,7 +13,7 @@ entrada; aqui com os seus dias de verdade (últimas 16 semanas).{% endcomment %}
   <p class="po-numero"><span class="num">{{ o.semanas }}</span></p>
   <p class="po-legenda">semana{{ o.semanas|pluralize }} seguida{{ o.semanas|pluralize }} cumprindo a meta geral</p>
   {% with c=grade_recente %}<div class="grade-estudo" style="--cols:{{ c.semanas|length }}" role="img" aria-label="Últimas 16 semanas: {{ c.dias_com_estudo }} dias com estudo, {{ c.total_minutos|horas }}">{% for coluna in c.semanas %}{% for d in coluna %}<i class="{% if d %}n{{ d.nivel }}{% else %}vazio{% endif %}"{% if d %} title="{{ d.data|date:'d/m' }}: {% if d.minutos %}{{ d.minutos|horas }}{% else %}sem estudo{% endif %}"{% endif %}></i>{% endfor %}{% endfor %}</div>{% endwith %}
-  <p class="po-rodape"><span>16 semanas</span><span>hoje</span></p>
+  <p class="po-rodape"><span>16 semanas</span><span class="po-legenda" aria-hidden="true">menos <i class="n1"></i><i class="n2"></i><i class="n3"></i><i class="n4"></i> mais tempo</span><span>hoje</span></p>
 </section>
 <div class="bloco-metas">
   <ul class="metas-semana" id="metas">
@@ -32,7 +32,7 @@ entrada; aqui com os seus dias de verdade (últimas 16 semanas).{% endcomment %}
   {% endwith %}{% endfor %}
   {% if habitos.total %}<li class="linha-habitos"><a href="{% url 'inicio' %}">
     {% comment %}Só o que foi cumprido: o detalhe de cada hábito está no Início (revisão de 06/12).{% endcomment %}
-    <strong>Hábitos</strong> <span class="feito">{{ habitos.cumpridos }} de {{ habitos.total }} cumprido{{ habitos.total|pluralize }} esta semana{% if habitos.cumpridos == habitos.total %} ✓{% endif %}</span>
+    <strong>Hábitos</strong> <span class="feito">{{ habitos.cumpridos }} de {{ habitos.total }} com a meta da semana cumprida{% if habitos.cumpridos == habitos.total %} ✓{% endif %}</span>
     <span class="ver">Início ›</span></a></li>{% endif %}
   </ul>
   {% if not s.cumprida and o.semanas %}<p class="meta">A ofensiva segue a <strong>meta geral</strong>: continua se você cumprir até domingo.</p>{% endif %}

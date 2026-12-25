@@ -3,7 +3,7 @@
 {% block conteudo %}
 <p class="meta"><a href="{% url 'cartoes' %}{% if filtro %}?{{ filtro }}{% endif %}">← Cartões</a></p>
 <h1>Revisar</h1>
-{% if total and not todos %}<p class="meta" style="margin-top:-.5rem">{% if para_hoje > total %}Rodada de {{ total }} dos {{ para_hoje }} para hoje.{% else %}{{ para_hoje }} para hoje.{% endif %} Quem você sabe volta daqui a alguns dias; quem errou volta hoje.</p>{% endif %}
+{% if total and not todos %}<p class="meta" style="margin-top:-.5rem">{% if para_hoje > total %}Rodada de {{ total }} dos {{ para_hoje }} para hoje.{% else %}{{ para_hoje }} para hoje.{% endif %} Os cartões que você acerta voltam daqui a alguns dias; os que você erra voltam hoje.</p>{% endif %}
 {% if not total and no_filtro %}
 <div class="cartao">
   <h2 style="margin-top:0">Em dia ✓</h2>

@@ -31,8 +31,8 @@
   </details>
 </div>
 {% if registro.arquivado %}<p class="pilula">arquivado</p>{% endif %}
-{% if registro.producao %}<p class="selo-item">{% include "tracker/_icone.html" with nome="editar" %}{{ registro.selo_producao }}</p>{% endif %}
-<p class="meta item-sub">{{ registro.item.get_tipo_display }}{% with autores=registro.item.lista_autores %}{% if autores %} de {% for a in autores %}<a href="{% url 'autor' a.id %}">{{ a.nome_completo }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% endwith %}{% if registro.item.ano %}, {{ registro.item.ano }}{% endif %}</p>
+{% comment %}Selo e tipo na mesma linha (rodada 43): o cabeçalho cabe no celular pequeno.{% endcomment %}
+<p class="meta item-sub">{% if registro.producao %}<span class="selo-item">{% include "tracker/_icone.html" with nome="editar" %}{{ registro.selo_producao }}</span> {% endif %}{{ registro.item.get_tipo_display }}{% with autores=registro.item.lista_autores %}{% if autores %} de {% for a in autores %}<a href="{% url 'autor' a.id %}">{{ a.nome_completo }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% endwith %}{% if registro.item.ano %}, {{ registro.item.ano }}{% endif %}</p>
 {% comment %}"É você?" (adendo de 24/12/2026 à ADR 0090): um autor da obra tem o nome da conta e a
 obra ainda não está nas publicações. "Não sou eu" esconde o aviso desta obra até a próxima entrada.{% endcomment %}
 {% if autoria.parecido and registro.item.tipo != "pratica" %}
@@ -44,7 +44,7 @@ obra ainda não está nas publicações. "Não sou eu" esconde o aviso desta obr
 {% endif %}
 {% if recursos.social %}<p class="item-social">
   <a href="#detalhes" class="visibilidade-item" title="Mudar em Detalhes ou no menu ⋯">{% if registro.publico %}{% include "tracker/_icone.html" with nome="globo" %} Público{% else %}{% include "tracker/_icone.html" with nome="cadeado" %} Privado{% endif %}</a>
-  <a href="{% url 'item' registro.item.id %}">{% include "tracker/_icone.html" with nome="dupla" %} Quem mais estuda</a>
+  {% if outros_estudam %}<a href="{% url 'item' registro.item.id %}">{% include "tracker/_icone.html" with nome="dupla" %} Quem mais estuda</a>{% endif %}
   {% if refs.total %}<a href="{% url 'referencias' registro.item.id %}">{% include "tracker/_icone.html" with nome="link" %} {{ refs.total }} referência{{ refs.total|pluralize }}</a>{% elif refs.citado_por %}<a href="{% url 'referencias' registro.item.id %}">{% include "tracker/_icone.html" with nome="link" %} Citado por {{ refs.citado_por }}</a>{% endif %}
 </p>{% elif refs.total or refs.citado_por %}<p class="item-social"><a href="{% url 'referencias' registro.item.id %}">{% include "tracker/_icone.html" with nome="link" %} {% if refs.total %}{{ refs.total }} referência{{ refs.total|pluralize }}{% else %}Citado por {{ refs.citado_por }}{% endif %}</a></p>{% endif %}
 {% comment %}Tópicos no topo, visíveis em todas as abas (ADR 0056).{% endcomment %}
@@ -52,7 +52,7 @@ obra ainda não está nas publicações. "Não sou eu" esconde o aviso desta obr
 <div class="topicos-do-item" id="topicos">
   {% for t in topicos %}<a class="pilula" href="{% url 'meus_itens' %}?topico={{ t.nome|urlencode }}" title="Ver itens com este tópico">{{ t.nome }}</a>{% endfor %}
   <details class="editar-topicos">
-    <summary aria-label="Editar tópicos">{% if topicos %}✎{% else %}+ tópicos{% endif %}</summary>
+    <summary aria-label="Editar tópicos">{% if topicos %}{% include "tracker/_icone.html" with nome="editar" %}{% else %}+ tópicos{% endif %}</summary>
     <form method="post" action="{% url 'topicos_do_registro' registro.id %}" class="cartao">
       {% csrf_token %}
       {% include "tracker/_campo_topicos.html" with campo=form_topicos.topicos_texto registro=registro %}
@@ -83,16 +83,16 @@ logo abaixo, o que fazer (começar, foco) e uma linha de números.{% endcomment 
   <form method="post" action="{% url 'iniciar_cronometro' registro.id %}" class="comecar">
     {% csrf_token %}
     <button type="submit" class="largo">{% include "tracker/_icone.html" with nome="tocar" %} Começar</button>
-    <button type="submit" class="secundario foco" name="foco" value="1" title="Bloco de 25 minutos de foco, com pausa de 5 (Pomodoro)" aria-label="Modo foco: bloco de 25 minutos">{% include "tracker/_icone.html" with nome="foco" %} Foco 25′</button>
+    <button type="submit" class="secundario foco" name="foco" value="1" title="Bloco de 25 minutos de foco, com pausa de 5 (Pomodoro)" aria-label="Foco 25 minutos, com pausa de 5">{% include "tracker/_icone.html" with nome="foco" %} Foco 25′</button>
   </form>
   {% endif %}
   {% if registro.item.url %}
   <a class="botao secundario abrir-link" href="{{ registro.item.url }}" rel="noopener nofollow" target="_blank">↗ Abrir {{ registro.item.url|dominio }}</a>
   {% endif %}
   <div class="linha-numeros item-numeros">
-    <span><strong class="num">{% if tempo_total %}{{ tempo_total|horas }}{% else %}0 min{% endif %}</strong>de estudo</span>
+    <span><strong class="num">{% if tempo_total %}{{ tempo_total|horas }}{% else %}0 min{% endif %}</strong>de {% if registro.producao %}trabalho{% else %}estudo{% endif %}</span>
     {% if calendario %}<span><strong class="num">{{ calendario.dias_com_estudo }}</strong>dia{{ calendario.dias_com_estudo|pluralize }} em 6 meses</span>{% endif %}
-    {% if forca %}<span title="Força do hábito: sobe quando você cumpre a meta do hábito na semana e cai aos poucos quando não cumpre."><strong class="num">{{ forca.percentual }}%</strong>{% if forca.semanas %}hábito {{ forca.rotulo }}{% else %}hábito, conta a partir da 1ª semana{% endif %}</span>{% endif %}
+    {% if forca %}<span title="Força do hábito: sobe quando você cumpre a meta do hábito na semana e cai aos poucos quando não cumpre."><strong class="num">{{ forca.percentual }}%</strong>{% if forca.semanas %}força do hábito, {{ forca.rotulo }}{% else %}força do hábito, conta a partir da 1ª semana{% endif %}</span>{% endif %}
   </div>
   {% if semana %}
   <div class="item-semana">
@@ -106,7 +106,7 @@ logo abaixo, o que fazer (começar, foco) e uma linha de números.{% endcomment 
   {% comment %}Progresso na aba Estudo, junto da barra (antes ficava em Anotações → Mais detalhes).{% endcomment %}
   {% comment %}Prática também pode ter etapas: "seção 3 de 8" no Duolingo (ADR 0053).{% endcomment %}
   <details class="ajuste-progresso">
-    <summary class="meta">{% if registro.total %}alterar progresso{% elif registro.eh_pratica %}acompanhar etapas (ex.: seção 3 de 8){% else %}acompanhar o progresso (páginas, %, capítulos…){% endif %}</summary>
+    <summary class="meta">{% comment %}Rodada 43: mesma forma de Meta e Prazo, rótulo, valor e a ação.{% endcomment %}{% if registro.total %}Progresso: <strong>{% if registro.medida == "percentual" %}{{ registro.posicao|default:0 }}%{% else %}{{ registro.posicao|default:0 }} de {{ registro.total }} {{ registro.unidade }}{% endif %}</strong> <span class="link-falso">Alterar</span>{% elif registro.eh_pratica %}Etapas: <strong>nenhuma</strong> <span class="link-falso">Definir</span>{% else %}Progresso: <strong>sem medida</strong> <span class="link-falso">Definir</span>{% endif %}</summary>
     <form class="campos" method="post" action="{% url 'progresso_do_item' registro.id %}">
       {% csrf_token %}
       <div class="grade">
@@ -174,18 +174,20 @@ pertencem a #form-registro (atributo form) e entram no mesmo salvamento automát
 </section>
 
 <section data-secao="anotacoes" aria-label="Anotações">
-<a class="botao secundario abrir-link" href="{% url 'diario' registro.id %}" style="margin:0 0 .75rem">{% include "tracker/_icone.html" with nome="caderno" %} Diário de leitura{% if diario %} ({{ diario|length }} anotaç{{ diario|length|pluralize:"ão,ões" }}){% endif %}</a>
-{% if diario %}
-<details class="diario secao-item"{% if diario|length <= 5 %} open{% endif %}>
-  <summary><h2 class="titulo-secao">Anotações das sessões <span class="meta">{{ diario|length }}</span></h2></summary>
-  {% for s in diario %}
+{% comment %}Rodada 43: um bloco só para as anotações das sessões (antes, um botão "Diário de leitura"
+e um recolhível com as mesmas anotações). Mostra as três mais novas e leva ao diário.{% endcomment %}
+<section class="diario secao-item" aria-labelledby="titulo-anotacoes">
+  <h2 class="titulo-secao" id="titulo-anotacoes">Anotações das sessões <span class="meta">{{ diario|length }}</span></h2>
+  {% for s in diario|slice:":3" %}
   <article class="entrada-diario">
     <div class="meta"><a href="{% url 'editar_sessao' s.id %}" title="Editar">{{ s.data|date:"d/m/Y" }}</a>, {{ s.minutos|horas }}{% if s.posicao is not None %}, até {{ s.posicao }} {{ registro.unidade }}{% endif %}</div>
     <div class="md">{{ s.nota|markdown }}</div>
   </article>
+  {% empty %}
+  <p class="meta">Durante uma sessão, toque em ✎ na barra do cronômetro para anotar. As anotações aparecem aqui e no Caderno.</p>
   {% endfor %}
-</details>
-{% endif %}
+  {% if diario %}<a class="botao secundario abrir-link" href="{% url 'diario' registro.id %}">{% include "tracker/_icone.html" with nome="caderno" %} {% if diario|length > 3 %}Ver todas as {{ diario|length }} no diário{% else %}Abrir o diário{% endif %}</a>{% endif %}
+</section>
 <form class="campos secao-item" method="post" id="form-registro">
   {% csrf_token %}
   <div class="campo-nota">{{ form.notas.label_tag }}{% if recursos.social %}<span class="ajuda">{% include "tracker/_icone.html" with nome="cadeado" %} Só você vê</span>{% endif %}{% include "tracker/_editor_markdown.html" with campo=form.notas %}{{ form.notas.errors }}</div>
@@ -259,8 +261,8 @@ Só os números aqui; a lista abre numa página própria, para o item não pesar
 
 <section data-secao="cartoes" aria-label="Cartões">
 <div class="secao-item" id="cartoes">
-  <div class="linha" style="margin-top:0"><h2 class="titulo-secao">Cartões</h2>
-    {% if cartoes_do_item %}<span class="acoes-cartoes"><a href="{% url 'revisar_cartoes' %}?item={{ registro.id }}">Revisar</a><a href="{% url 'cartoes' %}?item={{ registro.id }}">Ver todos ({{ cartoes_do_item|length }})</a><button type="button" class="link alternar-respostas so-com-js"><span class="rotulo-esconder-mostrar"></span></button></span>
+  <div class="linha" style="margin-top:0"><h2 class="sr">Cartões</h2>
+    {% if cartoes_do_item %}<span class="acoes-cartoes"><a href="{% url 'revisar_cartoes' %}?item={{ registro.id }}">Revisar</a><a href="{% url 'cartoes' %}?item={{ registro.id }}">Ver todos ({{ cartoes_do_item|length }})</a><button type="button" class="link alternar-respostas so-com-js"><span class="rot-esconder">Esconder respostas</span><span class="rot-mostrar">Mostrar respostas</span></button></span>
     {% else %}<span class="meta">o que você aprendeu aqui</span>{% endif %}</div>
   {% for c in cartoes_do_item|slice:":3" %}{% include "tracker/_cartao.html" with mostrar_origem=False %}{% endfor %}
   <details class="recolhivel">

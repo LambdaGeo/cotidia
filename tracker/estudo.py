@@ -501,6 +501,8 @@ class Amigo:
     hoje: date
     # Minutos de hoje, só para você e para amigos mútuos que compartilham (ADR 0077).
     minutos_hoje: int | None = None
+    # A meta geral da semana já cumprida: os quadrados ficam verdes, como no Início (rodada 43).
+    cumprida: bool = False
 
     @property
     def dias(self) -> list[tuple[str, bool, str]]:
@@ -558,10 +560,12 @@ def amigos(usuario, hoje: date | None = None) -> list[Amigo]:
         if u is None:
             continue
         oculto = uid in ocultos
+        of = None if oculto else ofensiva(u, hoje)
         linhas.append(Amigo(
             usuario=u, eu=uid == usuario.id, oculto=oculto,
             semana=[] if oculto else [seg + timedelta(days=i) in dias[uid] for i in range(7)],
-            ofensiva=0 if oculto else ofensiva(u, hoje).semanas,
+            ofensiva=0 if oculto else of.semanas,
+            cumprida=bool(of and of.semana_atual and of.semana_atual.cumprida),
             ultimo=None if oculto else ultimos.get(uid), hoje=hoje,
             minutos_hoje=min_hoje.get(uid, 0) if uid in veem_minutos and not oculto else None))
     eu, outros = linhas[0], linhas[1:]

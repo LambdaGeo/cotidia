@@ -66,6 +66,10 @@ def resumo(texto: str, limite: int = 160) -> str:
     # Tira todas as tags e desfaz as entidades; o template escapa de novo ao exibir.
     # As marcas antigas das anotações (💡 ❓ 📌, antes da ADR 0069) viram separadores.
     texto = re.sub(r"(?m)^\s*[💡❓📌]\s*", "· ", texto)
+    # Itens de lista e caixas de tarefa também viram separadores (rodada 43): sem isso, a lista
+    # "- [x] Ler - [ ] Anotar" saía como "Ler Anotar", tudo junto.
+    texto = re.sub(r"(?m)^[ \t]*(?:[-*+]|\d+[.)])[ \t]+(?:\[([ xX])\][ \t]*)?",
+                   lambda m: "· ✓ " if (m.group(1) or "").lower() == "x" else "· ", texto)
     puro = html.unescape(nh3.clean(_md.render(texto), tags=set()))
     puro = puro.lstrip("· ")
     puro = re.sub(r"\s+", " ", puro).strip()
