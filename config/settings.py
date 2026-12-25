@@ -228,6 +228,16 @@ if not _DESKTOP and (os.environ.get("AT_ESTATICOS_COM_HASH") == "1"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# Envio de arquivos (avaliação de segurança de 25/12/2026): o handler do Cotidia corta o envio
+# que passa de AT_ENVIO_MAXIMO_MB antes de ele ir inteiro para o disco. A importação aceita
+# até 5 MB; o resto é folga para o cabeçalho do formulário.
+ENVIO_MAXIMO_MB = int(os.environ.get("AT_ENVIO_MAXIMO_MB", "10"))
+FILE_UPLOAD_HANDLERS = [
+    "tracker.envios.LimiteDeEnvio",
+    "django.core.files.uploadhandler.MemoryFileUploadHandler",
+    "django.core.files.uploadhandler.TemporaryFileUploadHandler",
+]
+
 # Cookies só via HTTPS. Ligado por padrão em produção; desligue (AT_HTTPS=0) para
 # testar sem DEBUG num endereço http, como o docker compose local.
 _HTTPS = os.environ.get("AT_HTTPS", "0" if DEBUG else "1") == "1"

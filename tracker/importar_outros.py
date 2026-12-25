@@ -141,6 +141,12 @@ class _Pacote:
                 "registros": self.registros, "cartoes": self.cartoes, "avisos": self.avisos}
 
 
+def _limite_de_entradas(n: int) -> None:
+    """Entradas sem título também contam: antes elas não entravam no limite de obras."""
+    if n > LIMITE_ITENS:
+        raise ArquivoInvalido(f"o arquivo passa de {LIMITE_ITENS} entradas")
+
+
 def _contagem(n: int, singular: str, plural: str) -> str:
     return f"{n} {singular if n == 1 else plural}"
 
@@ -261,6 +267,15 @@ def _latex(texto: str) -> str:
     return " ".join(t.split())
 
 
+# Padrões do leitor de BibTeX, aplicados a partir de uma posição (`padrao.match(texto, i)`):
+# fatiar o texto (`texto[i:]`) copiava o resto do arquivo a cada campo, e um arquivo de 5 MB
+# levava minutos (avaliação de segurança de 25/12/2026).
+_BIB_PALAVRA = re.compile(r"[^\s,#})]+")
+_BIB_CHAVE = re.compile(r"\s*([^,\s]*)\s*,")
+_BIB_CAMPO = re.compile(r"\s*([A-Za-z][\w\-:.+]*)\s*=")
+_BIB_VIRGULA = re.compile(r"\s*,")
+
+
 def _bib_valor(texto: str, i: int, macros: dict) -> tuple[str, int]:
     """Lê um valor a partir de i: {…}, "…", número ou macro, juntados por #."""
     partes = []
@@ -302,7 +317,7 @@ def _bib_valor(texto: str, i: int, macros: dict) -> tuple[str, int]:
             partes.append(texto[i + 1:j])
             i = j + 1
         else:
-            m = re.match(r"[^\s,#})]+", texto[i:])
+            m = _BIB_PALAVRA.match(texto, i)
             palavra = m.group(0) if m else ""
             partes.append(macros.get(palavra.lower(), palavra))
             i += len(palavra) or 1
@@ -318,7 +333,12 @@ def _bib_valor(texto: str, i: int, macros: dict) -> tuple[str, int]:
 def _bib_entradas(texto: str):
     macros = {m: m.capitalize() for m in ("jan", "feb", "mar", "apr", "may", "jun", "jul",
                                            "aug", "sep", "oct", "nov", "dec")}
+    lido = 0  # até onde a entrada anterior foi lida
     for m in re.finditer(r"@\s*([A-Za-z]+)\s*([{(])", texto):
+        # Um "@" dentro de um valor já lido não é entrada nova. Sem isso, um valor com a chave
+        # aberta, que vai até o fim do arquivo, era relido a cada "@" seguinte.
+        if m.start() < lido:
+            continue
         tipo = m.group(1).lower()
         i = m.end()
         if tipo in ("comment", "preamble"):
@@ -326,21 +346,22 @@ def _bib_entradas(texto: str):
         campos = {}
         n = len(texto)
         if tipo != "string":
-            fim_chave = re.match(r"\s*([^,\s]*)\s*,", texto[i:])
+            fim_chave = _BIB_CHAVE.match(texto, i)
             if not fim_chave:
                 continue
-            i += fim_chave.end()
+            i = fim_chave.end()
         while i < n:
-            campo = re.match(r"\s*([A-Za-z][\w\-:.+]*)\s*=", texto[i:])
+            campo = _BIB_CAMPO.match(texto, i)
             if not campo:
                 break
-            i += campo.end()
+            i = campo.end()
             valor, i = _bib_valor(texto, i, macros)
             campos[campo.group(1).lower()] = valor
-            sep = re.match(r"\s*,", texto[i:])
+            sep = _BIB_VIRGULA.match(texto, i)
             if not sep:
                 break
-            i += sep.end()
+            i = sep.end()
+        lido = i
         if tipo == "string":
             macros.update({k: v for k, v in campos.items()})
             continue
@@ -365,6 +386,7 @@ def de_bibtex(texto: str) -> dict:
         titulo = campos.get("title", "")
         if not titulo:
             sem_titulo += 1
+            _limite_de_entradas(sem_titulo + len(p.itens))
             continue
         tipo = _TIPOS_BIB.get(tipo_bib, TipoItem.OUTRO)
         grau = ""
@@ -424,27 +446,33 @@ _TIPOS_RIS = {
 
 
 def _ris_registros(texto: str):
-    atual: dict[str, list[str]] | None = None
+    # Cada valor é uma lista de pedaços, juntados só no fim: somar texto a uma string que só
+    # cresce (uma linha continuada por vez) levava minutos num arquivo de 5 MB.
+    atual: dict[str, list[list[str]]] | None = None
     ultima = None
+
+    def pronto(r):
+        return {tag: [" ".join(pedacos) for pedacos in valores] for tag, valores in r.items()}
+
     for linha in texto.splitlines():
         m = re.match(r"^([A-Z][A-Z0-9])  -\s?(.*)$", linha)
         if not m:
             if atual is not None and ultima and linha.strip():
-                atual[ultima][-1] += " " + linha.strip()  # linha continuada
+                atual[ultima][-1].append(linha.strip())  # linha continuada
             continue
         tag, valor = m.group(1), m.group(2).strip()
         if tag == "TY":
-            atual = {"TY": [valor]}
+            atual = {"TY": [[valor]]}
             ultima = "TY"
         elif tag == "ER":
             if atual is not None:
-                yield atual
+                yield pronto(atual)
             atual, ultima = None, None
         elif atual is not None:
-            atual.setdefault(tag, []).append(valor)
+            atual.setdefault(tag, []).append([valor])
             ultima = tag
     if atual is not None:
-        yield atual
+        yield pronto(atual)
 
 
 def de_ris(texto: str) -> dict:
@@ -460,6 +488,7 @@ def de_ris(texto: str) -> dict:
         titulo = um("TI", "T1", "CT", "BT")
         if not titulo:
             sem_titulo += 1
+            _limite_de_entradas(sem_titulo + len(p.itens))
             continue
         tipo_ris = um("TY").upper()
         tipo = _TIPOS_RIS.get(tipo_ris, TipoItem.OUTRO)
@@ -506,11 +535,14 @@ _ABANDONADO = ("did-not-finish", "dnf", "abandoned", "abandonados", "abandonado"
 def _linhas_csv(texto: str) -> list[dict]:
     leitor = csv.DictReader(io.StringIO(texto))
     linhas = []
-    for linha in leitor:
-        linhas.append({(k or "").strip(): (v or "").strip() for k, v in linha.items()
-                       if isinstance(v, str)})
-        if len(linhas) > LIMITE_ITENS:
-            raise ArquivoInvalido(f"o arquivo passa de {LIMITE_ITENS} obras")
+    try:
+        for linha in leitor:
+            linhas.append({(k or "").strip(): (v or "").strip() for k, v in linha.items()
+                           if isinstance(v, str)})
+            if len(linhas) > LIMITE_ITENS:
+                raise ArquivoInvalido(f"o arquivo passa de {LIMITE_ITENS} obras")
+    except csv.Error as e:
+        raise ArquivoInvalido(f"não consegui ler o CSV ({e})") from None
     return linhas
 
 
@@ -618,14 +650,28 @@ _SEPARADORES = {"tab": "\t", "comma": ",", "semicolon": ";", "pipe": "|", "space
                 "colon": ":"}
 
 
-def _cloze(texto: str) -> tuple[str, str]:
-    """'{{c1::Brasília::capital}} é…' → ('[capital] é…', 'Brasília é…')."""
-    def lacuna(m):
-        return f"[{m.group(2) or '…'}]"
+_INICIO_CLOZE = re.compile(r"\{\{c\d+::")
 
-    frente = re.sub(r"\{\{c\d+::(.*?)(?:::(.*?))?\}\}", lacuna, texto)
-    resposta = re.sub(r"\{\{c\d+::(.*?)(?:::.*?)?\}\}", r"\1", texto)
-    return frente, resposta
+
+def _cloze(texto: str) -> tuple[str, str]:
+    """'{{c1::Brasília::capital}} é…' → ('[capital] é…', 'Brasília é…').
+
+    Lido com find, sem expressão regular para o miolo: a expressão antiga, com dois grupos
+    preguiçosos, levava minutos numa linha com uma lacuna aberta e sem "}}" (avaliação de
+    segurança de 25/12/2026). Uma lacuna sem "}}" fica como está."""
+    frente, resposta, i = [], [], 0
+    while (m := _INICIO_CLOZE.search(texto, i)) is not None:
+        fim = texto.find("}}", m.end())
+        if fim < 0:
+            break
+        miolo = texto[m.end():fim]
+        palavra, _, dica = miolo.partition("::")
+        frente += [texto[i:m.start()], f"[{dica or '…'}]"]
+        resposta += [texto[i:m.start()], palavra]
+        i = fim + 2
+    frente.append(texto[i:])
+    resposta.append(texto[i:])
+    return "".join(frente), "".join(resposta)
 
 
 def de_anki(texto: str) -> dict:
@@ -650,7 +696,11 @@ def de_anki(texto: str) -> dict:
         if all(len(x.split(separador)) == 3 for x in linhas[:20]):
             colunas["tags"] = 2
     vistas, repetidas, sem_frente = set(), 0, 0
-    for campos in csv.reader(linhas, delimiter=separador):
+    try:
+        linhas_lidas = list(csv.reader(linhas, delimiter=separador))
+    except csv.Error as e:
+        raise ArquivoInvalido(f"não consegui ler o arquivo do Anki ({e})") from None
+    for campos in linhas_lidas:
         if len(p.cartoes) >= LIMITE_ITENS:
             raise ArquivoInvalido(f"o arquivo passa de {LIMITE_ITENS} cartões")
         reservadas = set(colunas.values())

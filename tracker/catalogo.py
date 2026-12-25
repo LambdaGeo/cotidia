@@ -8,7 +8,7 @@ import re
 from urllib.parse import urlparse
 
 from django.db import transaction
-from django.db.models import Count, Q, QuerySet
+from django.db.models import Count, F, Q, QuerySet
 
 from .models import (
     CATEGORIA_POR_TIPO,
@@ -134,9 +134,13 @@ def categoria_padrao(tipo: str) -> str:
 def itens_visiveis(qs: QuerySet[Item], leitor) -> QuerySet[Item]:
     """Só itens que alguém registrou como público, mais os do próprio leitor.
     Um item que só existe em registros privados de outra pessoa não aparece (ADR 0021).
-    Obras de um autor ligado a uma pessoa ("Sou eu", ADR 0090) são publicações: aparecem."""
-    filtro = (Q(registros__visibilidade=Visibilidade.PUBLICO)
-              | Q(autorias__autor__perfil__isnull=False))
+    Obras de um autor ligado a uma pessoa ("Sou eu", ADR 0090) são publicações: aparecem,
+    desde que essa pessoa tenha cadastrado a obra ou a tenha na lista. Sem essa condição,
+    quem se ligasse ao autor de uma obra privada de outra pessoa a tornava visível para todos
+    (avaliação de segurança de 25/12/2026)."""
+    publicacao = (Q(autorias__autor__perfil__usuario=F("criado_por"))
+                  | Q(autorias__autor__perfil__usuario__registros__item=F("pk")))
+    filtro = Q(registros__visibilidade=Visibilidade.PUBLICO) | publicacao
     if leitor is not None:
         filtro |= Q(registros__usuario=leitor)
     return qs.filter(filtro).distinct().prefetch_related("autorias__autor").select_related("onde")

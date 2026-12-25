@@ -26,6 +26,7 @@ from . import (
     consultas,
     desafios,
     diario,
+    envios,
     estudo,
     exportar_md,
     exportar_sessoes,
@@ -1317,7 +1318,8 @@ def perfil(request, username):
             "bio": dados.bio,
             "interesses": [i for i in dados.interesses.split(", ") if i],
             "dados": dados,
-            "publicacoes": publicacoes.publicacoes(p.usuario),
+            "publicacoes": publicacoes.publicacoes(
+                p.usuario, request.user if request.user.is_authenticated else None),
             "autor_ligado": publicacoes.meu_autor(p.usuario),
             "constancia": constancia,
             "n_concluidos_publicos": sum(1 for r in p.registros if r.status == Status.CONCLUIDO),
@@ -2138,6 +2140,10 @@ def sugestoes(request, tabela):
 def pagina_autor(request, autor_id):
     autor = get_object_or_404(Autor, id=autor_id)
     leitor = request.user if request.user.is_authenticated else None
+    # Autor só de obras que o leitor não vê: como se não existisse, para o nome não vazar
+    # (avaliação de segurança de 25/12/2026).
+    if not publicacoes.autor_visivel(leitor, autor):
+        raise Http404
     v = servicos.vitrine(Item.objects.filter(autorias__autor=autor), leitor, autor=autor)
     dono = publicacoes.dono_do_autor(autor)
     # "Sou eu" (ADR 0090): só para quem ainda não está ligado a um autor, e autor livre.
@@ -2229,6 +2235,8 @@ def importar(request):
     arquivo = request.FILES.get("arquivo")
     manter = request.POST.get("manter_visibilidade") == "on"
     try:
+        if envios.grande_demais(request):
+            raise portabilidade.ArquivoInvalido("o arquivo passa de 5 MB")
         if arquivo is None:
             raise portabilidade.ArquivoInvalido("escolha um arquivo")
         if arquivo.size > portabilidade.TAMANHO_MAXIMO:

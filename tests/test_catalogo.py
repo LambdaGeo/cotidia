@@ -216,8 +216,10 @@ def test_autor_sem_itens_visiveis(client, criar_usuario):
     ana = criar_usuario("ana")
     servicos.adicionar(ana, "", titulo="Segredo", visibilidade="privado", autores=["Lima, Rui"])
     autor = Autor.objects.get()
-    html = client.get(reverse("autor", args=[autor.id])).content.decode()
-    assert "Nenhum item público deste autor ainda." in html and "Segredo" not in html
+    # Avaliação de segurança de 25/12/2026: autor só de obras privadas é "não encontrado",
+    # para o nome não vazar.
+    resposta = client.get(reverse("autor", args=[autor.id]))
+    assert resposta.status_code == 404 and "Segredo" not in resposta.content.decode()
 
 
 def test_nome_do_autor_e_link_no_meu_item(client, criar_usuario):

@@ -226,11 +226,24 @@ def test_importar_duas_vezes_so_acrescenta(ana):
 def test_casa_com_o_catalogo_pelo_titulo_e_autor(ana, criar_usuario):
     bia = criar_usuario("bia")
     r, _ = servicos.adicionar(bia, "", titulo="O Cortiço", tipo="livro",
-                              autores=["Azevedo, Aluísio"])
+                              autores=["Azevedo, Aluísio"], visibilidade="publico")
     antes = Item.objects.count()
     _, resumo = _importar(ana, GOODREADS)
     assert Registro.objects.get(usuario=ana, item__titulo="O Cortiço").item_id == r.item_id
     assert Item.objects.count() == antes + 2 and resumo.itens_novos == 2
+
+
+def test_nao_casa_com_obra_privada_de_outra_pessoa(ana, criar_usuario):
+    """Avaliação de segurança de 25/12/2026: a obra que só existe na lista privada de outra
+    pessoa não casa pelo título. Antes, a prévia contava que ela existia ("1 ainda não estava
+    no catálogo" sumia) e a importação dava a obra a quem chutou o título."""
+    bia = criar_usuario("bia")
+    r, _ = servicos.adicionar(bia, "", titulo="O Cortiço", tipo="livro",
+                              autores=["Azevedo, Aluísio"], visibilidade="privado")
+    antes = Item.objects.count()
+    _, resumo = _importar(ana, GOODREADS)
+    assert Registro.objects.get(usuario=ana, item__titulo="O Cortiço").item_id != r.item_id
+    assert Item.objects.count() == antes + 3 and resumo.itens_novos == 3
 
 
 def test_mesmo_titulo_de_outro_autor_e_outra_obra(ana, criar_usuario):

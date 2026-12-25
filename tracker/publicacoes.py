@@ -9,7 +9,7 @@ from django.db import transaction
 from django.db.models import F
 
 from . import catalogo
-from .models import Autor, Autoria, Item, Perfil
+from .models import Autor, Autoria, Indicacao, Item, Perfil
 from .normalizacao import chave_texto, separar_nome
 from .servicos import Invalido, NaoEncontrado, perfil_de, pode_editar_item
 
@@ -33,24 +33,32 @@ def dono_do_autor(autor: Autor):
     return p.usuario if p else None
 
 
-def publicacoes(usuario) -> list[Item]:
-    """As obras da pessoa, da mais recente para a mais antiga pelo ano."""
+def publicacoes(usuario, leitor=None) -> list[Item]:
+    """As obras da pessoa, da mais recente para a mais antiga pelo ano. Só as que `leitor`
+    pode ver (a mesma regra do catálogo): uma obra privada de outra pessoa com o mesmo autor
+    não entra, nem para a própria pessoa (avaliação de segurança de 25/12/2026)."""
     autor = meu_autor(usuario)
     if autor is None:
         return []
+    visiveis = catalogo.itens_visiveis(Item.objects.filter(autorias__autor=autor), leitor)
     return list(
-        Item.objects.filter(autorias__autor=autor)
+        Item.objects.filter(id__in=visiveis.values("id"))
         .select_related("onde").prefetch_related("autorias__autor")
         .order_by(F("ano").desc(nulls_last=True), "titulo"))
 
 
 @transaction.atomic
-def sou_eu(usuario, autor_id: int) -> Autor:
-    """Liga a pessoa ao autor. Troca a ligação anterior, se havia."""
+def sou_eu(usuario, autor_id: int, conferir: bool = True) -> Autor:
+    """Liga a pessoa ao autor. Troca a ligação anterior, se havia. `conferir=False` só para
+    o autor que o próprio app acabou de criar com o nome da pessoa ("Eu escrevi")."""
     try:
         autor = Autor.objects.get(id=autor_id)
     except Autor.DoesNotExist:
         raise NaoEncontrado("autor não encontrado") from None
+    # Só o autor de uma obra que a pessoa pode ver (avaliação de segurança de 25/12/2026):
+    # antes, qualquer número de autor servia, inclusive o de uma obra privada de outra pessoa.
+    if conferir and not autor_visivel(usuario, autor):
+        raise NaoEncontrado("autor não encontrado")
     p = perfil_de(usuario)
     if p.autor_id == autor.id:
         return autor
@@ -59,6 +67,22 @@ def sou_eu(usuario, autor_id: int) -> Autor:
     p.autor = autor
     p.save(update_fields=["autor"])
     return autor
+
+
+def autor_visivel(leitor, autor: Autor) -> bool:
+    """O autor tem alguma obra que `leitor` pode ver, ou está ligado ao próprio leitor."""
+    if getattr(leitor, "is_authenticated", False) and Perfil.objects.filter(
+            usuario=leitor, autor=autor).exists():
+        return True
+    leitor = leitor if getattr(leitor, "is_authenticated", False) else None
+    qs = Item.objects.filter(autorias__autor=autor)
+    if not qs.exists():
+        return True  # autor ainda sem obra: não há o que esconder
+    if leitor is not None and (
+            qs.filter(criado_por=leitor).exists()
+            or Indicacao.objects.filter(para=leitor, item__autorias__autor=autor).exists()):
+        return True
+    return catalogo.itens_visiveis(qs, leitor).exists()
 
 
 def nao_sou_eu(usuario) -> None:
@@ -145,7 +169,7 @@ def marcar_autoria(usuario, item_id: int, autor_id: int | None) -> Autor:
         raise Invalido(SEM_PERMISSAO)
     if meu is None:
         nome = usuario.get_full_name().strip() or usuario.username
-        meu = sou_eu(usuario, catalogo.obter_ou_criar_autor(usuario, nome).id)
+        meu = sou_eu(usuario, catalogo.obter_ou_criar_autor(usuario, nome).id, conferir=False)
     Autoria.objects.create(item=item, autor=meu,
                            ordem=max((a.ordem for a in autorias), default=-1) + 1)
     return meu

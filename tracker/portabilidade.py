@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from . import catalogo, crossref
@@ -285,15 +286,19 @@ def _achar_item(usuario, doi: str | None, url: str, titulo: str) -> Item | None:
                                titulo__iexact=titulo).first()
 
 
-def _achar_por_titulo(titulo: str, autores: list) -> Item | None:
+def _achar_por_titulo(usuario, titulo: str, autores: list) -> Item | None:
     """Arquivos de outros apps (ADR 0132): sem DOI nem ISBN, a obra é a do catálogo com o
-    mesmo título e o mesmo sobrenome do primeiro autor."""
+    mesmo título e o mesmo sobrenome do primeiro autor, entre as que a pessoa pode ver.
+    Sem esse filtro, a prévia contava se outra pessoa tinha aquele título na lista privada,
+    e a importação dava a obra a quem chutou o título (avaliação de segurança de 25/12/2026)."""
     primeiro = autores[0] if autores else None
     sobrenome = primeiro.get("sobrenome", "") if isinstance(primeiro, dict) else ""
     if not sobrenome.strip():
         return None
-    return (Item.objects.filter(titulo__iexact=titulo.strip(), autorias__ordem=0,
-                                autorias__autor__sobrenome__iexact=sobrenome.strip())
+    qs = Item.objects.filter(titulo__iexact=titulo.strip(), autorias__ordem=0,
+                             autorias__autor__sobrenome__iexact=sobrenome.strip())
+    visiveis = catalogo.itens_visiveis(qs, usuario).values("id")
+    return (qs.filter(Q(id__in=visiveis) | Q(criado_por=usuario)).distinct()
             .order_by("id").first())
 
 
@@ -308,7 +313,7 @@ def _importar_item(usuario, d: dict, n: int, resumo: Resumo, por_titulo: bool = 
     existente = (Item.objects.filter(isbn=codigo_isbn).first() if codigo_isbn else None) \
         or _achar_item(usuario, doi, url, titulo)
     if existente is None and por_titulo and not doi and not codigo_isbn:
-        existente = _achar_por_titulo(titulo, _lista(d, "autores", onde))
+        existente = _achar_por_titulo(usuario, titulo, _lista(d, "autores", onde))
     if existente:
         return existente
     grau = d.get("grau") if d.get("grau") in ("mestrado", "doutorado") else ""

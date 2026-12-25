@@ -71,16 +71,40 @@ def test_um_autor_so_pode_ser_de_uma_pessoa(criar_usuario):
     assert publicacoes.sou_eu(bia, autor.id) == autor
 
 
-def test_obra_cadastrada_por_outra_pessoa_aparece_nas_publicacoes(criar_usuario, sergio):
+def test_obra_cadastrada_por_outra_pessoa_entra_quando_esta_na_minha_lista(criar_usuario, sergio):
+    """Avaliação de segurança de 25/12/2026: a obra de um autor ligado só aparece no catálogo
+    se quem se ligou a cadastrou ou a tem na lista. Antes, bastava a ligação, e quem se ligasse
+    ao autor de uma obra privada de outra pessoa a tornava visível para todos."""
     aluno = criar_usuario("aluno")
     r, _ = servicos.adicionar(aluno, "", titulo="Artigo do professor", tipo="artigo",
                               autores=["Costa, Sérgio Souza"])
-    publicacoes.sou_eu(sergio, r.item.lista_autores[0].id)
-    assert publicacoes.publicacoes(sergio) == [r.item]
-    # o registro do aluno é privado, mas a obra de um autor ligado aparece no catálogo
+    # Uma ligação feita antes da regra nova (ou pela curadoria): não abre a obra privada.
+    publicacoes.sou_eu(sergio, r.item.lista_autores[0].id, conferir=False)
     leitor = criar_usuario("leitor")
-    assert list(catalogo.itens_visiveis(Item.objects.all(), leitor)) == [r.item]
+    assert publicacoes.publicacoes(sergio, sergio) == []
+    assert list(catalogo.itens_visiveis(Item.objects.all(), leitor)) == []
+    assert list(catalogo.itens_visiveis(Item.objects.all(), None)) == []
+    # Com a obra na lista dele, ela é publicação dele e aparece para todos.
+    Registro.objects.create(usuario=sergio, item=r.item)
+    assert publicacoes.publicacoes(sergio, leitor) == [r.item]
     assert list(catalogo.itens_visiveis(Item.objects.all(), None)) == [r.item]
+
+
+def test_sou_eu_nao_serve_para_autor_de_obra_privada_alheia(client, criar_usuario):
+    ana, bob = criar_usuario("ana"), criar_usuario("bob")
+    r, _ = servicos.adicionar(ana, "", titulo="Rascunho da Ana", tipo="tese",
+                              autores=["Souza, Ana"], visibilidade="privado")
+    autor = r.item.lista_autores[0]
+    with pytest.raises(servicos.NaoEncontrado):
+        publicacoes.sou_eu(bob, autor.id)
+    client.force_login(bob)
+    assert client.get(f"/autores/{autor.id}/").status_code == 404
+    assert client.post(f"/autores/{autor.id}/sou-eu/").status_code == 404
+    assert publicacoes.meu_autor(bob) is None
+    assert client.get(f"/item/{r.item.id}/").status_code == 404
+    assert "Rascunho da Ana" not in client.get("/u/bob/").content.decode()
+    # A própria Ana continua podendo se ligar ao seu nome.
+    assert publicacoes.sou_eu(ana, autor.id) == autor
 
 
 def test_nao_muda_os_autores_de_obra_alheia(criar_usuario, sergio):
@@ -204,7 +228,8 @@ def test_sem_aviso_quando_o_nome_nao_bate_mas_o_link_fica(client, sergio):
 def test_sem_aviso_quando_o_autor_ja_e_de_outra_pessoa(client, criar_usuario, sergio):
     homonimo = criar_usuario("outro")
     r = _registro_com_autores(sergio, ["Costa, Sérgio Souza"])
-    publicacoes.sou_eu(homonimo, r.item.lista_autores[0].id)
+    # O homônimo não vê a obra; a ligação dele é de antes (ou de outra obra com esse autor).
+    publicacoes.sou_eu(homonimo, r.item.lista_autores[0].id, conferir=False)
     client.force_login(sergio)
     assert "É você" not in client.get(f"/meus/{r.id}/").content.decode()
 
