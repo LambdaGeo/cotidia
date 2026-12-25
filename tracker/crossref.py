@@ -5,6 +5,7 @@ from typing import Protocol
 
 import httpx
 
+from . import __version__
 from .models import TipoItem
 
 _TIPOS = {
@@ -68,7 +69,7 @@ def buscar_no_crossref(doi: str) -> Metadados | None:
         r = httpx.get(
             f"https://api.crossref.org/works/{doi}",
             timeout=5.0,
-            headers={"User-Agent": "Cotidia/0.7 (https://github.com/lambdageo-edu)"},
+            headers={"User-Agent": f"Cotidia/{__version__} (https://github.com/lambdageo-edu)"},
         )
         r.raise_for_status()
         m = r.json()["message"]

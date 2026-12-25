@@ -6,7 +6,7 @@ Um diário e um hábito de estudo pessoal. Você guarda o que está estudando (l
 
 Tudo funciona sem a parte social: dá para ter uma conta com a biblioteca toda privada. O social é opcional e serve para descobrir coisas boas e ver o que outras pessoas estão estudando, não para montar vitrine ou currículo, que já têm lugar próprio (LinkedIn, Lattes, ResearchGate). Veja o [ADR 0043](docs/adr/0043-diario-de-estudo-social-opcional.md).
 
-Versão 0.6: Django, com páginas web, coleções, tempo de estudo, ofensiva e calendário de constância, progresso dentro do item, metas anuais, livros pelo ISBN, admin e app desktop com sincronização por pasta.
+Versão 0.7: Django, com páginas web, coleções, tempo de estudo, ofensiva e calendário de constância, progresso dentro do item, metas anuais, livros pelo ISBN, admin e app desktop com sincronização por pasta.
 
 ## O que tem
 
@@ -65,6 +65,7 @@ Registros e coleções são **privados por padrão**. Em **Conta**, dá para faz
 - [Migração do SQLite para o PostgreSQL](docs/migracao-sqlite-postgres.md): a rotina passo a passo, a conferência e como voltar.
 - [Usar o Cotidia numa turma](docs/turma.md): o `.env` da turma, as contas dos alunos em lote, os links de criar senha e o fim da disciplina.
 - [Teste de invasão da configuração de turma](scripts/teste-de-invasao/README.md): como repetir o teste numa cópia local; achados e correções na ADR 0123.
+- [Como lançar uma versão](docs/release.md): versão num lugar só, tag, executáveis anexados à release e DOI no Zenodo. As mudanças de cada versão estão no [CHANGELOG](CHANGELOG.md).
 - [Decisões de arquitetura (ADRs)](docs/adr/README.md): o porquê de cada escolha, no formato MADR. Toda decisão nova ganha um ADR.
 
 ## App desktop (uso pessoal, sem instalar nada)
