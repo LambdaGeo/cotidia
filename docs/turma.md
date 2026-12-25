@@ -10,16 +10,16 @@ No `.env` do servidor da turma, além do que o README pede para o servidor em si
 
 ```
 # Como no README; o endereço que os alunos usam vem primeiro em AT_HOSTS.
-AT_HOSTS=vm-ufma.tail1234.ts.net,localhost,127.0.0.1
+AT_HOSTS=turma.exemplo.org,localhost,127.0.0.1
 AT_HTTPS=1
 # Só entra quem tem conta criada por você; item, autor e coleção pedem login.
 AT_CADASTRO=0
 AT_VITRINE=0
 AT_TERMO=1
-AT_TERMO_DISCIPLINA=Projeto e desenvolvimento de software
-AT_TERMO_INICIO=2027-02-02
-AT_TERMO_FIM=2027-03-20
-AT_TERMO_CONTATO=lambdageo@ufma.br
+AT_TERMO_DISCIPLINA=Nome da disciplina
+AT_TERMO_INICIO=2027-03-01
+AT_TERMO_FIM=2027-06-30
+AT_TERMO_CONTATO=contato@exemplo.org
 # Login de 12 horas (laboratórios), /admin só pelos seus aparelhos no Tailscale.
 AT_SESSAO_HORAS=12
 # Sem cópia de páginas no aparelho (laboratórios; ADR 0133). A fila da revisão continua.
@@ -72,7 +72,7 @@ docker compose exec -T web python manage.py criar_turma < alunos.csv > links.csv
 docker compose exec web python manage.py shell
 >>> from tracker.turma import aluno, turma
 >>> aluno("ana.silva", "Ana Silva")
-'https://vm-ufma.tail1234.ts.net/senha/nova/#MQ.…'
+'https://turma.exemplo.org/senha/nova/#MQ.…'
 >>> turma("bruno.costa,Bruno Costa\ncarla.dias,Carla Dias")
 ```
 

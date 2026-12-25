@@ -64,7 +64,7 @@ Registros e coleções são **privados por padrão**. Em **Conta**, dá para faz
 - [Desempenho](docs/desempenho.md): como medimos com dados de anos de uso, o que mudou e como medir de novo (`scripts/desempenho`).
 - [Migração do SQLite para o PostgreSQL](docs/migracao-sqlite-postgres.md): a rotina passo a passo, a conferência e como voltar.
 - [Usar o Cotidia numa turma](docs/turma.md): o `.env` da turma, as contas dos alunos em lote, os links de criar senha e o fim da disciplina.
-- [Teste de invasão de dezembro de 2026](docs/seguranca/teste-de-invasao-2026-12.md): escopo, achados, correções e como repetir.
+- [Teste de invasão da configuração de turma](scripts/teste-de-invasao/README.md): como repetir o teste numa cópia local; achados e correções na ADR 0123.
 - [Decisões de arquitetura (ADRs)](docs/adr/README.md): o porquê de cada escolha, no formato MADR. Toda decisão nova ganha um ADR.
 
 ## App desktop (uso pessoal, sem instalar nada)

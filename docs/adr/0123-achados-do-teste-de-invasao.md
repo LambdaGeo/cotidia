@@ -7,8 +7,8 @@
 
 ## Contexto
 
-Um teste de invasão numa cópia local com a configuração da turma (registro em
-[docs/seguranca](../seguranca/teste-de-invasao-2026-12.md)) achou um problema médio e quatro baixos:
+Um teste de invasão numa cópia local com a configuração da turma (scripts em
+[scripts/teste-de-invasao](../../scripts/teste-de-invasao/README.md)) achou um problema médio e quatro baixos:
 
 1. a página de uma coleção pública contava os itens privados dela e mostrava os minutos da
    semana a quem não era dono;

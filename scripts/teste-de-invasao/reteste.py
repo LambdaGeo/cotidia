@@ -1,4 +1,4 @@
-"""Os cinco achados de 19/12/2026 e o B5, aceito (ver docs/seguranca)."""
+"""Os cinco achados de 19/12/2026 e o B5, aceito (ver a ADR 0123)."""
 import re
 import time
 

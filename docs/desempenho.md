@@ -7,7 +7,7 @@ como.
 
 ## Por que medir com dados falsos
 
-Com o volume real de hoje (289 registros na VM), toda página responde em menos de 0,12 s e
+Com o volume real de hoje (cerca de 300 registros no servidor de uso pessoal), toda página responde em menos de 0,12 s e
 nada aparece. Os problemas só surgem quando os dados crescem, então simulamos alguns anos de
 uso num banco à parte e medimos ali. Nenhum dado real entra nessa medição.
 

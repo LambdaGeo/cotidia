@@ -7,7 +7,7 @@
 
 ## Contexto
 
-O app vai ser aberto a outras pessoas, que chegam sem conhecer a turma nem a área de Sergio.
+O app vai ser aberto a outras pessoas, que chegam sem conhecer a turma nem a área de quem o criou.
 Uma revisão das telas contra `docs/ux/criterios-e-principios.md` achou nove pontos. Os que mais
 pesam para o beta: não havia como trocar a senha nem apagar a conta pelo app, as boas-vindas
 sugeriam assuntos de geoinformática, e as telas de quem acabou de chegar mostravam gráficos e
