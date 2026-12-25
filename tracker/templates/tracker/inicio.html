@@ -30,10 +30,10 @@ amigos e caderno à direita. No celular as colunas somem (display: contents) e a
 </section>
 {% endif %}
 
-{% if cartoes_hoje or ultima_nota %}
+{% if cartoes_hoje and not revisao_no_dia or ultima_nota %}
 <section class="secao-inicio" aria-labelledby="titulo-caderno">
   <h2 id="titulo-caderno" class="titulo-secao">Caderno</h2>
-  {% if cartoes_hoje %}
+  {% if cartoes_hoje and not revisao_no_dia %}
   <div class="linha-acao">
     <span><strong class="num">{{ cartoes_hoje }}</strong> cart{{ cartoes_hoje|pluralize:"ão,ões" }} para revisar hoje</span>
     <a class="botao" href="{% url 'revisar_cartoes' %}">Revisar</a>

@@ -12,6 +12,26 @@ def cronometro(request):
     return base
 
 
+def revisao(request):
+    """A "Revisão de cartões" da pessoa (ADR 0131), para a Biblioteca escrever "Prática do
+    Cotidia" no lugar do tipo. Só consulta se a página usar o valor."""
+    if not request.user.is_authenticated:
+        return {}
+    from functools import cache
+
+    from .models import Perfil
+
+    @cache
+    def revisao_id():
+        return (
+            Perfil.objects.filter(usuario=request.user)
+            .values_list("registro_revisao_id", flat=True)
+            .first()
+        )
+
+    return {"revisao_id": revisao_id}
+
+
 def recursos(request):
     """O que está ligado neste modo (ADR 0022): os templates escondem o resto."""
     dados = {"recursos": settings.RECURSOS}

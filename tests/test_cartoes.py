@@ -186,7 +186,7 @@ def test_revisao_por_dia_e_em_dia(client, logado):
     for i in ids[1:]:
         cartoes.responder(u, i, sabia=True)
     html = client.get(reverse("revisar_cartoes")).content.decode()
-    assert "Em dia" in html and "Revisar mesmo assim" in html
+    assert "Em dia" in html and "Revisar adiantado" in html
     html = client.get(reverse("revisar_cartoes") + "?todos=1").content.decode()
     assert "dados-cartoes" in html
     assert "em dia" in client.get(reverse("cartoes")).content.decode()

@@ -67,6 +67,17 @@ menu ⋯. Em Hábitos de hoje, a revisão tem só o ▶ (sem "Já fiz hoje"), e 
 lista de "Lançar uma sessão". O serviço recusa sessão lançada à mão nesse item; a sessão do dia
 ainda pode ser editada em Progresso > Sessões, para corrigir.
 
+Rodada de usabilidade (10 ajustes): num dia sem cartões vencidos, o ▶ do hábito e a página da
+prática abrem a revisão adiantada (`?todos=1`, "Revisar adiantado"), que também conta no hábito,
+e a linha diz "em dia, dá para adiantar". Enquanto o hábito está por fazer hoje, o número de
+cartões vai para a linha dele ("N para hoje") e a linha do Caderno sai; feito o hábito, a linha
+do Caderno volta com o que sobrou. O relógio mostra o total do dia (não só a rodada), tem ícone e
+fica "pausado" quando a aba some ou depois de 90 s sem tocar. A explicação do tempo aparece uma
+vez, com "Entendi" (guardado no navegador), e o aviso de meta no topo saiu: a meta se escolhe no
+fim da rodada, em fichas 3×, 5× e todo dia, salvas sem sair da tela. Com o cronômetro de outro
+item correndo, o aviso traz "Pausar e contar aqui". Na Biblioteca, o tipo da revisão aparece como
+"Prática do Cotidia". Meta 7 diz "Meta: todo dia.".
+
 ## Consequências
 
 - A revisão conta para amigos e desafios como qualquer estudo (minutos só para quem compartilha).

@@ -4,12 +4,13 @@
 <p class="meta"><a href="{% url 'cartoes' %}{% if filtro %}?{{ filtro }}{% endif %}">← Cartões</a></p>
 <h1>Revisar</h1>
 {% if total and not todos %}<p class="meta" style="margin-top:-.5rem">{% if para_hoje > total %}Rodada de {{ total }} dos {{ para_hoje }} para hoje.{% else %}{{ para_hoje }} para hoje.{% endif %} Os cartões que você acerta voltam daqui a alguns dias; os que você erra voltam hoje.</p>{% endif %}
-{% if total %}{% if cronometro_contando %}<p class="meta aviso-revisao">O cronômetro de <strong>{{ cronometro_contando.registro.item.titulo|truncatechars:40 }}</strong> está rodando e já conta este tempo; a revisão não grava tempo à parte.</p>{% elif not revisao %}<p class="meta aviso-revisao">O tempo desta revisão conta sozinho, numa prática chamada <strong>Revisão de cartões</strong>. Pausas longas não contam.</p>{% elif not revisao.meta_semanal %}<p class="meta aviso-revisao">O tempo desta revisão conta em <a href="{% url 'editar_registro' revisao.id %}">Revisão de cartões</a>{% if revisao_minutos_hoje %}, {{ revisao_minutos_hoje|horas }} hoje{% endif %}. <a href="{% url 'editar_registro' revisao.id %}#meta-habito">Fazer disso um hábito</a></p>{% endif %}{% endif %}
+{% if total %}{% if cronometro_contando %}<form class="meta aviso-revisao aviso-cronometro" method="post" action="{% url 'pausar_cronometro' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><span>O cronômetro de <strong>{{ cronometro_contando.registro.item.titulo|truncatechars:40 }}</strong> está contando este tempo.</span> <button type="submit" class="secundario" name="acao" value="pausar">Pausar e contar aqui</button></form>
+{% else %}{% comment %}Explicação de onde vem o tempo: uma vez só, até tocar em Entendi (rodada de usabilidade).{% endcomment %}<p class="meta aviso-revisao" id="explicacao-tempo" hidden>O tempo desta revisão conta sozinho, em <strong>Revisão de cartões</strong>, e pausas longas não contam. <button type="button" class="link" id="entendi">Entendi</button></p>{% endif %}{% endif %}
 {% if not total and no_filtro %}
 <div class="cartao">
   <h2 style="margin-top:0">Em dia ✓</h2>
-  <p>Nenhum cartão vence hoje.{% if proxima %} O próximo volta em {{ proxima|date:"d/m" }}.{% endif %}</p>
-  <a class="botao secundario" href="?{% if filtro %}{{ filtro }}&amp;{% endif %}todos=1">Revisar mesmo assim</a>
+  <p>Nenhum cartão vence hoje.{% if proxima %} O próximo volta em {{ proxima|date:"d/m" }}.{% endif %}{% if revisao.meta_semanal %} Uma rodada adiantada também conta no hábito.{% endif %}</p>
+  <a class="botao secundario" href="?{% if filtro %}{{ filtro }}&amp;{% endif %}todos=1">Revisar adiantado</a>
 </div>
 {% elif not total %}
 <p class="vazio">Nenhum cartão para revisar com esses filtros.</p>
@@ -17,7 +18,7 @@
 <div id="revisao" class="revisao">
   <div class="linha-ferramentas revisao-topo">
     <span class="meta" id="contador" aria-live="polite"></span>
-    {% if not cronometro_contando %}<span class="meta relogio-revisao" id="relogio" role="timer" title="Tempo desta revisão. Pausas longas e a aba escondida não contam.">0:00</span>{% endif %}
+    {% if not cronometro_contando %}<span class="meta relogio-revisao" id="relogio" role="timer" data-base="{{ revisao_minutos_hoje|default:0 }}" title="Tempo de revisão hoje. Pausas longas e a aba escondida não contam.">{% include "tracker/_icone.html" with nome="foco" %}<span id="relogio-tempo">{{ revisao_minutos_hoje|default:0 }}:00</span><span class="relogio-estado" id="relogio-estado"></span></span>{% endif %}
     <label class="meta lado-primeiro">primeiro
       <select id="lado" aria-label="Qual lado mostrar primeiro">
         <option value="frente">a frente</option>
@@ -48,11 +49,17 @@
   </div>
 
   <form id="form-revisados" action="{% url 'responder_cartao' %}" hidden>{% csrf_token %}</form>
-  <form id="form-tempo" action="{% url 'tempo_revisao' %}" hidden>{% csrf_token %}</form>
+  <form id="form-tempo" action="{% url 'tempo_revisao' %}" data-meta="{% url 'meta_do_habito' 0 %}" hidden>{% csrf_token %}</form>
   <div class="cartao fim" id="fim" hidden>
     <h2 style="margin-top:0">Fim da rodada</h2>
     <p id="resultado"></p>
     <p class="meta" id="tempo-revisao" aria-live="polite"{% if not revisao_minutos_hoje %} hidden{% endif %}>{% if revisao_minutos_hoje %}Revisão de cartões: {{ revisao_minutos_hoje|horas }} hoje.{% endif %}</p>
+    <div class="meta escolher-meta" id="escolher-meta" hidden>
+      <span>Fazer disso um hábito:</span>
+      <button type="button" class="secundario ficha" data-meta="3">3× por semana</button>
+      <button type="button" class="secundario ficha" data-meta="5">5× por semana</button>
+      <button type="button" class="secundario ficha" data-meta="7">todo dia</button>
+    </div>
     <div class="linha-ferramentas">
       <button type="button" id="repetir-erros">Revisar os que errei</button>
       {% if para_hoje > total and not todos %}<a class="botao" href="{% url 'revisar_cartoes' %}{% if filtro %}?{{ filtro }}{% endif %}">Próxima rodada</a>{% endif %}
@@ -72,7 +79,7 @@
   // ao sair da página, só a parte ainda não mandada (a partir de 30 s).
   const LIMITE_MS = 90000, MINIMO_S = 30;
   const contaTempo = {{ cronometro_contando|yesno:"false,true" }};
-  let ativoMs = 0, enviadoMs = 0, ultimo = null;
+  let ativoMs = 0, enviadoMs = 0, ultimo = null, fimRodada = false;
   function tique(parar) {
     const agora = Date.now();
     if (ultimo !== null) ativoMs += Math.min(agora - ultimo, LIMITE_MS);
@@ -84,13 +91,20 @@
     const correndo = ultimo !== null && !document.hidden ? Math.min(Date.now() - ultimo, LIMITE_MS) : 0;
     return ativoMs + correndo;
   }
+  // Rodada de usabilidade: o relógio mostra o total do dia (o que já foi gravado mais esta
+  // página) e diz "pausado" quando para, para não parecer travado.
+  const BASE_MS = $("relogio") ? Number($("relogio").dataset.base || 0) * 60000 : 0;
   function relogio() {
     const el = $("relogio");
     if (!el) return;
-    const s = Math.floor(contadoMs() / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+    const s = Math.floor((BASE_MS + contadoMs()) / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
     const ss = String(s % 60).padStart(2, "0");
-    el.textContent = h ? h + ":" + String(m).padStart(2, "0") + ":" + ss : m + ":" + ss;
-    el.setAttribute("aria-label", "Tempo de revisão: " + (h ? h + " h " : "") + m + " min " + (s % 60) + " s");
+    $("relogio-tempo").textContent = h ? h + ":" + String(m).padStart(2, "0") + ":" + ss : m + ":" + ss;
+    const pausado = !fimRodada && (document.hidden || ultimo === null || Date.now() - ultimo > LIMITE_MS);
+    el.classList.toggle("pausado", pausado);
+    $("relogio-estado").textContent = pausado ? "pausado" : "";
+    el.setAttribute("aria-label", "Revisão hoje: " + (h ? h + " h " : "") + m + " min " + (s % 60) + " s" +
+      (pausado ? ", pausado" : ""));
   }
   if ($("relogio")) setInterval(relogio, 1000);
   function horas(min) {
@@ -118,18 +132,42 @@
       if (!d || !d.minutos_hoje) return;
       const p = $("tempo-revisao");
       p.textContent = "Revisão de cartões: " + horas(d.minutos_hoje) + " hoje.";
-      if (!d.habito && d.url) {
-        const a = document.createElement("a");
-        a.href = d.url + "#meta-habito"; a.textContent = "Fazer disso um hábito";
-        p.append(" ", a);
-      }
       p.hidden = false;
+      if (!d.habito && d.registro_id) {
+        const caixa = $("escolher-meta");
+        caixa.dataset.registro = d.registro_id;
+        caixa.hidden = false;
+      }
     }).catch(() => {});
   }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) { tique(true); enviarTempo(false); }
     else if (pos < fila.length) ultimo = Date.now();
   });
+  // Meta do hábito escolhida ali mesmo no fim da rodada (rodada de usabilidade).
+  $("escolher-meta").addEventListener("click", ev => {
+    const b = ev.target.closest("button[data-meta]");
+    if (!b) return;
+    const caixa = $("escolher-meta"), form = $("form-tempo"), dados = new FormData(form);
+    dados.append("meta_semanal", b.dataset.meta);
+    const url = form.dataset.meta.replace("/0/", "/" + caixa.dataset.registro + "/");
+    fetch(url, { method: "POST", body: dados, headers: { "X-Salvamento": "automatico" } })
+      .then(r => r.ok ? r.json() : null).then(d => {
+        if (!d || !d.ok) return;
+        caixa.textContent = "Meta do hábito: " + (b.dataset.meta === "7" ? "todo dia" : b.dataset.meta + "× por semana") + " ✓";
+      }).catch(() => {});
+  });
+  // A explicação de onde vem o tempo aparece até a pessoa tocar em Entendi.
+  const explicacao = $("explicacao-tempo");
+  if (explicacao) {
+    let visto = false;
+    try { visto = localStorage.getItem("at-revisao-explicada") === "1"; } catch (e) {}
+    explicacao.hidden = visto;
+    $("entendi").addEventListener("click", () => {
+      explicacao.hidden = true;
+      try { localStorage.setItem("at-revisao-explicada", "1"); } catch (e) {}
+    });
+  }
 
   function embaralhar(lista) {
     const a = lista.slice();
@@ -147,6 +185,7 @@
   }
   function mostrar() {
     if (pos >= fila.length) return terminar();
+    fimRodada = false;
     tique();
     // Lado de cima (ADR 0052): frente, resposta ou sorteado a cada cartão. O sorteio
     // vale para o cartão inteiro da rodada; a agenda (caixa de Leitner) é a mesma.
@@ -200,6 +239,7 @@
   }
   function terminar() {
     tique(true);
+    fimRodada = true;
     relogio();
     enviarTempo(true);
     $("cartao").hidden = true; $("respostas").hidden = true; $("dica").hidden = true;

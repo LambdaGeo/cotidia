@@ -109,6 +109,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "tracker.contexto.cronometro",
+                "tracker.contexto.revisao",
                 "tracker.contexto.recursos",
                 "tracker.contexto.indicacoes",
                 "tracker.contexto.termo",

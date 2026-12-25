@@ -80,10 +80,15 @@ def inicio(request):
 
     of = estudo.ofensiva(request.user)
     hoje = timezone.localdate()
+    do_dia = estudo.do_dia(request.user)
     return render(request, "tracker/inicio.html", {
         "hoje": hoje, "ontem": hoje - timedelta(days=1),
         "passos": servicos.cartao_de_passos(request.user),
-        "do_dia": estudo.do_dia(request.user),
+        "do_dia": do_dia,
+        # Com a revisão como hábito ainda por fazer hoje, o número de cartões vai para a linha
+        # dela e a do Caderno sai, para não haver duas entradas para a mesma coisa. Feito o
+        # hábito, a linha volta com o que sobrou (rodada de usabilidade, ADR 0131).
+        "revisao_no_dia": any(d.revisao and not d.feito for d in do_dia),
         "continuar": estudo.para_continuar(request.user),
         "cartoes_hoje": cartoes.para_hoje(request.user).count(),
         "desafios": desafios.andamentos(request.user) if settings.RECURSOS["social"] else [],
@@ -1681,14 +1686,19 @@ def meta_do_habito(request, registro_id):
     """Define ou tira a meta do hábito (dias por semana), na aba Estudo do item."""
     _meu_registro_ou_404(request, registro_id)
     valor = request.POST.get("meta_semanal") or ""
+    automatico = request.headers.get("X-Salvamento") == "automatico"  # fim da revisão (ADR 0131)
     try:
         meta = int(valor) if valor else None
         servicos.atualizar_registro(request.user, registro_id, meta_semanal=meta)
     except (ValueError, servicos.Invalido):
+        if automatico:
+            return JsonResponse({"ok": False}, status=400)
         messages.error(request, "Escolha de 1 a 7 dias por semana.")
     else:
-        messages.success(request, f"Meta: {meta}× por semana." if meta
-                         else "Meta do hábito removida.")
+        if automatico:
+            return JsonResponse({"ok": True, "meta": meta})
+        messages.success(request, ("Meta: todo dia." if meta == 7 else f"Meta: {meta}× por semana.")
+                         if meta else "Meta do hábito removida.")
     return redirect("editar_registro", registro_id)
 
 

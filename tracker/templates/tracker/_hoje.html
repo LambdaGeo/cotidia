@@ -12,10 +12,10 @@ viram uma linha que abre. Variável: do_dia (estudo.do_dia).
       <span class="marca" aria-hidden="true">○</span>
       <span class="texto">
         <a href="{% url 'editar_registro' d.registro.id %}" class="titulo">{{ d.registro.item.titulo|truncatechars:40 }}</a>
-        <span class="meta detalhe">{{ d.semana.feitos }} de {{ d.semana.meta }} na semana{% if d.semana.cumprida %} ✓{% endif %}</span>
+        <span class="meta detalhe">{% if d.revisao %}{% if cartoes_hoje %}{{ cartoes_hoje }} para hoje{% else %}em dia, dá para adiantar{% endif %} · {% endif %}{{ d.semana.feitos }} de {{ d.semana.meta }} na semana{% if d.semana.cumprida %} ✓{% endif %}</span>
       </span>
       <span class="acoes">
-        {% if d.revisao %}<a class="botao redondo" href="{% url 'revisar_cartoes' %}" title="Revisar agora" aria-label="Revisar os cartões agora">{% include "tracker/_icone.html" with nome="tocar" %}</a>
+        {% if d.revisao %}<a class="botao redondo" href="{% url 'revisar_cartoes' %}{% if not cartoes_hoje %}?todos=1{% endif %}" title="Revisar agora" aria-label="Revisar os cartões agora">{% include "tracker/_icone.html" with nome="tocar" %}</a>
         {% elif cronometro.registro_id == d.registro.id %}<span class="pilula status-estudando">rodando</span>
         {% else %}<form method="post" action="{% url 'iniciar_cronometro' d.registro.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
           <button type="submit" class="redondo" title="Começar agora" aria-label="Começar agora: {{ d.registro.item.titulo }}">{% include "tracker/_icone.html" with nome="tocar" %}</button></form>{% endif %}

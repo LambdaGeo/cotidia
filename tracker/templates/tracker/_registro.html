@@ -5,7 +5,7 @@ capa oficial, senão a gerada pelo título; ADR 0100), ao lado título, uma fras
   <span class="registro-lombada {{ r.item|forma_lombada }}" style="--capa:{{ r.item|cor_lombada }}" aria-hidden="true"></span>
   <div class="registro-corpo">
   <h3><a href="{% if editavel %}{% url 'editar_registro' r.id %}{% else %}{% url 'item' r.item.id %}{% endif %}">{{ r.item.titulo }}</a></h3>
-  <p class="meta">{{ r.item.get_tipo_display }}{% if r.item.autores %} de {{ r.item.autores|truncatechars:90 }}{% endif %}{% if r.item.onde %}, {{ r.item.onde.nome }}{% endif %}{% if r.item.ano %}, {{ r.item.ano }}{% endif %}{% if mostrar_dono and recursos.social %}. Na biblioteca de <a href="{% url 'perfil' r.usuario.username %}">@{{ r.usuario.username }}</a>{% endif %}</p>
+  <p class="meta">{% if r.id == revisao_id %}Prática do Cotidia{% else %}{{ r.item.get_tipo_display }}{% endif %}{% if r.item.autores %} de {{ r.item.autores|truncatechars:90 }}{% endif %}{% if r.item.onde %}, {{ r.item.onde.nome }}{% endif %}{% if r.item.ano %}, {{ r.item.ano }}{% endif %}{% if mostrar_dono and recursos.social %}. Na biblioteca de <a href="{% url 'perfil' r.usuario.username %}">@{{ r.usuario.username }}</a>{% endif %}</p>
   <div class="linha registro-estado">
     <span class="status-texto status-{{ r.status }}">{{ r.get_status_display }}</span>
     {% if editavel and r.producao %}<span class="selo-producao">{% include "tracker/_icone.html" with nome="editar" %}{{ r.selo_producao }}</span>{% endif %}

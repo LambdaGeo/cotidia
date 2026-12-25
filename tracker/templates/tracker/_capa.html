@@ -6,7 +6,7 @@ quando há progresso, senão o status em texto.{% endcomment %}
   <div class="capa capa-foto"><img src="{{ r.capa_url }}" alt="" loading="lazy" width="300" height="450"></div>
   {% else %}
   <div class="capa{% with f=r.item|forma_lombada %}{% if f %} {{ f }}{% endif %}{% endwith %}" style="--capa:{{ r.item.titulo|cor_capa }}">
-    <span class="capa-tipo">{{ r.item.get_tipo_display }}</span>
+    <span class="capa-tipo">{% if r.id == revisao_id %}Prática do Cotidia{% else %}{{ r.item.get_tipo_display }}{% endif %}</span>
     <strong class="capa-titulo">{{ r.item.titulo|truncatechars:90 }}</strong>
     {% with a=r.item.autorias.all|first %}{% if a %}<span class="capa-autor">{{ a.autor.nome }} {{ a.autor.sobrenome }}</span>{% endif %}{% endwith %}
   </div>

@@ -122,14 +122,14 @@ def test_endpoint_e_tela(client, logado):
     _cartoes(u)
     html = client.get(reverse("revisar_cartoes")).content.decode()
     assert reverse("tempo_revisao") in html
-    assert "conta sozinho" in html
+    assert 'id="explicacao-tempo"' in html and "conta sozinho" in html
     resp = client.post(reverse("tempo_revisao"), {"segundos": "130"}).json()
     r = revisao.registro_da_revisao(u)
     assert resp == {"gravou": True, "motivo": "", "minutos_hoje": 2, "habito": False,
-                    "url": reverse("editar_registro", args=[r.id])}
+                    "url": reverse("editar_registro", args=[r.id]), "registro_id": r.id}
     assert client.post(reverse("tempo_revisao"), {"segundos": "abc"}).json()["gravou"] is False
     html = client.get(reverse("revisar_cartoes")).content.decode()
-    assert "conta sozinho" not in html and "Revisão de cartões: 2 min hoje." in html
+    assert "Revisão de cartões: 2 min hoje." in html and 'data-base="2"' in html
     assert client.get(reverse("tempo_revisao")).status_code == 405
 
 
@@ -164,7 +164,8 @@ def test_relogio_ao_lado_do_contador(client, logado):
     assert 'id="relogio" role="timer"' in html
     estudo.iniciar_cronometro(u, r.id)  # o cronômetro já conta: sem relógio na revisão
     html = client.get(reverse("revisar_cartoes")).content.decode()
-    assert 'id="relogio"' not in html and "já conta este tempo" in html
+    assert 'id="relogio"' not in html and "está contando este tempo" in html
+    assert "Pausar e contar aqui" in html and reverse("pausar_cronometro") in html
 
 
 def test_fim_da_rodada_pergunta_o_dia_sem_gravar(client, logado):
@@ -176,15 +177,22 @@ def test_fim_da_rodada_pergunta_o_dia_sem_gravar(client, logado):
     assert Sessao.objects.get(usuario=u).minutos == 2
 
 
-def test_aviso_do_topo_leva_a_meta_ate_virar_habito(client, logado):
+def test_meta_escolhida_no_fim_da_rodada(client, logado):
+    """O topo não repete o convite; as fichas do fim salvam a meta sem sair da revisão."""
     u = logado("ana")
     _cartoes(u)
     r = revisao.registrar_tempo(u, 130).registro
     html = client.get(reverse("revisar_cartoes")).content.decode()
-    link = reverse("editar_registro", args=[r.id]) + "#meta-habito"
-    assert link in html and "2 min hoje" in html
-    servicos.atualizar_registro(u, r.id, meta_semanal=5)
-    assert link not in client.get(reverse("revisar_cartoes")).content.decode()
+    assert "#meta-habito" not in html and 'id="escolher-meta"' in html
+    resp = client.post(reverse("meta_do_habito", args=[r.id]), {"meta_semanal": "7"},
+                       HTTP_X_SALVAMENTO="automatico")
+    assert resp.json() == {"ok": True, "meta": 7}
+    r.refresh_from_db()
+    assert r.meta_semanal == 7
+    # sem mensagem guardada para a próxima página
+    assert "Meta:" not in client.get(reverse("cartoes")).content.decode()
+    resp = client.post(reverse("meta_do_habito", args=[r.id]), {"meta_semanal": "7"})
+    assert "Meta: todo dia." in client.get(resp["Location"]).content.decode()
 
 
 def test_comecar_a_revisao_leva_ao_revisar_sem_cronometro(client, logado):
@@ -196,7 +204,7 @@ def test_comecar_a_revisao_leva_ao_revisar_sem_cronometro(client, logado):
     assert resp.status_code == 302 and resp["Location"] == reverse("revisar_cartoes")
     assert not Cronometro.objects.filter(usuario=u).exists()
     html = client.get(reverse("editar_registro", args=[r.id])).content.decode()
-    assert "Revisar agora" in html and "Prática do Cotidia" in html
+    assert "Revisar adiantado" in html and "Prática do Cotidia" in html
     assert reverse("iniciar_cronometro", args=[r.id]) not in html
     # outro item continua com o cronômetro comum
     outro, *_ = _cartoes(u)
@@ -247,3 +255,41 @@ def test_habito_de_hoje_sem_ja_fiz_para_a_revisao(client, logado):
     Sessao.objects.all().delete()
     html = client.get(reverse("inicio")).content.decode()
     assert reverse("feito_hoje", args=[r.id]) not in html
+
+
+def test_dia_sem_cartoes_vencidos_leva_a_revisao_adiantada(client, logado):
+    from tracker.models import Cartao
+
+    u = logado("ana")
+    _cartoes(u)
+    r = revisao.registrar_tempo(u, 130).registro
+    servicos.atualizar_registro(u, r.id, meta_semanal=7)
+    Sessao.objects.all().delete()
+    Cartao.objects.update(proxima_revisao=timezone.localdate() + timedelta(days=3))
+    html = client.get(reverse("inicio")).content.decode()
+    assert reverse("revisar_cartoes") + "?todos=1" in html and "dá para adiantar" in html
+    html = client.get(reverse("revisar_cartoes")).content.decode()
+    assert "Revisar adiantado" in html and "também conta no hábito" in html
+
+
+def test_inicio_sem_entrada_duplicada_com_o_habito(client, logado):
+    u = logado("ana")
+    _cartoes(u)
+    html = client.get(reverse("inicio")).content.decode()
+    assert "para revisar hoje" in html  # sem hábito: a linha do Caderno fica
+    r = revisao.registrar_tempo(u, 130).registro
+    servicos.atualizar_registro(u, r.id, meta_semanal=7)
+    Sessao.objects.all().delete()
+    html = client.get(reverse("inicio")).content.decode()
+    assert "para revisar hoje" not in html and "3 para hoje" in html
+    revisao.registrar_tempo(u, 130)  # feito: a linha do Caderno volta com o que sobrou
+    html = client.get(reverse("inicio")).content.decode()
+    assert "cartões para revisar hoje" in html and "3 para hoje" not in html
+
+
+def test_biblioteca_mostra_pratica_do_cotidia(client, logado):
+    u = logado("ana")
+    _cartoes(u)
+    revisao.registrar_tempo(u, 130)
+    html = client.get(reverse("meus_itens") + "?f=1&visao=lista").content.decode()
+    assert "Prática do Cotidia" in html

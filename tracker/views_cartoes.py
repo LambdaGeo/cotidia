@@ -236,6 +236,7 @@ def tempo_revisao(request):
         "gravou": res.gravou, "motivo": res.motivo, "minutos_hoje": res.minutos_hoje,
         "habito": bool(r and r.meta_semanal),
         "url": reverse("editar_registro", args=[r.id]) if r else "",
+        "registro_id": r.id if r else None,
     })
 
 

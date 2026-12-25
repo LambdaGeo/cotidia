@@ -9,7 +9,7 @@ do item nem dados de obra; ficam o tempo, a meta do hábito e o calendário.{% e
 <p class="meta item-sub">Prática do Cotidia{% if recursos.social %} · {% include "tracker/_icone.html" with nome="cadeado" %} Privado{% endif %}</p>
 <section class="item-estudo" aria-label="Revisão de cartões">
   <p>O tempo vem das rodadas na tela <strong>Revisar</strong>: conta sozinho do primeiro cartão ao fim da rodada, sem as pausas longas, para todos os seus cartões, com ou sem item de origem.</p>
-  <div class="comecar"><a class="botao largo" href="{% url 'revisar_cartoes' %}">{% include "tracker/_icone.html" with nome="tocar" %} Revisar agora{% if cartoes_hoje %} · {{ cartoes_hoje }} para hoje{% endif %}</a></div>
+  <div class="comecar"><a class="botao largo" href="{% url 'revisar_cartoes' %}{% if not cartoes_hoje %}?todos=1{% endif %}">{% include "tracker/_icone.html" with nome="tocar" %} {% if cartoes_hoje %}Revisar agora · {{ cartoes_hoje }} para hoje{% else %}Revisar adiantado{% endif %}</a></div>
   <div class="linha-numeros item-numeros">
     <span><strong class="num">{% if minutos_hoje %}{{ minutos_hoje|horas }}{% else %}0 min{% endif %}</strong>hoje</span>
     <span><strong class="num">{% if tempo_total %}{{ tempo_total|horas }}{% else %}0 min{% endif %}</strong>no total</span>
