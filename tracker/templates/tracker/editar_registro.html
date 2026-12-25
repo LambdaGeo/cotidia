@@ -79,7 +79,11 @@ logo abaixo, o que fazer (começar, foco) e uma linha de números.{% endcomment 
     {% if prazo %}<p class="meta prazo{% if prazo.atrasado or prazo.vencido %} atrasado{% endif %}">{% if prazo.vencido %}O prazo era {{ prazo.data|date:"d/m" }}. Que tal marcar uma nova data?{% elif prazo.dias == 0 %}O prazo é hoje.{% elif prazo.por_dia %}Para terminar até {{ prazo.data|date:"d/m" }}: uns <strong>{{ prazo.por_dia|quantidade:registro }} por dia</strong>.{% elif prazo.por_semana %}Para terminar até {{ prazo.data|date:"d/m" }}: uns <strong>{{ prazo.por_semana|quantidade:registro }} por semana</strong>.{% endif %}{% if not prazo.vencido and prazo.folga is not None %}{% if prazo.atrasado %} No ritmo de agora, passa do prazo.{% else %} No ritmo de agora, você chega.{% endif %}{% endif %}</p>{% endif %}
   </div>
   {% endif %}
-  {% if cronometro.registro_id != registro.id %}
+  {% if eh_revisao %}
+  {% comment %}Revisão de cartões (ADR 0131): o tempo conta na tela Revisar, sem cronômetro comum.{% endcomment %}
+  <div class="comecar"><a class="botao largo" href="{% url 'revisar_cartoes' %}">{% include "tracker/_icone.html" with nome="tocar" %} Revisar cartões</a></div>
+  <p class="meta" style="margin-top:.4rem">O tempo conta sozinho na tela Revisar, do primeiro cartão ao fim da rodada.</p>
+  {% elif cronometro.registro_id != registro.id %}
   <form method="post" action="{% url 'iniciar_cronometro' registro.id %}" class="comecar">
     {% csrf_token %}
     <button type="submit" class="largo">{% include "tracker/_icone.html" with nome="tocar" %} Começar</button>

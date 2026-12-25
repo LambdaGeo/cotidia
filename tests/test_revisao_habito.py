@@ -164,3 +164,52 @@ def test_relogio_ao_lado_do_contador(client, logado):
     estudo.iniciar_cronometro(u, r.id)  # o cronômetro já conta: sem relógio na revisão
     html = client.get(reverse("revisar_cartoes")).content.decode()
     assert 'id="relogio"' not in html and "já conta este tempo" in html
+
+
+def test_fim_da_rodada_pergunta_o_dia_sem_gravar(client, logado):
+    """Tempo já mandado no meio da rodada: o fim manda 0 s e recebe a linha do dia."""
+    u = logado("ana")
+    client.post(reverse("tempo_revisao"), {"segundos": "130"})
+    resp = client.post(reverse("tempo_revisao"), {"segundos": "0"}).json()
+    assert resp["gravou"] is False and resp["minutos_hoje"] == 2 and resp["url"]
+    assert Sessao.objects.get(usuario=u).minutos == 2
+
+
+def test_aviso_do_topo_leva_a_meta_ate_virar_habito(client, logado):
+    u = logado("ana")
+    _cartoes(u)
+    r = revisao.registrar_tempo(u, 130).registro
+    html = client.get(reverse("revisar_cartoes")).content.decode()
+    link = reverse("editar_registro", args=[r.id]) + "#meta-habito"
+    assert link in html and "2 min hoje" in html
+    servicos.atualizar_registro(u, r.id, meta_semanal=5)
+    assert link not in client.get(reverse("revisar_cartoes")).content.decode()
+
+
+def test_comecar_a_revisao_leva_ao_revisar_sem_cronometro(client, logado):
+    from tracker.models import Cronometro
+
+    u = logado("ana")
+    r = revisao.registrar_tempo(u, 130).registro
+    resp = client.post(reverse("iniciar_cronometro", args=[r.id]))
+    assert resp.status_code == 302 and resp["Location"] == reverse("revisar_cartoes")
+    assert not Cronometro.objects.filter(usuario=u).exists()
+    html = client.get(reverse("editar_registro", args=[r.id])).content.decode()
+    assert "Revisar cartões</a>" in html
+    assert reverse("iniciar_cronometro", args=[r.id]) not in html
+    # outro item continua com o cronômetro comum
+    outro, *_ = _cartoes(u)
+    client.post(reverse("iniciar_cronometro", args=[outro.id]))
+    assert Cronometro.objects.get(usuario=u).registro_id == outro.id
+
+
+def test_cronometro_antigo_na_revisao_nao_soma_com_a_rodada(criar_usuario):
+    """Um cronômetro aberto antes nesse item: a rodada não grava; só o cronômetro conta."""
+    from tracker.models import Cronometro
+
+    u = criar_usuario("ana")
+    r = revisao.registrar_tempo(u, 130).registro
+    Cronometro.objects.create(usuario=u, registro=r, inicio=timezone.now() - timedelta(minutes=3))
+    assert revisao.registrar_tempo(u, 180).motivo == "cronometro"
+    estudo.parar_cronometro(u)
+    assert revisao.minutos_hoje(u) == 2 + 3

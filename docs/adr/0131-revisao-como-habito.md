@@ -47,6 +47,17 @@ mostrar um relógio pequeno ao lado de "1 de 20", que corre com o tempo que vai 
 depois de 90 s sem toque, com a aba escondida e no fim da rodada. Não tem botão. Com um
 cronômetro rodando em outro item, o relógio não aparece, porque o tempo já conta nele.
 
+No mesmo dia, a linha "Revisão de cartões: N min hoje. Fazer disso um hábito" sumia do fim da
+rodada quando o tempo já tinha ido antes (ao trocar de app no meio da rodada) e o resto era menor
+que 30 s. Agora o fim da rodada sempre pergunta como está o dia (manda 0 s, sem gravar). E,
+enquanto a prática não tem meta, o aviso do topo do Revisar mostra o tempo de hoje e o link
+"Fazer disso um hábito".
+
+Começar a "Revisão de cartões" pela página do item (ou por qualquer botão de começar) leva à tela
+Revisar, sem abrir o cronômetro comum, para não haver dois tempos para a mesma revisão. Um
+cronômetro que já estava aberto nesse item não soma com a rodada: enquanto ele corre, a revisão
+não grava, e só o tempo dele entra ao parar.
+
 ## Consequências
 
 - A revisão conta para amigos e desafios como qualquer estudo (minutos só para quem compartilha).

@@ -4,7 +4,7 @@
 <p class="meta"><a href="{% url 'cartoes' %}{% if filtro %}?{{ filtro }}{% endif %}">← Cartões</a></p>
 <h1>Revisar</h1>
 {% if total and not todos %}<p class="meta" style="margin-top:-.5rem">{% if para_hoje > total %}Rodada de {{ total }} dos {{ para_hoje }} para hoje.{% else %}{{ para_hoje }} para hoje.{% endif %} Os cartões que você acerta voltam daqui a alguns dias; os que você erra voltam hoje.</p>{% endif %}
-{% if total %}{% if cronometro_contando %}<p class="meta aviso-revisao">O cronômetro de <strong>{{ cronometro_contando.registro.item.titulo|truncatechars:40 }}</strong> está rodando e já conta este tempo; a revisão não grava tempo à parte.</p>{% elif not revisao %}<p class="meta aviso-revisao">O tempo desta revisão conta sozinho, numa prática chamada <strong>Revisão de cartões</strong>. Pausas longas não contam.</p>{% endif %}{% endif %}
+{% if total %}{% if cronometro_contando %}<p class="meta aviso-revisao">O cronômetro de <strong>{{ cronometro_contando.registro.item.titulo|truncatechars:40 }}</strong> está rodando e já conta este tempo; a revisão não grava tempo à parte.</p>{% elif not revisao %}<p class="meta aviso-revisao">O tempo desta revisão conta sozinho, numa prática chamada <strong>Revisão de cartões</strong>. Pausas longas não contam.</p>{% elif not revisao.meta_semanal %}<p class="meta aviso-revisao">O tempo desta revisão conta em <a href="{% url 'editar_registro' revisao.id %}">Revisão de cartões</a>{% if revisao_minutos_hoje %}, {{ revisao_minutos_hoje|horas }} hoje{% endif %}. <a href="{% url 'editar_registro' revisao.id %}#meta-habito">Fazer disso um hábito</a></p>{% endif %}{% endif %}
 {% if not total and no_filtro %}
 <div class="cartao">
   <h2 style="margin-top:0">Em dia ✓</h2>
@@ -99,15 +99,23 @@
   }
   function enviarTempo(mostrarResultado) {
     if (!contaTempo) return;
-    const segundos = Math.round((ativoMs - enviadoMs) / 1000);
-    if (segundos < MINIMO_S) return;
-    enviadoMs = ativoMs;
+    let segundos = Math.round((ativoMs - enviadoMs) / 1000);
+    if (segundos >= MINIMO_S) {
+      enviadoMs = ativoMs;
+    } else if (mostrarResultado) {
+      // No fim da rodada a linha do dia aparece mesmo se o tempo já foi mandado antes (ao
+      // trocar de app no meio da rodada, por exemplo): pede só como está o dia, sem gravar;
+      // os segundos que sobraram vão no próximo envio.
+      segundos = 0;
+    } else {
+      return;
+    }
     const form = $("form-tempo"), dados = new FormData(form);
     dados.append("segundos", segundos);
     const pedido = fetch(form.action, { method: "POST", body: dados, keepalive: true });
     if (!mostrarResultado) { pedido.catch(() => {}); return; }
     pedido.then(r => r.ok ? r.json() : null).then(d => {
-      if (!d || !d.gravou) return;
+      if (!d || !d.minutos_hoje) return;
       const p = $("tempo-revisao");
       p.textContent = "Revisão de cartões: " + horas(d.minutos_hoje) + " hoje.";
       if (!d.habito && d.url) {

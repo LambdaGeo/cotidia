@@ -645,6 +645,13 @@ def topicos_do_registro(request, registro_id):
     return redirect(_voltar_para(request, reverse("editar_registro", args=[registro.id])))
 
 
+def _eh_revisao(usuario, registro_id: int) -> bool:
+    from .revisao import registro_da_revisao
+
+    r = registro_da_revisao(usuario)
+    return r is not None and r.id == registro_id
+
+
 @login_required
 def editar_registro(request, registro_id):
     registro = _meu_registro_ou_404(request, registro_id)
@@ -698,6 +705,8 @@ def editar_registro(request, registro_id):
             "hoje": hoje,
             "semana": semana,
             "forca": estudo.forca_do_habito(registro),
+            # A "Revisão de cartões" (ADR 0131) começa pelo Revisar, sem cronômetro comum.
+            "eh_revisao": _eh_revisao(request.user, registro.id),
             "calendario": estudo.calendario(request.user, dias=182, registro_id=registro.id)
             if tem_sessao else None,
             "cartoes_do_item": list(cartoes.listar(request.user, registro_id=registro.id)),
@@ -1851,6 +1860,10 @@ def remover_sessao(request, sessao_id):
 @login_required
 @require_POST
 def iniciar_cronometro(request, registro_id):
+    # A "Revisão de cartões" conta o tempo na tela Revisar (ADR 0131): começar leva para lá,
+    # em vez de abrir um cronômetro que contaria o mesmo tempo outra vez.
+    if _eh_revisao(request.user, registro_id):
+        return redirect("revisar_cartoes")
     request.session.pop("encerrando", None)
     _404(estudo.iniciar_cronometro, request.user, registro_id,
          foco=request.POST.get("foco") == "1")
