@@ -86,6 +86,8 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
+    # Marca da conta nas páginas, para o service worker e a fila do uso sem rede (ADR 0133).
+    "tracker.offline.MarcaConta",
 ]
 if _DESKTOP:
     MIDDLEWARE.append("tracker.acesso_local.AcessoLocal")
@@ -193,6 +195,11 @@ BACKUPS_GUARDADOS = int(os.environ.get("AT_BACKUPS_GUARDADOS", "30"))
 # esqueceu de sair. Cada acesso não renova o prazo: depois dele, entra de novo.
 SESSION_COOKIE_AGE = int(os.environ.get("AT_SESSAO_HORAS", "336")) * 3600
 LOGIN_REDIRECT_URL = "inicio"
+# Uso sem rede (ADR 0133): o service worker guarda uma cópia das páginas de leitura (Início,
+# Biblioteca, Caderno, Revisar...) e mostra a cópia quando a rede falha. Num servidor de turma
+# com computadores de laboratório, desligue (AT_OFFLINE=0): nada fica guardado no aparelho.
+# A fila das respostas da revisão funciona dos dois jeitos.
+OFFLINE_PAGINAS = os.environ.get("AT_OFFLINE", "1") == "1"
 LOGOUT_REDIRECT_URL = "entrar"
 
 LANGUAGE_CODE = "pt-br"

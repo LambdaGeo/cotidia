@@ -181,20 +181,30 @@ def para_revisar(usuario, texto: str = "", registro_id: int | None = None, topic
     return list(qs[:quantos])
 
 
-def responder(usuario, cartao_id: int, sabia: bool) -> Cartao:
-    """Registra a resposta e agenda a próxima revisão (Leitner)."""
+def responder(usuario, cartao_id: int, sabia: bool, quando=None) -> Cartao:
+    """Registra a resposta e agenda a próxima revisão (Leitner).
+
+    `quando` é a hora em que a pessoa respondeu, para respostas guardadas sem rede e enviadas
+    depois (ADR 0133): a agenda conta a partir daquele dia. Uma resposta mais velha que o
+    último registro do cartão (dada em outro aparelho depois, ou a mesma resposta enviada de
+    novo) não muda nada; o cartão volta com `ignorada = True`."""
     from datetime import timedelta
 
     from django.utils import timezone
 
     c = meu_cartao(usuario, cartao_id)
-    hoje = _hoje()
+    c.ignorada = False
+    if quando is not None and c.revisado_em is not None and quando <= c.revisado_em:
+        c.ignorada = True
+        return c
+    quando = quando or timezone.now()
+    hoje = timezone.localdate(quando)
     if sabia:
         c.caixa = min(c.caixa + 1, len(INTERVALOS))
         c.proxima_revisao = hoje + timedelta(days=INTERVALOS[c.caixa - 1])
     else:
         c.caixa, c.proxima_revisao = 0, hoje
-    c.revisado_em = timezone.now()
+    c.revisado_em = quando
     Cartao.objects.filter(pk=c.pk).update(caixa=c.caixa, proxima_revisao=c.proxima_revisao,
                                           revisado_em=c.revisado_em)
     return c

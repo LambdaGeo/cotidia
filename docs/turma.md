@@ -22,6 +22,8 @@ AT_TERMO_FIM=2027-03-20
 AT_TERMO_CONTATO=lambdageo@ufma.br
 # Login de 12 horas (laboratórios), /admin só pelos seus aparelhos no Tailscale.
 AT_SESSAO_HORAS=12
+# Sem cópia de páginas no aparelho (laboratórios; ADR 0133). A fila da revisão continua.
+AT_OFFLINE=0
 AT_ADMIN_REDES=100.64.0.0/10
 # Depois de uma semana sem problema, 31536000.
 AT_HSTS_SEGUNDOS=3600

@@ -69,9 +69,11 @@ from .models import (
     Veiculo,
     Visibilidade,
 )
+from .offline import guardar_offline
 from .recursos import requer_recurso, vitrine
 
 
+@guardar_offline
 def inicio(request):
     """Início: o que fazer hoje (ADR 0041). Hábitos que faltam, continuar, cartões que
     vencem e a semana numa linha. A biblioteca (Itens · Coleções) fica em outra página."""
@@ -270,6 +272,7 @@ def _rotulos_marcados(marcados: list[str], fichas: list[tuple], nenhum: str) -> 
 
 
 @login_required
+@guardar_offline
 def meus_itens(request):
     arquivados = request.GET.get("arquivados") == "1"
     limpa = _normalizar_formulario(request)
@@ -678,6 +681,7 @@ def _pagina_da_revisao(request, registro):
 
 
 @login_required
+@guardar_offline
 def editar_registro(request, registro_id):
     registro = _meu_registro_ou_404(request, registro_id)
     if request.method != "POST" and _eh_revisao(request.user, registro.id):
@@ -1396,6 +1400,7 @@ COMPACTA_A_PARTIR = 8
 
 
 @login_required
+@guardar_offline
 def lista_colecoes(request):
     form = ColecaoForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -1963,6 +1968,7 @@ def parar_cronometro(request):
 
 
 @login_required
+@guardar_offline
 def progresso(request):
     meta = estudo.meta_de(request.user)
     if request.method == "POST":

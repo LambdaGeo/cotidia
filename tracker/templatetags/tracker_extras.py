@@ -298,3 +298,11 @@ def notificacao_fixa(cronometro) -> dict:
     from ..avisos import notificacao_fixa as fixa
 
     return fixa(cronometro)
+
+
+@register.simple_tag(takes_context=True)
+def marca_conta(context):
+    """A marca da conta para a fila do uso sem rede (ADR 0133)."""
+    from ..offline import marca_conta as marca
+
+    return marca(context.get("user"))

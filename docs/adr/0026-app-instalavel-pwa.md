@@ -21,3 +21,9 @@ O uso mais natural do Academic Tracker é no celular: registrar uma sessão com 
 - "Instalar app" / "Adicionar à tela inicial" cria um app de verdade, sem loja.
 - Sem uso offline: registrar sessão exige conexão. Fazer isso direito (fila de envio, conflitos) é o passo que justificaria um app nativo ou um PWA mais complexo.
 - Notificações ficam de fora por ora (no iPhone, só para PWA instalado e com permissão).
+
+## Adendo (2026-12-25)
+
+O service worker passou a guardar cópia das páginas de leitura, só da conta que as abriu, e a
+tela Revisar ganhou uma fila para as respostas e o tempo sem rede. Ver ADR 0133. Com
+`AT_OFFLINE=0`, volta ao comportamento desta ADR (nada com dados guardado).

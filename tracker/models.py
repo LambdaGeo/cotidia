@@ -876,3 +876,25 @@ class AceiteTermo(models.Model):
 
     def __str__(self):
         return f"{self.usuario} · versão {self.versao}"
+
+
+class EnvioRevisao(models.Model):
+    """Um envio de tempo da revisão que já foi contado (ADR 0133).
+
+    A fila do navegador manda cada tempo com um identificador; se o mesmo envio chegar duas
+    vezes (a rede caiu antes da resposta, duas abas esvaziando a fila), conta uma vez só.
+    Guarda só o identificador e a data; envios com mais de 30 dias são apagados."""
+
+    usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="+")
+    chave = models.CharField(max_length=64)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "envio da revisão"
+        verbose_name_plural = "envios da revisão"
+        constraints = [
+            models.UniqueConstraint(fields=["usuario", "chave"], name="envio_revisao_unico"),
+        ]
+
+    def __str__(self):
+        return f"{self.usuario} · {self.chave}"

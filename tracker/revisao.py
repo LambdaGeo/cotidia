@@ -97,8 +97,13 @@ class Resultado:
     registro: Registro | None = None
 
 
-def registrar_tempo(usuario, segundos: int, agora: datetime | None = None) -> Resultado:
+def registrar_tempo(usuario, segundos: int, agora: datetime | None = None,
+                    conferir_cronometro: bool = True) -> Resultado:
     """Soma o tempo ativo de uma rodada à sessão de hoje da "Revisão de cartões".
+
+    `agora` é a hora da rodada; numa rodada guardada sem rede (ADR 0133), o tempo vai para o
+    dia dela. Para um envio atrasado, o cronômetro de agora não diz nada sobre aquela hora:
+    quem chama passa `conferir_cronometro=False`.
 
     Sem transação: no SQLite, uma transação que lê e depois escreve recebe "database is
     locked" na hora se a resposta do último cartão estiver sendo gravada ao mesmo tempo.
@@ -106,7 +111,7 @@ def registrar_tempo(usuario, segundos: int, agora: datetime | None = None) -> Re
     from .estudo import MAX_MINUTOS, _avancar
 
     segundos = max(0, min(int(segundos), SEGUNDOS_MAX))
-    if cronometro_contando(usuario):
+    if conferir_cronometro and cronometro_contando(usuario):
         return Resultado(False, minutos_hoje(usuario), "cronometro",
                          registro_da_revisao(usuario))
     if segundos < SEGUNDOS_MIN:

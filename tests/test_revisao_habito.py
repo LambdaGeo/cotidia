@@ -134,8 +134,10 @@ def test_endpoint_e_tela(client, logado):
 
 
 def test_endpoint_pede_login(client, db):
+    # Sem login, 401 em JSON (ADR 0133): a fila do aparelho guarda o tempo até entrar de novo.
     resp = client.post(reverse("tempo_revisao"), {"segundos": "120"})
-    assert resp.status_code == 302 and not Sessao.objects.exists()
+    assert resp.status_code == 401 and resp.json() == {"erro": "login"}
+    assert not Sessao.objects.exists()
 
 
 def test_inicio_leva_o_habito_de_revisao_para_o_revisar(client, logado):

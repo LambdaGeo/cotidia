@@ -1,15 +1,20 @@
 """Páginas dos cartões (ADR 0027)."""
 
+from datetime import timedelta
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.http import content_disposition_header, url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from . import cartoes, revisao, servicos
+from . import cartoes, offline, revisao, servicos
 from .forms import CartaoForm
+from .models import EnvioRevisao
+from .offline import guardar_offline, login_json
 
 
 def _voltar(request, padrao: str):
@@ -32,6 +37,7 @@ def _filtros(request):
 
 
 @login_required
+@guardar_offline
 def lista(request):
     form = CartaoForm(request.POST or None, usuario=request.user,
                       initial={"registro": request.GET.get("item") or None})
@@ -173,6 +179,7 @@ def anki(request):
 
 
 @login_required
+@guardar_offline
 def revisar(request):
     """Modo de estudo: um cartão por vez, frente e verso (ADR 0027), em rodadas de 20.
     Repetição espaçada simples (caixas de Leitner): entram os que vencem hoje; "sabia"
@@ -208,32 +215,60 @@ def revisar(request):
     })
 
 
-@login_required
+@login_json
 @require_POST
 def responder(request):
-    """Resposta a um cartão na revisão: id e sabia=1 ou 0."""
-    from django.http import JsonResponse
-
+    """Resposta a um cartão na revisão: id e sabia=1 ou 0. Vem pela fila do navegador
+    (ADR 0133), com a hora da resposta (quando_ms); sem login, 401 em JSON."""
+    hora, valida = offline.quando(request)
+    if not valida:
+        return JsonResponse({"ignorada": True, "motivo": "velha"})
     try:
         c = cartoes.responder(request.user, int(request.POST.get("id") or 0),
-                              request.POST.get("sabia") == "1")
+                              request.POST.get("sabia") == "1", quando=hora)
     except (ValueError, servicos.NaoEncontrado):
         raise Http404 from None
-    return JsonResponse({"caixa": c.caixa, "proxima": c.proxima_revisao.isoformat()})
+    return JsonResponse({"caixa": c.caixa, "ignorada": c.ignorada,
+                         "proxima": c.proxima_revisao.isoformat() if c.proxima_revisao else None})
 
 
-@login_required
+# Um envio de tempo chegando com mais atraso que isso foi guardado sem rede: o cronômetro de
+# agora não diz nada sobre aquela hora (ADR 0133).
+ATRASO_SEM_CONFERIR = timedelta(minutes=10)
+
+
+@login_json
 @require_POST
 def tempo_revisao(request):
-    """O tempo ativo de uma rodada (segundos), mandado pela tela Revisar (ADR 0131)."""
+    """O tempo ativo de uma rodada (segundos), mandado pela tela Revisar (ADR 0131). Pela fila
+    (ADR 0133) vem também a hora da rodada (quando_ms) e um identificador do envio (envio),
+    para o mesmo tempo nunca contar duas vezes."""
     try:
         segundos = int(request.POST.get("segundos") or 0)
     except ValueError:
         segundos = 0
-    res = revisao.registrar_tempo(request.user, segundos)
+    agora = timezone.now()
+    hora, valida = offline.quando(request, agora)
+    chave = (request.POST.get("envio") or "")[:64]
+    repetido = bool(chave) and EnvioRevisao.objects.filter(
+        usuario=request.user, chave=chave).exists()
+    if not valida or repetido:
+        res = revisao.Resultado(False, revisao.minutos_hoje(request.user),
+                                "repetido" if repetido else "velho",
+                                revisao.registro_da_revisao(request.user))
+    else:
+        res = revisao.registrar_tempo(request.user, segundos, agora=hora,
+                                      conferir_cronometro=agora - hora < ATRASO_SEM_CONFERIR)
+        if chave and segundos:
+            EnvioRevisao.objects.get_or_create(usuario=request.user, chave=chave)
+            EnvioRevisao.objects.filter(usuario=request.user,
+                                        criado_em__lt=agora - timedelta(days=30)).delete()
     r = res.registro
+    hoje = timezone.localdate(agora) == timezone.localdate(hora)
     return JsonResponse({
-        "gravou": res.gravou, "motivo": res.motivo, "minutos_hoje": res.minutos_hoje,
+        "gravou": res.gravou, "motivo": res.motivo,
+        # O total do dia só faz sentido na tela quando a rodada foi hoje.
+        "minutos_hoje": res.minutos_hoje if hoje else revisao.minutos_hoje(request.user),
         "habito": bool(r and r.meta_semanal),
         "url": reverse("editar_registro", args=[r.id]) if r else "",
         "registro_id": r.id if r else None,

@@ -20,12 +20,15 @@ def test_manifesto_valido_e_publico(client, db):
         assert finders.find(icone["src"].removeprefix("/static/")), icone["src"]
 
 
-def test_service_worker_nao_guarda_paginas_com_dados(client, db):
+def test_service_worker_so_guarda_paginas_marcadas(client, db):
     r = client.get(reverse("service_worker"))
     js = r.content.decode()
     assert r["Content-Type"].startswith("application/javascript")
     assert r["Service-Worker-Allowed"] == "/" and r["Cache-Control"] == "no-cache"
-    assert '"/offline/"' in js and "/meus/" not in js  # só a página de aviso e o ícone
+    # Na instalação, só a página de aviso e o ícone; páginas com dados só quando marcadas com
+    # @guardar_offline e da mesma conta (ADR 0133, tests/test_sem_rede.py).
+    assert '"/offline/"' in js and "/meus/" not in js
+    assert "X-Cotidia-Guardar" in js
 
 
 def test_pagina_sem_conexao(client, db):

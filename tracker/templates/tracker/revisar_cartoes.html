@@ -1,5 +1,7 @@
 {% extends "tracker/base.html" %}{% load tracker_extras %}
 {% block titulo %}Revisar cartões · Cotidia{% endblock %}
+{% comment %}Funciona sem rede (ADR 0133): aberta da cópia guardada, as respostas vão para a fila.{% endcomment %}
+{% block corpo_atributos %} data-funciona-sem-rede{% endblock %}
 {% block conteudo %}
 <p class="meta"><a href="{% url 'cartoes' %}{% if filtro %}?{{ filtro }}{% endif %}">← Cartões</a></p>
 <h1>Revisar</h1>
@@ -27,6 +29,7 @@
       </select></label>
   </div>
   <div class="barra fina"><span id="andamento" style="width:0%"></span></div>
+  <p class="meta fila-revisao" id="fila-revisao" aria-live="polite" hidden></p>
 
   {% comment %}div com papel de botão: frente e verso agora podem ter parágrafos e listas (ADR 0079).{% endcomment %}
   <div class="flashcard" id="cartao" role="button" tabindex="0" aria-describedby="dica">
@@ -74,8 +77,14 @@
 {{ cartoes_json|json_script:"dados-cartoes" }}
 <script {% csp_nonce_attr %}>
 (() => {
-  const todos = JSON.parse(document.getElementById("dados-cartoes").textContent);
+  const Fila = window.CotidiaFila;
   const $ = id => document.getElementById(id);
+  // Fora da rodada ficam os cartões que a pessoa já acertou e o servidor ainda não sabe: os
+  // que esperam na fila e, na cópia guardada sem rede, os acertados depois da cópia (ADR 0133).
+  const acertados = new Set(Fila.acertadosDesde(Fila.copiaOffline() || Date.now()));
+  Fila.pendentes($("form-revisados").action).forEach(i => { if (i.campos.sabia === "1") acertados.add(Number(i.campos.id)); });
+  const todos = JSON.parse(document.getElementById("dados-cartoes").textContent)
+    .filter(c => !acertados.has(c.id));
   let fila = [], pos = 0, virado = false, errados = [], acertos = 0;
 
   // Tempo da revisão (ADR 0131): conta só o tempo ativo. Entre dois toques entram no máximo
@@ -128,11 +137,25 @@
     } else {
       return;
     }
-    const form = $("form-tempo"), dados = new FormData(form);
-    dados.append("segundos", segundos);
-    const pedido = fetch(form.action, { method: "POST", body: dados, keepalive: true });
+    const form = $("form-tempo");
+    let pedido;
+    if (segundos) {
+      // Tempo de verdade vai pela fila (ADR 0133): sem rede, fica guardado e vai depois.
+      pedido = Fila.enviar(form.action, { segundos: segundos });
+    } else {
+      // Só a pergunta "como está o dia": direto, e sem rede não mostra nada.
+      const dados = new FormData(form);
+      dados.append("segundos", 0);
+      pedido = fetch(form.action, { method: "POST", body: dados }).then(r => r.ok ? r.json() : null);
+    }
     if (!mostrarResultado) { pedido.catch(() => {}); return; }
-    pedido.then(r => r.ok ? r.json() : null).then(d => {
+    pedido.then(d => {
+      if (!d && segundos) {
+        const p = $("tempo-revisao");
+        p.textContent = "Sem conexão: o tempo desta rodada fica guardado e vai quando a rede voltar.";
+        p.hidden = false;
+        return;
+      }
       if (!d || !d.minutos_hoje) return;
       const p = $("tempo-revisao");
       p.textContent = "Revisão de cartões: " + horas(d.minutos_hoje) + " hoje.";
@@ -235,10 +258,20 @@
   // Grava a primeira resposta de cada cartão: "sabia" adia, "não sabia" faz voltar hoje.
   // Repetir os errados na mesma rodada é treino e não muda o agendamento.
   const formRev = $("form-revisados");
+  // Pela fila (ADR 0133): sem rede ou com o login vencido, a resposta fica guardada no aparelho
+  // e vai depois, com a hora em que foi dada.
   function marcar(c, sabia) {
-    const dados = new FormData(formRev); dados.append("id", c.id); dados.append("sabia", sabia ? "1" : "0");
-    fetch(formRev.action, { method: "POST", body: dados, keepalive: true }).catch(() => {});
+    Fila.registrarResposta(c.id, sabia);
+    Fila.enviar(formRev.action, { id: c.id, sabia: sabia ? "1" : "0" });
   }
+  // Quantas respostas desta tela esperam a rede.
+  function mostrarFila() {
+    const n = Fila.pendentes(formRev.action).length, el = $("fila-revisao");
+    el.hidden = !n;
+    el.textContent = n === 1 ? "1 resposta guardada neste aparelho; vai quando a rede voltar."
+      : n + " respostas guardadas neste aparelho; vão quando a rede voltar.";
+  }
+  document.addEventListener("cotidia-fila", mostrarFila);
   function responder(sabia) {
     if (!virado) return;
     if (!fila[pos].respondido) { marcar(fila[pos], sabia); fila[pos].respondido = true; }
@@ -301,7 +334,16 @@
     else if (virado && (ev.key === "ArrowRight" || ev.key === "s")) responder(true);
     else if (virado && (ev.key === "ArrowLeft" || ev.key === "n")) responder(false);
   });
-  comecar(todos);
+  mostrarFila();
+  if (todos.length) comecar(todos);
+  else {
+    // Tudo desta cópia já foi respondido neste aparelho.
+    $("revisao").hidden = true;
+    const p = document.createElement("p");
+    p.className = "vazio";
+    p.textContent = "Você já respondeu os cartões desta rodada. Com rede, a próxima rodada aparece aqui.";
+    $("revisao").after(p);
+  }
 })();
 </script>
 {% endif %}

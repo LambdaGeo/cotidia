@@ -16,8 +16,14 @@
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1a1f26" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="{% static 'tracker/cotidia.css' %}">
+  {% if user.is_authenticated %}{% comment %}Uso sem rede (ADR 0133): a fila manda as respostas da revisão com o token e
+  só pela mesma conta; a marca não revela o usuário.{% endcomment %}
+  <meta name="cotidia-conta" content="{% marca_conta %}">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <script {% csp_nonce_attr %} src="{% static 'tracker/fila.js' %}"></script>
+  {% endif %}
 </head>
-<body{% if user.is_authenticated %} class="com-abas"{% endif %}>
+<body{% if user.is_authenticated %} class="com-abas"{% endif %}{% block corpo_atributos %}{% endblock %}>
   {% with n=request.resolver_match.url_name %}
   <header class="topo{% block topo_extra %}{% endblock %}"><div class="dentro">
     <a class="marca" href="{% url 'inicio' %}" aria-label="Cotidia, início">{% include "tracker/_logo.html" %}<span class="nome-marca"><span class="a">Coti</span><span class="t">dia</span></span></a>
@@ -52,7 +58,7 @@
         <form method="post" action="{% url 'desktop_encerrar' %}">{% csrf_token %}<button class="link">Encerrar</button></form>
         {% endif %}
         {% if recursos.login %}
-        <form method="post" action="{% url 'sair' %}">{% csrf_token %}<button class="link">Sair</button></form>
+        <form method="post" action="{% url 'sair' %}" data-sair>{% csrf_token %}<button class="link">Sair</button></form>
         {% endif %}
       </div>
     </details>
@@ -104,7 +110,8 @@
   });
 </script>
 {% if not recursos.desktop %}<script {% csp_nonce_attr %}>
-// App instalável (PWA): o service worker só mostra "sem conexão" quando a rede cai.
+// App instalável (PWA): sem rede, o service worker mostra a cópia guardada da página (se houver,
+// ADR 0133) ou o aviso "sem conexão".
 if ("serviceWorker" in navigator && window.isSecureContext) {
   navigator.serviceWorker.register("{% url 'service_worker' %}", { scope: "/" }).catch(() => {});
 }

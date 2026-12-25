@@ -138,3 +138,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0130 | [Filtro da Biblioteca com escolha múltipla](0130-filtro-com-escolha-multipla.md) | Proposta |
 | 0131 | [Revisão de cartões como hábito, com tempo contado](0131-revisao-como-habito.md) | Proposta |
 | 0132 | [Importar em lote de outros apps](0132-importar-de-outros-apps.md) | Proposta |
+| 0133 | [Uso sem rede: fila da revisão e cópia das páginas lidas](0133-uso-sem-rede.md) | Proposta |

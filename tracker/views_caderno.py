@@ -10,6 +10,7 @@ from django.utils import timezone
 from django.utils.http import content_disposition_header
 
 from . import cartoes, diario
+from .offline import guardar_offline
 
 PERIODOS = {"30": 30, "90": 90, "365": 365}
 # Sem período na URL, o Caderno abre nos últimos 3 meses: com anos de uso, "tudo" vira
@@ -41,6 +42,7 @@ def _entradas(request, padrao=PADRAO):
 
 
 @login_required
+@guardar_offline
 def diario_geral(request):
     entradas, periodo, registro_id = _entradas(request)
     filtro = diario.TIPOS.get(request.GET.get("ver", ""))
