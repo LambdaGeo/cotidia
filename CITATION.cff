@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Se você usar o Cotidia em um trabalho acadêmico, cite-o assim."
+type: software
+title: "Cotidia: diário e hábito de estudo"
+abstract: >-
+  Cotidia é um diário e um hábito de estudo pessoal, com parte social
+  opcional. Guarda o que a pessoa estuda (livros, artigos, cursos e
+  práticas), mede o tempo com cronômetro, reúne anotações em Markdown,
+  revisa o que foi aprendido em cartões com revisão espaçada e organiza
+  coleções de referências exportáveis em BibTeX e RIS. Roda como
+  aplicação web em Django (SQLite ou PostgreSQL), como app instalável no
+  celular e como app desktop.
+authors:
+  - family-names: Costa
+    given-names: Sérgio Souza
+    orcid: "https://orcid.org/0000-0002-0232-4549"
+    affiliation: "Universidade Federal do Maranhão (UFMA), grupo de pesquisa LambdaGeo"
+repository-code: "https://github.com/lambdageo-edu/academic-tracker"
+license: AGPL-3.0-or-later
+keywords:
+  - diário de estudo
+  - hábito de estudo
+  - revisão espaçada
+  - gestão de referências
+  - Django

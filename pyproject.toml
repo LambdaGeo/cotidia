@@ -4,7 +4,10 @@ version = "0.6.0"
 description = "Cotidia: diário e hábito de estudo, com social opcional"
 readme = "README.md"
 requires-python = ">=3.12"
-license = { text = "MIT" }
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "Sérgio Souza Costa" }]
+keywords = ["diário de estudo", "hábito", "revisão espaçada", "biblioteca pessoal", "django"]
 dependencies = [
     "django>=5.2",
     "httpx>=0.27",
@@ -24,6 +27,9 @@ postgres = ["psycopg[binary]>=3.2"]
 # No Linux, o app abre no navegador (pywebview exigiria GTK ou Qt).
 desktop = ["pywebview>=5.3; sys_platform != 'linux'", "pyinstaller>=6.10"]
 dev = ["pytest>=9.2.0", "pytest-django>=4.14.0", "ruff>=0.17.6", "bandit>=1.9.4", "pip-audit>=2.7"]
+
+[project.urls]
+Repository = "https://github.com/lambdageo-edu/academic-tracker"
 
 [tool.setuptools.packages.find]
 include = ["config*", "tracker*", "desktop*"]

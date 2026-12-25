@@ -1,6 +1,6 @@
 # Cotidia
 
-*Estudo de todo dia.* (Até dezembro de 2026, chamava-se Academic Tracker; veja o [ADR 0042](docs/adr/0042-nome-cotidia.md).)
+*Estudo de todo dia.* Software livre sob a [GNU AGPL-3.0](LICENSE). (Até dezembro de 2026, chamava-se Academic Tracker; veja o [ADR 0042](docs/adr/0042-nome-cotidia.md).)
 
 Um diário e um hábito de estudo pessoal. Você guarda o que está estudando (livros, artigos, cursos, práticas como Duolingo ou conversação com IA), estuda com o cronômetro, anota enquanto lê e revisa o que aprendeu em cartões. O Início mostra o que fazer hoje.
 
@@ -271,3 +271,15 @@ pip-compile --generate-hashes --extra postgres --allow-unsafe --strip-extras -o 
 ## Origem
 
 A ideia vem do TCC "AcademicTracker: Uma rede social com foco em alunos de graduação", de Carlos Eduardo Ferreira Silva e Daniel Tavares de Souza (BICT/UFMA, 2022). Esta versão mantém curadoria, acompanhamento de progresso e perfil público, e deixa de fora mensagens, vagas e feed de posts livres.
+
+## Licença
+
+Copyright (C) 2026 Sérgio Souza Costa (UFMA, grupo de pesquisa LambdaGeo).
+
+O Cotidia é software livre: você pode usar, estudar, modificar e redistribuir o código nos termos da [GNU Affero General Public License](LICENSE), versão 3 ou (a seu critério) qualquer versão posterior. Ele é distribuído na esperança de ser útil, mas **sem nenhuma garantia**, nem mesmo a de adequação a um uso específico.
+
+Se você hospedar uma versão modificada para outras pessoas usarem pela rede, a AGPL pede que o código dessa versão fique disponível para quem a usa (seção 13 da licença).
+
+## Como citar
+
+Os dados de citação estão em [`CITATION.cff`](CITATION.cff) (o GitHub mostra o botão *Cite this repository*). Cada versão publicada no Zenodo ganha um DOI.
