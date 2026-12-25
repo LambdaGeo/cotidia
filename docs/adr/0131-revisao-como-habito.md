@@ -40,6 +40,13 @@ fora da semana e da ofensiva. A B mexe em cerca de 18 lugares que contam com o i
 6. **Fora de onde não faz sentido.** A prática não aparece em Continuar no Início nem como
    "de onde veio" de um cartão.
 
+## Adendo (2026-12-25): o relógio da revisão
+
+Na primeira rodada no servidor, a falta de um cronômetro pareceu falha. A tela Revisar passa a
+mostrar um relógio pequeno ao lado de "1 de 20", que corre com o tempo que vai ser gravado: para
+depois de 90 s sem toque, com a aba escondida e no fim da rodada. Não tem botão. Com um
+cronômetro rodando em outro item, o relógio não aparece, porque o tempo já conta nele.
+
 ## Consequências
 
 - A revisão conta para amigos e desafios como qualquer estudo (minutos só para quem compartilha).

@@ -154,3 +154,13 @@ def test_nota_automatica_fica_fora_do_caderno(criar_usuario):
     hoje = timezone.localdate()
     assert diario.ultima_anotacao(u, hoje) is None and diario.do_usuario(u) == []
     assert revisao.PREFIXO_NOTA == diario._NOTA_AUTOMATICA
+
+
+def test_relogio_ao_lado_do_contador(client, logado):
+    u = logado("ana")
+    r, *_ = _cartoes(u)
+    html = client.get(reverse("revisar_cartoes")).content.decode()
+    assert 'id="relogio" role="timer"' in html
+    estudo.iniciar_cronometro(u, r.id)  # o cronômetro já conta: sem relógio na revisão
+    html = client.get(reverse("revisar_cartoes")).content.decode()
+    assert 'id="relogio"' not in html and "já conta este tempo" in html

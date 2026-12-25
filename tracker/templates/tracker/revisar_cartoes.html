@@ -17,6 +17,7 @@
 <div id="revisao" class="revisao">
   <div class="linha-ferramentas revisao-topo">
     <span class="meta" id="contador" aria-live="polite"></span>
+    {% if not cronometro_contando %}<span class="meta relogio-revisao" id="relogio" role="timer" title="Tempo desta revisão. Pausas longas e a aba escondida não contam.">0:00</span>{% endif %}
     <label class="meta lado-primeiro">primeiro
       <select id="lado" aria-label="Qual lado mostrar primeiro">
         <option value="frente">a frente</option>
@@ -77,6 +78,21 @@
     if (ultimo !== null) ativoMs += Math.min(agora - ultimo, LIMITE_MS);
     ultimo = parar || document.hidden ? null : agora;
   }
+  // O relógio ao lado do "1 de 20" (adendo à ADR 0131): mostra o mesmo tempo que vai ser
+  // gravado, sem botão. Para depois de 90 s sem toque, com a aba escondida e no fim da rodada.
+  function contadoMs() {
+    const correndo = ultimo !== null && !document.hidden ? Math.min(Date.now() - ultimo, LIMITE_MS) : 0;
+    return ativoMs + correndo;
+  }
+  function relogio() {
+    const el = $("relogio");
+    if (!el) return;
+    const s = Math.floor(contadoMs() / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+    const ss = String(s % 60).padStart(2, "0");
+    el.textContent = h ? h + ":" + String(m).padStart(2, "0") + ":" + ss : m + ":" + ss;
+    el.setAttribute("aria-label", "Tempo de revisão: " + (h ? h + " h " : "") + m + " min " + (s % 60) + " s");
+  }
+  if ($("relogio")) setInterval(relogio, 1000);
   function horas(min) {
     // o mesmo formato do filtro horas: 40 min, 3h, 2h05
     return min < 60 ? min + " min" : Math.floor(min / 60) + "h" + (min % 60 ? String(min % 60).padStart(2, "0") : "");
@@ -176,6 +192,7 @@
   }
   function terminar() {
     tique(true);
+    relogio();
     enviarTempo(true);
     $("cartao").hidden = true; $("respostas").hidden = true; $("dica").hidden = true;
     $("andamento").style.width = "100%";
