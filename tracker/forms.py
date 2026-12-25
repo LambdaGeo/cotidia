@@ -76,7 +76,7 @@ class AdicionarForm(SemDoisPontos, forms.Form):
     )
     # Marca "Produzindo" (ADR 0114): a obra que a pessoa está produzindo, em qualquer tipo.
     producao = forms.BooleanField(label="Estou produzindo", required=False)
-    # Atalho "E-book": já cria o registro medindo em % ou posições do Kindle.
+    # Atalho Livro, "Acompanhar em": o e-book já nasce medindo em % ou posições do Kindle.
     medida = forms.ChoiceField(required=False, choices=[
         ("", "conforme o tipo"), ("percentual", "porcentagem"), ("posicoes", "posições do Kindle")])
 
@@ -295,7 +295,7 @@ class ContaForm(SemDoisPontos, forms.Form):
         choices=[("ninguem", "Só eu"),
                  ("amigos", "Amigos"),
                  ("todos", "Todos com login")],
-        help_text="Ofensiva, horas no ano, calendário e quantos itens em andamento e "
+        help_text="Semanas seguidas, horas no ano, calendário e quantos itens em andamento e "
         "concluídos. Amigos são quem você segue e segue você de volta; para aceitar alguém, "
         "siga a pessoa de volta. Itens privados "
         "contam só como número; anotações e cartões nunca aparecem.")

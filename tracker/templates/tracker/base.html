@@ -656,18 +656,30 @@ window.addEventListener("pageshow", () => {
   })();
 </script>
 <script {% csp_nonce_attr %}>
-  // Rodada 43: no celular, o + some ao rolar para baixo e volta ao rolar para cima, para não
-  // cobrir o fim das linhas (seta, ícone de cartão, seletores). Rolagem pequena não conta.
+  // Revisão antes de congelar (25/12/2026): no celular, o + sai do canto da tela, onde cobria o
+  // ▶ do último hábito e o fim das linhas, e vira o botão do meio da barra de navegação. Cada
+  // página continua dizendo o que o + faz (novo item, novo cartão, lançar sessão); sem um + da
+  // página, ele cria um item novo. No computador, nada muda (o + fica escondido, como antes).
   (function () {
-    const fab = document.querySelector(".fab");
-    if (!fab || !matchMedia("(max-width: 40rem)").matches) return;
-    let antes = scrollY;
-    addEventListener("scroll", () => {
-      const agora = scrollY;
-      if (Math.abs(agora - antes) < 12) return;
-      fab.classList.toggle("fab-oculto", agora > antes && agora > 120);
-      antes = agora;
-    }, { passive: true });
+    const nav = document.querySelector("nav.principal");
+    if (!nav || !matchMedia("(max-width: 40rem)").matches) return;
+    let fab = document.querySelector(".fab");
+    if (!fab) {
+      fab = document.createElement("a");
+      fab.className = "fab";
+      fab.href = "{% url 'meus_itens' %}#novo";
+      fab.setAttribute("aria-label", "Novo item");
+      fab.title = "Novo item";
+    }
+    fab.textContent = "";
+    const circulo = document.createElement("span");
+    circulo.className = "fab-circulo";
+    circulo.setAttribute("aria-hidden", "true");
+    circulo.textContent = "+";
+    fab.append(circulo);
+    fab.classList.add("fab-na-barra");
+    const links = nav.querySelectorAll(":scope > a");
+    (links[1] || links[0]).after(fab);
   })();
 </script>
 </body>

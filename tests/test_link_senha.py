@@ -69,7 +69,8 @@ def test_link_troca_a_senha_entra_e_vale_uma_vez(client, admin_logado, criar_usu
     assert "Criar senha nova" in form and "ana" in form
     resp = client.post(reverse("nova_senha"),
                        {"senha": NOVA})
-    assert resp.status_code == 302 and resp.url == reverse("inicio")
+    # conta sem nada na lista: começa pelas boas-vindas
+    assert resp.status_code == 302 and resp.url == reverse("boas_vindas")
     ana.refresh_from_db()
     assert ana.check_password(NOVA)
     assert int(client.session["_auth_user_id"]) == ana.pk

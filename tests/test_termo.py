@@ -97,7 +97,7 @@ def test_precisa_marcar_as_duas_caixas(client, com_termo, logado):
 def test_proximo_de_fora_e_ignorado(client, com_termo, logado):
     logado("ana")
     r = _aceitar(client, proximo="https://outro.example/roubo")
-    assert r.url == reverse("inicio")
+    assert r.url == reverse("boas_vindas")  # conta sem itens; nunca o endereço de fora
 
 
 def test_mudar_um_campo_pede_aceite_de_novo(client, com_termo, logado):
@@ -128,12 +128,26 @@ def test_primeiro_acesso_pelo_link_cai_no_termo(client, com_termo, criar_usuario
     ana = criar_usuario("ana")
     client.post(reverse("nova_senha"), {"codigo": senha.codigo_para(ana)})
     r = client.post(reverse("nova_senha"), {"senha": "outra-Senha-forte-42"})
-    assert r.url == reverse("inicio")
+    assert r.url == reverse("boas_vindas")
     r = client.get(r.url)
     assert r.url.startswith(reverse("aceitar_termo"))
     html = client.get(r.url).content.decode()
     assert "Li e aceito o termo de participação." in html
     assert "Tenho 18 anos ou mais." in html
+    # depois do aceite, as quatro perguntas de boas-vindas (revisão antes de congelar)
+    r = client.post(r.url, {"aceito": "on", "maior_idade": "on", "proximo": "/boas-vindas/"})
+    assert r.url == reverse("boas_vindas")
+    assert "Boas-vindas" in client.get(r.url).content.decode()
+
+
+def test_aceite_sem_destino_leva_a_boas_vindas_so_sem_itens(client, com_termo, logado):
+    from tracker.models import Item, Registro, Status
+    ana = logado("ana")
+    assert _aceitar(client).url == reverse("boas_vindas")
+    item = Item.objects.create(titulo="Um livro", criado_por=ana)
+    Registro.objects.create(usuario=ana, item=item, status=Status.ESTUDANDO)
+    assert termo.proximo_do_aceite(ana, "") == "inicio"
+    assert termo.proximo_do_aceite(ana, "/meus/") == "/meus/"
 
 
 def test_conta_mostra_data_do_aceite(client, com_termo, logado):

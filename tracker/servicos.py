@@ -667,17 +667,17 @@ def tipos_na_biblioteca(usuario, arquivados: bool = False) -> list[tuple[str, st
             for v, rotulo in tipos_por_uso(usuario) if uso.get(v)]
 
 
-ATALHOS_NOVO = ["livro", "ebook", "pratica", "artigo"]
+ATALHOS_NOVO = ["livro", "curso", "pratica", "artigo"]
 
 
 def atalhos_novo(usuario) -> list[str]:
-    """Os atalhos de "+ Novo" (livro, e-book, prática, artigo) na ordem de uso da pessoa.
-    E-book conta os livros medidos em % ou posições do Kindle."""
+    """Os atalhos de "+ Novo" (livro, curso, prática, artigo) na ordem de uso da pessoa.
+    Curso entrou no lugar de E-book (revisão antes de congelar, 25/12/2026); o e-book virou a
+    escolha "Acompanhar em" do atalho Livro, e conta como livro."""
     regs = Registro.objects.filter(usuario=usuario)
-    ebook = Q(item__tipo=TipoItem.LIVRO, medida__in=[Medida.PERCENTUAL, Medida.POSICOES])
     uso = {
-        "ebook": regs.filter(ebook).count(),
-        "livro": regs.filter(item__tipo=TipoItem.LIVRO).exclude(ebook).count(),
+        "livro": regs.filter(item__tipo=TipoItem.LIVRO).count(),
+        "curso": regs.filter(item__tipo=TipoItem.CURSO).count(),
         "pratica": regs.filter(item__tipo=TipoItem.PRATICA).count(),
         "artigo": regs.filter(item__tipo=TipoItem.ARTIGO).count(),
     }

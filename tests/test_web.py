@@ -204,18 +204,27 @@ def test_tipos_ordenados_pelo_uso(client, logado):
 
 
 def test_atalhos_de_novo_e_ebook_em_porcentagem(client, logado):
+    """Curso no lugar de E-book (revisão antes de congelar); o e-book é o "Acompanhar em" do
+    atalho Livro."""
     ana = logado("ana")
-    assert servicos.atalhos_novo(ana) == ["livro", "ebook", "pratica", "artigo"]
+    assert servicos.atalhos_novo(ana) == ["livro", "curso", "pratica", "artigo"]
     html = client.get(reverse("meus_itens")).content.decode()
-    assert 'data-abrir="novo-ebook"' in html and "Outro item…" in html
+    assert 'data-abrir="novo-curso"' in html and 'data-abrir="novo-ebook"' not in html
+    assert "Outro item…" in html
+    livro = html[html.index('id="novo-livro"'):]
+    livro = livro[:livro.index("</form>")]
+    assert 'name="medida"' in livro and "porcentagem (e-book)" in livro
     client.post(reverse("adicionar"), {"titulo": "Clean Code (Kindle)", "tipo": "livro",
-                                       "status": "estudando", "visibilidade": "privado",
+                                       "status": "quero_estudar", "visibilidade": "privado",
                                        "medida": "percentual"})
     reg = Registro.objects.get(item__titulo="Clean Code (Kindle)")
     assert (reg.medida, reg.total) == ("percentual", 100)
+    client.post(reverse("adicionar"), {"titulo": "Django para iniciantes", "tipo": "curso",
+                                       "status": "estudando", "visibilidade": "privado"})
+    assert Registro.objects.get(item__titulo="Django para iniciantes").item.tipo == "curso"
     servicos.adicionar(ana, "https://g.org", titulo="Gemini", tipo="pratica")
     servicos.adicionar(ana, "https://d.org", titulo="Duolingo", tipo="pratica")
-    assert servicos.atalhos_novo(ana)[:2] == ["pratica", "ebook"]
+    assert servicos.atalhos_novo(ana)[:3] == ["pratica", "livro", "curso"]
 
 
 def test_atalho_artigo_aceita_so_o_titulo(client, logado):

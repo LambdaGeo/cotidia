@@ -39,9 +39,9 @@ def test_estou_produzindo_no_novo_marca_o_registro_em_qualquer_tipo(client, serg
 
 
 def test_estou_produzindo_em_todos_os_atalhos(client, sergio):
-    """A caixa está nos atalhos Livro, E-book, Prática e Artigo, além do "Outro item…"."""
+    """A caixa está nos atalhos Livro, Curso, Prática e Artigo, além do "Outro item…"."""
     html = client.get("/meus/").content.decode()
-    for atalho in ("livro", "ebook", "pratica", "artigo"):
+    for atalho in ("livro", "curso", "pratica", "artigo"):
         inicio = html.index(f'id="novo-{atalho}"')
         bloco = html[inicio:html.index("</form>", inicio)]
         assert 'name="producao"' in bloco, atalho

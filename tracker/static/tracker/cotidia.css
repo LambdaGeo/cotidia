@@ -1515,3 +1515,9 @@ details.formatos-importar ul { margin: .5rem 0 0; padding-left: 1.2rem; }
 /* Uso sem rede (ADR 0133): a página é a cópia guardada no aparelho. */
 .aviso-sem-rede { margin: 0 0 1rem; padding: .7rem .9rem; border-radius: .8rem; background: var(--acento-claro); font-size: .93rem; border-left: 4px solid var(--acento); }
 .aviso-sem-rede .link { font-size: inherit; }
+/* Revisão antes de congelar (25/12/2026): no celular, o + é o botão do meio da barra de
+   navegação, e não flutua mais sobre o conteúdo. */
+@media (max-width: 40rem) {
+  nav.principal .fab.fab-na-barra { position: static; flex: 1; width: auto; height: auto; padding: .2rem 0; background: none; box-shadow: none; border-radius: 8px; color: inherit; font-size: inherit; display: grid; place-items: center; transform: none; opacity: 1; transition: none; }
+  nav.principal .fab-circulo { width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--acento); color: var(--sobre-acento); font-size: 1.7rem; line-height: 1; display: grid; place-items: center; box-shadow: 0 2px 6px rgb(0 0 0 / .18); }
+}

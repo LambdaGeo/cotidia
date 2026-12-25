@@ -15,3 +15,7 @@ if settings.RECURSOS["login"]:
         RedirectView.as_view(pattern_name="entrar", query_string=True),
         name="admin-login-pelo-entrar",
     ))
+
+# Páginas de erro em português, sem depender do login (revisão antes de congelar).
+handler404 = "tracker.erros.nao_encontrado"
+handler403 = "tracker.erros.sem_acesso"

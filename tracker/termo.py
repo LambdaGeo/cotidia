@@ -24,7 +24,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 
-from .models import AceiteTermo
+from .models import AceiteTermo, Registro
 from .recursos import ligado, requer_recurso
 from .rotulos import SemDoisPontos
 
@@ -121,6 +121,18 @@ class AceiteForm(SemDoisPontos, forms.Form):
         error_messages={"required": "Marque para continuar. O Cotidia é só para maiores de 18."})
 
 
+def primeiro_destino(usuario) -> str:
+    """Quem ainda não tem nada na lista começa pelas quatro perguntas de boas-vindas; os
+    outros, pelo Início. Vale para o aluno da turma, que não passa pelo cadastro."""
+    return "inicio" if Registro.objects.filter(usuario=usuario).exists() else "boas_vindas"
+
+
+def proximo_do_aceite(usuario, proximo: str) -> str:
+    if proximo and proximo != reverse("inicio"):
+        return proximo
+    return primeiro_destino(usuario)
+
+
 @requer_recurso("termo")
 def termo(request):
     return render(request, "tracker/termo.html", {
@@ -142,7 +154,7 @@ def aceitar_termo(request):
         versao = versao_atual()
         AceiteTermo.objects.get_or_create(usuario=request.user, versao=versao)
         request.session[SESSAO] = versao
-        return redirect(proximo or "inicio")
+        return redirect(proximo_do_aceite(request.user, proximo))
     return render(request, "tracker/aceitar_termo.html", {
         "form": form, "t": campos(), "proximo": proximo, "versao": VERSAO_TEXTO,
         "ja_aceitou_antes": request.user.aceites_termo.exists()})

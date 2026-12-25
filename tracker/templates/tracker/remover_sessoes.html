@@ -4,8 +4,8 @@
 <p class="meta"><a href="{{ voltar }}">← Sessões</a></p>
 <h1>Apagar {{ sessoes|length }} sess{{ sessoes|length|pluralize:"ão,ões" }}?</h1>
 <div class="cartao">
-  <p style="margin-top:0">Somam <strong>{{ minutos|horas }}</strong>. Saem do tempo dos itens, da semana, da
-    ofensiva e da constância, e não tem como desfazer.</p>
+  <p style="margin-top:0">Somam <strong>{{ minutos|horas }}</strong>. Saem do tempo dos itens, da semana, das
+    semanas seguidas e da constância, e não tem como desfazer.</p>
   <ul>{% for s in sessoes %}<li>{{ s.data|date:"d/m" }} · {{ s.registro.item.titulo|truncatechars:50 }} · {{ s.minutos|horas }}</li>{% endfor %}</ul>
   <form method="post" class="linha-ferramentas">{% csrf_token %}
     {% for s in sessoes %}<input type="hidden" name="r" value="{{ s.id }}">{% endfor %}

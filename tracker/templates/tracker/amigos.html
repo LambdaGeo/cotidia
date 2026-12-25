@@ -33,7 +33,7 @@ ofensiva à direita (ADR 0081). Sem cartões.{% endcomment %}
         <a href="{% url 'perfil' a.usuario.username %}">{% if a.eu %}Você{% else %}{{ a.usuario.get_full_name|default:a.usuario.username }}{% endif %}</a>
         {% if a.oculto %}<span class="meta">Constância oculta</span>{% else %}{% include "tracker/_semana_amigo.html" %}{% endif %}
       </span>
-      {% if not a.oculto %}<span class="ofensiva-amigo{% if not a.ofensiva %} zero{% endif %}" title="Semanas seguidas cumprindo a meta"><strong class="num">{% include "tracker/_icone.html" with nome="chama" %}{{ a.ofensiva }}</strong>semana{{ a.ofensiva|pluralize }}</span>{% endif %}
+      {% if not a.oculto and a.ultimo %}<span class="ofensiva-amigo{% if not a.ofensiva %} zero{% endif %}" title="Semanas seguidas cumprindo a meta"><strong class="num">{% include "tracker/_icone.html" with nome="chama" %}{{ a.ofensiva }}</strong>semana{{ a.ofensiva|pluralize }}</span>{% endif %}
     </li>
     {% endfor %}
   </ul>

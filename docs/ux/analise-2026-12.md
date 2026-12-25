@@ -525,3 +525,33 @@ todos. Feito:
 
 Ficaram para decisão dela: mover Coleções, Referências e Consultas para fora da aba Anotações;
 Backup numa página própria; uma Lista compacta; trocar o atalho E-book por Curso.
+
+## Quadragésima quarta rodada: revisão antes de congelar (25/12/2026)
+
+Revisão do app inteiro na main f0301f7 (revisão como hábito, importação em lote, uso sem rede),
+com dados inventados, nos mesmos quatro tamanhos da rodada 43, mais o caminho de um aluno da
+turma num servidor com o `.env` de fevereiro (link de senha, termo, primeira semana). 16 achados:
+5 antes de congelar, pedidos pela pessoa, e 11 para o beta. Feito:
+
+1. Primeiro acesso: o aluno criado por `criar_turma` não passa pelo cadastro e caía num Início
+   vazio. Agora, sem nenhum item, o link de senha e o aceite do termo levam às boas-vindas
+   (`termo.primeiro_destino`); com itens, ao Início, como antes.
+2. Páginas de erro em português (404, 403, 500 e falha de CSRF), no estilo da página Sem
+   conexão, com "Voltar ao início". Desenhadas sem request (`tracker/erros.py`), porque o 404
+   do /admin fora das redes sai antes do login.
+3. O + do celular deixou de flutuar sobre o conteúdo (cobria o ▶ do último hábito e o fim das
+   linhas) e virou o botão do meio da barra de navegação. Cada página segue dizendo o que ele
+   faz; sem um + da página, ele cria um item. No computador, nada muda.
+4. Curso no lugar de E-book nos atalhos de novo item; o e-book virou "Acompanhar em" no atalho
+   Livro (páginas, porcentagem ou posições do Kindle).
+5. Conta nova sem zeros em Amigos (a contagem de semanas só aparece depois do primeiro estudo) e
+   no Progresso (painel da constância e números da semana trocados por uma frase). "Ofensiva"
+   saiu dos textos: "semanas seguidas" em todo lugar.
+
+Ficaram para o beta: botões que gravam apagados na cópia sem rede; links para as cópias na
+página Sem conexão; "0% força do hábito" na prática da revisão; Conta e backup longa; o seletor
+"primeiro" do Revisar; "Terminar por hoje" no Parar aqui; Caderno sem cartões; "Sou autor"
+só quando o nome bate; busca de Pessoas; Período do Caderno em fichas; dois avisos do axe.
+Decisões: Backup em página própria, Lista compacta e "não contar o tempo da revisão" no beta;
+Coleções, Referências e Consultas fora da aba Anotações depois de observar a turma; a prática
+da revisão continua na Biblioteca e não entra em coleção.

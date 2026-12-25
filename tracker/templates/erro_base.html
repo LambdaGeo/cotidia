@@ -1,0 +1,29 @@
+{% comment %}Base das páginas de erro (revisão de usabilidade antes de congelar, 25/12/2026).
+Sem tags próprias nem contexto: a página 500 é desenhada sem request. Mesmo estilo da página
+Sem conexão (tracker/offline.html).{% endcomment %}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1565C0">
+  <title>{% block titulo %}{% endblock %} · Cotidia</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f7f8fa; color: #1d232b; }
+    main { max-width: 22rem; padding: 2rem; text-align: center; }
+    img { width: 72px; height: 72px; border-radius: 16px; }
+    a.botao { display: inline-block; font: inherit; padding: .6rem 1.2rem; border-radius: 8px; background: #1565C0; color: #fff; text-decoration: none; }
+    .meta { font-size: .85rem; opacity: .75; }
+    @media (prefers-color-scheme: dark) { body { background: #12161b; color: #e6e9ed; } a.botao { background: #64a8f0; color: #0d1117; } }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/static/tracker/icones/icone-192.png" alt="">
+    <h1>{% block titulo_pagina %}{% endblock %}</h1>
+    {% block texto %}{% endblock %}
+    <p><a class="botao" href="/">Voltar ao início</a></p>
+    <p class="meta">Se continuar, fale com quem administra este Cotidia.</p>
+  </main>
+</body>
+</html>

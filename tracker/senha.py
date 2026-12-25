@@ -105,7 +105,8 @@ def nova_senha(request):
             messages.success(request, "Senha salva. Falta só ler e aceitar o termo.")
         else:
             messages.success(request, "Senha nova salva. Você já está dentro.")
-        resposta = redirect("inicio")
+        # Conta nova da turma: as boas-vindas (o termo, se ligado, vem antes, pelo middleware).
+        resposta = redirect(termo.primeiro_destino(user))
         lembrar_aparelho(request, resposta, user.get_username())
         return resposta
     return render(request, "registration/nova_senha.html", {"form": form, "usuario": user})

@@ -6,7 +6,7 @@
   <div class="atalhos" role="group" aria-label="O que você quer adicionar?" hidden>
     {% for a in atalhos %}
       {% if a == "livro" %}<button type="button" class="atalho" data-abrir="novo-livro"><span>{% include "tracker/_icone.html" with nome="livro" %}</span>Livro</button>
-      {% elif a == "ebook" %}<button type="button" class="atalho" data-abrir="novo-ebook"><span>{% include "tracker/_icone.html" with nome="ebook" %}</span>E-book</button>
+      {% elif a == "curso" %}<button type="button" class="atalho" data-abrir="novo-curso"><span>{% include "tracker/_icone.html" with nome="curso" %}</span>Curso</button>
       {% elif a == "pratica" %}<button type="button" class="atalho" data-abrir="novo-pratica"><span>{% include "tracker/_icone.html" with nome="pratica" %}</span>Prática</button>
       {% elif a == "artigo" %}<button type="button" class="atalho" data-abrir="novo-artigo"><span>{% include "tracker/_icone.html" with nome="artigo" %}</span>Artigo</button>{% endif %}
     {% endfor %}
@@ -25,16 +25,14 @@
       <p class="ajuda">Com ISBN, o título e o autor vêm sozinhos: é só tocar em Buscar.</p>
       <p><label for="livro-titulo">Sem ISBN? Título</label><input type="text" name="titulo" id="livro-titulo" maxlength="500"></p>
       <p><label for="livro-autor">Autor</label><input type="text" name="autores" id="livro-autor" placeholder="Sobrenome, Nome"></p>
+      <p><label for="livro-medida">Acompanhar em</label><select name="medida" id="livro-medida"><option value="">páginas</option><option value="percentual">porcentagem (e-book)</option><option value="posicoes">posições do Kindle</option></select><span class="ajuda">E-book no Kindle ou no Play Livros: porcentagem ou posições.</span></p>
       <p class="opcao-produzindo"><label><input type="checkbox" name="producao" value="on"> Estou produzindo</label><span class="ajuda">Uma obra sua em andamento. Ganha o selo "Produzindo", e o filtro pode escondê-la.</span></p>
       {% if not colecao %}<p class="opcao-escrevi"><label><input type="checkbox" name="status" value="escrevi"> Eu escrevi</label><span class="ajuda">Uma obra sua já pronta. Vai para as suas publicações, sem status de leitura.</span></p>{% endif %}
-    {% elif a == "ebook" %}
-      <input type="hidden" name="tipo" value="livro"><input type="hidden" name="status" value="estudando">
-      <p><label for="ebook-titulo">Título</label><input type="text" name="titulo" id="ebook-titulo" maxlength="500" required></p>
-      <p><label for="ebook-autor">Autor</label><input type="text" name="autores" id="ebook-autor" placeholder="Sobrenome, Nome"></p>
-      <div class="dupla">
-        <p><label for="ebook-medida">Acompanhar em</label><select name="medida" id="ebook-medida"><option value="percentual">porcentagem</option><option value="posicoes">posições do Kindle</option></select></p>
-        <p><label for="ebook-link">Link (opcional)</label><input type="url" name="doi_ou_url" id="ebook-link" data-sem-camera placeholder="https://…"></p>
-      </div>
+    {% elif a == "curso" %}
+      <input type="hidden" name="tipo" value="curso"><input type="hidden" name="status" value="estudando">
+      <p><label for="curso-titulo">Nome do curso</label><input type="text" name="titulo" id="curso-titulo" maxlength="500" placeholder="ex.: Django para iniciantes" required></p>
+      <p><label for="curso-autor">Quem dá (opcional)</label><input type="text" name="autores" id="curso-autor" placeholder="Sobrenome, Nome"></p>
+      <p><label for="curso-link">Link (opcional)</label><input type="url" name="doi_ou_url" id="curso-link" data-sem-camera placeholder="https://…"></p>
       <p class="opcao-produzindo"><label><input type="checkbox" name="producao" value="on"> Estou produzindo</label><span class="ajuda">Uma obra sua em andamento. Ganha o selo "Produzindo", e o filtro pode escondê-la.</span></p>
     {% elif a == "pratica" %}
       <input type="hidden" name="tipo" value="pratica"><input type="hidden" name="status" value="estudando">

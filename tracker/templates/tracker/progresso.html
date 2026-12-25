@@ -9,12 +9,17 @@
 {% with o=p.ofensiva s=p.ofensiva.semana_atual %}
 {% comment %}Painel da ofensiva (ADR 0081): o mesmo azul-noite e os mesmos quadrados da tela de
 entrada; aqui com os seus dias de verdade (últimas 16 semanas).{% endcomment %}
+{% comment %}Conta sem nenhum estudo: nada de "0 semanas" e grade vazia (revisão antes de congelar).{% endcomment %}
+{% if grade_recente.dias_com_estudo or o.semanas %}
 <section class="painel-ofensiva com-grade">
   <p class="po-numero"><span class="num">{{ o.semanas }}</span></p>
   <p class="po-legenda">semana{{ o.semanas|pluralize }} seguida{{ o.semanas|pluralize }} cumprindo a meta geral</p>
   {% with c=grade_recente %}<div class="grade-estudo" style="--cols:{{ c.semanas|length }}" role="img" aria-label="Últimas 16 semanas: {{ c.dias_com_estudo }} dias com estudo, {{ c.total_minutos|horas }}">{% for coluna in c.semanas %}{% for d in coluna %}<i class="{% if d %}n{{ d.nivel }}{% else %}vazio{% endif %}"{% if d %} title="{{ d.data|date:'d/m' }}: {% if d.minutos %}{{ d.minutos|horas }}{% else %}sem estudo{% endif %}"{% endif %}></i>{% endfor %}{% endfor %}</div>{% endwith %}
   <p class="po-rodape"><span>16 semanas</span><span class="po-legenda" aria-hidden="true">menos <i class="n1"></i><i class="n2"></i><i class="n3"></i><i class="n4"></i> mais tempo</span><span>hoje</span></p>
 </section>
+{% else %}
+<p class="vazio">Sua constância aparece aqui depois do primeiro estudo: as semanas seguidas cumprindo a meta e os dias das últimas 16 semanas.</p>
+{% endif %}
 <div class="bloco-metas">
   <ul class="metas-semana" id="metas">
   {% for l in metas %}{% with sm=l.semana %}
@@ -35,7 +40,7 @@ entrada; aqui com os seus dias de verdade (últimas 16 semanas).{% endcomment %}
     <strong>Hábitos</strong> <span class="feito">{{ habitos.cumpridos }} de {{ habitos.total }} com a meta da semana cumprida{% if habitos.cumpridos == habitos.total %} ✓{% endif %}</span>
     <span class="ver">Início ›</span></a></li>{% endif %}
   </ul>
-  {% if not s.cumprida and o.semanas %}<p class="meta">A ofensiva segue a <strong>meta geral</strong>: continua se você cumprir até domingo.</p>{% endif %}
+  {% if not s.cumprida and o.semanas %}<p class="meta">As semanas seguidas contam pela <strong>meta geral</strong>: a sequência continua se você cumprir até domingo.</p>{% endif %}
   <details style="margin-top:.5rem">
     <summary class="meta" style="cursor:pointer">Mudar ou criar meta</summary>
     <form class="form-meta" method="post" style="margin-top:.5rem">
@@ -68,13 +73,13 @@ entrada; aqui com os seus dias de verdade (últimas 16 semanas).{% endcomment %}
       <noscript><button type="submit" class="secundario">Ver</button></noscript>
     </form>{% endif %}
   </div>
-  {% with s=esta_semana %}
+  {% with s=esta_semana %}{% if p.total_minutos %}
   <div class="numeros-semana">
     <div><span>Tempo</span><strong>{{ s.minutos|horas }}</strong></div>
     <div><span>Sessões</span><strong>{{ s.sessoes }}</strong></div>
     <div><span>Dias</span><strong>{{ s.dias }}<small> de 7</small></strong></div>
   </div>
-  {% endwith %}
+  {% endif %}{% endwith %}
   {% if sem_estudo_12 %}
   <p class="vazio">{% if not p.total_minutos %}Nenhuma sessão ainda. O gráfico das semanas aparece com a primeira: abra um item na <a href="{% url 'meus_itens' %}">Biblioteca</a> e toque em Começar, ou lance o tempo à mão.{% else %}Sem estudo nas últimas 12 semanas{% if ver %} em <strong>{{ rotulo_ver|truncatechars:40 }}</strong>{% endif %}.{% endif %}</p>
   {% else %}
