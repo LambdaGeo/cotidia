@@ -221,7 +221,7 @@ flowchart LR
 ```
 
 - O mesmo código da versão web; `settings.RECURSOS` liga e desliga social, cadastro, login e as peças do desktop.
-- Executáveis gerados pelo workflow `desktop.yml` (PyInstaller) para Windows, macOS e Linux, cada um verificado com `--verificar`.
+- Executáveis gerados pelo workflow `desktop.yml` (PyInstaller) para Windows e Linux, cada um verificado com `--verificar` (o macOS saiu em 25/12/2026; o `.spec` ainda gera o app à mão).
 - Mais de um computador: um por vez, com trava; conflitos vão para `conflitos/` sem perder dados.
 
 ## 8. Conceitos transversais

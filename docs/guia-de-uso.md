@@ -72,8 +72,8 @@ esperam numa fila até a rede voltar.
 
 ## App desktop
 
-Para usar sozinho, sem servidor: baixe o executável em *Releases* (Windows, macOS ou Linux). O
-app abre já com você dentro, sem conta nem senha, e guarda tudo no computador. Em
+Para usar sozinho, sem servidor: baixe o executável em *Releases* (Windows ou Linux; no macOS,
+rode a partir do código). O app abre já com você dentro, sem conta nem senha, e guarda tudo no computador. Em
 *Configurações* dá para usar uma pasta sincronizada (Google Drive, Dropbox) em mais de um
 computador e espelhar as coleções num cofre do Obsidian. Veja a seção
 [App desktop](../README.md#app-desktop-uso-pessoal-sem-instalar-nada) do README.

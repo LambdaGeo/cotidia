@@ -7,15 +7,16 @@ sair em janeiro de 2027.
 ## Onde fica a versão
 
 A versão fica em `tracker/__init__.py` (`__version__`). O `pyproject.toml` lê dali, o
-User-Agent do Crossref também, e o app de macOS leva a mesma versão no `Info.plist`.
+User-Agent do Crossref também, e o app de macOS, quando gerado à mão, leva a mesma versão no
+`Info.plist`.
 `CITATION.cff` e `.zenodo.json` repetem o número, e o workflow Desktop confere os três contra a
 tag antes de empacotar: se algum não bater, ele para sem gastar minutos.
 
 ## Antes da tag
 
 1. **Minutos do CI.** O GitHub Actions da organização precisa ter minutos. Num repositório
-   privado, cada minuto de macOS conta como 10 e cada um de Windows como 2; num repositório
-   público, não se paga nada.
+   privado, cada minuto de Windows conta como 2; num repositório público, não se paga nada. O
+   macOS saiu do workflow em 25/12/2026, porque cada minuto dele conta como 10.
 2. **Nome e abertura.** Se o repositório for renomear (por exemplo, para `cotidia`), renomeie
    antes da tag e troque o endereço em `pyproject.toml`, `CITATION.cff` e `README.md`. O
    Zenodo só arquiva repositórios públicos: para ter o DOI nesta versão, abra o repositório
@@ -24,7 +25,7 @@ tag antes de empacotar: se algum não bater, ele para sem gastar minutos.
    repositório. O Zenodo arquiva a partir da próxima release; o que já existe não entra.
 4. **CI verde na main.** Confira que o workflow CI passou no último commit.
 5. **Ensaio opcional.** Em *Actions → Desktop → Run workflow*, rode na main. Ele gera e
-   verifica os três executáveis e os guarda por 3 dias como artefatos, sem criar release.
+   verifica os dois executáveis e os guarda por 3 dias como artefatos, sem criar release.
 6. **Data.** No `CHANGELOG.md`, troque "ainda não lançada" pela data (`## [0.7.0] - 2027-01-DD`).
    No `CITATION.cff`, ponha `date-released: "2027-01-DD"` logo abaixo de `version`. Faça o
    commit na main.
@@ -40,16 +41,16 @@ git push origin v0.7.0
 A tag dispara o workflow Desktop, que:
 
 1. confere que a tag bate com `tracker/__init__.py`, `CITATION.cff` e `.zenodo.json`;
-2. empacota e verifica o app em Windows, macOS e Linux (abre, entra com o segredo e responde);
+2. empacota e verifica o app em Windows e Linux (abre, entra com o segredo e responde);
 3. cria a release `v0.7.0` com a seção 0.7.0 do `CHANGELOG.md` como notas e anexa
-   `academic-tracker-windows.exe`, `academic-tracker-macos.zip` e `academic-tracker-linux`.
+   `academic-tracker-windows.exe` e `academic-tracker-linux`.
 
 Se a conferência da versão falhar, apague a tag (`git push origin :v0.7.0` e
 `git tag -d v0.7.0`), corrija os números, faça o commit e crie a tag de novo.
 
 ## Depois da tag
 
-1. Na página da release, confira os três arquivos e as notas.
+1. Na página da release, confira os dois arquivos e as notas.
 2. Baixe o de Windows e abra uma vez (o SmartScreen avisa que o app não é assinado:
    *Mais informações → Executar assim mesmo*).
 3. No Zenodo, confira o registro novo e o DOI. O DOI "de conceito" aponta sempre para a última

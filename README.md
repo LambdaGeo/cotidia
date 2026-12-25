@@ -76,7 +76,7 @@ Registros e coleções são **privados por padrão**. Em **Conta**, dá para faz
 Baixe o executável do seu sistema em **Releases** (a partir da 0.7.0). Quem tem acesso ao repositório também acha os de teste na aba **Actions** (workflow *Desktop*, artefatos):
 
 - **Windows:** `academic-tracker-windows.exe`. Na primeira vez, o SmartScreen avisa que o app não é assinado: *Mais informações → Executar assim mesmo*.
-- **macOS:** descompacte `academic-tracker-macos.zip` e abra *Academic Tracker*. Na primeira vez: clique com o botão direito → *Abrir* (o app não é assinado pela Apple).
+- **macOS:** não há executável pronto (o CI deixou de gerar para economizar minutos). Rode a partir do código, como no fim desta seção, ou gere o app com `pyinstaller --noconfirm desktop/academic-tracker.spec` depois de `pip install ".[desktop]"`.
 - **Linux:** `chmod +x academic-tracker-linux && ./academic-tracker-linux`. Abre no navegador padrão.
 
 O app abre numa janela própria, já com você dentro (sem conta nem senha). Feed, pessoas e perfil público ficam escondidos: é o modo de uma pessoa só. Para fechar, feche a janela ou use **Encerrar**.

@@ -1,8 +1,9 @@
 name: Desktop
 
-# Gera o app desktop para Windows, macOS e Linux (ADR 0022) e confere que cada
+# Gera o app desktop para Windows e Linux (ADR 0022) e confere que cada
 # executável abre, entra com o segredo e responde. Numa tag v*, confere a versão antes de
-# empacotar e publica uma release com os três executáveis e as notas do CHANGELOG.md.
+# empacotar e publica uma release com os dois executáveis e as notas do CHANGELOG.md.
+# Sem macOS desde 25/12/2026: o minuto de macOS conta 10 vezes (adendo da ADR 0022).
 # Só roda quando se pede: tag de versão ou "Run workflow" na aba Actions. Rodar a cada
 # push guardava ~125 MB de executáveis por vez e estourava o armazenamento do Actions.
 on:
@@ -18,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -45,11 +46,6 @@ jobs:
         env:
           AT_PASTA_LOCAL: ${{ runner.temp }}/at
         run: ./dist/academic-tracker --verificar
-      - name: Verificar (macOS)
-        if: runner.os == 'macOS'
-        env:
-          AT_PASTA_LOCAL: ${{ runner.temp }}/at
-        run: '"dist/Academic Tracker.app/Contents/MacOS/Academic Tracker" --verificar'
       - name: Verificar (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -64,7 +60,6 @@ jobs:
           mkdir pacote
           case "${{ runner.os }}" in
             Windows) cp dist/academic-tracker.exe pacote/academic-tracker-windows.exe ;;
-            macOS) ditto -c -k --keepParent "dist/Academic Tracker.app" pacote/academic-tracker-macos.zip ;;
             Linux) cp dist/academic-tracker pacote/academic-tracker-linux ;;
           esac
       - uses: actions/upload-artifact@v7

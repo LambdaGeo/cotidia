@@ -35,3 +35,7 @@ Para testar e usar o Academic Tracker no dia a dia, instalar Docker ou Python é
 ## Adendo: build desktop só quando pedido (2026-12-03)
 
 O workflow Desktop rodava a cada push no `main` e guardava os três executáveis (~125 MB) por 14 dias. Num dia com dezenas de pushes, isso acumulou 233 artefatos (~10 GB) e levou a conta a 90% do armazenamento do Actions incluído no plano (0,5 GB/mês, cobrado pela média). Agora ele roda só em **tag `v*`**, que publica a release, ou **à mão** ("Run workflow" na aba Actions). Os artefatos ficam 3 dias, e os de versão continuam nas Releases. Os artefatos antigos foram apagados. O CI de testes não guarda artefatos e segue rodando a cada push.
+
+## Adendo: sem executável de macOS no CI (2026-12-25)
+
+Cada minuto de macOS no GitHub Actions conta como 10 na cota da organização, e o build de macOS era o que mais pesava no workflow Desktop. A matriz passa a ser só Windows e Linux, e a release anexa dois executáveis. O código e o `desktop/academic-tracker.spec` continuam com o caso do macOS: quem usa Mac roda `python -m desktop` a partir do código ou gera o app com o PyInstaller na própria máquina. Volta para o CI se aparecer quem use e a cota permitir.
