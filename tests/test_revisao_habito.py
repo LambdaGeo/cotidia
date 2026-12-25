@@ -2,6 +2,7 @@
 
 from datetime import timedelta
 
+import pytest
 from django.urls import reverse
 from django.utils import timezone
 
@@ -195,7 +196,7 @@ def test_comecar_a_revisao_leva_ao_revisar_sem_cronometro(client, logado):
     assert resp.status_code == 302 and resp["Location"] == reverse("revisar_cartoes")
     assert not Cronometro.objects.filter(usuario=u).exists()
     html = client.get(reverse("editar_registro", args=[r.id])).content.decode()
-    assert "Revisar cartões</a>" in html
+    assert "Revisar agora" in html and "Prática do Cotidia" in html
     assert reverse("iniciar_cronometro", args=[r.id]) not in html
     # outro item continua com o cronômetro comum
     outro, *_ = _cartoes(u)
@@ -213,3 +214,36 @@ def test_cronometro_antigo_na_revisao_nao_soma_com_a_rodada(criar_usuario):
     assert revisao.registrar_tempo(u, 180).motivo == "cronometro"
     estudo.parar_cronometro(u)
     assert revisao.minutos_hoje(u) == 2 + 3
+
+
+def test_pagina_da_revisao_so_com_o_que_faz_sentido(client, logado):
+    u = logado("ana")
+    _cartoes(u)
+    r = revisao.registrar_tempo(u, 130).registro
+    html = client.get(reverse("editar_registro", args=[r.id])).content.decode()
+    assert "2 min" in html and 'id="meta-habito"' in html
+    assert reverse("revisar_cartoes") in html and "3 para hoje" in html
+    for fora in ("Etapas:", 'data-aba="cartoes"', "Avaliação", "Estou produzindo",
+                 reverse("lancar_sessao_geral"), "Foco 25",
+                 reverse("remover_registro", args=[r.id])):
+        assert fora not in html, fora
+
+
+def test_revisao_nao_se_lanca_a_mao(client, logado):
+    u = logado("ana")
+    r = revisao.registrar_tempo(u, 130).registro
+    client.post(reverse("feito_hoje", args=[r.id]), {"minutos": "15"})
+    with pytest.raises(servicos.Invalido):
+        estudo.registrar_sessao(u, r.id, 10)
+    assert revisao.minutos_hoje(u) == 2
+    html = client.get(reverse("lancar_sessao_geral")).content.decode()
+    assert f'value="{r.id}"' not in html
+
+
+def test_habito_de_hoje_sem_ja_fiz_para_a_revisao(client, logado):
+    u = logado("ana")
+    r = revisao.registrar_tempo(u, 130).registro
+    servicos.atualizar_registro(u, r.id, meta_semanal=7)
+    Sessao.objects.all().delete()
+    html = client.get(reverse("inicio")).content.decode()
+    assert reverse("feito_hoje", args=[r.id]) not in html

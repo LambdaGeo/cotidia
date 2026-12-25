@@ -58,6 +58,15 @@ Revisar, sem abrir o cronômetro comum, para não haver dois tempos para a mesma
 cronômetro que já estava aberto nesse item não soma com a rodada: enquanto ele corre, a revisão
 não grava, e só o tempo dele entra ao parar.
 
+A "Revisão de cartões" é uma prática para dentro do app, e isso vale em todo lugar: a página do
+item vira uma página própria ("Prática do Cotidia"), com a explicação de onde vem o tempo,
+"Revisar agora", os números, a semana, a meta do hábito, o calendário e o link para corrigir as
+sessões. Saem dela o cronômetro, "Lançar uma sessão feita", etapas e progresso, Detalhes
+(status, avaliação, Produzindo, visibilidade, datas), as abas Anotações e Cartões, tópicos e o
+menu ⋯. Em Hábitos de hoje, a revisão tem só o ▶ (sem "Já fiz hoje"), e ela não aparece na
+lista de "Lançar uma sessão". O serviço recusa sessão lançada à mão nesse item; a sessão do dia
+ainda pode ser editada em Progresso > Sessões, para corrigir.
+
 ## Consequências
 
 - A revisão conta para amigos e desafios como qualquer estudo (minutos só para quem compartilha).

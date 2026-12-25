@@ -652,9 +652,30 @@ def _eh_revisao(usuario, registro_id: int) -> bool:
     return r is not None and r.id == registro_id
 
 
+def _pagina_da_revisao(request, registro):
+    """A página da "Revisão de cartões" (ADR 0131): prática do próprio app, sem os campos de
+    obra; o tempo vem da tela Revisar."""
+    from . import cartoes
+    from .revisao import minutos_hoje
+
+    tem_sessao = registro.sessoes.exists()
+    return render(request, "tracker/revisao_item.html", {
+        "registro": registro,
+        "tempo_total": estudo.minutos_por_registro(request.user).get(registro.id, 0),
+        "minutos_hoje": minutos_hoje(request.user),
+        "cartoes_hoje": cartoes.para_hoje(request.user).count(),
+        "semana": estudo.semanas([registro])[registro.id] if registro.meta_semanal else None,
+        "forca": estudo.forca_do_habito(registro),
+        "calendario": estudo.calendario(request.user, dias=182, registro_id=registro.id)
+        if tem_sessao else None,
+    })
+
+
 @login_required
 def editar_registro(request, registro_id):
     registro = _meu_registro_ou_404(request, registro_id)
+    if request.method != "POST" and _eh_revisao(request.user, registro.id):
+        return _pagina_da_revisao(request, registro)
     form = RegistroForm(request.POST or None, instance=registro)
     # Os campos da ficha aparecem na aba Estudo, fora do <form> das notas (ADR 0075).
     for campo in ("status", "avaliacao", "visibilidade", "iniciado_em", "concluido_em",
@@ -705,8 +726,6 @@ def editar_registro(request, registro_id):
             "hoje": hoje,
             "semana": semana,
             "forca": estudo.forca_do_habito(registro),
-            # A "Revisão de cartões" (ADR 0131) começa pelo Revisar, sem cronômetro comum.
-            "eh_revisao": _eh_revisao(request.user, registro.id),
             "calendario": estudo.calendario(request.user, dias=182, registro_id=registro.id)
             if tem_sessao else None,
             "cartoes_do_item": list(cartoes.listar(request.user, registro_id=registro.id)),
@@ -1701,8 +1720,10 @@ def feito_hoje(request, registro_id):
         estudo.registrar_sessao(request.user, registro_id, minutos)
     except servicos.NaoEncontrado:
         raise Http404 from None
-    except (ValueError, servicos.Invalido):
+    except ValueError:
         messages.error(request, "Informe os minutos (1 a 720).")
+    except servicos.Invalido as e:
+        messages.error(request, str(e)[:1].upper() + str(e)[1:] + ".")
     else:
         messages.success(request, f"✓ {estudo.horas(minutos)} registrados hoje.")
     destino = request.POST.get("next") or ""
@@ -1737,9 +1758,13 @@ def lancar_sessao_geral(request):
     hoje = timezone.localdate()
     ultimas = dict(Sessao.objects.filter(usuario=request.user).values("registro_id")
                    .annotate(u=Max("data")).values_list("registro_id", "u"))
+    # A "Revisão de cartões" não se lança à mão: o tempo vem da tela Revisar (ADR 0131).
+    from .revisao import registro_da_revisao
+
+    pratica = registro_da_revisao(request.user)
     registros = sorted(
         request.user.registros.filter(arquivado=False).exclude(status=Status.CONCLUIDO)
-        .select_related("item"),
+        .exclude(id=pratica.id if pratica else None).select_related("item"),
         key=lambda r: (r.status != Status.ESTUDANDO, -(ultimas.get(r.id) or date.min).toordinal(),
                        r.item.titulo.lower()))
     erro = None

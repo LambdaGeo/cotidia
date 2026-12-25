@@ -60,6 +60,12 @@ NOTA_MAX = 2000
 def registrar_sessao(usuario, registro_id: int, minutos: int, data: date | None = None,
                      nota: str = "", posicao: int | None = None) -> Sessao:
     r = meu_registro(usuario, registro_id)
+    from .revisao import registro_da_revisao
+
+    pratica = registro_da_revisao(usuario)
+    if pratica is not None and pratica.id == r.id:
+        raise Invalido("o tempo da revisão de cartões vem da tela Revisar; "
+                       "para corrigir, edite a sessão do dia")
     if not 1 <= minutos <= MAX_MINUTOS:
         raise Invalido(f"a sessão deve ter entre 1 e {MAX_MINUTOS} minutos")
     hoje = timezone.localdate()

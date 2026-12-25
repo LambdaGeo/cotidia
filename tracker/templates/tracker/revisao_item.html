@@ -1,0 +1,34 @@
+{% extends "tracker/base.html" %}{% load tracker_extras %}
+{% block titulo %}{{ registro.item.titulo }} · Cotidia{% endblock %}
+{% block conteudo %}
+{% comment %}A "Revisão de cartões" é uma prática do próprio app (ADR 0131): o tempo vem das rodadas na
+tela Revisar. Por isso a página não tem cronômetro, lançamento à mão, etapas, avaliação, cartões
+do item nem dados de obra; ficam o tempo, a meta do hábito e o calendário.{% endcomment %}
+<p class="meta"><a href="{% url 'meus_itens' %}">← Biblioteca</a></p>
+<h1>{{ registro.item.titulo }}</h1>
+<p class="meta item-sub">Prática do Cotidia{% if recursos.social %} · {% include "tracker/_icone.html" with nome="cadeado" %} Privado{% endif %}</p>
+<section class="item-estudo" aria-label="Revisão de cartões">
+  <p>O tempo vem das rodadas na tela <strong>Revisar</strong>: conta sozinho do primeiro cartão ao fim da rodada, sem as pausas longas, para todos os seus cartões, com ou sem item de origem.</p>
+  <div class="comecar"><a class="botao largo" href="{% url 'revisar_cartoes' %}">{% include "tracker/_icone.html" with nome="tocar" %} Revisar agora{% if cartoes_hoje %} · {{ cartoes_hoje }} para hoje{% endif %}</a></div>
+  <div class="linha-numeros item-numeros">
+    <span><strong class="num">{% if minutos_hoje %}{{ minutos_hoje|horas }}{% else %}0 min{% endif %}</strong>hoje</span>
+    <span><strong class="num">{% if tempo_total %}{{ tempo_total|horas }}{% else %}0 min{% endif %}</strong>no total</span>
+    {% if calendario %}<span><strong class="num">{{ calendario.dias_com_estudo }}</strong>dia{{ calendario.dias_com_estudo|pluralize }} em 6 meses</span>{% endif %}
+    {% if forca %}<span title="Força do hábito: sobe quando você cumpre a meta do hábito na semana e cai aos poucos quando não cumpre."><strong class="num">{{ forca.percentual }}%</strong>{% if forca.semanas %}força do hábito, {{ forca.rotulo }}{% else %}força do hábito, conta a partir da 1ª semana{% endif %}</span>{% endif %}
+  </div>
+  {% if semana %}
+  <div class="item-semana">
+    <span class="semana-amigo{% if semana.cumprida %} cumprida{% endif %}" role="img" aria-label="Hábito nesta semana: {{ semana.feitos }} de {{ semana.meta }} dias">{% for dia, feito in semana.dias %}<i class="{% if feito %}feito{% endif %}{% if dia == semana.hoje %} hoje{% endif %}{% if dia > semana.hoje %} futuro{% endif %}" aria-hidden="true"><b>{{ dia|letra_semana }}</b></i>{% endfor %}</span>
+    <span class="meta"><strong class="tinta num">{{ semana.feitos }} de {{ semana.meta }}</strong> nesta semana{% if semana.cumprida %}, <span class="cumprida">cumprida</span>{% endif %}</span>
+  </div>
+  {% endif %}
+  {% include "tracker/_meta_habito.html" %}
+  {% if calendario %}
+  <div class="calendario" style="margin-top:1rem">
+    <h2 class="titulo-secao">Últimos 6 meses</h2>
+    {% include "tracker/_calendario_svg.html" with c=calendario rotulo="Calendário da revisão de cartões nos últimos 6 meses" %}
+  </div>
+  {% endif %}
+  {% if tempo_total %}<p class="meta" style="margin-top:1rem"><a href="{% url 'sessoes' %}?item={{ registro.id }}&amp;periodo=tres">Ver e corrigir as sessões da revisão</a></p>{% endif %}
+</section>
+{% endblock %}
