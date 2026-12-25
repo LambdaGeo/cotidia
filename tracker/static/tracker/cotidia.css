@@ -1506,3 +1506,8 @@ main :is(p, td, .meta, .md, .ajuda, .vazio) a:not([class]):not([role]):not(:has(
 a.meta[download] { min-height: 2.75rem; display: inline-flex; align-items: center; }
 .editar-topicos > summary { min-width: 2.75rem; justify-content: center; }
 .editar-topicos > summary svg { width: 1rem; height: 1rem; }
+
+/* Importar um arquivo (ADR 0132): os formatos aceitos ficam recolhidos. */
+details.formatos-importar { margin: .25rem 0 .75rem; }
+details.formatos-importar summary { cursor: pointer; color: var(--acento); }
+details.formatos-importar ul { margin: .5rem 0 0; padding-left: 1.2rem; }

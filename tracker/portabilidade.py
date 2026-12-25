@@ -261,8 +261,11 @@ class Resumo:
     entradas_novas: int = 0
     consultas_novas: int = 0
     cartoes_novos: int = 0
+    cartoes_existentes: int = 0
     pessoas_seguidas: int = 0
     avisos: list[str] = field(default_factory=list)
+    # Alguns títulos dos itens novos na lista, para a prévia (ADR 0132).
+    titulos: list[str] = field(default_factory=list)
 
     @property
     def vazio(self) -> bool:
@@ -282,7 +285,19 @@ def _achar_item(usuario, doi: str | None, url: str, titulo: str) -> Item | None:
                                titulo__iexact=titulo).first()
 
 
-def _importar_item(usuario, d: dict, n: int, resumo: Resumo) -> Item:
+def _achar_por_titulo(titulo: str, autores: list) -> Item | None:
+    """Arquivos de outros apps (ADR 0132): sem DOI nem ISBN, a obra é a do catálogo com o
+    mesmo título e o mesmo sobrenome do primeiro autor."""
+    primeiro = autores[0] if autores else None
+    sobrenome = primeiro.get("sobrenome", "") if isinstance(primeiro, dict) else ""
+    if not sobrenome.strip():
+        return None
+    return (Item.objects.filter(titulo__iexact=titulo.strip(), autorias__ordem=0,
+                                autorias__autor__sobrenome__iexact=sobrenome.strip())
+            .order_by("id").first())
+
+
+def _importar_item(usuario, d: dict, n: int, resumo: Resumo, por_titulo: bool = False) -> Item:
     onde = f"item {n}"
     titulo = _texto(d, "titulo", 500, onde, obrigatorio=True)
     url = _texto(d, "url", 1000, onde)
@@ -292,6 +307,8 @@ def _importar_item(usuario, d: dict, n: int, resumo: Resumo) -> Item:
     codigo_isbn = normalizar_isbn(_texto(d, "isbn", 20, onde)) if d.get("isbn") else None
     existente = (Item.objects.filter(isbn=codigo_isbn).first() if codigo_isbn else None) \
         or _achar_item(usuario, doi, url, titulo)
+    if existente is None and por_titulo and not doi and not codigo_isbn:
+        existente = _achar_por_titulo(titulo, _lista(d, "autores", onde))
     if existente:
         return existente
     grau = d.get("grau") if d.get("grau") in ("mestrado", "doutorado") else ""
@@ -332,13 +349,17 @@ def _visibilidade(d: dict, manter: bool, onde: str) -> str:
 
 def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
     resumo = Resumo()
+    # Arquivo convertido de outro app (ADR 0132): também casa obras pelo título e autor.
+    outro_app = dados.get("origem") not in (None, "", "json")
+    resumo.avisos.extend(a for a in _lista(dados, "avisos", "arquivo")[:20]
+                         if isinstance(a, str))
     itens = _lista(dados, "itens", "arquivo")
     por_ref: dict[str, Item] = {}
     for n, d in enumerate(itens, 1):
         if not isinstance(d, dict):
             raise ArquivoInvalido(f"item {n}: formato inválido")
         ref = _texto(d, "ref", 50, f"item {n}", obrigatorio=True)
-        por_ref[ref] = _importar_item(usuario, d, n, resumo)
+        por_ref[ref] = _importar_item(usuario, d, n, resumo, por_titulo=outro_app)
 
     def item_de(d: dict, onde: str) -> Item:
         ref = d.get("item")
@@ -382,6 +403,8 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
                 Registro.objects.filter(pk=r.pk).update(
                     criado_em=criado or r.criado_em, atualizado_em=atualizado or r.atualizado_em)
             resumo.registros_novos += 1
+            if len(resumo.titulos) < 8:
+                resumo.titulos.append(item.titulo)
         registros[item.id] = r
 
     def registro_de(d: dict, onde: str) -> Registro:
@@ -493,6 +516,7 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
                              topicos=[t[:80] for t in _lista(d, "topicos", onde)[:50]
                                       if isinstance(t, str)])
         resumo.cartoes_novos += res.criado
+        resumo.cartoes_existentes += not res.criado
         if res.criado and isinstance(d.get("caixa"), int) and isinstance(
                 d.get("proxima_revisao"), str):
             from datetime import date

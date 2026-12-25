@@ -29,6 +29,7 @@ from . import (
     estudo,
     exportar_md,
     exportar_sessoes,
+    importar_outros,
     indicacoes,
     portabilidade,
     publicacoes,
@@ -2217,7 +2218,8 @@ _CHAVE_IMPORTACAO = "importacao_pendente"
 @login_required
 @require_POST
 def importar(request):
-    """Primeiro passo: valida, mostra a prévia e guarda o arquivo na sessão."""
+    """Primeiro passo: lê o arquivo (backup do Cotidia ou de outro app, ADR 0132), mostra a
+    prévia e guarda o arquivo na sessão."""
     arquivo = request.FILES.get("arquivo")
     manter = request.POST.get("manter_visibilidade") == "on"
     try:
@@ -2225,16 +2227,23 @@ def importar(request):
             raise portabilidade.ArquivoInvalido("escolha um arquivo")
         if arquivo.size > portabilidade.TAMANHO_MAXIMO:
             raise portabilidade.ArquivoInvalido("o arquivo passa de 5 MB")
-        conteudo = arquivo.read().decode("utf-8")
-        dados = portabilidade.ler(conteudo)
+        conteudo = importar_outros.decodificar(arquivo.read())
+        formato, dados = importar_outros.ler(conteudo)
+        manter = manter and formato == "json"
         resumo = portabilidade.importar(request.user, dados, manter_visibilidade=manter,
                                         confirmar=False)
-    except (portabilidade.ArquivoInvalido, UnicodeDecodeError) as e:
+    except portabilidade.ArquivoInvalido as e:
         messages.error(request, f"Não foi possível importar: {e}")
         return redirect("conta")
     request.session[_CHAVE_IMPORTACAO] = {"conteudo": conteudo, "manter": manter}
-    return render(request, "tracker/importar.html",
-                  {"resumo": resumo, "manter": manter, "origem": dados.get("usuario", "")})
+    return render(request, "tracker/importar.html", {
+        "resumo": resumo, "manter": manter, "formato": formato,
+        "nome_formato": importar_outros.NOMES[formato],
+        "escolher_status": formato in importar_outros.SEM_STATUS and resumo.registros_novos,
+        "status_opcoes": [(Status.QUERO_ESTUDAR, Status.QUERO_ESTUDAR.label),
+                          (Status.ESTUDANDO, Status.ESTUDANDO.label),
+                          (Status.CONCLUIDO, Status.CONCLUIDO.label)],
+        "origem": dados.get("usuario", "") if formato == "json" else ""})
 
 
 @login_required
@@ -2245,13 +2254,25 @@ def confirmar_importacao(request):
         messages.error(request, "Nada para importar. Envie o arquivo de novo.")
         return redirect("conta")
     try:
-        resumo = portabilidade.importar(
-            request.user, portabilidade.ler(pendente["conteudo"]),
-            manter_visibilidade=pendente["manter"])
+        formato, dados = importar_outros.ler(pendente["conteudo"])
+        if formato in importar_outros.SEM_STATUS:
+            dados = importar_outros.com_status(dados, request.POST.get("status", ""))
+        resumo = portabilidade.importar(request.user, dados,
+                                        manter_visibilidade=pendente["manter"])
     except portabilidade.ArquivoInvalido as e:
         messages.error(request, f"Não foi possível importar: {e}")
         return redirect("conta")
-    messages.success(request, f"Importação concluída: {resumo.registros_novos} itens, "
-                              f"{resumo.colecoes_novas} coleções e {resumo.sessoes_novas} "
-                              "sessões novas.")
+    if formato == "json":
+        messages.success(request, f"Importação concluída: {resumo.registros_novos} itens, "
+                                  f"{resumo.colecoes_novas} coleções e {resumo.sessoes_novas} "
+                                  "sessões novas.")
+        return redirect("meus_itens")
+    if formato == "anki":
+        messages.success(request, f"Importação concluída: {resumo.cartoes_novos} "
+                                  f"cartão novo." if resumo.cartoes_novos == 1 else
+                         f"Importação concluída: {resumo.cartoes_novos} cartões novos.")
+        return redirect("cartoes")
+    messages.success(request, f"Importação concluída: {resumo.registros_novos} "
+                              f"{'item novo' if resumo.registros_novos == 1 else 'itens novos'} "
+                              "na sua lista, todos privados.")
     return redirect("meus_itens")

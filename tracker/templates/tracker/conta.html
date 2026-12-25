@@ -83,14 +83,23 @@ revisão de 06/12 separou perfil público de preferências). Um formulário só,
   <hr>
   <form class="campos" method="post" action="{% url 'importar' %}" enctype="multipart/form-data">
     {% csrf_token %}
-    <p style="margin-top:0"><strong>Importar um arquivo exportado</strong>
-      <span class="ajuda">Só acrescenta: o que você já tem fica como está. Antes de gravar, você vê uma prévia.</span></p>
+    <p style="margin-top:0"><strong>Importar um arquivo</strong>
+      <span class="ajuda">Um backup do Cotidia ou a exportação de outro app. Só acrescenta: o que você já tem fica como está. Antes de gravar, você vê uma prévia.</span></p>
     <p class="escolher-arquivo">
       <label class="botao secundario" for="arquivo">{% include "tracker/_icone.html" with nome="artigo" %} Escolher arquivo</label>
-      <input type="file" name="arquivo" id="arquivo" accept=".json,application/json" required data-nome-em="nome-arquivo">
+      <input type="file" name="arquivo" id="arquivo" accept=".json,.bib,.bibtex,.ris,.csv,.txt,.tsv,application/json,text/plain,text/csv" required data-nome-em="nome-arquivo">
       <span class="meta" id="nome-arquivo">nenhum arquivo</span></p>
+    <details class="formatos-importar">
+      <summary>De quais apps</summary>
+      <ul class="meta">
+        <li><strong>Zotero, Mendeley, JabRef:</strong> BibTeX (.bib) ou RIS (.ris)</li>
+        <li><strong>Goodreads e StoryGraph:</strong> o CSV da exportação da biblioteca</li>
+        <li><strong>Anki:</strong> “Notas em texto simples” (.txt)</li>
+        <li><strong>Cotidia:</strong> o backup em JSON</li>
+      </ul>
+    </details>
     <p><label><input type="checkbox" name="manter_visibilidade"> Manter a visibilidade do arquivo</label>
-      <span class="ajuda">Desmarcado, tudo entra como privado. Itens importados não aparecem como novos no feed.</span></p>
+      <span class="ajuda">Só para backup do Cotidia. Desmarcado, tudo entra como privado. Itens importados não aparecem como novos no feed.</span></p>
     <button type="submit">Ver prévia</button>
   </form>
 </section>

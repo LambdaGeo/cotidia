@@ -137,3 +137,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0129 | [Prazo do item em Detalhes e nos Prazos do Início](0129-prazo-do-item.md) | Proposta |
 | 0130 | [Filtro da Biblioteca com escolha múltipla](0130-filtro-com-escolha-multipla.md) | Proposta |
 | 0131 | [Revisão de cartões como hábito, com tempo contado](0131-revisao-como-habito.md) | Proposta |
+| 0132 | [Importar em lote de outros apps](0132-importar-de-outros-apps.md) | Proposta |

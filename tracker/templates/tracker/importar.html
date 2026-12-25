@@ -3,27 +3,46 @@
 {% block conteudo %}
 <h1>Prévia da importação</h1>
 <div class="cartao">
-  {% if origem %}<p class="meta">Arquivo exportado por @{{ origem }}.</p>{% endif %}
+  {% if origem %}<p class="meta">Arquivo exportado por @{{ origem }}.</p>
+  {% elif formato != "json" %}<p class="meta">{{ nome_formato }}.</p>{% endif %}
   <ul>
-    <li><strong>{{ resumo.registros_novos }}</strong> itens novos na sua lista{% if resumo.itens_novos %} ({{ resumo.itens_novos }} ainda não estavam no catálogo){% endif %}</li>
-    <li><strong>{{ resumo.registros_existentes }}</strong> itens que você já tem (ficam como estão)</li>
+    {% if formato != "anki" %}
+    <li><strong>{{ resumo.registros_novos }}</strong> {% if resumo.registros_novos == 1 %}item novo{% else %}itens novos{% endif %} na sua lista{% if resumo.itens_novos %} ({{ resumo.itens_novos }} ainda não {% if resumo.itens_novos == 1 %}estava{% else %}estavam{% endif %} no catálogo){% endif %}</li>
+    {% if formato == "json" or resumo.registros_existentes %}<li><strong>{{ resumo.registros_existentes }}</strong> {% if resumo.registros_existentes == 1 %}item que você já tem (fica como está){% else %}itens que você já tem (ficam como estão){% endif %}</li>{% endif %}
+    {% endif %}
+    {% if formato == "json" %}
     <li><strong>{{ resumo.colecoes_novas }}</strong> coleções novas{% if resumo.colecoes_mescladas %}; {{ resumo.colecoes_mescladas }} com o mesmo nome de uma sua recebem só o que falta{% endif %}</li>
     <li><strong>{{ resumo.entradas_novas }}</strong> itens colocados em coleções</li>
     <li><strong>{{ resumo.sessoes_novas }}</strong> sessões de estudo</li>
     {% if resumo.consultas_novas %}<li><strong>{{ resumo.consultas_novas }}</strong> consultas ligadas entre itens</li>{% endif %}
-    {% if resumo.cartoes_novos %}<li><strong>{{ resumo.cartoes_novos }}</strong> cartões</li>{% endif %}
+    {% endif %}
+    {% if resumo.cartoes_novos or formato == "anki" %}<li><strong>{{ resumo.cartoes_novos }}</strong> {% if resumo.cartoes_novos == 1 %}cartão novo{% else %}cartões novos{% endif %}</li>{% endif %}
+    {% if formato == "anki" and resumo.cartoes_existentes %}<li><strong>{{ resumo.cartoes_existentes }}</strong> {% if resumo.cartoes_existentes == 1 %}cartão que você já tem (fica como está){% else %}cartões que você já tem (ficam como estão){% endif %}</li>{% endif %}
     {% if resumo.pessoas_seguidas %}<li><strong>{{ resumo.pessoas_seguidas }}</strong> pessoas que você passará a seguir</li>{% endif %}
   </ul>
+  {% if resumo.titulos %}
+  <p class="meta" style="margin-bottom:.25rem">Alguns dos itens novos:</p>
+  <ul class="meta">{% for t in resumo.titulos %}<li>{{ t }}</li>{% endfor %}</ul>
+  {% endif %}
   {% for aviso in resumo.avisos %}<p class="meta">{{ aviso }}</p>{% endfor %}
+  {% if formato == "anki" %}
+  <p class="meta">Os cartões entram sem item ligado e começam a revisão do zero.</p>
+  {% else %}
   <p class="meta">{% if manter %}Visibilidade: a do arquivo (o que era público continua público).{% else %}Visibilidade: tudo entra como privado.{% endif %}</p>
+  {% endif %}
 </div>
 {% if resumo.vazio %}
   <p>Nada de novo: tudo o que está no arquivo você já tem.</p>
   <p><a href="{% url 'conta' %}">Voltar</a></p>
 {% else %}
-<form method="post" action="{% url 'confirmar_importacao' %}">
+<form method="post" action="{% url 'confirmar_importacao' %}" class="campos">
   {% csrf_token %}
-  <button type="submit">Importar</button> <a href="{% url 'conta' %}">Cancelar</a>
+  {% if escolher_status %}
+  <p><label for="status">Os itens novos entram como</label>
+    <select name="status" id="status">{% for valor, rotulo in status_opcoes %}<option value="{{ valor }}">{{ rotulo }}</option>{% endfor %}</select>
+    <span class="ajuda">O arquivo não diz o que você já leu. Depois, dá para mudar item por item.</span></p>
+  {% endif %}
+  <p><button type="submit">Importar</button> <a href="{% url 'conta' %}">Cancelar</a></p>
 </form>
 {% endif %}
 {% endblock %}
