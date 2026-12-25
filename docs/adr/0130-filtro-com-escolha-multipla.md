@@ -87,3 +87,11 @@ da pessoa; desmarcar "Outras obras" lista só as suas. Contam como suas as obras
 ligado à conta ("Sou eu", ADR 0090) está entre os autores. O grupo só aparece para quem tem
 alguma obra sua na Biblioteca. Um interruptor como o de Produzindo foi descartado porque só
 cobriria "só as minhas", e o pedido era também ver o que não é seu.
+
+### Correção do mesmo dia: botão "Minhas publicações"
+
+Sérgio preferiu que a autoria funcione como o Produzindo: um botão "Minhas publicações", ligado
+por padrão. Ligado inclui as suas obras; desligado (`minhas=0`) as esconde, e a lista fica só com
+o que não é dele. As fichas "Minhas publicações" e "Outras obras" saíram. Os dois botões ficam
+juntos em "Suas obras" no painel do celular e na mesma linha no computador; o resumo do botão
+mostra "Publicações ocultas".
