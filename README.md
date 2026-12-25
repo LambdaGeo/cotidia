@@ -65,12 +65,15 @@ Registros e coleções são **privados por padrão**. Em **Conta**, dá para faz
 - [Migração do SQLite para o PostgreSQL](docs/migracao-sqlite-postgres.md): a rotina passo a passo, a conferência e como voltar.
 - [Usar o Cotidia numa turma](docs/turma.md): o `.env` da turma, as contas dos alunos em lote, os links de criar senha e o fim da disciplina.
 - [Teste de invasão da configuração de turma](scripts/teste-de-invasao/README.md): como repetir o teste numa cópia local; achados e correções na ADR 0123.
+- [Guia de uso](docs/guia-de-uso.md): as telas principais, para quem abre o app pela primeira vez.
+- [Configuração](docs/configuracao.md): todas as variáveis `AT_` do `.env`, por assunto.
+- [Como contribuir](CONTRIBUTING.md), [Código de Conduta](CODE_OF_CONDUCT.md) e [Segurança](SECURITY.md) (como avisar de uma falha).
 - [Como lançar uma versão](docs/release.md): versão num lugar só, tag, executáveis anexados à release e DOI no Zenodo. As mudanças de cada versão estão no [CHANGELOG](CHANGELOG.md).
 - [Decisões de arquitetura (ADRs)](docs/adr/README.md): o porquê de cada escolha, no formato MADR. Toda decisão nova ganha um ADR.
 
 ## App desktop (uso pessoal, sem instalar nada)
 
-Baixe o executável do seu sistema na aba **Actions** do GitHub (workflow *Desktop*, artefatos) ou, quando houver, em **Releases**:
+Baixe o executável do seu sistema em **Releases** (a partir da 0.7.0). Quem tem acesso ao repositório também acha os de teste na aba **Actions** (workflow *Desktop*, artefatos):
 
 - **Windows:** `academic-tracker-windows.exe`. Na primeira vez, o SmartScreen avisa que o app não é assinado: *Mais informações → Executar assim mesmo*.
 - **macOS:** descompacte `academic-tracker-macos.zip` e abra *Academic Tracker*. Na primeira vez: clique com o botão direito → *Abrir* (o app não é assinado pela Apple).
@@ -209,6 +212,8 @@ AT_DEBUG=1 uvicorn config.asgi:application --reload
 Abra http://localhost:8000. O banco é um arquivo SQLite (`academic_tracker.db`), sem servidor de banco para instalar.
 
 `python manage.py runserver` também funciona (sem o backup diário automático). Pelo uvicorn, o modo de depuração só liga com `AT_DEBUG=1`; sem ele, o app exige uma `AT_CHAVE_SECRETA` própria, como em produção.
+
+A lista completa, com o que cada uma faz, está em [docs/configuracao.md](docs/configuracao.md).
 
 | Variável | Padrão | Uso |
 |---|---|---|

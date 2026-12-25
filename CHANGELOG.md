@@ -14,6 +14,8 @@ São mais de 250 commits e 108 ADRs (0026 a 0133) desde a 0.6.0.
 - Código aberto sob a AGPL-3.0-or-later, com `CITATION.cff` e `.zenodo.json` para o DOI no
   Zenodo. Antes, o `pyproject.toml` dizia MIT, mas nada tinha sido publicado.
 - A versão fica num lugar só, `tracker/__init__.py`, e a release confere a tag contra ela.
+- Documentação para quem chega de fora: guia de uso, todas as variáveis `AT_`, como
+  contribuir, código de conduta, política de segurança e como lançar uma versão.
 
 ### Nome e identidade
 
