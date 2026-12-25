@@ -78,3 +78,12 @@ uma regra que o painel deveria mostrar sozinho. Ela escolheu **tudo marcado**.
 
 Alternativa descartada outra vez: manter "nada marcado = todos" e só trocar a frase por "Tipo:
 todos". Resolvia a explicação, mas não a expectativa de quem abre o painel pela primeira vez.
+
+## Adendo de 25/12/2026: grupo Autoria
+
+O filtro ganha o grupo Autoria, com as fichas "Minhas publicações" e "Outras obras", as duas
+marcadas no começo, como os outros grupos. Desmarcar "Minhas publicações" lista só o que não é
+da pessoa; desmarcar "Outras obras" lista só as suas. Contam como suas as obras em que o autor
+ligado à conta ("Sou eu", ADR 0090) está entre os autores. O grupo só aparece para quem tem
+alguma obra sua na Biblioteca. Um interruptor como o de Produzindo foi descartado porque só
+cobriria "só as minhas", e o pedido era também ver o que não é seu.

@@ -34,17 +34,20 @@ Produzindo e tira a busca.{% endcomment %}
 {% if recursos.social %}<nav class="faixa faixa-status faixa-desktop faixa-vis" aria-label="Filtrar por visibilidade">
   {% for valor, rotulo, n, marcado, link in visibilidades %}<a href="{{ link }}" class="{% if marcado %}ativa{% endif %}" aria-pressed="{% if marcado %}true{% else %}false{% endif %}">{% if valor == "publico" %}{% include "tracker/_icone.html" with nome="globo" %}{% else %}{% include "tracker/_icone.html" with nome="cadeado" %}{% endif %}{{ rotulo }} <span>{{ n }}</span></a>{% endfor %}
 </nav>{% endif %}
+{% if tem_autoria %}<nav class="faixa faixa-status faixa-desktop faixa-vis faixa-autoria" aria-label="Filtrar por autoria">
+  {% for valor, rotulo, n, marcado, link in fichas_autoria %}<a href="{{ link }}" class="{% if marcado %}ativa{% endif %}" aria-pressed="{% if marcado %}true{% else %}false{% endif %}">{{ rotulo }} <span>{{ n }}</span></a>{% endfor %}
+</nav>{% endif %}
 {% if tem_producao %}<nav class="faixa faixa-status faixa-desktop faixa-vis faixa-producao" aria-label="Mostrar ou esconder o que você está produzindo">
   {% include "tracker/_chave_producao.html" %}
 </nav>{% endif %}
-{% if resumo_filtro %}<a class="limpar-filtro faixa-desktop" href="{% com tipo='' status='' vis='' produzindo='' q='' topico='' colecao='' f='1' %}">Limpar filtros</a>{% endif %}
+{% if resumo_filtro %}<a class="limpar-filtro faixa-desktop" href="{% com tipo='' status='' vis='' autoria='' produzindo='' q='' topico='' colecao='' f='1' %}">Limpar filtros</a>{% endif %}
 {# No celular, os grupos viram um botão só, "Filtrar ▾" (ADR 0048), com Mostrar e Limpar (ADR 0130) #}
 <details class="menu-acoes menu-filtro">
   <summary><span class="sr">Filtrar: </span>{% if resumo_filtro %}<span class="ativo">{{ resumo_filtro }}</span>{% else %}Tudo <span class="meta">{{ total }}</span>{% endif %} <span aria-hidden="true">▾</span></summary>
   <form class="painel painel-filtro filtro-form" method="get">
     <input type="hidden" name="f" value="1">
     {% if texto %}<input type="hidden" name="q" value="{{ texto }}">{% endif %}{% if topico_atual %}<input type="hidden" name="topico" value="{{ topico_atual }}">{% endif %}{% if colecao_atual %}<input type="hidden" name="colecao" value="{{ colecao_atual.0 }}">{% endif %}{% if request.GET.visao %}<input type="hidden" name="visao" value="{{ request.GET.visao }}">{% endif %}{% if request.GET.ordem %}<input type="hidden" name="ordem" value="{{ request.GET.ordem }}">{% endif %}
-    <div class="filtro-topo"><strong>Filtrar</strong>{% if resumo_filtro or com_busca %}<a href="{% com tipo='' status='' vis='' produzindo='' q='' topico='' colecao='' f='1' %}">Limpar</a>{% endif %}</div>
+    <div class="filtro-topo"><strong>Filtrar</strong>{% if resumo_filtro or com_busca %}<a href="{% com tipo='' status='' vis='' autoria='' produzindo='' q='' topico='' colecao='' f='1' %}">Limpar</a>{% endif %}</div>
     {% comment %}Adendo à ADR 0130: as fichas começam marcadas; desmarcar esconde. "opcoes_*" diz
     quais estavam à vista, para o servidor saber quando todas ficaram marcadas.{% endcomment %}
     <fieldset data-grupo="tipo"><legend class="meta grupo-legenda"><span>Tipo</span>{% include "tracker/_alternar_grupo.html" with g=grupos_filtro.tipo %}</legend>
@@ -56,6 +59,9 @@ Produzindo e tira a busca.{% endcomment %}
     {% if recursos.social %}<fieldset data-grupo="vis"><legend class="meta grupo-legenda"><span>Visibilidade</span>{% include "tracker/_alternar_grupo.html" with g=grupos_filtro.vis %}</legend>
     <input type="hidden" name="opcoes_vis" value="publico,privado">
     <div class="fichas">{% for valor, rotulo, n, marcado, link in visibilidades %}<label><input type="checkbox" name="vis" value="{{ valor }}"{% if marcado %} checked{% endif %}>{{ rotulo }} <span>{{ n }}</span></label>{% endfor %}</div></fieldset>{% endif %}
+    {% if tem_autoria %}<fieldset data-grupo="autoria"><legend class="meta grupo-legenda"><span>Autoria</span>{% include "tracker/_alternar_grupo.html" with g=grupos_filtro.autoria %}</legend>
+    <input type="hidden" name="opcoes_autoria" value="minhas,outras">
+    <div class="fichas">{% for valor, rotulo, n, marcado, link in fichas_autoria %}<label><input type="checkbox" name="autoria" value="{{ valor }}"{% if marcado %} checked{% endif %}>{{ rotulo }} <span>{{ n }}</span></label>{% endfor %}</div></fieldset>{% endif %}
     {% if tem_producao %}<fieldset><legend class="meta">Produção</legend>
     {% comment %}Desligado manda só "0"; ligado manda "0" e "", e vale o último (ADR 0130).{% endcomment %}
     <div class="fichas"><input type="hidden" name="produzindo" value="0"><label class="chave-producao"><input type="checkbox" role="switch" name="produzindo" value=""{% if not esconder_producao %} checked{% endif %}><span class="chave" aria-hidden="true"></span>Produzindo <span class="n">{{ n_produzindo }}</span></label></div></fieldset>{% endif %}
@@ -72,6 +78,7 @@ Produzindo e tira a busca.{% endcomment %}
   {% for v in status_marcados %}<input type="hidden" name="status" value="{{ v }}">{% endfor %}
   {% for v in tipos_marcados %}<input type="hidden" name="tipo" value="{{ v }}">{% endfor %}
   {% for v in vis_marcadas %}<input type="hidden" name="vis" value="{{ v }}">{% endfor %}
+  {% for v in autoria_marcadas %}<input type="hidden" name="autoria" value="{{ v }}">{% endfor %}
   {% if esconder_producao %}<input type="hidden" name="produzindo" value="0">{% endif %}
   {% if request.GET.ordem %}<input type="hidden" name="ordem" value="{{ request.GET.ordem }}">{% endif %}
   <input type="search" name="q" value="{{ texto }}" placeholder="Buscar por título ou autor" aria-label="Buscar">
@@ -157,7 +164,7 @@ Produzindo e tira a busca.{% endcomment %}
       <td class="tempo meta">{{ r.atualizado_em|date:"d/m/y" }}</td>
     </tr>
   {% empty %}
-    <tr><td colspan="9" class="vazio">{% if total_geral %}Nenhum item com esses filtros. <a class="botao secundario" href="{% com tipo='' status='' vis='' produzindo='' q='' topico='' colecao='' f='1' %}">Limpar filtros</a>{% else %}Sua lista está vazia.{% endif %}</td></tr>
+    <tr><td colspan="9" class="vazio">{% if total_geral %}Nenhum item com esses filtros. <a class="botao secundario" href="{% com tipo='' status='' vis='' autoria='' produzindo='' q='' topico='' colecao='' f='1' %}">Limpar filtros</a>{% else %}Sua lista está vazia.{% endif %}</td></tr>
   {% endfor %}
   </tbody>
 </table>
@@ -167,7 +174,7 @@ Produzindo e tira a busca.{% endcomment %}
 {% for r in registros %}
   {% include "tracker/_registro.html" with r=r editavel=True selecionavel=True %}
 {% empty %}
-  <p class="vazio">{% if total_geral %}Nenhum item com esses filtros.<br><a class="botao secundario" href="{% com tipo='' status='' vis='' produzindo='' q='' topico='' colecao='' f='1' %}">Limpar filtros</a>{% else %}Sua lista está vazia.{% endif %}</p>
+  <p class="vazio">{% if total_geral %}Nenhum item com esses filtros.<br><a class="botao secundario" href="{% com tipo='' status='' vis='' autoria='' produzindo='' q='' topico='' colecao='' f='1' %}">Limpar filtros</a>{% else %}Sua lista está vazia.{% endif %}</p>
 {% endfor %}
 </div>
 {% endif %}
@@ -183,7 +190,7 @@ Produzindo e tira a busca.{% endcomment %}
     if (!form || !dados) return;
     const universo = JSON.parse(dados.textContent);
     const botao = form.querySelector("[data-mostrar]");
-    const coluna = { tipo: 0, status: 1, vis: 2 };
+    const coluna = { tipo: 0, status: 1, vis: 2, autoria: 4 };
     function grupo(nome) {
       const caixas = [...form.querySelectorAll(`fieldset[data-grupo="${nome}"] input[type=checkbox]`)];
       if (!caixas.length) return null;

@@ -158,9 +158,9 @@ def ocultar_passos(request):
     return redirect("meus_itens")
 
 
-FILTROS_ITENS = ("tipo", "status", "topico", "q", "colecao", "vis", "produzindo")
+FILTROS_ITENS = ("tipo", "status", "topico", "q", "colecao", "vis", "autoria", "produzindo")
 # Escolha múltipla no filtro (ADR 0130): aceitam vários valores (tipo=livro&tipo=artigo).
-FILTROS_MULTIPLOS = ("tipo", "status", "vis")
+FILTROS_MULTIPLOS = ("tipo", "status", "vis", "autoria")
 
 
 NENHUM = "nenhum"  # grupo com todas as fichas desmarcadas: não mostra nada (adendo à ADR 0130)
@@ -240,13 +240,13 @@ def _filtro_lembrado(request) -> dict[str, list[str]]:
 
 
 def _resumo_do_filtro(tipos: list[str], status: list[str], vis: list[str],
-                      esconder_producao: bool) -> str:
+                      esconder_producao: bool, autoria: list[str] = ()) -> str:
     """O que o botão "Filtrar" do celular mostra (ADR 0130): "Artigos + Livros · Em andamento".
     Três ou mais de um grupo viram a contagem ("3 tipos"), para o botão não cortar."""
     partes = []
     if esconder_producao:
         partes.append("Produzindo oculto")
-    for marcados, nome in ((tipos, "tipos"), (status, "status"), (vis, "")):
+    for marcados, nome in ((tipos, "tipos"), (status, "status"), (vis, ""), (autoria, "")):
         if len(marcados) > 2:
             partes.append(f"{len(marcados)}\u00a0{nome}")  # "3 tipos" não quebra
         elif marcados:
@@ -284,6 +284,11 @@ def meus_itens(request):
                     if settings.RECURSOS["social"] else [])
     if set(vis_marcadas) >= set(Visibilidade.values):
         vis_marcadas = []  # públicos e privados juntos são todos
+    # Autoria (adendo à ADR 0130): "Minhas publicações" e "Outras obras", as duas marcadas.
+    autorias_validas = (servicos.MINHAS_OBRAS, servicos.OUTRAS_OBRAS)
+    autoria_marcadas = _valores_filtro(request, "autoria", autorias_validas)
+    if set(autoria_marcadas) >= set(autorias_validas):
+        autoria_marcadas = []
     topico = request.GET.get("topico") or None
     texto = request.GET.get("q") or None
     # Marca "Produzindo" (ADR 0114, adendo): um botão de ligar e desligar. Ligado (padrão)
@@ -299,7 +304,8 @@ def meus_itens(request):
         status_marcados = []  # no kanban, os estados são as colunas
     registros = servicos.meus_registros(request.user, status_marcados, topico, texto, arquivados,
                                         tipos_marcados, colecao[0] if colecao else None,
-                                        vis_marcadas, False if esconder_producao else None)
+                                        vis_marcadas, False if esconder_producao else None,
+                                        autoria_marcadas)
     if visao == "tabela":
         registros = servicos.ordenar(registros, request.GET.get("ordem"))
     elif visao != "kanban":  # no kanban, cada coluna segue pelo último mexido
@@ -320,11 +326,18 @@ def meus_itens(request):
         recorte = servicos.sem_colecao(recorte)
     elif colecao:
         recorte = recorte.filter(entradas__colecao_id=colecao[0])
-    # Público/privado conta dentro do status escolhido; o status conta dentro da visibilidade.
-    por_vis = dict((recorte.filter(status__in=status_marcados) if status_marcados else recorte)
+    # Público/privado e autoria contam dentro do status escolhido e um do outro; o status
+    # conta dentro dos dois.
+    no_status = recorte.filter(status__in=status_marcados) if status_marcados else recorte
+    por_vis = dict(servicos.filtrar_autoria(no_status, request.user, autoria_marcadas)
                    .values_list("visibilidade").annotate(n=Count("id")))
+    na_vis = no_status.filter(visibilidade__in=vis_marcadas) if vis_marcadas else no_status
+    n_minhas = na_vis.filter(id__in=servicos.minhas_obras(request.user)).count()
+    por_autoria = {servicos.MINHAS_OBRAS: n_minhas,
+                   servicos.OUTRAS_OBRAS: na_vis.count() - n_minhas}
     if vis_marcadas:
         recorte = recorte.filter(visibilidade__in=vis_marcadas)
+    recorte = servicos.filtrar_autoria(recorte, request.user, autoria_marcadas)
     contagem = dict(
         recorte
         .values_list("status")
@@ -340,23 +353,33 @@ def meus_itens(request):
     visibilidades = _fichas(request, "vis", [(v, rotulo, por_vis.get(v, 0)) for v, rotulo in (
         (Visibilidade.PUBLICO, "Públicos"), (Visibilidade.PRIVADO, "Privados"))], vis_marcadas)
     fichas_tipo = _fichas(request, "tipo", tipos, tipos_marcados)
+    fichas_autoria = _fichas(request, "autoria", [
+        (servicos.MINHAS_OBRAS, "Minhas publicações", por_autoria[servicos.MINHAS_OBRAS]),
+        (servicos.OUTRAS_OBRAS, "Outras obras", por_autoria[servicos.OUTRAS_OBRAS])],
+        autoria_marcadas)
+    minhas_ids = set(servicos.minhas_obras(request.user).filter(arquivado=arquivados)
+                     .values_list("id", flat=True))
+    # O grupo só aparece para quem tem alguma obra sua na Biblioteca, ou já filtrou por ele.
+    tem_autoria = bool(minhas_ids) or bool(autoria_marcadas)
     resumo = _resumo_do_filtro(
         _rotulos_marcados(tipos_marcados, fichas_tipo, "Nenhum tipo"),
         _rotulos_marcados(status_marcados, abas, "Nenhum status"),
         _rotulos_marcados(vis_marcadas, visibilidades, "Nenhuma visibilidade"),
-        esconder_producao)
+        esconder_producao,
+        _rotulos_marcados(autoria_marcadas, fichas_autoria, "Nenhuma autoria"))
     grupos = {chave: {"todas": _com_grupo(request, chave, [f[0] for f in fichas],
                                           [f[0] for f in fichas]),
                       "nenhuma": _com_grupo(request, chave, [], [f[0] for f in fichas]),
                       "alguma": any(f[3] for f in fichas)}
               for chave, fichas in (("tipo", fichas_tipo), ("status", abas),
-                                    ("vis", visibilidades))}
-    # Para o "Mostrar N itens" do painel: tipo, status, visibilidade e produção de cada item
-    # dentro da busca, do tópico e da coleção (só números e códigos, nada de título).
-    universo = [list(t) for t in servicos.meus_registros(
-        request.user, None, topico, texto, arquivados, None,
-        colecao[0] if colecao else None, None, None).values_list(
-            "item__tipo", "status", "visibilidade", "producao")]
+                                    ("vis", visibilidades), ("autoria", fichas_autoria))}
+    # Para o "Mostrar N itens" do painel: tipo, status, visibilidade, produção e autoria de cada
+    # item dentro da busca, do tópico e da coleção (só códigos, nada de título nem id).
+    universo = [[t, st, v, p, servicos.MINHAS_OBRAS if i in minhas_ids else servicos.OUTRAS_OBRAS]
+                for i, t, st, v, p in servicos.meus_registros(
+                    request.user, None, topico, texto, arquivados, None,
+                    colecao[0] if colecao else None, None, None).values_list(
+                        "id", "item__tipo", "status", "visibilidade", "producao")]
     return render(
         request,
         "tracker/meus_itens.html",
@@ -379,6 +402,9 @@ def meus_itens(request):
             "status_unico": status_marcados[0] if len(status_marcados) == 1 else None,
             "tipos_marcados": tipos_marcados,
             "vis_marcadas": vis_marcadas,
+            "autoria_marcadas": autoria_marcadas,
+            "fichas_autoria": fichas_autoria,
+            "tem_autoria": tem_autoria,
             "resumo_filtro": resumo,
             "esconder_producao": esconder_producao,
             "n_produzindo": n_produzindo,

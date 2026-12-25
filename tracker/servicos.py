@@ -565,12 +565,13 @@ def meus_registros(
     usuario, status: str | list[str] | None = None, topico: str | None = None,
     texto: str | None = None, arquivados: bool = False, tipo: str | list[str] | None = None,
     colecao_id: int | str | None = None, visibilidade: str | list[str] | None = None,
-    produzindo: bool | None = None,
+    produzindo: bool | None = None, autoria: list[str] | None = None,
 ) -> QuerySet[Registro]:
     """A lista do usuário; arquivados ficam de fora, a menos que se peça só eles.
     `produzindo` True deixa só as obras com a marca "Produzindo" (ADR 0114); False deixa tudo
     menos elas (adendo); None não filtra. Status, tipo e visibilidade aceitam um valor ou uma
-    lista (ADR 0130); lista vazia não filtra."""
+    lista (ADR 0130); lista vazia não filtra. `autoria` separa as obras de que a pessoa é
+    autora ("minhas") das outras ("outras"), adendo à ADR 0130."""
     qs = (Registro.objects.filter(usuario=usuario, arquivado=arquivados)
           .select_related("item", "item__onde")
           .annotate(tempo=Coalesce(Sum("sessoes__minutos"), 0), status_ordem=_ORDEM_STATUS))
@@ -583,6 +584,7 @@ def meus_registros(
     if visibilidade:
         qs = qs.filter(visibilidade__in=[visibilidade] if isinstance(visibilidade, str)
                        else visibilidade)
+    qs = filtrar_autoria(qs, usuario, autoria)
     if colecao_id == SEM_COLECAO:
         qs = sem_colecao(qs)
     elif colecao_id:  # só coleções da própria pessoa
@@ -598,6 +600,29 @@ def meus_registros(
         ).values("id")
         qs = qs.filter(id__in=casam)
     return qs.prefetch_related("topicos", "item__autorias__autor")
+
+
+MINHAS_OBRAS, OUTRAS_OBRAS = "minhas", "outras"
+
+
+def minhas_obras(usuario) -> QuerySet:
+    """Ids dos registros da pessoa cujas obras ela escreveu: o autor ligado à conta ("Sou eu",
+    ADR 0090) está entre os autores. Subconsulta, para não multiplicar somas anotadas."""
+    return Registro.objects.filter(
+        usuario=usuario, item__autorias__autor__perfil__usuario=usuario).values("id")
+
+
+def filtrar_autoria(qs, usuario, autoria: list[str] | None):
+    """Grupo Autoria do filtro: lista vazia ou as duas fichas mostram tudo; uma só separa as
+    obras da pessoa das outras; nenhuma (ou um valor desconhecido) não mostra nada."""
+    marcadas = set(autoria or [])
+    if not marcadas or marcadas == {MINHAS_OBRAS, OUTRAS_OBRAS}:
+        return qs
+    if marcadas == {MINHAS_OBRAS}:
+        return qs.filter(id__in=minhas_obras(usuario))
+    if marcadas == {OUTRAS_OBRAS}:
+        return qs.exclude(id__in=minhas_obras(usuario))
+    return qs.none()
 
 
 def arquivar(usuario, registro_id: int, arquivado: bool = True) -> Registro:
