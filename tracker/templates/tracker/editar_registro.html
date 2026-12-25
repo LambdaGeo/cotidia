@@ -293,6 +293,8 @@ Só os números aqui; a lista abre numa página própria, para o item não pesar
                             "#cartoes": "cartoes", "#detalhes": "estudo", "#datas": "estudo" })[location.hash];
     nav.hidden = false;
     mostrar(doHash() || nav.dataset.inicial || "estudo");
+    // "Fazer disso um hábito", no fim da revisão (ADR 0131), chega aqui com a meta aberta.
+    if (location.hash === "#meta-habito") document.getElementById("meta-habito")?.setAttribute("open", "");
     nav.addEventListener("click", e => {
       const b = e.target.closest("button[data-aba]"); if (!b) return;
       mostrar(b.dataset.aba);

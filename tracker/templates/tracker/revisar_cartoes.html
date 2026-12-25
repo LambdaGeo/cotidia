@@ -1,9 +1,10 @@
-{% extends "tracker/base.html" %}
+{% extends "tracker/base.html" %}{% load tracker_extras %}
 {% block titulo %}Revisar cartões · Cotidia{% endblock %}
 {% block conteudo %}
 <p class="meta"><a href="{% url 'cartoes' %}{% if filtro %}?{{ filtro }}{% endif %}">← Cartões</a></p>
 <h1>Revisar</h1>
 {% if total and not todos %}<p class="meta" style="margin-top:-.5rem">{% if para_hoje > total %}Rodada de {{ total }} dos {{ para_hoje }} para hoje.{% else %}{{ para_hoje }} para hoje.{% endif %} Os cartões que você acerta voltam daqui a alguns dias; os que você erra voltam hoje.</p>{% endif %}
+{% if total %}{% if cronometro_contando %}<p class="meta aviso-revisao">O cronômetro de <strong>{{ cronometro_contando.registro.item.titulo|truncatechars:40 }}</strong> está rodando e já conta este tempo; a revisão não grava tempo à parte.</p>{% elif not revisao %}<p class="meta aviso-revisao">O tempo desta revisão conta sozinho, numa prática chamada <strong>Revisão de cartões</strong>. Pausas longas não contam.</p>{% endif %}{% endif %}
 {% if not total and no_filtro %}
 <div class="cartao">
   <h2 style="margin-top:0">Em dia ✓</h2>
@@ -46,9 +47,11 @@
   </div>
 
   <form id="form-revisados" action="{% url 'responder_cartao' %}" hidden>{% csrf_token %}</form>
+  <form id="form-tempo" action="{% url 'tempo_revisao' %}" hidden>{% csrf_token %}</form>
   <div class="cartao fim" id="fim" hidden>
     <h2 style="margin-top:0">Fim da rodada</h2>
     <p id="resultado"></p>
+    <p class="meta" id="tempo-revisao" aria-live="polite"{% if not revisao_minutos_hoje %} hidden{% endif %}>{% if revisao_minutos_hoje %}Revisão de cartões: {{ revisao_minutos_hoje|horas }} hoje.{% endif %}</p>
     <div class="linha-ferramentas">
       <button type="button" id="repetir-erros">Revisar os que errei</button>
       {% if para_hoje > total and not todos %}<a class="botao" href="{% url 'revisar_cartoes' %}{% if filtro %}?{{ filtro }}{% endif %}">Próxima rodada</a>{% endif %}
@@ -62,6 +65,47 @@
   const todos = JSON.parse(document.getElementById("dados-cartoes").textContent);
   const $ = id => document.getElementById(id);
   let fila = [], pos = 0, virado = false, errados = [], acertos = 0;
+
+  // Tempo da revisão (ADR 0131): conta só o tempo ativo. Entre dois toques entram no máximo
+  // 90 s; com a aba escondida e na tela de fim, não conta. Vai ao servidor no fim da rodada e
+  // ao sair da página, só a parte ainda não mandada (a partir de 30 s).
+  const LIMITE_MS = 90000, MINIMO_S = 30;
+  const contaTempo = {{ cronometro_contando|yesno:"false,true" }};
+  let ativoMs = 0, enviadoMs = 0, ultimo = null;
+  function tique(parar) {
+    const agora = Date.now();
+    if (ultimo !== null) ativoMs += Math.min(agora - ultimo, LIMITE_MS);
+    ultimo = parar || document.hidden ? null : agora;
+  }
+  function horas(min) {
+    // o mesmo formato do filtro horas: 40 min, 3h, 2h05
+    return min < 60 ? min + " min" : Math.floor(min / 60) + "h" + (min % 60 ? String(min % 60).padStart(2, "0") : "");
+  }
+  function enviarTempo(mostrarResultado) {
+    if (!contaTempo) return;
+    const segundos = Math.round((ativoMs - enviadoMs) / 1000);
+    if (segundos < MINIMO_S) return;
+    enviadoMs = ativoMs;
+    const form = $("form-tempo"), dados = new FormData(form);
+    dados.append("segundos", segundos);
+    const pedido = fetch(form.action, { method: "POST", body: dados, keepalive: true });
+    if (!mostrarResultado) { pedido.catch(() => {}); return; }
+    pedido.then(r => r.ok ? r.json() : null).then(d => {
+      if (!d || !d.gravou) return;
+      const p = $("tempo-revisao");
+      p.textContent = "Revisão de cartões: " + horas(d.minutos_hoje) + " hoje.";
+      if (!d.habito && d.url) {
+        const a = document.createElement("a");
+        a.href = d.url + "#meta-habito"; a.textContent = "Fazer disso um hábito";
+        p.append(" ", a);
+      }
+      p.hidden = false;
+    }).catch(() => {});
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { tique(true); enviarTempo(false); }
+    else if (pos < fila.length) ultimo = Date.now();
+  });
 
   function embaralhar(lista) {
     const a = lista.slice();
@@ -79,6 +123,7 @@
   }
   function mostrar() {
     if (pos >= fila.length) return terminar();
+    tique();
     // Lado de cima (ADR 0052): frente, resposta ou sorteado a cada cartão. O sorteio
     // vale para o cartão inteiro da rodada; a agenda (caixa de Leitner) é a mesma.
     const c = fila[pos], modo = $("lado").value;
@@ -103,6 +148,7 @@
   }
   function virar() {
     if (pos >= fila.length) return;
+    tique();
     virado = !virado;
     $("cartao").classList.toggle("virado", virado);
     $("lado-verso").hidden = !virado;
@@ -129,6 +175,8 @@
     pos++; mostrar();
   }
   function terminar() {
+    tique(true);
+    enviarTempo(true);
     $("cartao").hidden = true; $("respostas").hidden = true; $("dica").hidden = true;
     $("andamento").style.width = "100%";
     $("contador").textContent = fila.length + " de " + fila.length;

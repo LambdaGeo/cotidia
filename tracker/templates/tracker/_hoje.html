@@ -15,7 +15,8 @@ viram uma linha que abre. Variável: do_dia (estudo.do_dia).
         <span class="meta detalhe">{{ d.semana.feitos }} de {{ d.semana.meta }} na semana{% if d.semana.cumprida %} ✓{% endif %}</span>
       </span>
       <span class="acoes">
-        {% if cronometro.registro_id == d.registro.id %}<span class="pilula status-estudando">rodando</span>
+        {% if d.revisao %}<a class="botao redondo" href="{% url 'revisar_cartoes' %}" title="Revisar agora" aria-label="Revisar os cartões agora">{% include "tracker/_icone.html" with nome="tocar" %}</a>
+        {% elif cronometro.registro_id == d.registro.id %}<span class="pilula status-estudando">rodando</span>
         {% else %}<form method="post" action="{% url 'iniciar_cronometro' d.registro.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
           <button type="submit" class="redondo" title="Começar agora" aria-label="Começar agora: {{ d.registro.item.titulo }}">{% include "tracker/_icone.html" with nome="tocar" %}</button></form>{% endif %}
         <details class="feito-agora">

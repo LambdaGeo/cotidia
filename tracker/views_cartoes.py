@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils.http import content_disposition_header, url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from . import cartoes, servicos
+from . import cartoes, revisao, servicos
 from .forms import CartaoForm
 
 
@@ -193,7 +193,13 @@ def revisar(request):
     proxima = (cartoes.listar(request.user, texto, registro_id, topico)
                .filter(proxima_revisao__isnull=False).order_by("proxima_revisao")
                .values_list("proxima_revisao", flat=True).first())
+    # Revisão como hábito (ADR 0131): o tempo da rodada vira sessão da "Revisão de cartões".
+    pratica = revisao.registro_da_revisao(request.user)
+    contando = revisao.cronometro_contando(request.user)
     return render(request, "tracker/revisar_cartoes.html", {
+        "revisao": pratica,
+        "revisao_minutos_hoje": revisao.minutos_hoje(request.user),
+        "cronometro_contando": contando,
         "cartoes_json": lista, "total": len(lista), "todos": todos,
         "para_hoje": vencem.count(),
         "no_filtro": cartoes.listar(request.user, texto, registro_id, topico).count(),
@@ -214,6 +220,23 @@ def responder(request):
     except (ValueError, servicos.NaoEncontrado):
         raise Http404 from None
     return JsonResponse({"caixa": c.caixa, "proxima": c.proxima_revisao.isoformat()})
+
+
+@login_required
+@require_POST
+def tempo_revisao(request):
+    """O tempo ativo de uma rodada (segundos), mandado pela tela Revisar (ADR 0131)."""
+    try:
+        segundos = int(request.POST.get("segundos") or 0)
+    except ValueError:
+        segundos = 0
+    res = revisao.registrar_tempo(request.user, segundos)
+    r = res.registro
+    return JsonResponse({
+        "gravou": res.gravou, "motivo": res.motivo, "minutos_hoje": res.minutos_hoje,
+        "habito": bool(r and r.meta_semanal),
+        "url": reverse("editar_registro", args=[r.id]) if r else "",
+    })
 
 
 def _favorito(request) -> str:

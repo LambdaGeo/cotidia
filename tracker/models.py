@@ -831,6 +831,10 @@ class Perfil(models.Model):
     # Que avisos por push a pessoa quer (ADR 0112). Valem para todos os aparelhos dela.
     avisar_cronometro = models.BooleanField("avisos do cronômetro", default=True)
     avisar_indicacoes = models.BooleanField("avisos de indicações", default=True)
+    # Revisão de cartões como hábito (ADR 0131): a prática "Revisão de cartões" em que o tempo
+    # das rodadas vira sessão. Criada na primeira revisão; apagar o item só desfaz a ligação.
+    registro_revisao = models.ForeignKey(Registro, on_delete=models.SET_NULL, null=True,
+                                         blank=True, related_name="+", editable=False)
 
     class Meta:
         verbose_name = "perfil"

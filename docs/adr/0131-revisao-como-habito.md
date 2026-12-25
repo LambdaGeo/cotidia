@@ -1,0 +1,47 @@
+# 0131. Revisão de cartões como hábito, com tempo contado
+
+- **Status:** Proposta
+- **Data:** 2026-12-25
+- **Relacionadas:** 0027 (cartões), 0037 e 0041 (hábitos e lista de hoje), 0047 (metas), 0053 (prática)
+
+## Contexto
+
+Revisar cartões é um estudo diário, mas não deixava rastro: o tempo não entrava na semana nem
+no Progresso, e não dava para ter a revisão como hábito. O app não tem um modelo de hábito: um
+hábito é um item com meta do hábito (`Registro.meta_semanal`), e o dia conta como feito quando o
+item tem uma sessão. Toda sessão pertence a um item, e muitos cartões não têm item de origem.
+
+Foram consideradas três saídas: (A) uma prática "Revisão de cartões" que recebe as sessões;
+(B) sessão sem item, com um campo de atividade e meta própria no perfil; (C) um contador à parte,
+fora da semana e da ofensiva. A B mexe em cerca de 18 lugares que contam com o item da sessão
+(Progresso, gráfico, exportações, backup, Caderno, desafios); a C não faz da revisão um hábito.
+
+## Decisão
+
+1. **A revisão é uma prática da pessoa.** Na primeira rodada com tempo, o app cria um item
+   privado do tipo Prática chamado "Revisão de cartões", em andamento, e guarda a ligação em
+   `Perfil.registro_revisao` (migração 0061). Apagar o item só desfaz a ligação; a próxima
+   rodada cria outro. Ele aparece na Biblioteca como qualquer prática.
+2. **O tempo conta sozinho.** A tela Revisar mede o tempo ativo: do primeiro cartão ao fim da
+   rodada, com no máximo 90 s entre dois toques (virar ou responder), parado com a aba escondida
+   e na tela de fim. Repetir os errados conta. O navegador manda só o tempo ainda não mandado, no
+   fim da rodada e ao sair da página, a partir de 30 s; o servidor arredonda para o minuto (1 no
+   mínimo) e limita cada envio a 2 h.
+3. **Uma sessão por dia.** As rodadas do dia somam na sessão de hoje da prática. A nota se
+   escreve sozinha ("Cartões revisados hoje: 34 (inglês 20, haskell 14).") pelos cartões
+   respondidos hoje, com ou sem item de origem; se a pessoa escreveu outra nota, fica a dela.
+   Essa nota automática não entra no Diário do Caderno nem em "Hoje você anotou" no Início.
+4. **Hábito como os outros.** Com a meta do hábito definida no item, a revisão entra em Hábitos de
+   hoje, na faixa da semana, na ofensiva, nas metas e no Progresso sem caso especial. Em Hábitos
+   de hoje, o botão de começar leva ao Revisar em vez de ligar o cronômetro. Sem meta, o fim da
+   rodada oferece "Fazer disso um hábito", que abre a página do item com a meta aberta.
+5. **Sem contar duas vezes.** Com um cronômetro rodando (sem pausa), a revisão não grava tempo à
+   parte e a tela avisa.
+6. **Fora de onde não faz sentido.** A prática não aparece em Continuar no Início nem como
+   "de onde veio" de um cartão.
+
+## Consequências
+
+- A revisão conta para amigos e desafios como qualquer estudo (minutos só para quem compartilha).
+- Sem log de respostas, a nota conta só a primeira resposta do dia de cada cartão.
+- A prática viaja no backup como um item comum; a ligação com o perfil não vai junto.

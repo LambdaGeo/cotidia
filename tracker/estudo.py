@@ -195,6 +195,12 @@ def para_continuar(usuario, n: int = 3, hoje: date | None = None) -> list[ParaCo
     segunda = hoje - timedelta(days=hoje.weekday())
     vivos = (Registro.objects.filter(usuario=usuario, arquivado=False, meta_semanal__isnull=True)
              .exclude(status=Status.CONCLUIDO))
+    # A "Revisão de cartões" sem meta não entra em Continuar: retoma-se pelo Revisar (ADR 0131).
+    from .revisao import registro_da_revisao
+
+    pratica = registro_da_revisao(usuario)
+    if pratica is not None:
+        vivos = vivos.exclude(id=pratica.id)
     recentes = list(
         vivos.annotate(
             ultima=Max("sessoes__data"),
@@ -215,6 +221,7 @@ class DoDia:
     minutos_hoje: int
     semana: SemanaDoHabito
     ultimos_minutos: int  # sugestão para "✓ feito"
+    revisao: bool = False  # a "Revisão de cartões" (ADR 0131): começa pelo Revisar
 
     @property
     def feito(self) -> bool:
@@ -236,7 +243,11 @@ def do_dia(usuario, hoje: date | None = None) -> list[DoDia]:
     for rid, m in (Sessao.objects.filter(registro__in=regs).order_by("registro_id", "-data", "-id")
                    .values_list("registro_id", "minutos")):
         ultimos.setdefault(rid, m)
-    itens = [DoDia(r, r.hoje_min or 0, sem[r.id], ultimos.get(r.id, 10)) for r in regs]
+    from .revisao import registro_da_revisao
+
+    pratica = registro_da_revisao(usuario)
+    itens = [DoDia(r, r.hoje_min or 0, sem[r.id], ultimos.get(r.id, 10),
+                   pratica is not None and r.id == pratica.id) for r in regs]
     return sorted(itens, key=lambda d: d.feito)
 
 

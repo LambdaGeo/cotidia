@@ -378,7 +378,7 @@ h1.inicio-data { margin: .3rem 0 1rem; }
 section.hoje, .secao-inicio, .continuar { margin-top: 1.8rem; }
 button.redondo, .botao.redondo { width: 2.75rem; height: 2.75rem; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; }
 .redondo svg.icone-traco { width: 1.2rem; height: 1.2rem; vertical-align: 0; }
-button.redondo svg.icone-traco { fill: currentColor; stroke-width: 1.2; }
+button.redondo svg.icone-traco, a.botao.redondo:not(.secundario) svg.icone-traco { fill: currentColor; stroke-width: 1.2; }
 .linha-acao { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .75rem 0; min-height: 44px; border-bottom: 1px solid var(--linha); color: var(--tinta); text-decoration: none; }
 .linha-acao .seta { color: var(--suave); font-size: 1.25rem; }
 .ofensiva-curta { display: inline-flex; align-items: center; gap: .15rem; }
@@ -1013,6 +1013,7 @@ section.hoje { margin: .25rem 0 1rem; }
 .lista-hoje .acoes button, .lista-hoje summary.botao { min-height: 2.6rem; min-width: 2.6rem; padding: .3rem .6rem; display: inline-grid; place-items: center; }
 .lista-hoje .acoes details[open] { flex-basis: 100%; }
 details.meta-habito, details.ajuste-progresso { margin-top: .75rem; }
+details.meta-habito { scroll-margin-top: 6rem; }  /* chega por #meta-habito sem ficar sob o topo (ADR 0131) */
 /* Tópicos: fichas dos já usados (toque põe/tira) */
 .fichas-topicos { display: flex; flex-wrap: wrap; gap: .4rem; margin: -.3rem 0 .8rem; }
 .fichas-topicos .ficha { min-height: 2.2rem; padding: .25rem .75rem; border-radius: 999px; border: 1px solid var(--linha); background: var(--cartao); color: var(--tinta); font-size: .9rem; }

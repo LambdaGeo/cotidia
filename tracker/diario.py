@@ -86,10 +86,16 @@ def do_registro(registro: Registro) -> list[Entrada]:
             for s in registro.sessoes.exclude(nota="").order_by("data", "id")]
 
 
+# A nota que a revisão de cartões escreve sozinha (ADR 0131) não é anotação: fica fora do
+# Diário do Caderno e do Início; na página da "Revisão de cartões" ela aparece.
+_NOTA_AUTOMATICA = "Cartões revisados hoje:"
+
+
 def do_usuario(usuario, desde=None, registro_id: int | None = None) -> list[Entrada]:
     """Todas as sessões anotadas do usuário (o Diário do Caderno, ADR 0061), da mais
     recente para a mais antiga: aqui se lê o que foi pensado por último."""
     qs = (Sessao.objects.filter(usuario=usuario).exclude(nota="")
+          .exclude(nota__startswith=_NOTA_AUTOMATICA)
           .select_related("registro__item").order_by("-data", "-id"))
     if desde is not None:
         qs = qs.filter(data__gte=desde)
@@ -101,6 +107,7 @@ def do_usuario(usuario, desde=None, registro_id: int | None = None) -> list[Entr
 def ultima_anotacao(usuario, desde) -> Sessao | None:
     """A sessão anotada mais recente a partir de `desde` (para o Início)."""
     return (Sessao.objects.filter(usuario=usuario, data__gte=desde).exclude(nota="")
+            .exclude(nota__startswith=_NOTA_AUTOMATICA)
             .select_related("registro__item").order_by("-data", "-id").first())
 
 

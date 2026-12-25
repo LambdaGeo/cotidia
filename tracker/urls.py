@@ -142,6 +142,7 @@ urlpatterns = [
     path("cartoes/novo/", views_cartoes.novo, name="novo_cartao"),
     path("cartoes/revisar/", views_cartoes.revisar, name="revisar_cartoes"),
     path("cartoes/responder/", views_cartoes.responder, name="responder_cartao"),
+    path("cartoes/revisar/tempo/", views_cartoes.tempo_revisao, name="tempo_revisao"),
     path("cartoes/lote/", views_cartoes.em_lote, name="cartoes_em_lote"),
     path("cartoes/<int:cartao_id>/", views_cartoes.editar, name="editar_cartao"),
     path("cartoes/<int:cartao_id>/remover/", views_cartoes.remover, name="remover_cartao"),

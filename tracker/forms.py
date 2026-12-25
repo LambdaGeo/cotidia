@@ -341,6 +341,11 @@ class CartaoForm(SemDoisPontos, forms.Form):
         super().__init__(*args, **kwargs)
         opcoes = [("", "—")]
         if usuario is not None:
+            from .revisao import registro_da_revisao
+
+            # A "Revisão de cartões" (ADR 0131) não é fonte de cartão.
+            revisao = registro_da_revisao(usuario)
             opcoes += [(r.id, r.item.titulo[:80]) for r in
-                       usuario.registros.select_related("item").order_by("item__titulo")]
+                       usuario.registros.select_related("item").order_by("item__titulo")
+                       if revisao is None or r.id != revisao.id]
         self.fields["registro"].choices = opcoes

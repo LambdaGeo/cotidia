@@ -1,0 +1,156 @@
+"""Revisão de cartões como hábito, com tempo contado (ADR 0131)."""
+
+from datetime import timedelta
+
+from django.urls import reverse
+from django.utils import timezone
+
+from tracker import cartoes, diario, estudo, revisao, servicos
+from tracker.forms import CartaoForm
+from tracker.models import Sessao, Status, TipoItem, Visibilidade
+
+
+def _cartoes(u):
+    r, _ = servicos.adicionar(u, "", titulo="Conversação com IA", tipo="outro")
+    a = cartoes.guardar(u, "break the ice", "quebrar o gelo", registro_id=r.id,
+                        topicos=["inglês"]).cartao
+    b = cartoes.guardar(u, "map algebra", "álgebra de mapas", topicos=["gis"]).cartao
+    c = cartoes.guardar(u, "fold", "dobra").cartao  # sem item e sem tópico
+    return r, a, b, c
+
+
+def test_primeira_rodada_cria_a_pratica_privada(criar_usuario):
+    u = criar_usuario("ana")
+    assert revisao.registro_da_revisao(u) is None
+    res = revisao.registrar_tempo(u, 185)
+    r = res.registro
+    assert res.gravou and res.minutos_hoje == 3
+    assert r.item.titulo == "Revisão de cartões" and r.item.tipo == TipoItem.PRATICA
+    assert r.visibilidade == Visibilidade.PRIVADO and r.status == Status.ESTUDANDO
+    assert revisao.registro_da_revisao(u) == r
+    # cada pessoa tem a sua
+    bia = criar_usuario("bia")
+    assert revisao.registrar_tempo(bia, 60).registro != r
+
+
+def test_rodadas_do_dia_somam_numa_sessao(criar_usuario):
+    u = criar_usuario("ana")
+    revisao.registrar_tempo(u, 120)
+    revisao.registrar_tempo(u, 50)   # arredonda para 1 min
+    revisao.registrar_tempo(u, 95)   # 2 min
+    s = Sessao.objects.get(usuario=u)
+    assert s.minutos == 5 and s.inicio is not None
+    assert revisao.minutos_hoje(u) == 5
+
+
+def test_pouco_tempo_nao_grava_e_limite_por_envio(criar_usuario):
+    u = criar_usuario("ana")
+    res = revisao.registrar_tempo(u, 20)
+    assert not res.gravou and res.motivo == "pouco"
+    assert not Sessao.objects.exists() and revisao.registro_da_revisao(u) is None
+    revisao.registrar_tempo(u, 10 * 3600)  # nunca mais de 2 h num envio
+    assert Sessao.objects.get(usuario=u).minutos == 120
+    assert not revisao.registrar_tempo(u, -50).gravou
+
+
+def test_cronometro_rodando_ja_conta_o_tempo(criar_usuario):
+    u = criar_usuario("ana")
+    r, *_ = _cartoes(u)
+    estudo.iniciar_cronometro(u, r.id)
+    res = revisao.registrar_tempo(u, 300)
+    assert not res.gravou and res.motivo == "cronometro"
+    assert not Sessao.objects.exists()
+    estudo.pausar_cronometro(u)  # pausado não conta: a revisão grava
+    assert revisao.registrar_tempo(u, 300).gravou
+
+
+def test_nota_conta_cartoes_por_topico_com_ou_sem_item(criar_usuario):
+    u = criar_usuario("ana")
+    _, a, b, c = _cartoes(u)
+    for x in (a, b, c):
+        cartoes.responder(u, x.id, sabia=True)
+    revisao.registrar_tempo(u, 240)
+    s = Sessao.objects.get(usuario=u)
+    assert s.nota == "Cartões revisados hoje: 3 (gis 1, inglês 1, sem tópico 1)."
+    # nota escrita pela pessoa fica
+    s.nota = "revisei no ônibus"
+    s.save()
+    revisao.registrar_tempo(u, 60)
+    assert Sessao.objects.get(usuario=u).nota == "revisei no ônibus"
+
+
+def test_vira_habito_com_meta_e_aparece_no_dia(criar_usuario):
+    u = criar_usuario("ana")
+    r = revisao.registrar_tempo(u, 120).registro
+    servicos.atualizar_registro(u, r.id, meta_semanal=5)
+    dia = [d for d in estudo.do_dia(u) if d.registro.id == r.id][0]
+    assert dia.revisao and dia.feito and dia.minutos_hoje == 2
+    assert estudo.semanas([r])[r.id].feitos == 1
+    assert estudo.ofensiva(u).semana_atual.minutos == 2
+
+
+def test_fora_de_continuar_e_das_fontes_de_cartao(criar_usuario):
+    u = criar_usuario("ana")
+    fonte, *_ = _cartoes(u)
+    estudo.registrar_sessao(u, fonte.id, 10)
+    r = revisao.registrar_tempo(u, 120).registro
+    assert [p.registro.id for p in estudo.para_continuar(u)] == [fonte.id]
+    ids = [v for v, _ in CartaoForm(usuario=u).fields["registro"].choices]
+    assert fonte.id in ids and r.id not in ids
+
+
+def test_apagar_o_item_desfaz_a_ligacao_e_recria(criar_usuario):
+    u = criar_usuario("ana")
+    r = revisao.registrar_tempo(u, 120).registro
+    r.delete()
+    assert revisao.registro_da_revisao(u) is None
+    novo = revisao.registrar_tempo(u, 120).registro
+    assert novo.id != r.id
+
+
+def test_sessao_de_ontem_nao_recebe_o_tempo_de_hoje(criar_usuario):
+    u = criar_usuario("ana")
+    agora = timezone.now()
+    revisao.registrar_tempo(u, 120, agora=agora - timedelta(days=1))
+    revisao.registrar_tempo(u, 120, agora=agora)
+    assert sorted(Sessao.objects.values_list("minutos", flat=True)) == [2, 2]
+
+
+def test_endpoint_e_tela(client, logado):
+    u = logado("ana")
+    _cartoes(u)
+    html = client.get(reverse("revisar_cartoes")).content.decode()
+    assert reverse("tempo_revisao") in html
+    assert "conta sozinho" in html
+    resp = client.post(reverse("tempo_revisao"), {"segundos": "130"}).json()
+    r = revisao.registro_da_revisao(u)
+    assert resp == {"gravou": True, "motivo": "", "minutos_hoje": 2, "habito": False,
+                    "url": reverse("editar_registro", args=[r.id])}
+    assert client.post(reverse("tempo_revisao"), {"segundos": "abc"}).json()["gravou"] is False
+    html = client.get(reverse("revisar_cartoes")).content.decode()
+    assert "conta sozinho" not in html and "Revisão de cartões: 2 min hoje." in html
+    assert client.get(reverse("tempo_revisao")).status_code == 405
+
+
+def test_endpoint_pede_login(client, db):
+    resp = client.post(reverse("tempo_revisao"), {"segundos": "120"})
+    assert resp.status_code == 302 and not Sessao.objects.exists()
+
+
+def test_inicio_leva_o_habito_de_revisao_para_o_revisar(client, logado):
+    u = logado("ana")
+    r = revisao.registrar_tempo(u, 120).registro
+    servicos.atualizar_registro(u, r.id, meta_semanal=7)
+    Sessao.objects.all().delete()  # ainda não feito hoje
+    html = client.get(reverse("inicio")).content.decode()
+    assert 'aria-label="Revisar os cartões agora"' in html
+
+
+def test_nota_automatica_fica_fora_do_caderno(criar_usuario):
+    u = criar_usuario("ana")
+    _, a, *_ = _cartoes(u)
+    cartoes.responder(u, a.id, sabia=True)
+    revisao.registrar_tempo(u, 120)
+    hoje = timezone.localdate()
+    assert diario.ultima_anotacao(u, hoje) is None and diario.do_usuario(u) == []
+    assert revisao.PREFIXO_NOTA == diario._NOTA_AUTOMATICA
