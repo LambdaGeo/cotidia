@@ -293,3 +293,12 @@ def test_biblioteca_mostra_pratica_do_cotidia(client, logado):
     revisao.registrar_tempo(u, 130)
     html = client.get(reverse("meus_itens") + "?f=1&visao=lista").content.decode()
     assert "Prática do Cotidia" in html
+
+
+def test_parar_aqui_no_meio_da_rodada(client, logado):
+    """Desistir no meio: há "Parar aqui", que volta aos cartões ou resume o que foi feito."""
+    u = logado("ana")
+    _cartoes(u)
+    html = client.get(reverse("revisar_cartoes")).content.decode()
+    assert 'id="parar-aqui"' in html and f'data-voltar="{reverse("cartoes")}"' in html
+    assert "Continuar de onde parei" in html and "Você parou aqui" in html

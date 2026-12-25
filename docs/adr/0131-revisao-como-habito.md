@@ -78,6 +78,12 @@ fim da rodada, em fichas 3×, 5× e todo dia, salvas sem sair da tela. Com o cro
 item correndo, o aviso traz "Pausar e contar aqui". Na Biblioteca, o tipo da revisão aparece como
 "Prática do Cotidia". Meta 7 diz "Meta: todo dia.".
 
+"Parar aqui" no Revisar: para desistir no meio da rodada. Sem nada respondido, volta aos cartões
+(o tempo até ali vai junto, se passar de 30 s). Com respostas, mostra "Você parou aqui" com o
+que foi feito; as respostas já ficaram guardadas a cada cartão e os que faltam continuam para
+hoje. Dá para "Continuar de onde parei" ou revisar os erros. Sair da tela sem tocar em nada
+também grava o tempo contado até ali (a partir de 30 s), como antes.
+
 ## Consequências
 
 - A revisão conta para amigos e desafios como qualquer estudo (minutos só para quem compartilha).

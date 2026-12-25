@@ -47,11 +47,14 @@
     <button type="button" class="secundario" id="nao-sabia">Não sabia</button>
     <button type="button" id="sabia">Sabia</button>
   </div>
+  {% comment %}Desistir no meio: grava o tempo até ali e mostra o que foi feito; as respostas já
+  ficaram guardadas a cada cartão, e os que faltam continuam para hoje.{% endcomment %}
+  <p class="meta parar-aqui" id="parar-linha"><button type="button" class="link" id="parar-aqui" data-voltar="{% url 'cartoes' %}{% if filtro %}?{{ filtro }}{% endif %}">Parar aqui</button></p>
 
   <form id="form-revisados" action="{% url 'responder_cartao' %}" hidden>{% csrf_token %}</form>
   <form id="form-tempo" action="{% url 'tempo_revisao' %}" data-meta="{% url 'meta_do_habito' 0 %}" hidden>{% csrf_token %}</form>
   <div class="cartao fim" id="fim" hidden>
-    <h2 style="margin-top:0">Fim da rodada</h2>
+    <h2 style="margin-top:0" id="fim-titulo" tabindex="-1">Fim da rodada</h2>
     <p id="resultado"></p>
     <p class="meta" id="tempo-revisao" aria-live="polite"{% if not revisao_minutos_hoje %} hidden{% endif %}>{% if revisao_minutos_hoje %}Revisão de cartões: {{ revisao_minutos_hoje|horas }} hoje.{% endif %}</p>
     <div class="meta escolher-meta" id="escolher-meta" hidden>
@@ -61,8 +64,9 @@
       <button type="button" class="secundario ficha" data-meta="7">todo dia</button>
     </div>
     <div class="linha-ferramentas">
+      <button type="button" id="continuar" hidden>Continuar de onde parei</button>
       <button type="button" id="repetir-erros">Revisar os que errei</button>
-      {% if para_hoje > total and not todos %}<a class="botao" href="{% url 'revisar_cartoes' %}{% if filtro %}?{{ filtro }}{% endif %}">Próxima rodada</a>{% endif %}
+      {% if para_hoje > total and not todos %}<a class="botao" id="proxima" href="{% url 'revisar_cartoes' %}{% if filtro %}?{{ filtro }}{% endif %}">Próxima rodada</a>{% endif %}
       <button type="button" class="secundario" id="recomecar">Recomeçar esta rodada</button>
     </div>
   </div>
@@ -180,7 +184,11 @@
   function comecar(lista) {
     lista.forEach(c => delete c.invertido);
     fila = embaralhar(lista); pos = 0; errados = []; acertos = 0;
+    seguir();
+  }
+  function seguir() {
     $("fim").hidden = true; $("cartao").hidden = false; $("dica").hidden = false;
+    $("parar-linha").hidden = false;
     mostrar();
   }
   function mostrar() {
@@ -238,21 +246,44 @@
     pos++; mostrar();
   }
   function terminar() {
+    const parcial = pos < fila.length, feitos = pos, faltam = fila.length - pos;
     tique(true);
     fimRodada = true;
     relogio();
     enviarTempo(true);
     $("cartao").hidden = true; $("respostas").hidden = true; $("dica").hidden = true;
-    $("andamento").style.width = "100%";
-    $("contador").textContent = fila.length + " de " + fila.length;
-    $("resultado").textContent = "Você sabia " + acertos + " de " + fila.length + "." +
+    $("parar-linha").hidden = true;
+    $("andamento").style.width = Math.round(100 * feitos / fila.length) + "%";
+    $("contador").textContent = feitos + " de " + fila.length;
+    $("fim-titulo").textContent = parcial ? "Você parou aqui" : "Fim da rodada";
+    $("resultado").textContent = (parcial
+      ? "Você respondeu " + feitos + " de " + fila.length + " e sabia " + acertos + ". As respostas ficaram guardadas; " +
+        (faltam === 1 ? "o que falta continua" : "os " + faltam + " que faltam continuam") + " para hoje."
+      : "Você sabia " + acertos + " de " + fila.length + ".") +
       (errados.length === 1 ? " Vale revisar de novo o que você errou."
-        : errados.length ? " Vale revisar de novo os " + errados.length + " que você errou." : " Todos certos!");
+        : errados.length ? " Vale revisar de novo os " + errados.length + " que você errou." : parcial ? "" : " Todos certos!");
+    $("continuar").hidden = !parcial;
+    // Parou no meio: só continuar ou repetir os erros (a próxima rodada e recomeçar ficam para o fim).
+    if ($("proxima")) $("proxima").hidden = parcial;
+    $("recomecar").hidden = parcial;
     $("repetir-erros").hidden = !errados.length;
+    $("repetir-erros").classList.toggle("secundario", parcial);
     $("fim").hidden = false;
-    $("fim").querySelector("h2").focus?.();
+    $("fim-titulo").focus?.();
+  }
+  // Parar aqui: sem nada respondido, volta aos cartões (o tempo até ali vai junto);
+  // com respostas, mostra o resumo do que foi feito e deixa continuar depois.
+  function pararAqui() {
+    if (pos === 0) {
+      tique(true); enviarTempo(false);
+      location.href = $("parar-aqui").dataset.voltar;
+      return;
+    }
+    terminar();
   }
   $("cartao").addEventListener("click", virar);
+  $("parar-aqui").addEventListener("click", pararAqui);
+  $("continuar").addEventListener("click", seguir);
   $("sabia").addEventListener("click", () => responder(true));
   $("nao-sabia").addEventListener("click", () => responder(false));
   $("repetir-erros").addEventListener("click", () => comecar(errados));

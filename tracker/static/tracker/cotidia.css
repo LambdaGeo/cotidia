@@ -844,6 +844,7 @@ html:not(.so-frente) .alternar-respostas .rot-mostrar, html.so-frente .alternar-
 .flashcard .origem { font-size: .8rem; color: var(--suave); }
 .respostas { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: 1rem; }
 .respostas button { padding: .8rem; font-size: 1rem; }
+.parar-aqui { text-align: center; margin: .9rem 0 0; }
 @media (prefers-reduced-motion: no-preference) { .flashcard .lado.verso:not([hidden]) { animation: aparecer .2s ease-out; } }
 @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 p.notas { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
