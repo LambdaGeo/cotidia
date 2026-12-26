@@ -4,6 +4,15 @@
 
 Um diário e um hábito de estudo pessoal. Você guarda o que está estudando (livros, artigos, cursos, práticas como Duolingo ou conversação com IA), estuda com o cronômetro, anota enquanto lê e revisa o que aprendeu em cartões. O Início mostra o que fazer hoje.
 
+<p align="center">
+  <img src="docs/img/inicio-celular.png" alt="Início no celular: a semana de estudo, as horas e os hábitos de hoje com os botões de começar e marcar como feito" width="23%">
+  <img src="docs/img/item.png" alt="Um livro na Biblioteca, no computador: progresso em páginas, botão Começar, horas de estudo, força do hábito e a semana" width="75%">
+</p>
+<p align="center">
+  <img src="docs/img/biblioteca.png" alt="Biblioteca no computador: abas por tipo, filtros por status e visibilidade, e a lista de itens com progresso" width="76%">
+</p>
+<p align="center"><sub>Telas com dados inventados.</sub></p>
+
 Tudo funciona sem a parte social: dá para ter uma conta com a biblioteca toda privada. O social é opcional e serve para descobrir coisas boas e ver o que outras pessoas estão estudando, não para montar vitrine ou currículo, que já têm lugar próprio (LinkedIn, Lattes, ResearchGate). Veja o [ADR 0043](docs/adr/0043-diario-de-estudo-social-opcional.md).
 
 Versão 0.7: Django, com páginas web, coleções, tempo de estudo, ofensiva e calendário de constância, progresso dentro do item, metas anuais, livros pelo ISBN, admin e app desktop com sincronização por pasta.

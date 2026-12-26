@@ -30,6 +30,7 @@ PAGINAS = {
 ORIGEM = {pagina: arquivo for arquivo, pagina in PAGINAS.items()}
 
 LINK = re.compile(r"(\]\()([^)\s]+)(\))")
+SRC = re.compile(r'(\ssrc=")([^"]+)(")')  # imagens em HTML, como as telas do README
 
 
 def on_files(files, config):
@@ -63,4 +64,18 @@ def _reescrever(alvo: str, src_uri: str) -> str:
 
 def on_page_markdown(markdown, page, config, files):
     src_uri = page.file.src_uri
-    return LINK.sub(lambda m: m.group(1) + _reescrever(m.group(2), src_uri) + m.group(3), markdown)
+
+    def trocar(m):
+        return m.group(1) + _reescrever(m.group(2), src_uri) + m.group(3)
+
+    def trocar_src(m):
+        # O MkDocs não corrige caminhos dentro de HTML: o endereço é relativo à URL da página
+        # (instalacao/), não ao arquivo .md.
+        alvo = _reescrever(m.group(2), src_uri)
+        if not re.match(r"^[a-z][a-z0-9+.-]*:", alvo):
+            no_site = posixpath.normpath(posixpath.join(posixpath.dirname(src_uri), alvo))
+            pasta_url = page.url if page.url.endswith("/") else posixpath.dirname(page.url)
+            alvo = posixpath.relpath(no_site, pasta_url.rstrip("/") or ".")
+        return m.group(1) + alvo + m.group(3)
+
+    return SRC.sub(trocar_src, LINK.sub(trocar, markdown))
