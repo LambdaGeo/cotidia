@@ -40,31 +40,31 @@ jobs:
       - name: Instalar
         run: pip install ".[desktop]"
       - name: Empacotar (PyInstaller)
-        run: pyinstaller --noconfirm desktop/academic-tracker.spec
+        run: pyinstaller --noconfirm desktop/cotidia.spec
       - name: Verificar (Linux)
         if: runner.os == 'Linux'
         env:
           AT_PASTA_LOCAL: ${{ runner.temp }}/at
-        run: ./dist/academic-tracker --verificar
+        run: ./dist/cotidia --verificar
       - name: Verificar (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         env:
           AT_PASTA_LOCAL: ${{ runner.temp }}\at
         run: |
-          $p = Start-Process dist\academic-tracker.exe -ArgumentList '--verificar' -Wait -PassThru
-          if ($p.ExitCode -ne 0) { Get-Content "$env:AT_PASTA_LOCAL\academic-tracker.log" -ErrorAction SilentlyContinue; exit $p.ExitCode }
+          $p = Start-Process dist\cotidia.exe -ArgumentList '--verificar' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content "$env:AT_PASTA_LOCAL\cotidia.log" -ErrorAction SilentlyContinue; exit $p.ExitCode }
       - name: Preparar arquivo
         shell: bash
         run: |
           mkdir pacote
           case "${{ runner.os }}" in
-            Windows) cp dist/academic-tracker.exe pacote/academic-tracker-windows.exe ;;
-            Linux) cp dist/academic-tracker pacote/academic-tracker-linux ;;
+            Windows) cp dist/cotidia.exe pacote/cotidia-windows.exe ;;
+            Linux) cp dist/cotidia pacote/cotidia-linux ;;
           esac
       - uses: actions/upload-artifact@v7
         with:
-          name: academic-tracker-${{ runner.os }}
+          name: cotidia-${{ runner.os }}
           path: pacote/*
           retention-days: 3
 

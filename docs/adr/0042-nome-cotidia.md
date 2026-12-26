@@ -55,3 +55,7 @@ O nome passa a ser **Cotidia**, do latim *quotidie*, "todo dia". A frase de apoi
 ## Adendo: cache do manifesto (2026-12-03)
 
 Depois da troca, o "Instalar app" ainda mostrava "Academic Tracker", porque o manifesto era servido com `max-age=3600`. Agora ele vai com `no-cache`: o navegador pode guardar a cópia, mas confere com o servidor antes de usar. O cache do service worker passou para `cotidia-v1`, e a troca de versão apaga o antigo, que guardava a página "sem conexão" com o nome velho.
+
+## Adendo: repositório lambdageo/cotidia e executável cotidia (2026-12-26)
+
+Com a abertura do código (AGPL-3.0) e a primeira release com executáveis para baixar, o repositório passa para `github.com/lambdageo/cotidia`, e mudam também o projeto Python (`cotidia` no `pyproject.toml`), a imagem Docker (`cotidia`), a receita do PyInstaller (`desktop/cotidia.spec`), os executáveis (`cotidia-windows.exe`, `cotidia-linux`, `Cotidia.app`) e o log do desktop (`cotidia.log`). Continuam como estavam, para não perder instalações nem exportações: o banco, os backups, a trava e a pasta de dados do desktop, o identificador do formato de exportação, o UID das sessões no `.ics` (trocar duplicaria os eventos nos calendários), a pasta espelhada antiga do Obsidian e o identificador do app de macOS. O nome da pasta do app no servidor também fica, porque o Docker Compose dá aos volumes o nome dela.

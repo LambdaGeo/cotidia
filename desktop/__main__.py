@@ -109,13 +109,13 @@ def _saida_para_arquivo(local: Path) -> None:
     """No executável com janela (Windows, macOS) não há terminal: stdout e stderr são
     None. Manda tudo para um log na pasta local, útil para diagnosticar problemas."""
     if sys.stdout is None or sys.stderr is None:
-        log = open(local / "academic-tracker.log", "a", encoding="utf-8", buffering=1)  # noqa: SIM115
+        log = open(local / "cotidia.log", "a", encoding="utf-8", buffering=1)  # noqa: SIM115
         sys.stdout = sys.stdout or log
         sys.stderr = sys.stderr or log
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="academic-tracker")
+    p = argparse.ArgumentParser(prog="cotidia")
     p.add_argument("--forcar", action="store_true", help="abrir mesmo com a trava de outra máquina")
     p.add_argument("--sem-janela", action="store_true", help="usar o navegador padrão")
     p.add_argument("--verificar", action="store_true", help="subir, testar e sair (CI)")

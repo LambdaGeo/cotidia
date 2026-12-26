@@ -6,7 +6,7 @@
 services:
   web:
     build: .
-    image: academic-tracker
+    image: cotidia
     ports:
       # Num servidor, publique só para a própria máquina: AT_PUBLICAR=127.0.0.1:8000
       - "${AT_PUBLICAR:-8000}:8000"

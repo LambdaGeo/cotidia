@@ -90,7 +90,7 @@ jobs:
       - name: Esperar ficar saudável
         run: |
           for i in $(seq 1 30); do
-            [ "$(docker inspect -f '{{.State.Health.Status}}' academic-tracker-web-1)" = healthy ] && exit 0
+            [ "$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q web)")" = healthy ] && exit 0
             sleep 2
           done
           docker compose logs web; exit 1

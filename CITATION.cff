@@ -16,7 +16,7 @@ authors:
     orcid: "https://orcid.org/0000-0002-0232-4549"
     affiliation: "Universidade Federal do Maranhão (UFMA), grupo de pesquisa LambdaGeo"
 version: "0.7.0"
-repository-code: "https://github.com/lambdageo-edu/academic-tracker"
+repository-code: "https://github.com/lambdageo/cotidia"
 license: AGPL-3.0-or-later
 keywords:
   - diário de estudo

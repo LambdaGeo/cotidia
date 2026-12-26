@@ -13,6 +13,9 @@ São mais de 250 commits e 108 ADRs (0026 a 0133) desde a 0.6.0.
 
 - Código aberto sob a AGPL-3.0-or-later, com `CITATION.cff` e `.zenodo.json` para o DOI no
   Zenodo. Antes, o `pyproject.toml` dizia MIT, mas nada tinha sido publicado.
+- O repositório passa a ser lambdageo/cotidia, e o projeto Python, a imagem Docker e o
+  executável desktop passam a se chamar cotidia. Banco, backups, pasta de dados e formato de
+  exportação ficam com os nomes antigos, para não perder instalações (adendo da ADR 0042).
 - Executáveis da release só para Windows e Linux; o macOS saiu do CI para economizar minutos
   e continua rodando a partir do código (adendo da ADR 0022).
 - A versão fica num lugar só, `tracker/__init__.py`, e a release confere a tag contra ela.
@@ -86,5 +89,5 @@ Versão de partida do histórico de releases: Django, coleções, tempo de estud
 calendário de constância, progresso dentro do item, metas anuais, livros pelo ISBN, admin e app
 desktop com sincronização por pasta.
 
-[0.7.0]: https://github.com/lambdageo-edu/academic-tracker/compare/v0.6.0...v0.7.0
-[0.6.0]: https://github.com/lambdageo-edu/academic-tracker/releases/tag/v0.6.0
+[0.7.0]: https://github.com/lambdageo/cotidia/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/lambdageo/cotidia/releases/tag/v0.6.0

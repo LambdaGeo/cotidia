@@ -12,15 +12,41 @@ User-Agent do Crossref também, e o app de macOS, quando gerado à mão, leva a 
 `CITATION.cff` e `.zenodo.json` repetem o número, e o workflow Desktop confere os três contra a
 tag antes de empacotar: se algum não bater, ele para sem gastar minutos.
 
+## Mudar o repositório para lambdageo/cotidia (uma vez, antes da 0.7.0)
+
+O código já aponta para `github.com/lambdageo/cotidia`. No GitHub, quem tem acesso de dono às
+duas organizações faz:
+
+1. Em `lambdageo-edu/academic-tracker`, *Settings → General → Danger Zone → Transfer
+   ownership*, para a organização `lambdageo`. Issues, histórico, tags e releases vão junto.
+2. Já em `lambdageo/academic-tracker`, *Settings → General → Repository name*: `cotidia`.
+   O GitHub redireciona os endereços antigos, mas é melhor não contar com isso.
+3. Em cada cópia do repositório (o seu computador e o servidor), aponte para o endereço novo:
+
+   ```sh
+   git remote set-url origin https://github.com/lambdageo/cotidia.git
+   git remote -v    # confira
+   git pull
+   ```
+
+4. **No servidor, não renomeie a pasta do app.** O Docker Compose dá aos volumes (banco e
+   mídia) o nome da pasta: `academic-tracker_dados`. Numa pasta com outro nome, ele cria volumes
+   vazios, e o app sobe sem os dados. Se precisar mudar a pasta, ponha
+   `COMPOSE_PROJECT_NAME=academic-tracker` no `.env` antes de subir.
+5. Os minutos do Actions passam a ser os da organização `lambdageo`.
+
+Banco, backups, pasta de dados do desktop e formato de exportação continuam com os nomes
+antigos (`academic_tracker.db`, `academic-tracker-AAAA-MM-DD.json`, `"formato":
+"academic-tracker"`), para que as instalações e exportações atuais sigam funcionando (adendo da
+ADR 0042).
+
 ## Antes da tag
 
 1. **Minutos do CI.** O GitHub Actions da organização precisa ter minutos. Num repositório
    privado, cada minuto de Windows conta como 2; num repositório público, não se paga nada. O
    macOS saiu do workflow em 25/12/2026, porque cada minuto dele conta como 10.
-2. **Nome e abertura.** Se o repositório for renomear (por exemplo, para `cotidia`), renomeie
-   antes da tag e troque o endereço em `pyproject.toml`, `CITATION.cff` e `README.md`. O
-   Zenodo só arquiva repositórios públicos: para ter o DOI nesta versão, abra o repositório
-   antes da tag.
+2. **Abertura.** O Zenodo só arquiva repositórios públicos: para ter o DOI nesta versão, faça
+   a mudança acima e abra o repositório antes da tag.
 3. **Zenodo.** Entre em zenodo.org com a conta do GitHub, vá em *GitHub* e ligue o
    repositório. O Zenodo arquiva a partir da próxima release; o que já existe não entra.
 4. **CI verde na main.** Confira que o workflow CI passou no último commit.
@@ -43,7 +69,7 @@ A tag dispara o workflow Desktop, que:
 1. confere que a tag bate com `tracker/__init__.py`, `CITATION.cff` e `.zenodo.json`;
 2. empacota e verifica o app em Windows e Linux (abre, entra com o segredo e responde);
 3. cria a release `v0.7.0` com a seção 0.7.0 do `CHANGELOG.md` como notas e anexa
-   `academic-tracker-windows.exe` e `academic-tracker-linux`.
+   `cotidia-windows.exe` e `cotidia-linux`.
 
 Se a conferência da versão falhar, apague a tag (`git push origin :v0.7.0` e
 `git tag -d v0.7.0`), corrija os números, faça o commit e crie a tag de novo.

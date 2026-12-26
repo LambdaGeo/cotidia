@@ -75,9 +75,9 @@ Registros e coleções são **privados por padrão**. Em **Conta**, dá para faz
 
 Baixe o executável do seu sistema em **Releases** (a partir da 0.7.0). Quem tem acesso ao repositório também acha os de teste na aba **Actions** (workflow *Desktop*, artefatos):
 
-- **Windows:** `academic-tracker-windows.exe`. Na primeira vez, o SmartScreen avisa que o app não é assinado: *Mais informações → Executar assim mesmo*.
-- **macOS:** não há executável pronto (o CI deixou de gerar para economizar minutos). Rode a partir do código, como no fim desta seção, ou gere o app com `pyinstaller --noconfirm desktop/academic-tracker.spec` depois de `pip install ".[desktop]"`.
-- **Linux:** `chmod +x academic-tracker-linux && ./academic-tracker-linux`. Abre no navegador padrão.
+- **Windows:** `cotidia-windows.exe`. Na primeira vez, o SmartScreen avisa que o app não é assinado: *Mais informações → Executar assim mesmo*.
+- **macOS:** não há executável pronto (o CI deixou de gerar para economizar minutos). Rode a partir do código, como no fim desta seção, ou gere o app com `pyinstaller --noconfirm desktop/cotidia.spec` depois de `pip install ".[desktop]"`.
+- **Linux:** `chmod +x cotidia-linux && ./cotidia-linux`. Abre no navegador padrão.
 
 O app abre numa janela própria, já com você dentro (sem conta nem senha). Feed, pessoas e perfil público ficam escondidos: é o modo de uma pessoa só. Para fechar, feche a janela ou use **Encerrar**.
 
@@ -96,7 +96,7 @@ Para rodar o modo desktop a partir do código: `pip install -e ".[desktop]"` e `
 Só precisa do Docker. O banco SQLite fica num volume (`dados`), então sobrevive a `docker compose down` e a atualizações da imagem. Para um servidor usado todo dia, dá para trocar por PostgreSQL (veja [Migrar do SQLite para o PostgreSQL](#migrar-do-sqlite-para-o-postgresql)).
 
 ```bash
-git clone https://github.com/lambdageo-edu/academic-tracker && cd academic-tracker
+git clone https://github.com/lambdageo/cotidia && cd cotidia
 cp .env.exemplo .env
 # gera uma chave secreta aleatória e grava no .env
 sed -i "s/^AT_CHAVE_SECRETA=.*/AT_CHAVE_SECRETA=$(openssl rand -hex 32)/" .env
@@ -177,7 +177,7 @@ Ponha seu e-mail em `AT_VAPID_CONTATO=mailto:...` e rode `docker compose up -d`.
 O SQLite continua o padrão (e é o do app desktop). No servidor, o PostgreSQL aguenta melhor o uso simultâneo do celular, do computador e dos avisos (ADR 0095). A cópia leva tudo: contas e senhas, itens, coleções, sessões, cartões. As capas continuam em `/data/midia`, e o arquivo SQLite fica intacto em `/data`, para voltar atrás se preciso.
 
 ```bash
-cd academic-tracker && git pull
+cd cotidia && git pull
 docker compose up -d --build            # ainda no SQLite: aplica as migrações novas
 docker compose exec web python manage.py backup          # cópia do SQLite em /data/backups
 docker compose exec -T web cat /data/academic_tracker.db > antes-do-postgres.db   # e uma fora do volume

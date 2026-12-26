@@ -1,5 +1,5 @@
 [project]
-name = "academic-tracker"
+name = "cotidia"
 dynamic = ["version"]
 description = "Cotidia: diário e hábito de estudo, com social opcional"
 readme = "README.md"
@@ -29,7 +29,7 @@ desktop = ["pywebview>=5.3; sys_platform != 'linux'", "pyinstaller>=6.10"]
 dev = ["pytest>=9.2.0", "pytest-django>=4.14.0", "ruff>=0.17.6", "bandit>=1.9.4", "pip-audit>=2.7"]
 
 [project.urls]
-Repository = "https://github.com/lambdageo-edu/academic-tracker"
+Repository = "https://github.com/lambdageo/cotidia"
 
 [tool.setuptools.dynamic]
 version = { attr = "tracker.__version__" }

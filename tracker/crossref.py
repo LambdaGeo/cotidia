@@ -69,7 +69,7 @@ def buscar_no_crossref(doi: str) -> Metadados | None:
         r = httpx.get(
             f"https://api.crossref.org/works/{doi}",
             timeout=5.0,
-            headers={"User-Agent": f"Cotidia/{__version__} (https://github.com/lambdageo-edu)"},
+            headers={"User-Agent": f"Cotidia/{__version__} (https://github.com/lambdageo/cotidia)"},
         )
         r.raise_for_status()
         m = r.json()["message"]
