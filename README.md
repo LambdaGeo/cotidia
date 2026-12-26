@@ -1,5 +1,7 @@
 # Cotidia
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25653919.svg)](https://doi.org/10.5281/zenodo.25653919)
+
 *Estudo de todo dia.* Software livre sob a [GNU AGPL-3.0](LICENSE). (Até dezembro de 2026, chamava-se Academic Tracker; veja o [ADR 0042](docs/adr/0042-nome-cotidia.md).)
 
 Um diário e um hábito de estudo pessoal. Você guarda o que está estudando (livros, artigos, cursos, práticas como Duolingo ou conversação com IA), estuda com o cronômetro, anota enquanto lê e revisa o que aprendeu em cartões. O Início mostra o que fazer hoje.
@@ -299,4 +301,6 @@ Se você hospedar uma versão modificada para outras pessoas usarem pela rede, a
 
 ## Como citar
 
-Os dados de citação estão em [`CITATION.cff`](CITATION.cff) (o GitHub mostra o botão *Cite this repository*). Cada versão publicada no Zenodo ganha um DOI.
+Costa, S. S. (2026). *Cotidia: diário e hábito de estudo* [Software]. Zenodo. https://doi.org/10.5281/zenodo.25653919
+
+Esse DOI representa todas as versões e leva sempre à mais recente. Para citar uma versão exata, use o DOI dela no Zenodo (a 0.7.0 é [10.5281/zenodo.25653920](https://doi.org/10.5281/zenodo.25653920)). Os dados de citação também estão em [`CITATION.cff`](CITATION.cff) (o GitHub mostra o botão *Cite this repository*).
