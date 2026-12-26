@@ -20,7 +20,8 @@ São mais de 250 commits e 108 ADRs (0026 a 0133) desde a 0.6.0.
   e continua rodando a partir do código (adendo da ADR 0022).
 - A versão fica num lugar só, `tracker/__init__.py`, e a release confere a tag contra ela.
 - Documentação para quem chega de fora: guia de uso, todas as variáveis `AT_`, como
-  contribuir, código de conduta e política de segurança.
+  contribuir, código de conduta e política de segurança. Site da documentação em MkDocs,
+  publicado no GitHub Pages quando o repositório for público.
 
 ### Nome e identidade
 

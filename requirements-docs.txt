@@ -1,0 +1,2 @@
+# Só para gerar o site da documentação (mkdocs.yml). O app usa requirements.txt.
+mkdocs-material>=9.5,<10

@@ -1,0 +1,41 @@
+# Publica a documentação (MkDocs) no GitHub Pages.
+# Roda só em push na main e só com o repositório público: o GitHub Pages
+# de repositório privado exige plano pago, e enquanto for privado o job é pulado.
+name: Documentação
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "mkdocs.yml"
+      - "overrides/**"
+      - "tools/mkdocs_raiz.py"
+      - "requirements-docs.txt"
+      - "README.md"
+      - "CHANGELOG.md"
+      - "CONTRIBUTING.md"
+      - "CODE_OF_CONDUCT.md"
+      - "SECURITY.md"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: documentacao
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-docs.txt
+      - run: mkdocs build --strict
+      - run: mkdocs gh-deploy --force --no-history

@@ -59,6 +59,8 @@ Registros e coleções são **privados por padrão**. Em **Conta**, dá para faz
 
 ## Documentação
 
+Quando o repositório for público, a documentação também fica em site, em <https://lambdageo.github.io/cotidia/> (MkDocs; para ver localmente: `pip install -r requirements-docs.txt` e `mkdocs serve`).
+
 - [Arquitetura](docs/arquitetura.md): visão geral no modelo arc42, com diagramas C4, modelo de dados, segurança e riscos.
 - [Linguagem visual](docs/ux/linguagem-visual.md): cores com função, tipografia e os fundamentos de design.
 - [Desempenho](docs/desempenho.md): como medimos com dados de anos de uso, o que mudou e como medir de novo (`scripts/desempenho`).

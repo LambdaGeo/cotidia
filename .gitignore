@@ -13,3 +13,6 @@ dist/
 
 # Capas enviadas em desenvolvimento (ADR 0044)
 midia/
+
+# MkDocs
+/site/

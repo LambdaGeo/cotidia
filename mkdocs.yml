@@ -1,0 +1,97 @@
+site_name: Cotidia
+site_description: >
+  Cotidia, diário e hábito de estudo: documentação de uso, instalação, configuração,
+  arquitetura e decisões de arquitetura.
+site_author: "Sérgio Souza Costa"
+# Sem site_url, a página 404 do GitHub Pages busca os estilos na raiz do domínio.
+site_url: https://lambdageo.github.io/cotidia/
+repo_url: https://github.com/lambdageo/cotidia
+repo_name: lambdageo/cotidia
+edit_uri: edit/main/docs/
+copyright: Cotidia é software livre sob a GNU AGPL-3.0 ou posterior. UFMA, grupo de pesquisa LambdaGeo.
+
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  custom_dir: overrides
+  language: pt-BR
+  font: false
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.sections
+    - navigation.top
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Mudar para o modo escuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Mudar para o modo claro
+
+plugins:
+  - search:
+      lang: pt
+
+# README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY e CHANGELOG entram como páginas, e os links
+# para fora de docs/ viram links para o GitHub (tools/mkdocs_raiz.py).
+hooks:
+  - tools/mkdocs_raiz.py
+
+markdown_extensions:
+  - attr_list
+  - admonition
+  - def_list
+  - footnotes
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - tables
+  - toc:
+      permalink: true
+
+extra_css:
+  - stylesheets/lambdageo.css
+
+nav:
+  - Início: index.md
+  - Usar:
+      - Instalação: instalacao.md
+      - Guia de uso: guia-de-uso.md
+      - Usar numa turma: turma.md
+  - Servidor:
+      - Configuração: configuracao.md
+      - Migrar do SQLite para o PostgreSQL: migracao-sqlite-postgres.md
+      - Desempenho: desempenho.md
+  - Por dentro:
+      - Arquitetura: arquitetura.md
+      - Decisões de arquitetura (ADRs): adr/README.md
+      - Critérios de usabilidade: ux/criterios-e-principios.md
+      - Linguagem visual: ux/linguagem-visual.md
+      - Análise de usabilidade (dez. 2026): ux/analise-2026-12.md
+  - Projeto:
+      - Como contribuir: contribuir.md
+      - Código de conduta: codigo-de-conduta.md
+      - Segurança: seguranca.md
+      - Mudanças por versão: changelog.md
