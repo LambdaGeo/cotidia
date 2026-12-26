@@ -23,12 +23,15 @@ RUN apt-get update \
 # As versões vêm de requirements.txt, fixadas e com hash (gerado do pyproject.toml; ver
 # README). O projeto entra depois, sem puxar dependência nenhuma além das fixadas.
 COPY requirements.txt pyproject.toml README.md ./
+# A versão do pacote vem de tracker/__init__.py (pyproject.toml); só esse arquivo entra aqui.
+COPY tracker/__init__.py /tmp/tracker_init.py
 RUN --mount=type=secret,id=ca \
     if [ -f /run/secrets/ca ]; then export PIP_CERT=/run/secrets/ca; fi \
     && pip install --require-hashes -r requirements.txt \
     && mkdir config tracker desktop \
-    && touch config/__init__.py tracker/__init__.py desktop/__init__.py \
-    && pip install --no-deps . && rm -rf config tracker desktop build *.egg-info
+    && touch config/__init__.py desktop/__init__.py \
+    && cp /tmp/tracker_init.py tracker/__init__.py \
+    && pip install --no-deps . && rm -rf config tracker desktop build *.egg-info /tmp/tracker_init.py
 
 COPY manage.py ./
 COPY config config

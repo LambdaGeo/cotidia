@@ -2,3 +2,6 @@
 12e3b03d75fe804a830b8b94a079b0c6422d3665:tests/test_postgres.py:generic-api-key:58
 12e3b03d75fe804a830b8b94a079b0c6422d3665:tests/test_postgres.py:generic-api-key:75
 4329e3f256ac8e07972310be4e9ef26507c6b035:tests/conftest.py:generic-api-key:34
+b9fd055d7d298e36eccdf4f37ad06931b1d0a187:tests/test_criar_turma.py:generic-api-key:188
+# Senha falsa do script do teste de invasão (só numa cópia local; o arquivo saiu do repositório).
+4c0aa880816e7350d843c0303d400b1882724b89:scripts/teste-de-invasao/csrf_e_login.py:generic-api-key:14

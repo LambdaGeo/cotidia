@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   qualidade:
@@ -29,8 +30,11 @@ jobs:
         run: bandit -q -r config tracker desktop -x tracker/migrations
       - name: Dependências vulneráveis (pip-audit)
         run: |
-          pip-audit
-          pip-audit --disable-pip --require-hashes -r requirements.txt
+          # GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940): ImageMath do Pillow 13.0.0, ainda sem
+          # versão corrigida. O Cotidia não usa ImageMath (só Image e ImageOps nas capas).
+          # Tirar daqui quando sair o Pillow corrigido (o Dependabot abre o PR).
+          pip-audit --ignore-vuln GHSA-rr9w-vmjp-9cg9
+          pip-audit --disable-pip --require-hashes -r requirements.txt --ignore-vuln GHSA-rr9w-vmjp-9cg9
 
   segredos:
     # Senhas e chaves no histórico inteiro do git. Falsos positivos conhecidos ficam em
