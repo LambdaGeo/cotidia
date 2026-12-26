@@ -68,7 +68,7 @@ Registros e coleções são **privados por padrão**. Em **Conta**, dá para faz
 - [Guia de uso](docs/guia-de-uso.md): as telas principais, para quem abre o app pela primeira vez.
 - [Configuração](docs/configuracao.md): todas as variáveis `AT_` do `.env`, por assunto.
 - [Como contribuir](CONTRIBUTING.md), [Código de Conduta](CODE_OF_CONDUCT.md) e [Segurança](SECURITY.md) (como avisar de uma falha).
-- [Como lançar uma versão](docs/release.md): versão num lugar só, tag, executáveis anexados à release e DOI no Zenodo. As mudanças de cada versão estão no [CHANGELOG](CHANGELOG.md).
+- [CHANGELOG](CHANGELOG.md): as mudanças de cada versão.
 - [Decisões de arquitetura (ADRs)](docs/adr/README.md): o porquê de cada escolha, no formato MADR. Toda decisão nova ganha um ADR.
 
 ## App desktop (uso pessoal, sem instalar nada)

@@ -30,7 +30,7 @@ a = Analysis(
     excludes=["tkinter", "pytest", "IPython"],
 )
 pyz = PYZ(a.pure)
-# A versão vem de tracker/__init__.py, a mesma do pyproject (docs/release.md).
+# A versão vem de tracker/__init__.py, a mesma do pyproject (CITATION.cff e .zenodo.json repetem o número).
 _init = (Path(SPECPATH).parent / "tracker" / "__init__.py").read_text(encoding="utf-8")
 versao = re.search(r'__version__ = "([^"]+)"', _init).group(1)
 nome = "Cotidia" if sys.platform == "darwin" else "cotidia"

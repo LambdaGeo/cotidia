@@ -23,7 +23,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
-      # A tag precisa bater com tracker/__init__.py, CITATION.cff e .zenodo.json (docs/release.md).
+      # A tag precisa bater com tracker/__init__.py, CITATION.cff e .zenodo.json.
       - name: Conferir a versão
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
