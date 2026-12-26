@@ -1,7 +1,9 @@
-{# Texto do termo de participação (ADR 0120). Mudou o texto? Suba termo.VERSAO_TEXTO. #}
+{# Texto do termo de participação (ADR 0120). Com AT_TERMO_ARQUIVO, vale o texto do arquivo.
+   Mudou o texto abaixo? Suba termo.VERSAO_TEXTO. Serve de modelo para um texto próprio. #}
 <div class="termo-texto">
+{% if texto_proprio %}{{ texto_proprio }}{% else %}
 <h3>O que é</h3>
-<p>O Cotidia é um diário de estudo: você registra o que estuda, faz anotações, mede o tempo e acompanha sua constância. Na disciplina <strong>{% if t.disciplina %}{{ t.disciplina }}{% else %}<mark class="a-definir">[a definir: nome da disciplina]</mark>{% endif %}</strong>, ele é usado de {% if t.inicio %}{{ t.inicio|date:"d/m/Y" }}{% else %}<mark class="a-definir">[a definir: início]</mark>{% endif %} a {% if t.fim %}{{ t.fim|date:"d/m/Y" }}{% else %}<mark class="a-definir">[a definir: fim]</mark>{% endif %}. É um projeto do grupo LambdaGeo, coordenado pelo Prof. Sérgio Souza Costa, e roda num servidor da UFMA, em São Luís.</p>
+<p>O Cotidia é um diário de estudo: você registra o que estuda, faz anotações, mede o tempo e acompanha sua constância. Na disciplina <strong>{% if t.disciplina %}{{ t.disciplina }}{% else %}<mark class="a-definir">[a definir: nome da disciplina]</mark>{% endif %}</strong>, ele é usado de {% if t.inicio %}{{ t.inicio|date:"d/m/Y" }}{% else %}<mark class="a-definir">[a definir: início]</mark>{% endif %} a {% if t.fim %}{{ t.fim|date:"d/m/Y" }}{% else %}<mark class="a-definir">[a definir: fim]</mark>{% endif %}. Quem mantém este servidor responde pelo app e pelos seus dados enquanto ele estiver no ar; o contato está no fim deste termo.</p>
 
 <h3>Sua participação é voluntária</h3>
 <p>Usar o Cotidia é opcional e não faz parte de nenhuma atividade avaliada: quem não usar não perde nada na nota. Você pode parar quando quiser e apagar sua conta em Conta e backup. Para usar, é preciso ter 18 anos ou mais.</p>
@@ -32,4 +34,5 @@
 
 <h3>Contato</h3>
 <p>Dúvidas, pedidos sobre seus dados ou para sair: {% if t.contato %}<strong>{{ t.contato }}</strong>{% else %}<mark class="a-definir">[a definir: e-mail de contato]</mark>{% endif %}. A resposta vem em até 15 dias. Este termo segue a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
+{% endif %}
 </div>

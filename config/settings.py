@@ -44,6 +44,10 @@ TERMO = {
     "fim": os.environ.get("AT_TERMO_FIM", "").strip(),  # AAAA-MM-DD; as contas são apagadas depois
     "contato": os.environ.get("AT_TERMO_CONTATO", "").strip(),
 }
+# Texto próprio do termo: caminho de um arquivo HTML no servidor (fragmento de template do
+# Django, com {{ t.disciplina }}, {{ t.inicio }}, {{ t.fim }} e {{ t.contato }}). Vazio usa o
+# texto que vem no app. A versão sai do conteúdo: mudar o arquivo pede o aceite de novo.
+TERMO_ARQUIVO = os.environ.get("AT_TERMO_ARQUIVO", "").strip()
 # Segredo da janela do app desktop, gerado pelo lançador a cada execução.
 SEGREDO_JANELA = os.environ.get("AT_SEGREDO_JANELA", "")
 if _DESKTOP and len(SEGREDO_JANELA) < 32:

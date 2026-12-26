@@ -47,6 +47,20 @@ o app mostrar o termo, registrar o aceite e apagar as contas no fim.
 - `tests/test_termo.py` cobre o desligado, o aceite, a volta ao aceite quando um campo muda,
   as telas livres, a equipe, o primeiro acesso pelo link, o aviso e o comando.
 
+## Adendo (26/12/2026): texto próprio num arquivo do servidor
+
+Com o código aberto (AGPL-3.0), o texto que vem no app não pode trazer o nome de quem mantém
+um servidor em particular. O parágrafo "O que é" passou a ser genérico, e a versão do texto
+subiu para 3. Quem quer um texto seu aponta `AT_TERMO_ARQUIVO` para um arquivo HTML no
+servidor, montado como template do Django com os mesmos campos (`t`). A versão aceita passa a
+ser um resumo do conteúdo do arquivo mais o dos campos, então editar o arquivo pede o aceite
+de novo sem mexer no código. O arquivo é lido de novo quando muda, e uma conferência do Django
+(`tracker.E001` e `E002`) faz o `migrate` falhar se ele não abrir ou não montar.
+
+Alternativas: editar no /admin (precisaria de modelo, histórico e cuidado com HTML vindo do
+banco; o arquivo cabe no backup do servidor e é editado por quem já cuida do `.env`) e
+Markdown (mais simples de escrever, mas o texto atual usa HTML e links do app).
+
 ## Alternativas consideradas
 
 - **Caixas no formulário de criar senha:** um passo a menos, mas não serve para quem já tem

@@ -20,6 +20,8 @@ AT_TERMO_DISCIPLINA=Nome da disciplina
 AT_TERMO_INICIO=2027-03-01
 AT_TERMO_FIM=2027-06-30
 AT_TERMO_CONTATO=contato@exemplo.org
+# Opcional: o texto próprio do termo (veja abaixo).
+AT_TERMO_ARQUIVO=/data/termo.html
 # Login de 12 horas (laboratórios), /admin só pelos seus aparelhos no Tailscale.
 AT_SESSAO_HORAS=12
 # Sem cópia de páginas no aparelho (laboratórios; ADR 0133). A fila da revisão continua.
@@ -30,6 +32,23 @@ AT_HSTS_SEGUNDOS=3600
 ```
 
 Depois, `docker compose up -d`. A migração do termo roda sozinha.
+
+### O texto do termo
+
+O app já traz um termo curto e genérico, com a disciplina, o período e o contato do `.env`.
+Ele não diz quem mantém o servidor nem a instituição. Para usar um texto seu:
+
+1. Copie `tracker/templates/tracker/_termo_texto.html` como ponto de partida e edite o que
+   precisar. O arquivo é um pedaço de HTML que aceita `{{ t.disciplina }}`, `{{ t.inicio }}`,
+   `{{ t.fim }}` e `{{ t.contato }}` (datas com `|date:"d/m/Y"`) e links como
+   `{% url 'levar_dados' %}`. Tire o `{% if texto_proprio %}` do começo e o `{% endif %}` do fim.
+2. Ponha o arquivo no volume de dados do servidor:
+   `docker compose cp termo.html web:/data/termo.html`.
+3. No `.env`, `AT_TERMO_ARQUIVO=/data/termo.html`, e `docker compose up -d`.
+
+Se o arquivo não abrir ou tiver erro de template, o servidor não sobe e o `migrate` diz o
+motivo. A versão do termo sai do conteúdo do arquivo: qualquer edição pede o aceite de novo a
+quem já aceitou. Para trocar o arquivo depois, repita o passo 2; não precisa reiniciar.
 
 ## 2. Criar as contas
 

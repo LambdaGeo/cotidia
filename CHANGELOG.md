@@ -70,7 +70,9 @@ São mais de 250 commits e 108 ADRs (0026 a 0133) desde a 0.6.0.
 - Papéis de curadoria e moderação (0096). Senha esquecida por link de uso único gerado pelo
   administrador, sem e-mail (0099).
 - Uso numa turma: termo de participação, contas em lote com `criar_turma` e fim com
-  `encerrar_turma` (0120, 0124, `docs/turma.md`).
+  `encerrar_turma` (0120, 0124, `docs/turma.md`). O texto do termo pode vir de um arquivo do
+  servidor (`AT_TERMO_ARQUIVO`); o texto que vem no app não traz mais nome nem instituição
+  (adendo da 0120).
 - Limite de tentativas de login, perfil só com login, /admin restrito, Content-Security-Policy
   e as correções do teste de invasão e da avaliação de 25/12/2026 (0098, 0116, 0117, 0123).
 - Dependabot mensal e agrupado; imagem no Python 3.13 (0118).

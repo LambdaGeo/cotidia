@@ -61,6 +61,7 @@ O passo a passo está em [Usar o Cotidia numa turma](turma.md).
 | `AT_TERMO_INICIO` | vazio | início do uso, `AAAA-MM-DD` |
 | `AT_TERMO_FIM` | vazio | fim do uso, `AAAA-MM-DD`. Uma semana antes, o app avisa e leva à página Leve seus dados |
 | `AT_TERMO_CONTATO` | vazio | e-mail de contato mostrado no termo |
+| `AT_TERMO_ARQUIVO` | vazio | caminho de um arquivo HTML com o texto próprio do termo. Vazio usa o texto que vem no app. Editar o arquivo pede o aceite de novo. Veja [Usar numa turma](turma.md#o-texto-do-termo) |
 
 ## Segurança e rede
 
