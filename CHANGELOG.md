@@ -4,7 +4,7 @@ As mudanças de cada versão do Cotidia. Cada item aponta para a decisão de arq
 `docs/adr/`. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as
 versões seguem o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
-## [0.7.0] - ainda não lançada
+## [0.7.0] - 2026-12-26
 
 A primeira versão como software livre, sob a GNU AGPL-3.0, e a primeira com o nome Cotidia.
 São mais de 250 commits e 108 ADRs (0026 a 0133) desde a 0.6.0.
