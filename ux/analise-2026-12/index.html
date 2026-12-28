@@ -1,0 +1,2737 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Cotidia, diário e hábito de estudo: documentação de uso, instalação, configuração, arquitetura e decisões de arquitetura.
+">
+      
+      
+        <meta name="author" content="Sérgio Souza Costa">
+      
+      
+        <link rel="canonical" href="https://profsergiocosta.github.io/cotidia/ux/analise-2026-12/">
+      
+      
+        <link rel="prev" href="../linguagem-visual/">
+      
+      
+        <link rel="next" href="../../contribuir/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Análise de usabilidade (dez. 2026) - Cotidia</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/cotidia.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#analise-de-design-e-usabilidade-dezembro-de-2026" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href="../.." title="Cotidia" class="md-header__button md-logo" aria-label="Cotidia" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Cotidia
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Análise de usabilidade (dez. 2026)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mudar para o modo escuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Mudar para o modo escuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mudar para o modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Mudar para o modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/profsergiocosta/cotidia" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    profsergiocosta/cotidia
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Cotidia" class="md-nav__button md-logo" aria-label="Cotidia" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Cotidia
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/profsergiocosta/cotidia" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    profsergiocosta/cotidia
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usar
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Usar
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instalacao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instalação
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guia-de-uso/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guia de uso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../turma/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usar numa turma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servidor
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Servidor
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuracao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuração
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../migracao-sqlite-postgres/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migrar do SQLite para o PostgreSQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../desempenho/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desempenho
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Por dentro
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Por dentro
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../arquitetura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisões de arquitetura (ADRs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../criterios-e-principios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Critérios de usabilidade
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../linguagem-visual/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linguagem visual
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Análise de usabilidade (dez. 2026)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Análise de usabilidade (dez. 2026)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#feito-adr-0048" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Feito (ADR 0048)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#segunda-rodada-adr-0050" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Segunda rodada (ADR 0050)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#terceira-rodada-adr-0051" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Terceira rodada (ADR 0051)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quarta-rodada-adr-0060" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quarta rodada (ADR 0060)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quinta-rodada-adr-0062" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quinta rodada (ADR 0062)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sexta-rodada-adr-0064" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sexta rodada (ADR 0064)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#setima-rodada-depois-do-social" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sétima rodada (depois do social)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#oitava-rodada-criterios-explicitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Oitava rodada: critérios explícitos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nona-rodada-onde-fica-a-visibilidade-adr-0075" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nona rodada: onde fica a visibilidade (ADR 0075)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decima-rodada-a-pagina-do-amigo-adr-0076" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Décima rodada: a página do amigo (ADR 0076)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decima-primeira-rodada-competicao-leve-adr-0077" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Décima primeira rodada: competição leve (ADR 0077)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decima-segunda-rodada-desafio-em-dupla-adr-0078" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Décima segunda rodada: desafio em dupla (ADR 0078)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decima-terceira-rodada-avaliacao-das-funcionalidades-novas-adr-0075-a-0078" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Décima terceira rodada: avaliação das funcionalidades novas (ADR 0075 a 0078)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decima-quarta-rodada-cartoes-ricos-adr-0079" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Décima quarta rodada: cartões ricos (ADR 0079)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decima-quinta-rodada-telas-de-acesso-adr-0080" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Décima quinta rodada: telas de acesso (ADR 0080)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decima-sexta-rodada-revisao-de-design-inicio-e-progresso-adr-0081" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Décima sexta rodada: revisão de design, Início e Progresso (ADR 0081)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decima-setima-rodada-biblioteca-adr-0082" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Décima sétima rodada: Biblioteca (ADR 0082)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decima-oitava-rodada-item-e-caderno-adr-0083" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Décima oitava rodada: item e Caderno (ADR 0083)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decima-nona-rodada-computador-adr-0084" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Décima nona rodada: computador (ADR 0084)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vigesima-rodada-colecoes-adr-0085" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vigésima rodada: Coleções (ADR 0085)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vigesima-primeira-rodada-ordem-da-biblioteca-adr-0087" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vigésima primeira rodada: ordem da Biblioteca (ADR 0087)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vigesima-segunda-rodada-pagina-do-autor-adr-0088" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vigésima segunda rodada: página do autor (ADR 0088)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vigesima-terceira-rodada-selecao-de-varios-adr-0089" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vigésima terceira rodada: seleção de vários (ADR 0089)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vigesima-quarta-rodada-minhas-publicacoes-adr-0090" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vigésima quarta rodada: minhas publicações (ADR 0090)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vigesima-quinta-rodada-voce-primeiro-na-comparacao-adr-0091" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vigésima quinta rodada: "Você" primeiro na comparação (ADR 0091)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vigesima-sexta-rodada-escala-da-comparacao-adr-0092" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vigésima sexta rodada: escala da comparação (ADR 0092)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vigesima-setima-rodada-avisos-do-cronometro-adr-0093" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vigésima sétima rodada: avisos do cronômetro (ADR 0093)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vigesima-oitava-rodada-notificacao-fixa-no-android-adr-0094" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vigésima oitava rodada: notificação fixa no Android (ADR 0094)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vigesima-nona-rodada-lombada-e-capa-adr-0100" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vigésima nona rodada: lombada e capa (ADR 0100)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-rodada-lombada-com-volume-adr-0101" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima rodada: lombada com volume (ADR 0101)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-primeira-rodada-forma-da-lombada-pelo-tipo-adr-0102" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima primeira rodada: forma da lombada pelo tipo (ADR 0102)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-segunda-rodada-avaliacao-geral-depois-das-adrs-0087-a-0102-1012" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima segunda rodada: avaliação geral depois das ADRs 0087 a 0102 (10/12)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-terceira-rodada-frente-da-capa-pela-forma-do-tipo-adr-0104" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima terceira rodada: frente da capa pela forma do tipo (ADR 0104)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-quinta-rodada-metas-do-item-adr-0107" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima quinta rodada: metas do item (ADR 0107)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-sexta-rodada-edicao-de-pratica-adr-0108" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima sexta rodada: edição de prática (ADR 0108)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-setima-rodada-filtro-de-visibilidade-adr-0109" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima sétima rodada: filtro de visibilidade (ADR 0109)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pendente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pendente
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-quarta-rodada-o-que-aparece-no-perfil-publico-adr-0105-planejada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima quarta rodada: o que aparece no perfil público (ADR 0105, planejada)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-quinta-rodada-indicar-um-item-a-um-amigo-adr-0111" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima quinta rodada: indicar um item a um amigo (ADR 0111)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-sexta-rodada-avisos-de-indicacao-adr-0112" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima sexta rodada: avisos de indicação (ADR 0112)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-oitava-rodada-telas-para-o-beta-adr-0113" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima oitava rodada: telas para o beta (ADR 0113)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-nona-rodada-telas-de-referencias-e-da-secao-com-data-adr-0126-e-0127" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima nona rodada: telas de referências e da seção com data (ADR 0126 e 0127)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quadragesima-rodada-prazos-no-inicio-adendo-a-adr-0127" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quadragésima rodada: prazos no Início (adendo à ADR 0127)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quadragesima-primeira-rodada-prazo-do-item-adr-0129" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quadragésima primeira rodada: prazo do item (ADR 0129)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quadragesima-segunda-rodada-datas-automaticas-como-texto-adendo-a-adr-0129" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quadragésima segunda rodada: datas automáticas como texto (adendo à ADR 0129)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quadragesima-terceira-rodada-avaliacao-do-app-inteiro-24122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quadragésima terceira rodada: avaliação do app inteiro (24/12/2026)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quadragesima-quarta-rodada-revisao-antes-de-congelar-25122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quadragésima quarta rodada: revisão antes de congelar (25/12/2026)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Projeto
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Projeto
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribuir/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Como contribuir
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../codigo-de-conduta/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Código de conduta
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../seguranca/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Segurança
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mudanças por versão
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#feito-adr-0048" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Feito (ADR 0048)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#segunda-rodada-adr-0050" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Segunda rodada (ADR 0050)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#terceira-rodada-adr-0051" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Terceira rodada (ADR 0051)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quarta-rodada-adr-0060" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quarta rodada (ADR 0060)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quinta-rodada-adr-0062" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quinta rodada (ADR 0062)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sexta-rodada-adr-0064" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sexta rodada (ADR 0064)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#setima-rodada-depois-do-social" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sétima rodada (depois do social)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#oitava-rodada-criterios-explicitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Oitava rodada: critérios explícitos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nona-rodada-onde-fica-a-visibilidade-adr-0075" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nona rodada: onde fica a visibilidade (ADR 0075)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decima-rodada-a-pagina-do-amigo-adr-0076" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Décima rodada: a página do amigo (ADR 0076)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decima-primeira-rodada-competicao-leve-adr-0077" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Décima primeira rodada: competição leve (ADR 0077)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decima-segunda-rodada-desafio-em-dupla-adr-0078" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Décima segunda rodada: desafio em dupla (ADR 0078)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decima-terceira-rodada-avaliacao-das-funcionalidades-novas-adr-0075-a-0078" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Décima terceira rodada: avaliação das funcionalidades novas (ADR 0075 a 0078)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decima-quarta-rodada-cartoes-ricos-adr-0079" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Décima quarta rodada: cartões ricos (ADR 0079)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decima-quinta-rodada-telas-de-acesso-adr-0080" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Décima quinta rodada: telas de acesso (ADR 0080)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decima-sexta-rodada-revisao-de-design-inicio-e-progresso-adr-0081" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Décima sexta rodada: revisão de design, Início e Progresso (ADR 0081)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decima-setima-rodada-biblioteca-adr-0082" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Décima sétima rodada: Biblioteca (ADR 0082)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decima-oitava-rodada-item-e-caderno-adr-0083" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Décima oitava rodada: item e Caderno (ADR 0083)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decima-nona-rodada-computador-adr-0084" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Décima nona rodada: computador (ADR 0084)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vigesima-rodada-colecoes-adr-0085" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vigésima rodada: Coleções (ADR 0085)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vigesima-primeira-rodada-ordem-da-biblioteca-adr-0087" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vigésima primeira rodada: ordem da Biblioteca (ADR 0087)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vigesima-segunda-rodada-pagina-do-autor-adr-0088" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vigésima segunda rodada: página do autor (ADR 0088)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vigesima-terceira-rodada-selecao-de-varios-adr-0089" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vigésima terceira rodada: seleção de vários (ADR 0089)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vigesima-quarta-rodada-minhas-publicacoes-adr-0090" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vigésima quarta rodada: minhas publicações (ADR 0090)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vigesima-quinta-rodada-voce-primeiro-na-comparacao-adr-0091" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vigésima quinta rodada: "Você" primeiro na comparação (ADR 0091)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vigesima-sexta-rodada-escala-da-comparacao-adr-0092" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vigésima sexta rodada: escala da comparação (ADR 0092)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vigesima-setima-rodada-avisos-do-cronometro-adr-0093" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vigésima sétima rodada: avisos do cronômetro (ADR 0093)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vigesima-oitava-rodada-notificacao-fixa-no-android-adr-0094" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vigésima oitava rodada: notificação fixa no Android (ADR 0094)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vigesima-nona-rodada-lombada-e-capa-adr-0100" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vigésima nona rodada: lombada e capa (ADR 0100)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-rodada-lombada-com-volume-adr-0101" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima rodada: lombada com volume (ADR 0101)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-primeira-rodada-forma-da-lombada-pelo-tipo-adr-0102" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima primeira rodada: forma da lombada pelo tipo (ADR 0102)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-segunda-rodada-avaliacao-geral-depois-das-adrs-0087-a-0102-1012" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima segunda rodada: avaliação geral depois das ADRs 0087 a 0102 (10/12)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-terceira-rodada-frente-da-capa-pela-forma-do-tipo-adr-0104" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima terceira rodada: frente da capa pela forma do tipo (ADR 0104)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-quinta-rodada-metas-do-item-adr-0107" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima quinta rodada: metas do item (ADR 0107)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-sexta-rodada-edicao-de-pratica-adr-0108" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima sexta rodada: edição de prática (ADR 0108)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-setima-rodada-filtro-de-visibilidade-adr-0109" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima sétima rodada: filtro de visibilidade (ADR 0109)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pendente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pendente
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-quarta-rodada-o-que-aparece-no-perfil-publico-adr-0105-planejada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima quarta rodada: o que aparece no perfil público (ADR 0105, planejada)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-quinta-rodada-indicar-um-item-a-um-amigo-adr-0111" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima quinta rodada: indicar um item a um amigo (ADR 0111)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-sexta-rodada-avisos-de-indicacao-adr-0112" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima sexta rodada: avisos de indicação (ADR 0112)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-oitava-rodada-telas-para-o-beta-adr-0113" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima oitava rodada: telas para o beta (ADR 0113)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trigesima-nona-rodada-telas-de-referencias-e-da-secao-com-data-adr-0126-e-0127" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trigésima nona rodada: telas de referências e da seção com data (ADR 0126 e 0127)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quadragesima-rodada-prazos-no-inicio-adendo-a-adr-0127" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quadragésima rodada: prazos no Início (adendo à ADR 0127)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quadragesima-primeira-rodada-prazo-do-item-adr-0129" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quadragésima primeira rodada: prazo do item (ADR 0129)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quadragesima-segunda-rodada-datas-automaticas-como-texto-adendo-a-adr-0129" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quadragésima segunda rodada: datas automáticas como texto (adendo à ADR 0129)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quadragesima-terceira-rodada-avaliacao-do-app-inteiro-24122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quadragésima terceira rodada: avaliação do app inteiro (24/12/2026)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quadragesima-quarta-rodada-revisao-antes-de-congelar-25122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quadragésima quarta rodada: revisão antes de congelar (25/12/2026)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="analise-de-design-e-usabilidade-dezembro-de-2026">Análise de design e usabilidade — dezembro de 2026<a class="headerlink" href="#analise-de-design-e-usabilidade-dezembro-de-2026" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>Critérios de avaliação e princípios do app: <a href="../criterios-e-principios/">criterios-e-principios.md</a>.</p>
+</blockquote>
+<p>Percorrendo as telas principais num celular (390 px). O app é coerente: quatro abas
+claras, o Início responde "o que faço hoje?" e os detalhes ficam recolhidos. Os
+problemas estavam mais na densidade e na consistência do que na estrutura.</p>
+<h2 id="feito-adr-0048">Feito (ADR 0048)<a class="headerlink" href="#feito-adr-0048" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Hábitos do Início quebravam a linha</strong>: os botões ▶ e "✓ feito" caíam para baixo do
+   nome. Agora a contagem fica sob o título e os botões são quadrados (▶ e ✓).</li>
+<li><strong>Biblioteca gastava meia tela antes do primeiro item</strong> (abas, tipos, status, lupa e
+   visão). No celular, tipo e status viraram um botão só, "Tudo ▾", ao lado da lupa e da
+   visão; "Selecionar vários" foi para o menu da visão.</li>
+<li><strong>Estante mostrava 4 itens por tela</strong> e as capas geradas eram todas azul/verde. Agora
+   são 3 colunas no celular, com mais matizes, e a pílula de status some quando a lista já
+   está filtrada por status.</li>
+<li><strong>O botão + cobria a última capa</strong>: há espaço reservado no fim da lista.</li>
+<li><strong>Progresso tinha quase 3 telas</strong>: virou abas <strong>Semana · Ano · Sessões</strong>.</li>
+<li>Vocabulário: o termo é <strong>ofensiva</strong>, no Início e no Progresso ("18 semanas de ofensiva").</li>
+</ol>
+<h2 id="segunda-rodada-adr-0050">Segunda rodada (ADR 0050)<a class="headerlink" href="#segunda-rodada-adr-0050" title="Permanent link">&para;</a></h2>
+<p>Melhorou: a Biblioteca começa com uma linha de filtros; a Estante mostra ~9 capas; a aba
+Semana do Progresso cabe em pouco mais de uma tela; os Cartões cabem numa tela.</p>
+<p>Feito:</p>
+<ol>
+<li>Coleção com o mesmo menu de visão da Biblioteca, "Fora das seções" no fim e ⋯ nas seções.</li>
+<li>Cartão da ofensiva com texto direto.</li>
+<li>Item sem o título "Estudo" repetido; "Editar dados do item" no ⋯.</li>
+<li>Alvos de toque maiores (cabeçalhos da Tabela, resumos do item).</li>
+<li>Revisar com cartão mais alto e dica sem "espaço" no celular.</li>
+</ol>
+<h2 id="terceira-rodada-adr-0051">Terceira rodada (ADR 0051)<a class="headerlink" href="#terceira-rodada-adr-0051" title="Permanent link">&para;</a></h2>
+<p>Olhou cronômetro rodando, Sessões, Conta, Kanban, modo escuro e computador. Modo escuro
+consistente. Contraste do texto secundário medido: 5,6:1 (passa no AA).</p>
+<p>Feito:</p>
+<ol>
+<li>Barra do cronômetro numa linha no celular.</li>
+<li>Biblioteca no computador com status, lupa, seleção e visão numa linha; busca recolhida.</li>
+<li>Kanban no celular com uma coluna inteira por vez.</li>
+<li>Sessões do dia numa lista, sem "sem hora".</li>
+</ol>
+<h2 id="quarta-rodada-adr-0060">Quarta rodada (ADR 0060)<a class="headerlink" href="#quarta-rodada-adr-0060" title="Permanent link">&para;</a></h2>
+<p>O que sobrou era acabamento. Feito: Conta em três cartões com botão próprio de arquivo;
+seleção de vários nos Cartões (pôr tópico, apagar, "todos"); alvos de toque maiores sem
+mudar o visual; ícones do cronômetro no mesmo traço; meta do hábito no fim em livros; barra
+de progresso só com algo concluído; rótulos mais curtos.</p>
+<h2 id="quinta-rodada-adr-0062">Quinta rodada (ADR 0062)<a class="headerlink" href="#quinta-rodada-adr-0062" title="Permanent link">&para;</a></h2>
+<p>Seguiu o caminho de uma sessão (começar, anotar, parar) e olhou o Caderno. Feito: painel de
+anotar sem o ✎ solto; ao parar, ícone de pausado em SVG, mínimo de 1 min e sem "·" solto;
+"+ cartão" discreto na linha do bloco; "3h" em vez de "3h00"; sem frase repetida no item.</p>
+<h2 id="sexta-rodada-adr-0064">Sexta rodada (ADR 0064)<a class="headerlink" href="#sexta-rodada-adr-0064" title="Permanent link">&para;</a></h2>
+<p>Olhou o Ano, o Início no computador e as formas de criar. Feito: calendário de constância
+alinhado à semana, sem coluna cortada, e legenda numa linha; títulos de "Onde foi o seu tempo"
+numa linha com reticências; cartões de "Continuar" mais largos no computador; a meta principal
+virou <strong>Geral</strong> (filtros seguem com "Tudo"); um <strong>+ por aba</strong>, que cria o que a aba mostra.</p>
+<h2 id="setima-rodada-depois-do-social">Sétima rodada (depois do social)<a class="headerlink" href="#setima-rodada-depois-do-social" title="Permanent link">&para;</a></h2>
+<p>Revisão de 19 telas no celular e 8 no computador após Caderno, resumos e social. Feito:
+<strong>Pessoas</strong> lista todo mundo do servidor para quem está logado (antes só quem tinha item
+público), no mesmo formato de linha com avatar das outras listas; <strong>menos azul cheio</strong>
+(<code>.botao.secundario</code> em links e resumos não ficava claro, só em botões — corrigido; Seguir é
+secundário, "Seguindo" é link); <strong>atalhos de anotação</strong> numa linha no celular; <strong>emojis</strong>
+trocados por ícones de traço (<code>_icone.html</code>), ficando só o 🔥 da ofensiva; <strong>"+ cartão"</strong> virou
+ícone discreto; <strong>Conta</strong> separada em Perfil público e Preferências. A largura do perfil no
+computador, apontada como problema, conferida: é a mesma das outras páginas.</p>
+<h2 id="oitava-rodada-criterios-explicitos">Oitava rodada: critérios explícitos<a class="headerlink" href="#oitava-rodada-criterios-explicitos" title="Permanent link">&para;</a></h2>
+<p>Avaliação pelas 10 heurísticas de Nielsen (gravidade de 1 a 4), leis de Fitts, Hick e Jakob,
+WCAG 2.2 (contraste 4,5:1 em texto e 3:1 em ícones; alvo mínimo de 24 px, recomendado 44) e
+contagem de toques nas tarefas do dia a dia, com medição por script dos alvos em 11 telas.
+Feito: ícone de cartão sem transparência (contraste); área de toque maior em links de 21–25 px
+("baixar .md", "+ meta · mudar", "ver como tabela", títulos de Continuar, rótulos das metas);
+campo de anotações sem "Markdown"; meta passada aparece como "7 dias · meta 5". Em discussão:
+a pilha de recolhíveis na aba Estudo do item e os três jeitos de mostrar "mais opções".</p>
+<h2 id="nona-rodada-onde-fica-a-visibilidade-adr-0075">Nona rodada: onde fica a visibilidade (ADR 0075)<a class="headerlink" href="#nona-rodada-onde-fica-a-visibilidade-adr-0075" title="Permanent link">&para;</a></h2>
+<p>O dono do app procurou "tornar público" em "Editar dados do item" (ficha compartilhada) e não
+achou: a visibilidade estava recolhida no fim da aba Anotações, misturada com o texto. Uma
+quarta aba "Detalhes" quebrava a 390 e a 360 px (medido). Feito: ficha à vista no fim da aba
+Estudo; "Tornar público/privado" no menu ⋯; indicador de cadeado ou globo no topo do item;
+aviso com link em "Dados do item". Anotações ficou só com o texto.
+Depois: o "←" de "Dados do item" ia para a página pública; agora volta para onde a pessoa
+estava (o mesmo destino do Salvar).</p>
+<h2 id="decima-rodada-a-pagina-do-amigo-adr-0076">Décima rodada: a página do amigo (ADR 0076)<a class="headerlink" href="#decima-rodada-a-pagina-do-amigo-adr-0076" title="Permanent link">&para;</a></h2>
+<p>O perfil mostrava o que a pessoa tem, não como ela está indo. Reorganizado pela pergunta de
+quem visita: "estudou esta semana? cumpre as metas? o livro anda?". Ordem: semana com meta,
+hábitos, estudando agora com progresso, constância e coleções. "Pessoas" saiu do menu da
+conta (duplicava "+ Encontrar pessoas" da aba Amigos, lei de Hick).
+Depois, a pedido: a constância sobe para logo depois da semana, antes de hábitos e itens.</p>
+<h2 id="decima-primeira-rodada-competicao-leve-adr-0077">Décima primeira rodada: competição leve (ADR 0077)<a class="headerlink" href="#decima-primeira-rodada-competicao-leve-adr-0077" title="Permanent link">&para;</a></h2>
+<p>Inspirado no "Progresso da semana" do Duolingo: minutos de hoje na aba Amigos e você × amigo
+por dia no perfil. Opcional, desligado por padrão, só entre amigos mútuos que ligaram a opção.
+Ranking entre amigos descartado (pressão e cara de rede social).</p>
+<h2 id="decima-segunda-rodada-desafio-em-dupla-adr-0078">Décima segunda rodada: desafio em dupla (ADR 0078)<a class="headerlink" href="#decima-segunda-rodada-desafio-em-dupla-adr-0078" title="Permanent link">&para;</a></h2>
+<p>Meta semanal combinada entre dois amigos mútuos ("os dois estudam N dias"), cooperativa e
+renovada toda semana. Cartão no Início, na aba Amigos e no perfil do amigo; convite com
+Aceitar e "Agora não"; linha de estado que puxa ("Bruno já estudou hoje. Falta você.").</p>
+<h2 id="decima-terceira-rodada-avaliacao-das-funcionalidades-novas-adr-0075-a-0078">Décima terceira rodada: avaliação das funcionalidades novas (ADR 0075 a 0078)<a class="headerlink" href="#decima-terceira-rodada-avaliacao-das-funcionalidades-novas-adr-0075-a-0078" title="Permanent link">&para;</a></h2>
+<p>Método da seção 1.2 de <code>criterios-e-principios.md</code>: conta de demonstração no Docker, capturas
+a 390 px (claro e escuro) e a 1280 px, medição de alvos e de contraste por script, análise de
+tarefas.</p>
+<p><strong>Medições.</strong> Contraste dos elementos novos (cartão do desafio, gráfico você × amigo, legenda,
+indicador de visibilidade, convite): todos passam, de 5,4:1 a 15,8:1 no claro e no escuro;
+barras do gráfico 5,7:1 e 6,6:1 (mínimo 3:1). Alvo abaixo de 24 px: o rótulo da opção
+"Comparar minutos com amigos" (23 px de altura).</p>
+<p><strong>Tarefas.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Tarefa</th>
+<th>Toques</th>
+<th>Meta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ver como vai o desafio</td>
+<td>0 (Início)</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>Aceitar um convite</td>
+<td>1 (Início)</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>Tornar um item público</td>
+<td>2 (⋯ → Tornar público)</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>Ver a comparação com um amigo</td>
+<td>2 (Amigos → amigo)</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>Propor um desafio</td>
+<td>4 (Amigos → amigo → Propor → Convidar)</td>
+<td>aceitável, raro</td>
+</tr>
+<tr>
+<td>Ligar a comparação de minutos</td>
+<td>5 (menu → Conta → rolar → marcar → Salvar), uma vez</td>
+<td>difícil de descobrir</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Achados.</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Achado</th>
+<th>Critério</th>
+<th>Gravidade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>O cartão do desafio (cerca de 280 px) e o convite empurram "cartões para revisar" e "Continuar" para baixo da dobra no Início</td>
+<td>H8, Fitts</td>
+<td>2</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Nada no perfil do amigo avisa que dá para comparar minutos; a opção só existe em Conta</td>
+<td>H10, H6</td>
+<td>2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>No gráfico, os minutos de cada dia só aparecem no <code>title</code>, que não funciona no toque; o leitor de tela recebe só os totais</td>
+<td>H1, WCAG 1.1.1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"Encerrar desafio" não diz que a sequência de semanas se perde</td>
+<td>H5</td>
+<td>1</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"Faltam 6 dias na semana" não diz quanto falta da meta; "faltam 2 dias para cada um" orienta melhor</td>
+<td>H1, H2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Emoji novo na interface ("cumprido 🎉"), contra o checklist</td>
+<td>H4</td>
+<td>1</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Rótulo do checkbox "Comparar minutos com amigos" com 23 px de altura</td>
+<td>WCAG 2.5.8</td>
+<td>1</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Na aba Amigos, a linha "Você" do desafio repete "Sua semana" logo acima</td>
+<td>H8</td>
+<td>1</td>
+</tr>
+<tr>
+<td>9</td>
+<td>"3 dias cada · 2 semanas seguidas" quebra sozinho para a linha de baixo no celular</td>
+<td>H8</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>O que funcionou: visibilidade à vista (ADR 0075) resolveu o caso que motivou a mudança; o
+nome do amigo como link leva à comparação em um toque; contraste e tema escuro sem ajustes.</p>
+<p><strong>Aplicado</strong> (adendo à ADR 0078 e ADR 0077): 1 e 8, desafio em uma linha no Início e em
+Amigos, cartão completo no perfil; 2, dica "Compare seus minutos" no perfil de amigo mútuo,
+com link para a opção em Conta; 3, minutos sobre cada barra e descrição dos dias para leitor
+de tela; 4, 5 e 6, textos; 7, rótulos de checkbox com 44 px; 9, subtítulo em linha própria.</p>
+<h2 id="decima-quarta-rodada-cartoes-ricos-adr-0079">Décima quarta rodada: cartões ricos (ADR 0079)<a class="headerlink" href="#decima-quarta-rodada-cartoes-ricos-adr-0079" title="Permanent link">&para;</a></h2>
+<p>O dono do app sentiu falta de prévia e notou a assimetria: verso com texto longo, frente de uma
+linha. Frente de várias linhas, Markdown leve nos três campos e prévia que vira com um toque
+(visibilidade do estado do sistema, H1; prevenção de erros, H5: vê o cartão antes de guardar).</p>
+<h2 id="decima-quinta-rodada-telas-de-acesso-adr-0080">Décima quinta rodada: telas de acesso (ADR 0080)<a class="headerlink" href="#decima-quinta-rodada-telas-de-acesso-adr-0080" title="Permanent link">&para;</a></h2>
+<p>Primeira impressão de quem chega: a tela não dizia o que o app é. Marca, frase em três verbos
+e ilustração com as bolinhas da semana; botões em largura total (Fitts); topo sem links que
+distraem (H8); mostrar senha com o olho (Jakob) e cadastro com um campo de senha só; ajuda
+visível nos campos e caminho para senha esquecida (H9, H10).</p>
+<p>Senha esquecida (ADR 0099): a tela de entrar diz o que fazer (pedir um link a quem
+administra), e a página do link tem um campo só, com o olho, igual ao cadastro (H9, H10).</p>
+<h2 id="decima-sexta-rodada-revisao-de-design-inicio-e-progresso-adr-0081">Décima sexta rodada: revisão de design, Início e Progresso (ADR 0081)<a class="headerlink" href="#decima-sexta-rodada-revisao-de-design-inicio-e-progresso-adr-0081" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Estética e design minimalista (Nielsen 8): seções sem cartões, rótulos sem caixa alta, emojis trocados por ícones.</li>
+<li>Visibilidade do estado (Nielsen 1): a faixa da semana no Início mostra de relance os dias estudados e a meta cumprida; a grade de 16 semanas no Progresso mostra a constância.</li>
+<li>Consistência (Nielsen 4): ciano significa estudo, verde meta cumprida, azul ação, em todas as telas revisadas.</li>
+<li>Perfil e aba Amigos revisados na mesma linguagem; contraste da letra sobre o ciano corrigido (WCAG 1.4.3).</li>
+<li>Documentação: <a href="../linguagem-visual/">linguagem-visual.md</a>.</li>
+<li>Pendente: Biblioteca, item, Caderno, Amigos e layout de desktop.</li>
+</ul>
+<h2 id="decima-setima-rodada-biblioteca-adr-0082">Décima sétima rodada: Biblioteca (ADR 0082)<a class="headerlink" href="#decima-setima-rodada-biblioteca-adr-0082" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Estética e minimalismo (H8): capas sem degradê nem emoji; uma informação só abaixo da capa; lista sem cartões.</li>
+<li>Consistência (H4): a lombada na lista tem a cor da capa na estante; a barra usa o ciano de estudo.</li>
+<li>Linguagem de quem usa (H2): a visão "Cards" passa a se chamar "Lista".</li>
+</ul>
+<h2 id="decima-oitava-rodada-item-e-caderno-adr-0083">Décima oitava rodada: item e Caderno (ADR 0083)<a class="headerlink" href="#decima-oitava-rodada-item-e-caderno-adr-0083" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Visibilidade do estado (H1): na página do item, o percentual é o número em destaque, e a previsão vem como frase.</li>
+<li>Consistência (H4): a semana do hábito usa os quadradinhos da aba Amigos; as seções seguem o padrão "título e linha fina".</li>
+<li>Estética e minimalismo (H8): Caderno sem cartões; os "·" das telas principais viram frases.</li>
+</ul>
+<h2 id="decima-nona-rodada-computador-adr-0084">Décima nona rodada: computador (ADR 0084)<a class="headerlink" href="#decima-nona-rodada-computador-adr-0084" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Flexibilidade (H7) e estética (H8): Início em duas colunas no computador; a grade de 16 semanas volta a ter tamanho certo, com o painel na horizontal.</li>
+<li>A ordem de leitura no celular não muda.</li>
+</ul>
+<h2 id="vigesima-rodada-colecoes-adr-0085">Vigésima rodada: Coleções (ADR 0085)<a class="headerlink" href="#vigesima-rodada-colecoes-adr-0085" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Reconhecer em vez de lembrar (H6): capas pequenas mostram o que há em cada coleção; antes, só "4 itens".</li>
+<li>Visibilidade do estado (H1): toda coleção mostra atividade da semana, inclusive "sem estudo".</li>
+<li>Ajuda (H10): coleção vazia convida a adicionar; "Sem coleção" leva direto à seleção em lote.</li>
+</ul>
+<h2 id="vigesima-primeira-rodada-ordem-da-biblioteca-adr-0087">Vigésima primeira rodada: ordem da Biblioteca (ADR 0087)<a class="headerlink" href="#vigesima-primeira-rodada-ordem-da-biblioteca-adr-0087" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Visibilidade do estado (H1) e controle do usuário (H3): a lista abre pelo que está em andamento; em espera e concluídos vão para o fim, e editar um item não o leva mais para o topo.</li>
+</ul>
+<h2 id="vigesima-segunda-rodada-pagina-do-autor-adr-0088">Vigésima segunda rodada: página do autor (ADR 0088)<a class="headerlink" href="#vigesima-segunda-rodada-pagina-do-autor-adr-0088" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Controle e liberdade (H3), navegação: o nome do autor no cabeçalho do item vira link; da página do autor se chega aos coautores.</li>
+<li>Estética e minimalismo (H8): autor e veículo sem cartões nem "·"; uma frase de resumo no topo.</li>
+<li>Consistência (H4): "Na sua biblioteca" usa a mesma linha e a mesma ordem da Biblioteca; as contagens seguem o critério da página do item (só registros públicos).</li>
+</ul>
+<h2 id="vigesima-terceira-rodada-selecao-de-varios-adr-0089">Vigésima terceira rodada: seleção de vários (ADR 0089)<a class="headerlink" href="#vigesima-terceira-rodada-selecao-de-varios-adr-0089" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Consistência e padrões (H4): "Selecionar" vira "Cancelar" no mesmo lugar, como no iOS e no Google Fotos; o ☑ solto e o ✕ da barra de baixo saem.</li>
+<li>Controle e liberdade (H3): sair pelo mesmo lugar por onde se entrou, por voltar ou por Esc; "Selecionar todos" também na Biblioteca.</li>
+<li>Visibilidade do estado (H1): no modo, o topo da tela muda e fica preso ao rolar.</li>
+</ul>
+<h2 id="vigesima-quarta-rodada-minhas-publicacoes-adr-0090">Vigésima quarta rodada: minhas publicações (ADR 0090)<a class="headerlink" href="#vigesima-quarta-rodada-minhas-publicacoes-adr-0090" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Correspondência com o mundo real (H2): a obra que a pessoa escreveu não passa por "Quero fazer" nem "Concluído"; vai para "Publicações", como num currículo.</li>
+<li>Prevenção de erros (H5): o app só pergunta "Qual destes é você?" quando não dá para saber; a sugestão vem marcada, e mudar os autores de uma obra alheia não é permitido.</li>
+<li>Controle e liberdade (H3): "Não sou eu" na página do autor e em Conta desfaz a ligação; ser autor não impede registrar a obra para reler.</li>
+</ul>
+<h2 id="vigesima-quinta-rodada-voce-primeiro-na-comparacao-adr-0091">Vigésima quinta rodada: "Você" primeiro na comparação (ADR 0091)<a class="headerlink" href="#vigesima-quinta-rodada-voce-primeiro-na-comparacao-adr-0091" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Consistência (H4): a comparação de minutos seguia a ordem amigo, você; o desafio e a aba Amigos, você, amigo. Agora é sempre "Você" primeiro.</li>
+<li>Reconhecer em vez de lembrar (H6): ordem fixa, em vez de quem tem mais em cima, para a pessoa não ter que procurar a própria linha a cada dia; sem ranking (ADR 0077).</li>
+<li>"Você" passou a ser link para o próprio perfil, como o nome do amigo.</li>
+</ul>
+<h2 id="vigesima-sexta-rodada-escala-da-comparacao-adr-0092">Vigésima sexta rodada: escala da comparação (ADR 0092)<a class="headerlink" href="#vigesima-sexta-rodada-escala-da-comparacao-adr-0092" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Visibilidade (H1): um dia de 140 min apagava os dias de 3, 6 e 10. Agora todo dia com estudo tem barra visível, e um dia fora da curva é cortado com quebra e número real.</li>
+<li>Consistência (H4): na legenda, o texto fica na cor de texto e a bolinha identifica a pessoa; o azul do link se confundia com a série do amigo.</li>
+</ul>
+<h2 id="vigesima-setima-rodada-avisos-do-cronometro-adr-0093">Vigésima sétima rodada: avisos do cronômetro (ADR 0093)<a class="headerlink" href="#vigesima-setima-rodada-avisos-do-cronometro-adr-0093" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Visibilidade do estado (H1): com a tela apagada, o fim do bloco, o fim da pausa, o cronômetro esquecido e a sessão parada sem salvar agora chegam como notificação, e não só quando a pessoa volta ao app.</li>
+<li>Controle e liberdade (H3): o convite na barra tem "Agora não", e Conta liga e desliga por aparelho. O pedido de permissão do navegador só aparece depois de um toque de quem quer.</li>
+<li>Ajuda e documentação (H10): onde não dá para ativar (iPhone fora da tela de início, permissão bloqueada), Conta explica o motivo e o caminho.</li>
+<li>Estética e minimalismo (H8): o convite usa a mesma faixa do aviso de esquecido, some quando a barra fica compacta e não volta depois de "Agora não".</li>
+</ul>
+<h2 id="vigesima-oitava-rodada-notificacao-fixa-no-android-adr-0094">Vigésima oitava rodada: notificação fixa no Android (ADR 0094)<a class="headerlink" href="#vigesima-oitava-rodada-notificacao-fixa-no-android-adr-0094" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Visibilidade do estado (H1): fora do app, a notificação mostra que o cronômetro está ligado e até quando ("Foco até 10:25"), já que contagem ao vivo não é possível em sites.</li>
+<li>Flexibilidade e eficiência (H7): pausar, continuar, próximo bloco e parar sem abrir o app.</li>
+<li>Prevenção de erros (H5): "Parar e salvar" diz o que faz; botão de notificação velha não mexe em outra sessão; a sessão salva pode ser corrigida depois.</li>
+</ul>
+<h2 id="vigesima-nona-rodada-lombada-e-capa-adr-0100">Vigésima nona rodada: lombada e capa (ADR 0100)<a class="headerlink" href="#vigesima-nona-rodada-lombada-e-capa-adr-0100" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Consistência (H4): com foto, a Lista mostrava a frente da capa e as Coleções, uma cor sorteada; agora as duas usam a cor tirada da capa oficial.</li>
+<li>Prevenção de erros / segurança: sai a capa por link, a única rota em que o servidor buscava um endereço digitado.</li>
+<li>Estética e minimalismo (H8): o menu do item perde "Trocar capa"; sobra "Buscar capa oficial", só quando faz sentido.</li>
+</ul>
+<h2 id="trigesima-rodada-lombada-com-volume-adr-0101">Trigésima rodada: lombada com volume (ADR 0101)<a class="headerlink" href="#trigesima-rodada-lombada-com-volume-adr-0101" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Correspondência com o mundo real (H2): a lombada parece um livro (luz cilíndrica, vincos, nervuras), não uma etiqueta de cor.</li>
+<li>Estética e minimalismo (H8): o título vertical ficou de fora, porque no celular saía cortado e repetia o título ao lado.</li>
+</ul>
+<h2 id="trigesima-primeira-rodada-forma-da-lombada-pelo-tipo-adr-0102">Trigésima primeira rodada: forma da lombada pelo tipo (ADR 0102)<a class="headerlink" href="#trigesima-primeira-rodada-forma-da-lombada-pelo-tipo-adr-0102" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Reconhecer em vez de lembrar (H6): o tipo do item se vê pela forma da lombada, sem ler a linha de metadados, até nas Coleções.</li>
+<li>Correspondência com o mundo real (H2): nem tudo é livro; artigo é folha grampeada, palestra é estojo, prática é caderno de espiral.</li>
+</ul>
+<h2 id="trigesima-segunda-rodada-avaliacao-geral-depois-das-adrs-0087-a-0102-1012">Trigésima segunda rodada: avaliação geral depois das ADRs 0087 a 0102 (10/12)<a class="headerlink" href="#trigesima-segunda-rodada-avaliacao-geral-depois-das-adrs-0087-a-0102-1012" title="Permanent link">&para;</a></h2>
+<p>Percorridas cerca de 30 telas no celular (claro e escuro) e no computador. As telas principais
+(Início, Biblioteca em estante e lista, Coleções, item, Caderno, Progresso, Amigos, autor,
+entrar) estão coerentes, e a lombada por tipo (ADR 0102) ajuda a reconhecer o item de relance.
+Telas secundárias ficaram para trás:</p>
+<ul>
+<li>Consistência (H4): página da coleção, Kanban, Tabela, Continuar e Sessões ainda com cartões,
+  pílulas e "·". <strong>Resolvido na ADR 0103.</strong></li>
+<li>Estética e minimalismo (H8): o Kanban tinha um seletor "mover para" em cada cartão.
+  <strong>Resolvido na ADR 0103</strong> (⋯ com os status).</li>
+<li>Visibilidade (H1): a Tabela cortava o status no celular e o Continuar cortava o título.
+  <strong>Resolvido na ADR 0103.</strong></li>
+<li>Pendentes desta rodada:</li>
+<li><strong>Perfil sem estudo.</strong> O painel azul aparece grande com "0" e a grade vazia, e logo depois
+    vem o calendário vazio. Um estado vazio curto bastaria.</li>
+<li><strong>Página pública do item.</strong> Não tem capa nem dados (ano, editora, DOI), e o botão azul
+    "Meu registro: Em andamento" parece a ação principal, mas é só um link.</li>
+<li><strong>"+ Novo" no Início.</strong> Leva para a Biblioteca rolada até o painel, trocando de aba sem
+    pedir; uma folha por cima da tela atual seria melhor.</li>
+<li><strong>Minha conta.</strong> Formulários em cartões, rótulos com ":" e cores do avatar sem nome para
+    leitor de tela.</li>
+<li><strong>Rótulos de revelação</strong> com maiúscula e minúscula misturadas ("alterar progresso", "Mudar
+    ou criar meta").</li>
+<li><strong><code>/meus/adicionar/</code></strong> aberto direto no navegador mostra a página em branco.</li>
+</ul>
+<h2 id="trigesima-terceira-rodada-frente-da-capa-pela-forma-do-tipo-adr-0104">Trigésima terceira rodada: frente da capa pela forma do tipo (ADR 0104)<a class="headerlink" href="#trigesima-terceira-rodada-frente-da-capa-pela-forma-do-tipo-adr-0104" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Consistência (H4): a frente na Estante agora tem a mesma forma da lombada; antes, podcast e
+  prática pareciam livros.</li>
+<li>Estética e minimalismo (H8): a etiqueta branca no estojo foi testada e descartada, porque
+  pesava mais que as outras capas da grade.</li>
+</ul>
+<h2 id="trigesima-quinta-rodada-metas-do-item-adr-0107">Trigésima quinta rodada: metas do item (ADR 0107)<a class="headerlink" href="#trigesima-quinta-rodada-metas-do-item-adr-0107" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Visibilidade do estado (H1): com prazo, o item diz quanto avançar por semana e se o ritmo de
+  agora chega lá.</li>
+<li>Reconhecer em vez de lembrar (H6): a meta do hábito saiu do menu ⋯ e fica à vista em todo
+  item em andamento; antes, num curso, parecia não existir.</li>
+</ul>
+<h2 id="trigesima-sexta-rodada-edicao-de-pratica-adr-0108">Trigésima sexta rodada: edição de prática (ADR 0108)<a class="headerlink" href="#trigesima-sexta-rodada-edicao-de-pratica-adr-0108" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Estética e minimalismo (H8): na prática, "Dados do item" mostra título, tipo, plataforma e
+  link; ano e autores, que não dizem nada de um Duolingo, ficam escondidos (sem apagar dados).</li>
+<li>Correspondência com o mundo real (H2): "Onde" vira "Plataforma" e "URL" vira "Link do app ou
+  site".</li>
+<li>Controle e liberdade (H3), ADR 0110: com o campo escondido, um autor antigo não saía mais;
+  agora salvar uma prática remove os autores.</li>
+</ul>
+<h2 id="trigesima-setima-rodada-filtro-de-visibilidade-adr-0109">Trigésima sétima rodada: filtro de visibilidade (ADR 0109)<a class="headerlink" href="#trigesima-setima-rodada-filtro-de-visibilidade-adr-0109" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Flexibilidade e eficiência (H7): ver só os itens públicos (o que o perfil mostra) ou só os
+  privados, num toque, no menu "Tudo ▾" do celular ou nas fichas do computador.</li>
+<li>Visibilidade do estado (H1): com o filtro ativo, o botão diz "Privados ▾"; as fichas mostram
+  quantos itens há em cada lado.</li>
+</ul>
+<h2 id="pendente">Pendente<a class="headerlink" href="#pendente" title="Permanent link">&para;</a></h2>
+<ul>
+<li>(Computador, Início em uma coluna: resolvido com duas colunas na ADR 0084.)</li>
+<li><strong>Ícones</strong>: emoji (🎯 📏 ⏱ 🍅) ao lado dos ícones de linha da navegação.</li>
+<li><strong>Dados do item no catálogo compartilhado (a avaliar).</strong> Só quem cuida do item pode
+  editá-lo (<code>pode_editar_item</code>, também no servidor). Os outros não conseguem corrigir um título
+  ou autor errado, e o dono muda o item para todos sem que eles saibam. (O caso do dono que
+  remove o item ou tem a conta apagada foi resolvido na ADR 0086: a posse passa adiante. Desde
+  a ADR 0096, quem está no grupo Curadoria também corrige qualquer item.) Há também campos demais para alguns tipos (uma prática não precisa de autores).</li>
+<li><em>Caminhos:</em> ajuste pessoal sobre o catálogo; atualizar da fonte (DOI ou ISBN); wiki com
+    histórico; formulário por tipo.</li>
+<li><em>Desafios do ajuste pessoal:</em><ul>
+<li>o título é lido direto (<code>item.titulo</code>) em todo o app, inclusive em exportações (BibTeX,
+  Markdown, Anki), feed e perfil;</li>
+<li>a busca teria que incluir os ajustes;</li>
+<li>autores são uma relação, não um texto;</li>
+<li>decidir quem vê qual versão;</li>
+<li>a cor da capa vem do título;</li>
+<li>quem ajustou deixa de receber correções do catálogo.</li>
+</ul>
+</li>
+<li><em>Desafios de atualizar da fonte:</em><ul>
+<li>não serve para itens sem DOI ou ISBN;</li>
+<li>a fonte às vezes é pior (editora "de Gruyter GmbH, Walter", títulos em caixa alta);</li>
+<li>exige guardar a origem de cada campo (migração);</li>
+<li>pode duplicar autores;</li>
+<li>depende de serviços externos.</li>
+</ul>
+</li>
+<li><em>Primeiro passo sugerido:</em> ajuste pessoal só de título e URL, com um campo único que junta
+    ajuste e catálogo, aplicado nas telas principais.</li>
+<li>(Criar item com três entradas: resolvido pelo + contextual da ADR 0064.)</li>
+<li>(Cartões agrupados por tópico ou fonte: feito na ADR 0049.)</li>
+<li><strong>Desempenho com muitos dados (ADR 0097).</strong> A Biblioteca não pagina: com 600 itens, gera
+  10 mil elementos e leva 3,7 s no celular. Amigos faz 2 consultas por pessoa seguida e
+  Coleções, 4 por coleção (ainda abaixo de 0,2 s).</li>
+</ul>
+<h2 id="trigesima-quarta-rodada-o-que-aparece-no-perfil-publico-adr-0105-planejada">Trigésima quarta rodada: o que aparece no perfil público (ADR 0105, planejada)<a class="headerlink" href="#trigesima-quarta-rodada-o-que-aparece-no-perfil-publico-adr-0105-planejada" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Consistência (H4): o "Tornar público" prometia "anotações e cartões continuam só seus", mas a
+  nota do item aparecia no perfil, no Feed, em Amigos e na página do item. A nota passa a ser
+  sempre privada.</li>
+<li>Visibilidade do estado (H1): no lugar da nota, a atividade do item ("Estudou hoje; 3 dias
+  nesta semana"), no nível do dia, sob "Mostrar minha constância".</li>
+<li>Flexibilidade (H7): botão Compartilhar no topo do item da Biblioteca, com texto pronto e link,
+  para quem quer comentar em outra rede.</li>
+<li>Motivo principal: curadoria e moderação, sem texto livre impróprio nem imagens no perfil
+  público.</li>
+<li>Feito em 2026-12-12: a nota saiu do perfil, de Amigos e da página do item, e a edição diz
+  "Só você vê". Pendentes: a linha de atividade e o botão Compartilhar.</li>
+</ul>
+<h2 id="trigesima-quinta-rodada-indicar-um-item-a-um-amigo-adr-0111">Trigésima quinta rodada: indicar um item a um amigo (ADR 0111)<a class="headerlink" href="#trigesima-quinta-rodada-indicar-um-item-a-um-amigo-adr-0111" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Flexibilidade (H7): dá para mandar um item a amigos pelo menu ⋯ do item, sem ter de torná-lo
+  público e esperar que o achem no perfil.</li>
+<li>Prevenção de erros (H5): sem campo de mensagem, não há texto para moderar; o mesmo item vai
+  uma vez para cada amigo, e quem já recebeu aparece apagado.</li>
+<li>Visibilidade do estado (H1): selo com o número de indicações novas no item Amigos da
+  navegação; o cartão diz quando o item já está na biblioteca.</li>
+<li>Privacidade: quem indica não fica sabendo da resposta.</li>
+</ul>
+<h2 id="trigesima-sexta-rodada-avisos-de-indicacao-adr-0112">Trigésima sexta rodada: avisos de indicação (ADR 0112)<a class="headerlink" href="#trigesima-sexta-rodada-avisos-de-indicacao-adr-0112" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Visibilidade do estado (H1): quem recebe é avisado no celular, e quem indicou fica sabendo
+  quando o amigo quer estudar.</li>
+<li>Controle e liberdade (H3): em Minha conta, os avisos de cronômetro e de indicações se ligam e
+  desligam separadamente; indicações não tocam à noite.</li>
+<li>Prevenção de erros (H5): o cartão diz antes que "Quero estudar" avisa quem indicou e que
+  dispensar não avisa.</li>
+<li>Segurança: push só para serviços conhecidos, e um aparelho cadastrado não muda de conta sem
+  as mesmas chaves.</li>
+</ul>
+<h2 id="trigesima-oitava-rodada-telas-para-o-beta-adr-0113">Trigésima oitava rodada: telas para o beta (ADR 0113)<a class="headerlink" href="#trigesima-oitava-rodada-telas-para-o-beta-adr-0113" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Controle e liberdade (H3): trocar a senha e apagar a conta em Minha conta, com exportar
+  oferecido antes de apagar.</li>
+<li>Correspondência com o mundo real (H2): boas-vindas com assuntos gerais e exemplos de apps de
+  idiomas, para quem chega de fora da área de geoinformática.</li>
+<li>Visibilidade do estado (H1): Biblioteca, Progresso e perfil vazios dizem o que fazer primeiro,
+  sem gráfico ou calendário zerado.</li>
+<li>Estética e minimalismo (H8): sem dois-pontos nos rótulos, sem a opção "0" na avaliação, sem
+  "Markdown" à vista no editor; no Início, um botão primário só.</li>
+<li>Prevenção de erros (H5): <code>/meus/adicionar/</code> aberto direto leva ao quadro de novo item.</li>
+<li>Consistência (H4): o espelho do Obsidian leva o nome do app, Cotidia.</li>
+</ul>
+<h2 id="trigesima-nona-rodada-telas-de-referencias-e-da-secao-com-data-adr-0126-e-0127">Trigésima nona rodada: telas de referências e da seção com data (ADR 0126 e 0127)<a class="headerlink" href="#trigesima-nona-rodada-telas-de-referencias-e-da-secao-com-data-adr-0126-e-0127" title="Permanent link">&para;</a></h2>
+<p>Avaliadas no celular (390 px) as telas que entraram em 22 e 23/12: link e linha de referências no
+item, página de referências (com login e visitante), ligar à mão, "Cadastrar e ligar" e a seção
+com data na coleção. Feito:</p>
+<ol>
+<li>Consistência (H4) e linguagem (H2): um verbo só, <strong>ligar</strong>. "Ligar uma obra" abre a busca, o
+   resultado tem "Ligar", e "Tirar da lista" substitui "Desfazer".</li>
+<li>Cor com função: "cumprida" da seção sai em verde, com o ícone <code>certo</code> no lugar do "✓", e a
+   barra da seção cumprida fica verde. (Antes a classe só tinha cor no gráfico do Progresso.)</li>
+<li>Controle e liberdade (H3): "Ligar" na lista em texto abre o cadastro na própria página, com o
+   DOI; quem não tem o item continua vendo "Adicionar".</li>
+<li>Proximidade (Gestalt): "Ligar" e "Tirar da lista" ficam dentro da linha da obra, antes do
+   separador; o botão "Ligar" tem 44 px.</li>
+<li>Reconhecer em vez de lembrar (H6): o marco vencido tem o link "Marcar nova data", que abre o
+   menu da seção já no campo de data (<code>?secao=&lt;id&gt;</code>).</li>
+<li>Linguagem: "Falta 1 item." / "Faltam 3 itens."; "Até hoje, 23/12/2026." e "Até amanhã, …".</li>
+<li>Os números viram frase, sem "·": "6 referências, 2 delas no Cotidia. Citado por 1 obra."</li>
+<li>Prevenção de erros (H5): "Excluir seção" em dois passos, numa linha própria no fim do menu,
+   dizendo que os itens vão para Fora das seções e a data se perde.</li>
+<li>Estado vazio sem termos de editora: "Ainda sem referências. Busque abaixo uma obra que este
+   item cita."</li>
+<li>Sem pílula: "Na sua biblioteca." vai no fim da linha de metadados. Corrigido também o
+    resultado da busca, que herdava o registro da página e dizia "Na biblioteca" para qualquer obra.</li>
+<li>Cadastro: a ajuda fica sob o campo de DOI; "Automático" no tipo; sem o segundo
+    recolhível quando a busca não acha nada; tipo "Outro" com autores sai como "De Fulano".</li>
+<li>Acessibilidade: <code>aria-label</code> com o título da obra em "Ligar" e "Tirar da lista"; o link do
+    DOI diz que abre outra aba e a seta fica <code>aria-hidden</code>; links da lista em texto com 32 px.</li>
+<li>Ícone de traço (<code>link</code>) no "N referências" do topo do item, como os vizinhos.</li>
+<li>Voltar com o título cortado em 40 caracteres.</li>
+</ol>
+<h2 id="quadragesima-rodada-prazos-no-inicio-adendo-a-adr-0127">Quadragésima rodada: prazos no Início (adendo à ADR 0127)<a class="headerlink" href="#quadragesima-rodada-prazos-no-inicio-adendo-a-adr-0127" title="Permanent link">&para;</a></h2>
+<p>Três formas comparadas com o esboço sobre o Início real (celular 390 px e computador): linha
+recolhida, o próximo prazo sempre à vista e só quando está perto. Escolhida a linha recolhida.
+Critérios aplicados:</p>
+<ol>
+<li>Estética e minimalismo (H8): fechado, ocupa uma linha cinza no fim da tela; quem não usa datas
+   não vê nada.</li>
+<li>Visibilidade do estado (H1): a linha fechada diz quantos prazos há e quando é o próximo; a menos
+   de duas semanas, diz qual é.</li>
+<li>Positivo, sem culpa: data vencida numa linha discreta, sem vermelho, com "Marcar nova data"
+   (H6, o mesmo link da coleção); cumprida em verde até a data.</li>
+<li>Consistência (H4): mesmas palavras e conta da coleção; <code>details</code>/<code>summary</code> como os recolhíveis
+   de Referências e Amigos; nenhum botão primário novo.</li>
+<li>Toque: resumo com 69 px, linhas com 68 a 83 px, "Marcar nova data" com 58 px (medidos no
+   celular). Sem emoji; contraste com as cores já conferidas, no claro e no escuro.</li>
+</ol>
+<h2 id="quadragesima-primeira-rodada-prazo-do-item-adr-0129">Quadragésima primeira rodada: prazo do item (ADR 0129)<a class="headerlink" href="#quadragesima-primeira-rodada-prazo-do-item-adr-0129" title="Permanent link">&para;</a></h2>
+<p>Pedido dele: um prazo por item, mesmo que seja para ler, na mesma linha recolhida de Prazos do
+Início. Critérios aplicados:</p>
+<ol>
+<li>Um lugar para cada coisa (H4, consistência): a data mora em Detalhes → "Datas e prazo", ao lado
+   do início e da conclusão; o "definir prazo" do Estudo virou atalho para lá, em vez de um segundo
+   formulário com o mesmo campo.</li>
+<li>Rótulo na voz da pessoa: "Quero terminar até", que diz que é desejo e não registro, como
+   "Estou produzindo".</li>
+<li>Estética e minimalismo (H8): campo dentro de um recolhível que já existia; nenhum aviso, cor ou
+   número novo fora da linha de Prazos. Quem não usa não vê nada diferente além do nome do
+   recolhível.</li>
+<li>Visibilidade do estado (H1): fechado, o recolhível diz "Datas e prazo · até 31/01"; no Início,
+   o item usa as mesmas palavras e o mesmo verde das seções.</li>
+<li>Positivo, sem culpa (H6, H9): prazo que passou vai para a linha discreta com "Marcar nova data",
+   que abre o campo; e um prazo vencido não impede salvar as notas e os outros campos.</li>
+<li>Privacidade: só a pessoa vê; nada no perfil, na página pública do item ou nas coleções públicas.</li>
+</ol>
+<h2 id="quadragesima-segunda-rodada-datas-automaticas-como-texto-adendo-a-adr-0129">Quadragésima segunda rodada: datas automáticas como texto (adendo à ADR 0129)<a class="headerlink" href="#quadragesima-segunda-rodada-datas-automaticas-como-texto-adendo-a-adr-0129" title="Permanent link">&para;</a></h2>
+<p>Achado dele no servidor: "Conclusão" vazia e "Quero terminar até" lado a lado confundem.</p>
+<ol>
+<li>Correspondência com o mundo real (H2): o que aconteceu vira frase ("Começou em…"), o que a pessoa
+   quer fica como campo; a diferença aparece na forma, não só no rótulo.</li>
+<li>Prevenção de erros (H5): sem o campo de conclusão em item não concluído, não há como preencher
+   uma data que o app apagaria.</li>
+<li>Reconhecer em vez de lembrar (H6) e flexibilidade (H7): "corrigir as datas" fica ao lado da frase,
+   para quem precisa mudar; ninguém precisa saber que as datas são automáticas.</li>
+<li>Toque: "corrigir as datas" com 44 px; campos com 45 px.</li>
+</ol>
+<h2 id="quadragesima-terceira-rodada-avaliacao-do-app-inteiro-24122026">Quadragésima terceira rodada: avaliação do app inteiro (24/12/2026)<a class="headerlink" href="#quadragesima-terceira-rodada-avaliacao-do-app-inteiro-24122026" title="Permanent link">&para;</a></h2>
+<p>Avaliação de todas as telas principais na main 11aad0a, com dados inventados, em quatro tamanhos
+(celular 390 × 844, celular pequeno 360 × 640, tema escuro e computador 1280 × 800), axe-core
+(WCAG 2.2) e medição de alvos de toque. 21 achados (5 altos, 9 médios, 7 baixos); a pessoa pediu
+todos. Feito:</p>
+<ol>
+<li>Contraste no escuro (WCAG 1.4.3): variável <code>--sobre-acento</code> (branco no claro, #0d1117 no escuro)
+   em toda regra de texto sobre <code>--acento</code>; números das fichas ativas sem transparência.</li>
+<li>Filtro (H3, H9, Fitts): tudo marcado por padrão, "Desmarcar todos", "Mostrar N itens", Limpar
+   que tira também a busca, lista vazia com "Limpar filtros", painel que cabe no celular pequeno
+   (adendo à ADR 0130).</li>
+<li>Cabeçalho do item (H8): título menor no celular, selo Produzindo na linha do tipo, "Quem mais
+   estuda" só quando outra pessoa tem o item.</li>
+<li>Aba Anotações (H2, H4): um bloco "Anotações das sessões" com as três mais novas e "Ver todas
+   no diário", no lugar do botão "Diário de leitura" e do recolhível repetido; "Notas do item".</li>
+<li>Entrar e termo no celular pequeno: painel da marca menor; no termo, só o logo.</li>
+<li>Semana (H4): Amigos pinta de verde a semana com a meta cumprida, como o Início; a grade de 16
+   semanas do Progresso ganhou legenda de tempo.</li>
+<li>Contadores (H2): "1 de 3 feitos hoje", "0 de 3 com a meta da semana cumprida", "força do
+   hábito, em formação".</li>
+<li>Um primário por tela: o ▶ de Continuar virou contorno.</li>
+<li>O + some ao rolar para baixo no celular e volta ao rolar para cima.</li>
+<li>Linguagem: "Baixar como texto"; Backup sem JSON, Markdown e nomes de apps; boas-vindas com o
+    título primeiro e o código (ISBN, DOI ou link) opcional.</li>
+<li>Conta e backup: o título repete o nome do menu e do termo, índice no topo, opção "Amigos"
+    curta com a explicação embaixo.</li>
+<li>Acessibilidade: links no meio do texto sublinhados; nome acessível começando pelo texto à vista
+    (filtro, Ver como, Foco); "Mostrar/Esconder respostas" com texto de verdade; calendário
+    rolável com foco.</li>
+<li>Aba Estudo (H4): Meta, Prazo e Progresso com a mesma forma, rótulo, valor e ação.</li>
+<li>Alvos de toque de 44 px em Hoje/Ontem, Baixar como texto, ações dos cartões e lápis dos
+    tópicos (agora o ícone de traço).</li>
+<li>Cartões do item sem o título repetido; prévia das notas separa os itens de lista; obra em
+    produção conta "de trabalho"; conta nova sem "0 min" e "0 semanas"; seção com data sem o
+    "0/3" repetido; textos da revisão, dos Prazos (frases em vez de "·") e do Período.</li>
+</ol>
+<p>Ficaram para decisão dela: mover Coleções, Referências e Consultas para fora da aba Anotações;
+Backup numa página própria; uma Lista compacta; trocar o atalho E-book por Curso.</p>
+<h2 id="quadragesima-quarta-rodada-revisao-antes-de-congelar-25122026">Quadragésima quarta rodada: revisão antes de congelar (25/12/2026)<a class="headerlink" href="#quadragesima-quarta-rodada-revisao-antes-de-congelar-25122026" title="Permanent link">&para;</a></h2>
+<p>Revisão do app inteiro na main f0301f7 (revisão como hábito, importação em lote, uso sem rede),
+com dados inventados, nos mesmos quatro tamanhos da rodada 43, mais o caminho de um aluno da
+turma num servidor com o <code>.env</code> de fevereiro (link de senha, termo, primeira semana). 16 achados:
+5 antes de congelar, pedidos pela pessoa, e 11 para o beta. Feito:</p>
+<ol>
+<li>Primeiro acesso: o aluno criado por <code>criar_turma</code> não passa pelo cadastro e caía num Início
+   vazio. Agora, sem nenhum item, o link de senha e o aceite do termo levam às boas-vindas
+   (<code>termo.primeiro_destino</code>); com itens, ao Início, como antes.</li>
+<li>Páginas de erro em português (404, 403, 500 e falha de CSRF), no estilo da página Sem
+   conexão, com "Voltar ao início". Desenhadas sem request (<code>tracker/erros.py</code>), porque o 404
+   do /admin fora das redes sai antes do login.</li>
+<li>O + do celular deixou de flutuar sobre o conteúdo (cobria o ▶ do último hábito e o fim das
+   linhas) e virou o botão do meio da barra de navegação. Cada página segue dizendo o que ele
+   faz; sem um + da página, ele cria um item. No computador, nada muda.</li>
+<li>Curso no lugar de E-book nos atalhos de novo item; o e-book virou "Acompanhar em" no atalho
+   Livro (páginas, porcentagem ou posições do Kindle).</li>
+<li>Conta nova sem zeros em Amigos (a contagem de semanas só aparece depois do primeiro estudo) e
+   no Progresso (painel da constância e números da semana trocados por uma frase). "Ofensiva"
+   saiu dos textos: "semanas seguidas" em todo lugar.</li>
+</ol>
+<p>Ficaram para o beta: botões que gravam apagados na cópia sem rede; links para as cópias na
+página Sem conexão; "0% força do hábito" na prática da revisão; Conta e backup longa; o seletor
+"primeiro" do Revisar; "Terminar por hoje" no Parar aqui; Caderno sem cartões; "Sou autor"
+só quando o nome bate; busca de Pessoas; Período do Caderno em fichas; dois avisos do axe.
+Decisões: Backup em página própria, Lista compacta e "não contar o tempo da revisão" no beta;
+Coleções, Referências e Consultas fora da aba Anotações depois de observar a turma; a prática
+da revisão continua na Biblioteca e não entra em coleção.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Cotidia é software livre sob a GNU AGPL-3.0 ou posterior. Projeto pessoal de Sérgio Souza Costa.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

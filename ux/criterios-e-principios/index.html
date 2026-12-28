@@ -1,0 +1,1533 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Cotidia, diário e hábito de estudo: documentação de uso, instalação, configuração, arquitetura e decisões de arquitetura.
+">
+      
+      
+        <meta name="author" content="Sérgio Souza Costa">
+      
+      
+        <link rel="canonical" href="https://profsergiocosta.github.io/cotidia/ux/criterios-e-principios/">
+      
+      
+        <link rel="prev" href="../../adr/">
+      
+      
+        <link rel="next" href="../linguagem-visual/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Critérios de usabilidade - Cotidia</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/cotidia.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#criterios-e-principios-de-ux-do-cotidia" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href="../.." title="Cotidia" class="md-header__button md-logo" aria-label="Cotidia" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Cotidia
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Critérios de usabilidade
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mudar para o modo escuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Mudar para o modo escuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mudar para o modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Mudar para o modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/profsergiocosta/cotidia" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    profsergiocosta/cotidia
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Cotidia" class="md-nav__button md-logo" aria-label="Cotidia" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Cotidia
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/profsergiocosta/cotidia" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    profsergiocosta/cotidia
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usar
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Usar
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instalacao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instalação
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guia-de-uso/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guia de uso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../turma/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usar numa turma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servidor
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Servidor
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuracao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuração
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../migracao-sqlite-postgres/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migrar do SQLite para o PostgreSQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../desempenho/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desempenho
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Por dentro
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Por dentro
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../arquitetura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisões de arquitetura (ADRs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Critérios de usabilidade
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Critérios de usabilidade
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-como-avaliamos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Como avaliamos
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Como avaliamos">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-criterios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Critérios
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-metodo-de-uma-rodada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Método de uma rodada
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-principios-do-app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Princípios do app
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Princípios do app">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#estrutura" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Estrutura
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#visual" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Visual
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#linguagem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Linguagem
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#anotacoes-e-cartoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Anotações e cartões
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#social" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Social
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-checklist-antes-de-publicar-uma-tela" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Checklist antes de publicar uma tela
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../linguagem-visual/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linguagem visual
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../analise-2026-12/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Análise de usabilidade (dez. 2026)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Projeto
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Projeto
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribuir/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Como contribuir
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../codigo-de-conduta/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Código de conduta
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../seguranca/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Segurança
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mudanças por versão
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-como-avaliamos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Como avaliamos
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Como avaliamos">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-criterios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Critérios
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-metodo-de-uma-rodada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Método de uma rodada
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-principios-do-app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Princípios do app
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Princípios do app">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#estrutura" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Estrutura
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#visual" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Visual
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#linguagem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Linguagem
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#anotacoes-e-cartoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Anotações e cartões
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#social" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Social
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-checklist-antes-de-publicar-uma-tela" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Checklist antes de publicar uma tela
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="criterios-e-principios-de-ux-do-cotidia">Critérios e princípios de UX do Cotidia<a class="headerlink" href="#criterios-e-principios-de-ux-do-cotidia" title="Permanent link">&para;</a></h1>
+<p>Este documento junta <strong>como</strong> avaliamos a usabilidade e <strong>quais princípios</strong> o app segue.
+As decisões em si ficam nas ADRs (<code>docs/adr</code>); o histórico das rodadas de avaliação, em
+<a href="../analise-2026-12/"><code>analise-2026-12.md</code></a>; a linguagem visual (cores, tipografia, fundamentos), em
+<a href="../linguagem-visual/"><code>linguagem-visual.md</code></a>. Antes de mudar uma tela, leia as seções 2 e 3.</p>
+<h2 id="1-como-avaliamos">1. Como avaliamos<a class="headerlink" href="#1-como-avaliamos" title="Permanent link">&para;</a></h2>
+<h3 id="11-criterios">1.1 Critérios<a class="headerlink" href="#11-criterios" title="Permanent link">&para;</a></h3>
+<p><strong>Heurísticas de Nielsen</strong> (as 10, com gravidade de 1 a 4):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Heurística</th>
+<th>Pergunta que fazemos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1</td>
+<td>Visibilidade do estado</td>
+<td>O app mostra o que está acontecendo? (cronômetro, "Guardado ✓")</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>Linguagem de quem usa</td>
+<td>Os termos são os de quem estuda, não os de quem programou?</td>
+</tr>
+<tr>
+<td>H3</td>
+<td>Controle e liberdade</td>
+<td>Dá para desfazer ou sair sem custo?</td>
+</tr>
+<tr>
+<td>H4</td>
+<td>Consistência e padrões</td>
+<td>A mesma coisa aparece sempre do mesmo jeito?</td>
+</tr>
+<tr>
+<td>H5</td>
+<td>Prevenção de erros</td>
+<td>Ações destrutivas pedem confirmação?</td>
+</tr>
+<tr>
+<td>H6</td>
+<td>Reconhecer em vez de lembrar</td>
+<td>A opção está à vista quando é preciso?</td>
+</tr>
+<tr>
+<td>H7</td>
+<td>Flexibilidade</td>
+<td>Há atalhos para quem usa muito (marcas digitadas, seleção em lote)?</td>
+</tr>
+<tr>
+<td>H8</td>
+<td>Estética e minimalismo</td>
+<td>Só o que importa na tela?</td>
+</tr>
+<tr>
+<td>H9</td>
+<td>Recuperação de erros</td>
+<td>A mensagem diz o que fazer?</td>
+</tr>
+<tr>
+<td>H10</td>
+<td>Ajuda</td>
+<td>O caminho se explica sozinho (estados vazios, dicas)?</td>
+</tr>
+</tbody>
+</table>
+<p>Gravidade: <strong>4</strong> impede o uso · <strong>3</strong> problema sério · <strong>2</strong> atrapalha · <strong>1</strong> cosmético.</p>
+<p><strong>Leis de UX</strong></p>
+<ul>
+<li><strong>Fitts</strong>: alvos pequenos e longe são difíceis; ações principais grandes e perto do polegar.</li>
+<li><strong>Hick</strong>: muitas opções juntas atrasam a escolha; mostrar pouco por vez.</li>
+<li><strong>Jakob</strong>: as pessoas esperam que funcione como os apps que já usam (Duolingo, Kindle).</li>
+</ul>
+<p><strong>Acessibilidade (WCAG 2.2) e guias de celular</strong></p>
+<ul>
+<li>Contraste: texto ≥ 4,5:1; ícones e bordas de controles ≥ 3:1 (1.4.3 e 1.4.11).</li>
+<li>Alvo de toque: mínimo 24 px (2.5.8); recomendado 44 px (Apple) / 48 dp (Android).</li>
+<li>Nada só pela cor: estado sempre com texto, ícone ou forma junto.</li>
+<li>Todo controle com nome acessível (<code>aria-label</code> quando só tem ícone).</li>
+</ul>
+<p><strong>Análise de tarefas</strong>: contamos os toques das tarefas do dia a dia. Se a tarefa diária é
+longa, o hábito não pega.</p>
+<table>
+<thead>
+<tr>
+<th>Tarefa</th>
+<th>Meta de toques</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Começar um hábito do dia</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Anotar durante a sessão</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Parar e salvar</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Revisar cartões</td>
+<td>1 a partir do Início</td>
+</tr>
+<tr>
+<td>Ver os amigos</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<h3 id="12-metodo-de-uma-rodada">1.2 Método de uma rodada<a class="headerlink" href="#12-metodo-de-uma-rodada" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Conta de demonstração no Docker (dados realistas, nunca a conta pessoal).</li>
+<li>Capturas no celular (390 × 844) e no computador (1280 × 800), modo claro e escuro quando
+   a mudança mexe em cor.</li>
+<li>Medição por script dos alvos de toque (elementos com menos de 32 px de altura ou largura).</li>
+<li>Achados com heurística e gravidade; proposta numerada; quem decide escolhe os itens.</li>
+<li>Cada rodada vira uma seção em <code>analise-2026-12.md</code>; mudanças de comportamento viram ADR.</li>
+</ol>
+<h2 id="2-principios-do-app">2. Princípios do app<a class="headerlink" href="#2-principios-do-app" title="Permanent link">&para;</a></h2>
+<h3 id="estrutura">Estrutura<a class="headerlink" href="#estrutura" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Celular primeiro.</strong> Cinco abas embaixo no máximo: Início · Biblioteca · Caderno ·
+  Progresso · Amigos (ADR 0041, 0061, 0071).</li>
+<li><strong>Início é o dia</strong>: hábitos de hoje, cartões para revisar, o que continuar (ADR 0041).</li>
+<li><strong>Um + por aba</strong>, que cria o que a aba mostra (ADR 0064).</li>
+<li><strong>Opções escondidas num lugar só: o ⋯.</strong> O "▸" fica só para o que pertence ao próprio
+  bloco (ex.: "alterar progresso" junto da barra) (ADR 0072).</li>
+<li><strong>Seleção de vários</strong> pelo mesmo padrão em todo lugar: ☑ ou toque longo, barra embaixo
+  (ADR 0045, 0055, 0060).</li>
+</ul>
+<h3 id="visual">Visual<a class="headerlink" href="#visual" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Um botão primário por tela.</strong> O resto é secundário (contorno) ou link. <code>.botao.secundario</code>
+  vale para links e resumos, não só para <code>&lt;button&gt;</code>.</li>
+<li><strong>Ícones de traço fino</strong> (<code>_icone.html</code>, <code>_icone_nota.html</code>), no estilo da navegação.
+  <strong>Sem emojis na interface</strong>, exceto o 🔥 da ofensiva, que virou marca.</li>
+<li><strong>Cor pelo estado</strong> da barra do cronômetro: ciano rodando, cinza pausado, amarelo
+  esquecido, salmão em foco (ADR 0063).</li>
+<li><strong>Tema</strong>: automático, claro ou escuro, escolhido por aparelho (ADR 0073).</li>
+<li><strong>Capas</strong>: gerada por padrão; enviada só aparece para a própria pessoa (ADR 0044, 0070).</li>
+</ul>
+<h3 id="linguagem">Linguagem<a class="headerlink" href="#linguagem" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Português simples, sem jargão técnico</strong> ("Markdown" não aparece para quem usa).</li>
+<li><strong>Status neutros</strong>, que servem para estudar e para produzir: Quero fazer · Em andamento ·
+  Em espera · Concluído (ADR 0054).</li>
+<li><strong>Vocabulário fixo</strong>: meta <strong>Geral</strong> (filtros dizem "Tudo"); <strong>ofensiva</strong> em semanas;
+  <strong>Destaque</strong>, <strong>Resumo</strong>, <strong>Ideia</strong>, <strong>Dúvida</strong> nas anotações (ADR 0064, 0067, 0068).</li>
+<li><strong>Marcas em palavras</strong> no texto das anotações (<code>Resumo:</code>, <code>Ideia:</code>, <code>Dúvida:</code>, <code>&gt;</code>), que se
+  leem fora do app (ADR 0069).</li>
+<li><strong>Positivo, sem culpa</strong>: mostrar o que foi feito, não o que faltou ("2 de 3 cumpridos esta
+  semana", sem "não dá mais") (adendo à ADR 0047).</li>
+<li><strong>Números honestos</strong>: estimativas só com dados medidos (ritmo entre sessões, ADR 0053);
+  sem estimativa para práticas.</li>
+</ul>
+<h3 id="anotacoes-e-cartoes">Anotações e cartões<a class="headerlink" href="#anotacoes-e-cartoes" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Anotar é texto livre com atalhos; nada obriga a usar as marcas (ADR 0030, 0067).</li>
+<li><strong>Qualquer anotação vira cartão</strong>, no mesmo canto, em todo lugar; seleção de um trecho
+  também (ADR 0067).</li>
+<li>Referência de página só quando faz sentido (página ou capítulo), numa linha própria
+  (ADR 0065).</li>
+</ul>
+<h3 id="social">Social<a class="headerlink" href="#social" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Para motivar, não para expor</strong>: mostrar constância (ofensiva, dias, horas), não conteúdo
+  (ADR 0070, 0071).</li>
+<li><strong>Nenhuma imagem enviada por pessoas</strong> no social; avatares desenhados pelo app.</li>
+<li><strong>Privacidade por padrão</strong>: itens privados; constância ocultável; anotações e cartões nunca
+  públicos; sem login, a lista de pessoas mostra só quem tem algo público.</li>
+<li><strong>Pouca interação</strong>: seguir, seguir de volta e (planejado) um aplauso de um toque; sem
+  comentários nem ranking por minutos.</li>
+</ul>
+<h2 id="3-checklist-antes-de-publicar-uma-tela">3. Checklist antes de publicar uma tela<a class="headerlink" href="#3-checklist-antes-de-publicar-uma-tela" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Uma ação principal clara; o resto secundário ou no ⋯.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Alvos de toque ≥ 24 px (idealmente 44); links de texto com área ampliada.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Contraste conferido no claro e no escuro.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Sem emoji novo na interface; ícone de traço se precisar.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Textos no vocabulário da seção 2; sem jargão.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Estado vazio que diz o que fazer.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Funciona sem JavaScript no essencial (<code>so-com-js</code> só para o que é melhoria).</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Captura no celular de 390 px antes do commit.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Cotidia é software livre sob a GNU AGPL-3.0 ou posterior. Projeto pessoal de Sérgio Souza Costa.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,2024 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Cotidia, diário e hábito de estudo: documentação de uso, instalação, configuração, arquitetura e decisões de arquitetura.
+">
+      
+      
+        <meta name="author" content="Sérgio Souza Costa">
+      
+      
+        <link rel="canonical" href="https://profsergiocosta.github.io/cotidia/arquitetura/">
+      
+      
+        <link rel="prev" href="../desempenho/">
+      
+      
+        <link rel="next" href="../adr/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Arquitetura - Cotidia</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/cotidia.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#arquitetura-do-cotidia" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href=".." title="Cotidia" class="md-header__button md-logo" aria-label="Cotidia" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Cotidia
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Arquitetura
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mudar para o modo escuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Mudar para o modo escuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mudar para o modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Mudar para o modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/profsergiocosta/cotidia" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    profsergiocosta/cotidia
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Cotidia" class="md-nav__button md-logo" aria-label="Cotidia" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Cotidia
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/profsergiocosta/cotidia" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    profsergiocosta/cotidia
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usar
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Usar
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../instalacao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instalação
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guia-de-uso/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guia de uso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../turma/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usar numa turma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servidor
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Servidor
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuracao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuração
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migracao-sqlite-postgres/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migrar do SQLite para o PostgreSQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../desempenho/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desempenho
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Por dentro
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Por dentro
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-introducao-e-objetivos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Introdução e objetivos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-restricoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Restrições
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-contexto-e-escopo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Contexto e escopo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-estrategia-de-solucao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Estratégia de solução
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-visao-de-blocos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Visão de blocos
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Visão de blocos">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-conteineres-c4-nivel-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Contêineres (C4 nível 2)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-componentes-app-tracker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Componentes (app tracker)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-modelo-de-dados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Modelo de dados
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-visao-de-execucao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Visão de execução
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Visão de execução">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-adicionar-um-item-por-doi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Adicionar um item por DOI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-mover-um-cartao-no-kanban" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Mover um cartão no kanban
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-implantacao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Implantação
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Implantação">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71-app-desktop-0022-0023" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 App desktop (0022, 0023)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-conceitos-transversais" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Conceitos transversais
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-decisoes-de-arquitetura" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Decisões de arquitetura
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-requisitos-de-qualidade-cenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Requisitos de qualidade (cenários)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-riscos-e-divida-tecnica" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Riscos e dívida técnica
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-glossario" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. Glossário
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#design-e-usabilidade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Design e usabilidade
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisões de arquitetura (ADRs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ux/criterios-e-principios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Critérios de usabilidade
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ux/linguagem-visual/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linguagem visual
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ux/analise-2026-12/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Análise de usabilidade (dez. 2026)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Projeto
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Projeto
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contribuir/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Como contribuir
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../codigo-de-conduta/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Código de conduta
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../seguranca/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Segurança
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mudanças por versão
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-introducao-e-objetivos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Introdução e objetivos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-restricoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Restrições
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-contexto-e-escopo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Contexto e escopo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-estrategia-de-solucao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Estratégia de solução
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-visao-de-blocos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Visão de blocos
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Visão de blocos">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-conteineres-c4-nivel-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Contêineres (C4 nível 2)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-componentes-app-tracker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Componentes (app tracker)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-modelo-de-dados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Modelo de dados
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-visao-de-execucao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Visão de execução
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Visão de execução">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-adicionar-um-item-por-doi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Adicionar um item por DOI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-mover-um-cartao-no-kanban" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Mover um cartão no kanban
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-implantacao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Implantação
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Implantação">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71-app-desktop-0022-0023" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 App desktop (0022, 0023)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-conceitos-transversais" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Conceitos transversais
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-decisoes-de-arquitetura" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Decisões de arquitetura
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-requisitos-de-qualidade-cenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Requisitos de qualidade (cenários)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-riscos-e-divida-tecnica" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Riscos e dívida técnica
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-glossario" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. Glossário
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#design-e-usabilidade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Design e usabilidade
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="arquitetura-do-cotidia">Arquitetura do Cotidia<a class="headerlink" href="#arquitetura-do-cotidia" title="Permanent link">&para;</a></h1>
+<p>Documento no modelo <a href="https://arc42.org">arc42</a> (versão enxuta), com diagramas no estilo <a href="https://c4model.com">C4</a> em Mermaid. As decisões que justificam cada escolha estão nos <a href="../adr/">ADRs</a>; este documento descreve o sistema como ele é e aponta para elas.</p>
+<p>Última revisão: 2026-11-28 (v0.4 + seções, visões, boas-vindas).</p>
+<h2 id="1-introducao-e-objetivos">1. Introdução e objetivos<a class="headerlink" href="#1-introducao-e-objetivos" title="Permanent link">&para;</a></h2>
+<p>O Cotidia (antes Academic Tracker, ADR 0042) é um diário e um hábito de estudo pessoal. Ele organiza o que uma pessoa estuda (livros, artigos, cursos, vídeos, documentação, práticas), mede o tempo e a constância, guarda anotações e o que foi aprendido (cartões com revisão espaçada) e mostra, a cada dia, o que fazer. A parte social é opcional (ADR 0043): serve para descobrir coisas interessantes e ver o que outras pessoas estudam, e o app é completo sem ela.</p>
+<p>A ideia nasceu no TCC de Carlos Eduardo Ferreira Silva e Daniel Tavares de Souza (BICT/UFMA, 2022), como uma rede social de estudantes, uma vitrine para quem ainda não tinha currículo no LinkedIn ou no ResearchGate. O foco mudou: a vitrine profissional fica no LinkedIn, e o Cotidia cuida do estudo em si.</p>
+<p><strong>Requisitos principais</strong></p>
+<table>
+<thead>
+<tr>
+<th>Requisito</th>
+<th>Onde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Registrar itens por DOI, link ou só título, com estado, avaliação, notas e tópicos</td>
+<td>Meus itens</td>
+</tr>
+<tr>
+<td>Organizar em coleções (sem tipo; em ordem, com seções e notas por contexto)</td>
+<td>Coleções</td>
+</tr>
+<tr>
+<td>Medir tempo de estudo e manter o ritmo com meta semanal e ofensiva</td>
+<td>Progresso</td>
+</tr>
+<tr>
+<td>Perfil público, seguir pessoas, feed</td>
+<td>Pessoas, Feed, Perfil</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Objetivos de qualidade</strong>, em ordem de prioridade:</p>
+<ol>
+<li><strong>Privacidade:</strong> nada privado aparece para outra pessoa, por nenhuma interface.</li>
+<li><strong>Baixo atrito de uso:</strong> registrar algo deve levar segundos (Crossref, cronômetro, atalhos).</li>
+<li><strong>Simplicidade de operação:</strong> rodar com um comando, sem serviços externos obrigatórios.</li>
+<li><strong>Manutenibilidade:</strong> código legível e testado, servindo também de referência para ensino.</li>
+</ol>
+<p><strong>Partes interessadas:</strong> o autor (primeiro usuário e product owner), colegas e orientandos que compartilham estudos, e estudantes da disciplina de Projeto e Desenvolvimento de Software, que usarão o sistema como base.</p>
+<h2 id="2-restricoes">2. Restrições<a class="headerlink" href="#2-restricoes" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Python 3.12+, Django 5, SQLite (<a href="../adr/0002-django-e-sqlite/">0002</a>); no servidor, PostgreSQL opcional (<a href="../adr/0095-postgresql-opcional-no-servidor/">0095</a>).</li>
+<li>Software livre; sem dependência de serviço pago. O Crossref é opcional (o sistema funciona se ele falhar).</li>
+<li>Interface em português do Brasil, fuso <code>America/Fortaleza</code>.</li>
+<li>Deve rodar num computador comum e num servidor pequeno, via Docker (<a href="../adr/0016-docker-imagem-unica/">0016</a>).</li>
+</ul>
+<h2 id="3-contexto-e-escopo">3. Contexto e escopo<a class="headerlink" href="#3-contexto-e-escopo" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart LR
+    pessoa["Pessoa que estuda&lt;br/&gt;(navegador)"]
+    visitante["Visitante&lt;br/&gt;(perfil e coleções públicas)"]
+    sistema["Cotidia"]
+    crossref["Crossref&lt;br/&gt;(metadados por DOI)"]
+
+    pessoa -- "HTTPS, sessão" --&gt; sistema
+    visitante -- "HTTPS, sem login" --&gt; sistema
+    sistema -- "HTTPS, consulta por DOI" --&gt; crossref</code></pre>
+<p><strong>Fora do escopo:</strong> gerenciamento de tarefas e issues, armazenamento de PDFs, mensagens diretas, vagas, feed de posts livres (lições do TCC de 2022), grupos.</p>
+<h2 id="4-estrategia-de-solucao">4. Estratégia de solução<a class="headerlink" href="#4-estrategia-de-solucao" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Objetivo</th>
+<th>Estratégia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Privacidade</td>
+<td>Toda autorização numa camada de serviços única (<a href="../adr/0004-autorizacao-na-camada-de-servicos/">0004</a>); 404 para recursos alheios (<a href="../adr/0005-404-para-recursos-de-outros/">0005</a>); privado por padrão (<a href="../adr/0007-privado-por-padrao/">0007</a>)</td>
+</tr>
+<tr>
+<td>Baixo atrito</td>
+<td>Crossref por DOI (<a href="../adr/0009-metadados-crossref-e-item-sem-link/">0009</a>); cronômetro (<a href="../adr/0013-sessoes-e-cronometro/">0013</a>); boas-vindas (<a href="../adr/0017-boas-vindas-e-primeiros-passos/">0017</a>)</td>
+</tr>
+<tr>
+<td>Operação simples</td>
+<td>Monólito Django + SQLite num processo ASGI, numa imagem Docker</td>
+</tr>
+<tr>
+<td>Manutenibilidade</td>
+<td>Views finas sobre serviços testados; CI com lint, testes, análise de segurança e build da imagem</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-visao-de-blocos">5. Visão de blocos<a class="headerlink" href="#5-visao-de-blocos" title="Permanent link">&para;</a></h2>
+<h3 id="51-conteineres-c4-nivel-2">5.1 Contêineres (C4 nível 2)<a class="headerlink" href="#51-conteineres-c4-nivel-2" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>flowchart TB
+    subgraph proc["Processo ASGI (Uvicorn): config/asgi.py"]
+        direction TB
+        web["Django&lt;br/&gt;páginas, sessões, admin"]
+        bkp["Backup diário&lt;br/&gt;(ciclo de vida ASGI)"]
+        serv["Camada de serviços&lt;br/&gt;regras e autorização"]
+        web --&gt; serv
+    end
+    db[("SQLite&lt;br/&gt;/data/academic_tracker.db")]
+    cr["Crossref"]
+    serv --&gt; db
+    serv --&gt; cr</code></pre>
+<p>Um único processo serve as páginas; o ciclo de vida ASGI liga o backup diário. O servidor MCP, que também morava aqui, saiu do código (<a href="../adr/0074-ia-desligada-por-padrao/">0074</a>).</p>
+<h3 id="52-componentes-app-tracker">5.2 Componentes (app <code>tracker</code>)<a class="headerlink" href="#52-componentes-app-tracker" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Módulo</th>
+<th>Responsabilidade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>models.py</code></td>
+<td>Modelo de dados (seção 5.3)</td>
+</tr>
+<tr>
+<td><code>servicos.py</code></td>
+<td>Itens, registros, social, perfil, visões, boas-vindas</td>
+</tr>
+<tr>
+<td><code>colecoes.py</code></td>
+<td>Coleções, seções, entradas, progresso, BibTeX</td>
+</tr>
+<tr>
+<td><code>estudo.py</code></td>
+<td>Sessões, cronômetro (pausa, foco, anotação), meta, ofensiva, hábito por item, painel</td>
+</tr>
+<tr>
+<td><code>diario.py</code></td>
+<td>Diário de leitura: anotações das sessões separadas em trechos, ideias e dúvidas</td>
+</tr>
+<tr>
+<td><code>exportar_sessoes.py</code></td>
+<td>Sessões em CSV (cabeçalhos do Toggl) e iCalendar (RFC 5545)</td>
+</tr>
+<tr>
+<td><code>catalogo.py</code></td>
+<td>Autores e veículos compartilhados: reaproveitar, sugerir, mesclar, detectar plataforma, páginas visíveis</td>
+</tr>
+<tr>
+<td><code>normalizacao.py</code></td>
+<td>Chaves sem acento e sem caixa que identificam a mesma pessoa ou veículo</td>
+</tr>
+<tr>
+<td><code>recursos.py</code></td>
+<td>O que está ligado em cada modo (web, desktop) e o decorador <code>requer_recurso</code></td>
+</tr>
+<tr>
+<td><code>desktop.py</code>, <code>acesso_local.py</code>, <code>views_desktop.py</code></td>
+<td>Modo desktop: trava, sincronização por pasta, backup diário, espelho no Obsidian, acesso com segredo, configurações</td>
+</tr>
+<tr>
+<td><code>crossref.py</code></td>
+<td>Busca de metadados por DOI, inclusive periódico, editora, volume e páginas (substituível nos testes)</td>
+</tr>
+<tr>
+<td><code>isbn.py</code></td>
+<td>Livros pelo ISBN: validação, Open Library e Google Books (substituível nos testes)</td>
+</tr>
+<tr>
+<td><code>oembed.py</code></td>
+<td>Título e canal de vídeos do YouTube (substituível nos testes)</td>
+</tr>
+<tr>
+<td><code>desafios.py</code></td>
+<td>Desafio da semana em dupla (ADR 0078): qualquer estudo, um tipo (livros, artigos, cursos, podcasts, práticas) ou um item de cada um ("fazendo juntos"); propor, responder, encerrar e o andamento calculado das sessões</td>
+</tr>
+<tr>
+<td><code>cartoes.py</code></td>
+<td>Cartões (o que se aprendeu): guardar sem duplicar, buscar, revisão espaçada (caixas de Leitner), exportar para o Anki</td>
+</tr>
+<tr>
+<td><code>diario.py</code>, <code>views_caderno.py</code></td>
+<td>Diário: as anotações das sessões em trechos, ideias e dúvidas, por item e de todos os itens (aba Caderno, ADR 0061)</td>
+</tr>
+<tr>
+<td><code>portabilidade.py</code></td>
+<td>Exportação (tudo ou coleções escolhidas) e importação em JSON versionado, com validação e prévia</td>
+</tr>
+<tr>
+<td><code>exportar_md.py</code></td>
+<td>Coleções em Markdown portátil (GitHub, MkDocs, Obsidian)</td>
+</tr>
+<tr>
+<td><code>markdown.py</code></td>
+<td>Notas em Markdown: renderização sanitizada e resumo em texto puro</td>
+</tr>
+<tr>
+<td><code>views_cartoes.py</code></td>
+<td>Páginas dos cartões: lista, revisão, resposta (<code>POST</code>), Anki</td>
+</tr>
+<tr>
+<td><code>views.py</code>, <code>urls.py</code>, <code>forms.py</code>, <code>templates/</code></td>
+<td>Interface web; só traduzem HTTP ↔ serviços. Cada aba tem um + que cria o que ela mostra (ADR 0064)</td>
+</tr>
+<tr>
+<td><code>contexto.py</code>, <code>templatetags/</code></td>
+<td>Dados comuns a todas as páginas (cronômetro), filtros de template</td>
+</tr>
+<tr>
+<td><code>admin.py</code></td>
+<td>Admin do Django (sem as notas dos registros e das sessões)</td>
+</tr>
+<tr>
+<td><code>papeis.py</code></td>
+<td>Papéis com grupos do Django: Curadoria e Moderação (ADR 0096)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="53-modelo-de-dados">5.3 Modelo de dados<a class="headerlink" href="#53-modelo-de-dados" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>erDiagram
+    User ||--o| Perfil : tem
+    User ||--o| MetaEstudo : define
+    User ||--o{ Registro : registra
+    User ||--o{ Colecao : possui
+    User ||--o{ Sessao : estuda
+    User ||--o| Cronometro : "liga (no máx. 1)"
+    User ||--o{ Seguir : segue
+    Item ||--o{ Registro : "é registrado em"
+    Item ||--o{ Autoria : "tem (em ordem)"
+    Autor ||--o{ Autoria : assina
+    Veiculo |o--o{ Item : "publica (onde)"
+    Veiculo |o--o{ Item : "edita (editora)"
+    Registro }o--o{ Topico : classifica
+    Registro ||--o{ Sessao : "recebe tempo"
+    Colecao ||--o{ Secao : "divide-se em"
+    Colecao ||--o{ Entrada : contem
+    Registro ||--o{ Entrada : "aparece em"
+    Secao |o--o{ Entrada : agrupa
+    Registro ||--o{ Consulta : "levou a (de)"
+    Registro |o--o{ Consulta : "foi consultado (para)"
+    User ||--o{ Cartao : aprende
+    Registro |o--o{ Cartao : "de onde veio"
+    Cartao }o--o{ Topico : classifica</code></pre>
+<ul>
+<li><strong>Item</strong> é o catálogo compartilhado; <strong>Registro</strong> é a relação pessoal com ele (<a href="../adr/0006-catalogo-compartilhado-e-registro-pessoal/">0006</a>).</li>
+<li><strong>Autor</strong> e <strong>Veiculo</strong> (periódico, evento, editora, plataforma, instituição, organização) são tabelas compartilhadas; uma chave normalizada impede variações de grafia. Qualquer pessoa logada cria, só a curadoria e o admin editam e mesclam (<a href="../adr/0096-papeis-curadoria-e-moderacao/">0096</a>); as páginas de autor e veículo mostram só itens com registro público, mais os do leitor (<a href="../adr/0021-autores-e-veiculos/">0021</a>).</li>
+<li><strong>Cartao</strong> guarda o que se aprendeu, opcionalmente ligado ao registro de onde veio; <code>caixa</code> e <code>proxima_revisao</code> agendam a revisão espaçada (<a href="../adr/0027-cartoes/">0027</a>).</li>
+<li><strong>Entrada</strong> liga um registro a uma coleção, com ordem, nota de contexto e seção (<a href="../adr/0010-colecoes-trilhas-e-projetos/">0010</a>, <a href="../adr/0059-colecao-sem-tipo/">0059</a>).</li>
+<li><strong>Consulta</strong> liga dois registros da mesma pessoa (estudando um, ela consultou o outro) ou um registro a um link solto, com uma nota curta; só a pessoa vê (<a href="../adr/0128-consultas/">0128</a>).</li>
+<li>Restrições no banco: um registro por pessoa e item; uma entrada por coleção e registro; ninguém segue a si mesmo; avaliação até 5.</li>
+</ul>
+<h2 id="6-visao-de-execucao">6. Visão de execução<a class="headerlink" href="#6-visao-de-execucao" title="Permanent link">&para;</a></h2>
+<h3 id="61-adicionar-um-item-por-doi">6.1 Adicionar um item por DOI<a class="headerlink" href="#61-adicionar-um-item-por-doi" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>sequenceDiagram
+    actor P as Pessoa
+    participant V as View (Django)
+    participant S as servicos.adicionar
+    participant C as Crossref
+    participant DB as SQLite
+    P-&gt;&gt;V: POST /meus/adicionar/ (DOI)
+    V-&gt;&gt;S: adicionar(usuario, doi, ...)
+    S-&gt;&gt;DB: item com este DOI já existe?
+    alt já existe
+        DB--&gt;&gt;S: item
+    else novo
+        S-&gt;&gt;C: GET /works/{doi} (5 s)
+        C--&gt;&gt;S: título, autores, ano, tipo (ou falha)
+        S-&gt;&gt;DB: cria Item
+    end
+    S-&gt;&gt;DB: cria Registro (visibilidade padrão da pessoa)
+    S--&gt;&gt;V: registro
+    V--&gt;&gt;P: redireciona para editar o registro</code></pre>
+<h3 id="62-mover-um-cartao-no-kanban">6.2 Mover um cartão no kanban<a class="headerlink" href="#62-mover-um-cartao-no-kanban" title="Permanent link">&para;</a></h3>
+<p>O cartão é arrastado no navegador, que envia um <code>POST</code> por <code>fetch</code> com o token CSRF. O servidor aplica a mudança pelo serviço e responde <code>204</code>. Sem JavaScript, ou no celular, o menu "mover para…" envia o mesmo <code>POST</code> como formulário e recebe um redirecionamento (<a href="../adr/0015-visoes-fixas/">0015</a>).</p>
+<h2 id="7-implantacao">7. Implantação<a class="headerlink" href="#7-implantacao" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart LR
+    subgraph host["Máquina com Docker"]
+        subgraph c["Contêiner web (usuário app, sem root)"]
+            u["Uvicorn :8000&lt;br/&gt;migrate na subida&lt;br/&gt;healthcheck /entrar/"]
+        end
+        vol[("Volume dados&lt;br/&gt;/data")]
+        u --- vol
+    end
+    navegador["Navegador"] -- ":8000" --&gt; u</code></pre>
+<ul>
+<li>Configuração por <code>.env</code> (<code>AT_CHAVE_SECRETA</code>, <code>AT_HOSTS</code>, <code>AT_HTTPS</code>, <code>AT_ORIGENS_CONFIAVEIS</code>). Com <code>AT_DEBUG=0</code>, a aplicação recusa chave fraca.</li>
+<li>Atrás de HTTPS (proxy reverso), usar <code>AT_HTTPS=1</code> para cookies seguros.</li>
+<li>Backup: copiar <code>/data/academic_tracker.db</code> (<code>docker compose cp</code>), ou exportar em JSON pela página Conta (<a href="../adr/0018-exportacao-importacao-json/">0018</a>).</li>
+</ul>
+<h3 id="71-app-desktop-0022-0023">7.1 App desktop (<a href="../adr/0022-modo-desktop/">0022</a>, <a href="../adr/0023-sincronizacao-pessoal/">0023</a>)<a class="headerlink" href="#71-app-desktop-0022-0023" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>flowchart LR
+    subgraph pc["Computador da pessoa"]
+        lanc["Lançador (desktop/)&lt;br/&gt;AT_MODO=desktop"]
+        janela["Janela (pywebview)&lt;br/&gt;ou navegador"]
+        srv["Uvicorn 127.0.0.1:8765&lt;br/&gt;Django"]
+        local[("Pasta local&lt;br/&gt;trabalho.db, chave, config")]
+        tarefas["Tarefas em 2º plano&lt;br/&gt;espelho, envio, trava, backup"]
+        lanc --&gt; srv &amp; tarefas &amp; janela
+        janela -- "segredo da execução" --&gt; srv
+        srv --- local
+        tarefas --- local
+    end
+    subgraph nuvem["Pasta sincronizada (Google Drive…)"]
+        copia[("academic-tracker.db&lt;br/&gt;estado.json, trava, backups/")]
+    end
+    subgraph cofre["Cofre do Obsidian"]
+        md["Cotidia/*.md"]
+    end
+    tarefas -- "cópia consistente" --&gt; copia
+    copia -- "ao abrir, se mais nova" --&gt; local
+    tarefas --&gt; md</code></pre>
+<ul>
+<li>O mesmo código da versão web; <code>settings.RECURSOS</code> liga e desliga social, cadastro, login e as peças do desktop.</li>
+<li>Executáveis gerados pelo workflow <code>desktop.yml</code> (PyInstaller) para Windows e Linux, cada um verificado com <code>--verificar</code> (o macOS saiu em 25/12/2026; o <code>.spec</code> ainda gera o app à mão).</li>
+<li>Mais de um computador: um por vez, com trava; conflitos vão para <code>conflitos/</code> sem perder dados.</li>
+</ul>
+<h2 id="8-conceitos-transversais">8. Conceitos transversais<a class="headerlink" href="#8-conceitos-transversais" title="Permanent link">&para;</a></h2>
+<p><strong>Autorização e privacidade.</strong> Funções de serviço recebem o usuário e só devolvem o que ele pode ver ou alterar. Registros, coleções e entradas de outra pessoa respondem 404. Em coleções e perfis públicos, registros privados são filtrados no serviço, inclusive no BibTeX. Sessões e metas nunca são expostas.</p>
+<p><strong>Segurança da aplicação.</strong>
+- Templates do Django escapam todo texto; URLs de itens só aceitam http(s) (evita <code>javascript:</code> em links públicos).
+- CSRF em todo <code>POST</code>, inclusive no arrastar do kanban; redirecionamentos <code>next</code> só para o próprio site.
+- Senhas com Argon2.
+- Notas em Markdown: renderização no servidor (<code>markdown-it-py</code>), HTML desligado, sanitização com <code>nh3</code> (lista fechada de tags; links só http(s)/mailto) e sem imagens (<a href="../adr/0020-markdown-nas-notas/">0020</a>). A pré-visualização usa o mesmo renderizador.</p>
+<p><strong>Persistência.</strong> ORM do Django com migrações versionadas; migrações de dados quando um valor muda (ex.: situações em <a href="../adr/0011-projeto-generico/">0011</a>, reversível). Trocar SQLite por PostgreSQL é mudança de configuração.</p>
+<p><strong>Modos de execução.</strong> O modo (web ou desktop) é definido por quem inicia o processo, nunca adivinhado, e vira uma lista de recursos em <code>settings.RECURSOS</code>. Views de recurso desligado respondem 404; templates escondem os links. Regras de negócio não mudam entre modos (<a href="../adr/0022-modo-desktop/">0022</a>).</p>
+<p><strong>Tempo e fuso.</strong> Datas guardadas em UTC; "hoje" e semanas (segunda a domingo) calculados no fuso do sistema.</p>
+<p><strong>Testes e CI.</strong> <code>pytest-django</code> cobre serviços, páginas e privacidade. O Crossref é substituído por uma função falsa. O CI roda <code>ruff</code> (incluindo regras de segurança), checagem de migrações pendentes, testes, <code>bandit</code>, <code>pip-audit</code> e um job que sobe o <code>docker compose</code> e testa as páginas. Outro workflow empacota o app desktop nos três sistemas e abre cada executável em modo de verificação.</p>
+<h2 id="9-decisoes-de-arquitetura">9. Decisões de arquitetura<a class="headerlink" href="#9-decisoes-de-arquitetura" title="Permanent link">&para;</a></h2>
+<p>Ver o <a href="../adr/">índice de ADRs</a>.</p>
+<h2 id="10-requisitos-de-qualidade-cenarios">10. Requisitos de qualidade (cenários)<a class="headerlink" href="#10-requisitos-de-qualidade-cenarios" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Qualidade</th>
+<th>Cenário</th>
+<th>Resposta esperada</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Privacidade</td>
+<td>Uma pessoa troca o id na URL para o registro privado de outra</td>
+<td>404, idêntico a id inexistente</td>
+</tr>
+<tr>
+<td>Privacidade</td>
+<td>Um visitante abre uma coleção pública com itens privados</td>
+<td>Vê só os itens públicos, também no BibTeX</td>
+</tr>
+<tr>
+<td>Privacidade</td>
+<td>Alguém troca o id na URL para um item que só outra pessoa tem, em privado</td>
+<td>404, também na capa e em "Quero estudar"</td>
+</tr>
+<tr>
+<td>Segurança</td>
+<td>Uma nota pública contém <code>&lt;script&gt;</code></td>
+<td>Exibida como texto, sem executar</td>
+</tr>
+<tr>
+<td>Atrito</td>
+<td>Cadastro por DOI</td>
+<td>Título, autores, ano e tipo preenchidos em até 5 s</td>
+</tr>
+<tr>
+<td>Operação</td>
+<td>Máquina nova com Docker</td>
+<td>Rodando com quatro comandos (README)</td>
+</tr>
+<tr>
+<td>Robustez</td>
+<td>Crossref fora do ar</td>
+<td>Item salvo com os dados informados</td>
+</tr>
+</tbody>
+</table>
+<h2 id="11-riscos-e-divida-tecnica">11. Riscos e dívida técnica<a class="headerlink" href="#11-riscos-e-divida-tecnica" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Impacto</th>
+<th>Mitigação ou plano</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SQLite com muitas escritas simultâneas</td>
+<td>Bloqueios sob uso intenso</td>
+<td>Trocar para PostgreSQL ao abrir para turmas grandes</td>
+</tr>
+<tr>
+<td>Sem integração com assistentes de IA</td>
+<td>O MCP saiu (ADR 0074)</td>
+<td>Voltar do ramo <code>mcp-arquivado</code>, com OAuth, quando houver servidor público</td>
+</tr>
+<tr>
+<td>Catálogo editável só pelo responsável pelo item</td>
+<td>Erros que ele não corrige ficam no catálogo</td>
+<td>Grupo Curadoria corrige qualquer item (ADR 0096)</td>
+</tr>
+<tr>
+<td>Menu do topo com 9 links</td>
+<td>Quebra em duas linhas</td>
+<td>Agrupar perfil, conta e IA num menu</td>
+</tr>
+<tr>
+<td>Autores e veículos sem moderação prévia</td>
+<td>Duplicatas que a chave não pega ("Tomlin, Dana" × "Tomlin, C. Dana")</td>
+<td>Mesclar pelo admin; ORCID quando houver</td>
+</tr>
+<tr>
+<td>Sem moderação de conteúdo público</td>
+<td>Abuso se o sistema for aberto a qualquer pessoa</td>
+<td>Cadastro por convite; o grupo Moderação já existe (ADR 0096), falta a fila de denúncias</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-glossario">12. Glossário<a class="headerlink" href="#12-glossario" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Termo</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Item</td>
+<td>Um recurso do catálogo compartilhado (artigo, livro, curso…)</td>
+</tr>
+<tr>
+<td>Registro</td>
+<td>A relação de uma pessoa com um item: estado, avaliação, notas, tópicos, visibilidade</td>
+</tr>
+<tr>
+<td>Coleção</td>
+<td>Conjunto de registros do dono, em ordem, com seções, progresso e BibTeX; sem tipo (ADR 0059)</td>
+</tr>
+<tr>
+<td>Seção</td>
+<td>Subtítulo que agrupa itens dentro de uma coleção</td>
+</tr>
+<tr>
+<td>Entrada</td>
+<td>Um registro dentro de uma coleção, com ordem, nota de contexto, situação e seção</td>
+</tr>
+<tr>
+<td>Consulta</td>
+<td>Ligação de estudo, só da pessoa: estudando um item, ela consultou outro item seu ou um link solto</td>
+</tr>
+<tr>
+<td>Autor</td>
+<td>Pessoa ou canal que assina itens; compartilhado e citado como "Sobrenome, Nome"</td>
+</tr>
+<tr>
+<td>Veículo</td>
+<td>Onde o item saiu: periódico, evento, editora, plataforma, instituição ou organização</td>
+</tr>
+<tr>
+<td>Sessão</td>
+<td>Um bloco de estudo num item, com data, hora de início, minutos, onde parou e anotação</td>
+</tr>
+<tr>
+<td>Cartão</td>
+<td>Algo aprendido (pergunta, termo, expressão, trecho), com frente, resposta, contexto e o item de onde veio</td>
+</tr>
+<tr>
+<td>Caixa (Leitner)</td>
+<td>Acertos seguidos de um cartão; define quando ele volta na revisão (1, 3, 7, 16, 35, 60 dias)</td>
+</tr>
+<tr>
+<td>Meta / Ofensiva</td>
+<td>Meta semanal em dias ou minutos / semanas seguidas cumprindo a meta</td>
+</tr>
+</tbody>
+</table>
+<h2 id="design-e-usabilidade">Design e usabilidade<a class="headerlink" href="#design-e-usabilidade" title="Permanent link">&para;</a></h2>
+<p>Critérios de avaliação (Nielsen, Fitts/Hick/Jakob, WCAG 2.2, contagem de toques) e os
+princípios que o app segue estão em <a href="../ux/criterios-e-principios/"><code>docs/ux/criterios-e-principios.md</code></a>;
+o histórico das rodadas, em <a href="../ux/analise-2026-12/"><code>docs/ux/analise-2026-12.md</code></a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Cotidia é software livre sob a GNU AGPL-3.0 ou posterior. Projeto pessoal de Sérgio Souza Costa.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "search.highlight", "content.code.copy", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

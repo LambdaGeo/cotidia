@@ -1,0 +1,1792 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Cotidia, diário e hábito de estudo: documentação de uso, instalação, configuração, arquitetura e decisões de arquitetura.
+">
+      
+      
+        <meta name="author" content="Sérgio Souza Costa">
+      
+      
+        <link rel="canonical" href="https://profsergiocosta.github.io/cotidia/instalacao/">
+      
+      
+        <link rel="prev" href="..">
+      
+      
+        <link rel="next" href="../guia-de-uso/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Instalação - Cotidia</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/cotidia.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#cotidia" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href=".." title="Cotidia" class="md-header__button md-logo" aria-label="Cotidia" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Cotidia
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Instalação
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mudar para o modo escuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Mudar para o modo escuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mudar para o modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Mudar para o modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/profsergiocosta/cotidia" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    profsergiocosta/cotidia
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Cotidia" class="md-nav__button md-logo" aria-label="Cotidia" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Cotidia
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/profsergiocosta/cotidia" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    profsergiocosta/cotidia
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usar
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Usar
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instalação
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instalação
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#o-que-tem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O que tem
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#documentacao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentação
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#app-desktop-uso-pessoal-sem-instalar-nada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        App desktop (uso pessoal, sem instalar nada)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rodar-com-docker-recomendado-para-testar-em-outra-maquina" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rodar com Docker (recomendado para testar em outra máquina)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#no-celular-app-instalavel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No celular (app instalável)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#no-ar-so-para-voce-maquina-virtual-tailscale" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No ar só para você (máquina virtual + Tailscale)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="No ar só para você (máquina virtual + Tailscale)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#migrar-do-sqlite-para-o-postgresql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migrar do SQLite para o PostgreSQL
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rodar-sem-docker-desenvolvimento" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rodar sem Docker (desenvolvimento)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#assistentes-de-ia-mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Assistentes de IA (MCP)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#estrutura" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Estrutura
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#qualidade-e-seguranca" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Qualidade e segurança
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Qualidade e segurança">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#versoes-das-dependencias" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Versões das dependências
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#origem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Origem
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#licenca" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Licença
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#como-citar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Como citar
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guia-de-uso/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guia de uso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../turma/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usar numa turma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servidor
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Servidor
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuracao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuração
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migracao-sqlite-postgres/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migrar do SQLite para o PostgreSQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../desempenho/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desempenho
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Por dentro
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Por dentro
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../arquitetura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisões de arquitetura (ADRs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ux/criterios-e-principios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Critérios de usabilidade
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ux/linguagem-visual/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linguagem visual
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ux/analise-2026-12/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Análise de usabilidade (dez. 2026)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Projeto
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Projeto
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contribuir/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Como contribuir
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../codigo-de-conduta/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Código de conduta
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../seguranca/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Segurança
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mudanças por versão
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#o-que-tem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O que tem
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#documentacao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentação
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#app-desktop-uso-pessoal-sem-instalar-nada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        App desktop (uso pessoal, sem instalar nada)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rodar-com-docker-recomendado-para-testar-em-outra-maquina" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rodar com Docker (recomendado para testar em outra máquina)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#no-celular-app-instalavel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No celular (app instalável)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#no-ar-so-para-voce-maquina-virtual-tailscale" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No ar só para você (máquina virtual + Tailscale)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="No ar só para você (máquina virtual + Tailscale)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#migrar-do-sqlite-para-o-postgresql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migrar do SQLite para o PostgreSQL
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rodar-sem-docker-desenvolvimento" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rodar sem Docker (desenvolvimento)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#assistentes-de-ia-mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Assistentes de IA (MCP)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#estrutura" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Estrutura
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#qualidade-e-seguranca" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Qualidade e segurança
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Qualidade e segurança">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#versoes-das-dependencias" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Versões das dependências
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#origem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Origem
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#licenca" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Licença
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#como-citar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Como citar
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="cotidia">Cotidia<a class="headerlink" href="#cotidia" title="Permanent link">&para;</a></h1>
+<p><a href="https://doi.org/10.5281/zenodo.25653919"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25653919.svg" /></a></p>
+<p><em>Estudo de todo dia.</em> Software livre sob a <a href="https://github.com/profsergiocosta/cotidia/blob/main/LICENSE">GNU AGPL-3.0</a>. (Até dezembro de 2026, chamava-se Academic Tracker; veja o <a href="../adr/0042-nome-cotidia/">ADR 0042</a>.)</p>
+<p>Projeto pessoal de <a href="https://github.com/profsergiocosta">Sérgio Costa</a>. A <a href="https://github.com/profsergiocosta/cotidia-flutter">versão Android offline</a> é desenvolvida separadamente em Flutter.</p>
+<p>Um diário e um hábito de estudo pessoal. Você guarda o que está estudando (livros, artigos, cursos, práticas como Duolingo ou conversação com IA), estuda com o cronômetro, anota enquanto lê e revisa o que aprendeu em cartões. O Início mostra o que fazer hoje.</p>
+<p align="center">
+  <img src="../img/inicio-celular.png" alt="Início no celular: a semana de estudo, as horas e os hábitos de hoje com os botões de começar e marcar como feito" width="23%">
+  <img src="../img/item.png" alt="Um livro na Biblioteca, no computador: progresso em páginas, botão Começar, horas de estudo, força do hábito e a semana" width="75%">
+</p>
+<p align="center">
+  <img src="../img/biblioteca.png" alt="Biblioteca no computador: abas por tipo, filtros por status e visibilidade, e a lista de itens com progresso" width="76%">
+</p>
+<p align="center"><sub>Telas com dados inventados.</sub></p>
+
+<p>Tudo funciona sem a parte social: dá para ter uma conta com a biblioteca toda privada. O social é opcional e serve para descobrir coisas boas e ver o que outras pessoas estão estudando, não para montar vitrine ou currículo, que já têm lugar próprio (LinkedIn, Lattes, ResearchGate). Veja o <a href="../adr/0043-diario-de-estudo-social-opcional/">ADR 0043</a>.</p>
+<p>Versão 0.7: Django, com páginas web, coleções, tempo de estudo, ofensiva e calendário de constância, progresso dentro do item, metas anuais, livros pelo ISBN, admin e app desktop com sincronização por pasta.</p>
+<h2 id="o-que-tem">O que tem<a class="headerlink" href="#o-que-tem" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Endereço</th>
+<th>Para quê</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Início</td>
+<td><code>/</code></td>
+<td>o que fazer hoje: hábitos que faltam (▶ e ✓ feito), cartões para revisar, continuar e a semana numa linha</td>
+</tr>
+<tr>
+<td>Biblioteca → Itens</td>
+<td><code>/meus/</code></td>
+<td>seus itens, com abas por tipo, filtro por status, tópico, coleção ou texto, e visões estante (capa oficial pelo ISBN, que também dá a cor da lombada na lista), lista, tabela e kanban; "+" adiciona livro, e-book, prática, artigo ou outro item</td>
+</tr>
+<tr>
+<td>Item (seu)</td>
+<td><code>/meus/&lt;id&gt;/</code></td>
+<td>abas <strong>Estudo</strong> (cronômetro, sessões, hábito), <strong>Anotações</strong> (Markdown, status, tópicos, diário de leitura) e <strong>Cartões</strong></td>
+</tr>
+<tr>
+<td>Cartões</td>
+<td><code>/cartoes/</code></td>
+<td>o que você aprendeu, com revisão espaçada em rodadas e exportação para o Anki</td>
+</tr>
+<tr>
+<td>Biblioteca → Coleções</td>
+<td><code>/colecoes/</code></td>
+<td>trilhas de estudo (em ordem, com progresso) e projetos: recursos de um artigo, TCC, software ou disciplina, com situação (em avaliação, em uso, descartada), nota de uso e exportação BibTeX</td>
+</tr>
+<tr>
+<td>Progresso</td>
+<td><code>/progresso/</code></td>
+<td>aba <strong>Resumo</strong> (ofensiva, meta semanal, minutos por semana, tempo por coleção, tópico e item) e aba <strong>Sessões</strong> (<code>/progresso/sessoes/</code>: o que você estudou, dia a dia, com exportação CSV e .ics)</td>
+</tr>
+<tr>
+<td>Feed</td>
+<td><code>/feed/</code></td>
+<td>registros públicos de quem você segue</td>
+</tr>
+<tr>
+<td>Pessoas</td>
+<td><code>/pessoas/</code></td>
+<td>buscar por nome ou @username e seguir (pede login; ADR 0117)</td>
+</tr>
+<tr>
+<td>Conta</td>
+<td><code>/conta/</code></td>
+<td>nome, bio e visibilidade padrão dos novos itens; trocar a senha e apagar a conta</td>
+</tr>
+<tr>
+<td>Perfil</td>
+<td><code>/u/&lt;username&gt;/</code></td>
+<td>o que alguém estuda e já concluiu; seguir (pede login; a constância aparece só para amigos, quem a pessoa segue de volta, ou para quem ela escolher em Conta)</td>
+</tr>
+<tr>
+<td>Item</td>
+<td><code>/item/&lt;id&gt;/</code></td>
+<td>média das avaliações públicas e quem registrou (sem login, só quantos; ADR 0119); "atualizar dados" para quem cadastrou</td>
+</tr>
+<tr>
+<td>Admin</td>
+<td><code>/admin/</code></td>
+<td>ver e corrigir qualquer dado (só superusuário; endereço e redes por <code>AT_ADMIN_CAMINHO</code> e <code>AT_ADMIN_REDES</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Primeiro acesso:</strong> depois de criar a conta, uma tela de boas-vindas pergunta o que você está estudando agora, sobre quais assuntos, quantos dias por semana quer estudar e se seus estudos aparecem no perfil (tudo pode ser pulado). Em Meus itens, um cartão de primeiros passos mostra o que falta experimentar e some quando tudo é feito (ou quando você oculta).</p>
+<p><strong>Anotações em Markdown:</strong> as anotações de um item (aba <em>Anotações</em>) e as notas de contexto nas coleções aceitam Markdown (negrito, listas, checklists <code>- [ ]</code>, tabelas, código, citações, links), com abas <em>Escrever | Visualizar</em>. Por segurança, HTML embutido aparece como texto e imagens não são carregadas.</p>
+<p><strong>Item sem link:</strong> um livro impresso ou uma disciplina presencial pode ser cadastrado só pelo título.</p>
+<p><strong>Tipos de item:</strong> artigo, livro, capítulo, tese (doutorado), dissertação (mestrado), curso, vídeo, palestra, podcast, documentação, repositório/código e outro. Com DOI, o tipo vem do Crossref; com link, escolha no cadastro. Quem cadastrou pode corrigir tipo, título, autores, ano e URL depois (o item é compartilhado, então a correção vale para todos).</p>
+<p><strong>Livros pelo ISBN:</strong> cole o ISBN (com ou sem hífens) onde se cola o DOI; título, autores, editora, ano e número de páginas vêm da Open Library ou do Google Books, e o progresso já começa com o total de páginas.</p>
+<p><strong>Cartões:</strong> guarde o que aprendeu (uma expressão em inglês, um termo, um trecho com a página), com significado, exemplo, tópicos e o item de onde veio. Ficam na página <em>Cartões</em> e na aba Cartões de cada item. Nas listas aparece só a frente, e um toque revela a resposta. Para guardar de outro app, selecione o texto e use <em>Compartilhar → Cotidia</em> (Android, com o app instalado), ou o favorito "＋ Cartão" no computador. A lista mostra 50 por vez.</p>
+<p><strong>Revisão espaçada:</strong> <em>Revisar</em> mostra um cartão por vez em rodadas de até 20, com os que vencem hoje: primeiro os atrasados, depois os novos. A agenda segue as caixas de Leitner: "Sabia" faz o cartão voltar em 1, 3, 7, 16, 35 e depois 60 dias; "Não sabia" faz ele voltar hoje. Quando nada vence, a página mostra "Em dia ✓". Para o algoritmo do Anki, exporte (<em>Arquivo → Importar</em> no Anki).</p>
+<p><strong>Progresso e constância:</strong> informe o total de páginas, aulas ou minutos de um item (ou escolha medir em porcentagem, para e-books e cursos como o Busuu, ou em posições do Kindle) e, a cada sessão, onde parou; o cartão mostra a barra ("212 de 616 páginas") e a página do item estima quanto falta no seu ritmo. As datas de início e conclusão são preenchidas sozinhas ao mudar o status. Em Progresso, o calendário dos últimos 12 meses mostra a constância dia a dia, e "Ano em números" traz metas anuais ("12 livros em 2027"), horas, dias com estudo, maior sequência, concluídos e tópicos.</p>
+<p><strong>Backup e exportação:</strong> em Conta → Exportar, escolha tudo ou só algumas coleções, em JSON (para guardar ou importar) ou Markdown (para ler no GitHub, MkDocs ou Obsidian: trilha vira checklist, projeto vira lista de recursos com a situação; uma coleção baixa um <code>.md</code>, várias um <code>.zip</code>). O JSON completo leva itens, notas, coleções, sessões, meta e quem você segue (sem senha nem tokens). A importação mostra uma prévia e só acrescenta: nada do que você já tem é alterado, e importar o mesmo arquivo de novo não duplica. Por padrão tudo entra como privado; marque "manter a visibilidade do arquivo" para restaurar o que era público. Serve para backup e para levar seus dados do Docker local para um servidor.</p>
+<p><strong>Autores e veículos:</strong> autores, periódicos, eventos, editoras, plataformas e instituições ficam em tabelas compartilhadas. Ao digitar, o sistema sugere os já cadastrados, e grafias diferentes do mesmo nome ("Câmara, Gilberto" e "Gilberto Camara", "YouTube" e "Youtube") viram um só. Com DOI, o Crossref traz periódico, editora, volume, número e páginas; links do YouTube trazem título e canal; Coursera, Udemy, GitHub, arXiv e outras plataformas são reconhecidas pelo endereço. Cada autor e veículo tem uma página com os itens públicos dele. Duplicatas que escaparem são mescladas no admin. O BibTeX das coleções sai com journal, booktitle, publisher, school, volume e páginas.</p>
+<p><strong>Tempo de estudo:</strong> na página de um item, "Começar agora" liga um cronômetro (fica visível no topo de todas as páginas até você parar), ou lance os minutos à mão. A <strong>ofensiva</strong> conta semanas seguidas cumprindo a meta (padrão: 4 dias por semana; dá para trocar por minutos semanais). A semana atual só entra na conta quando a meta é batida, mas também não quebra a sequência antes de domingo. Sessões e metas são sempre privadas.</p>
+<p><strong>Durante a sessão:</strong> o cronômetro pode ser pausado, tem modo foco (blocos de 25 minutos) e um ✎ para anotar enquanto estuda, com atalhos para resumo (do que a sessão tratou), destaque (com a página ou o capítulo), ideia e dúvida; um ↗ abre o site ou app do item. Ao parar, dá para corrigir os minutos, dizer onde parou, salvar, descartar ou continuar. Cada item pode ter uma meta de dias por semana (aba Estudo), com calendário e força do hábito. Os itens com meta formam a lista <strong>Hoje</strong>, no Início: o que falta e o que já foi feito, com ▶ para começar e <strong>✓ feito</strong> para registrar sem cronômetro.</p>
+<p><strong>Sessões e diário:</strong> a aba Sessões de Progresso lista o que você estudou, agrupado por dia, com horário, item e começo da anotação; um toque abre a sessão para corrigir. O <strong>Diário de leitura</strong> de um item junta as anotações de todas as sessões, separando destaques, ideias e dúvidas, e baixa em <code>.md</code>. Qualquer anotação vira cartão pelo "+ cartão"; selecionar parte dela faz um cartão só com a seleção. As sessões saem em CSV (colunas no formato do Toggl) e em <code>.ics</code>, para abrir num calendário.</p>
+<p>Um item pode estar em várias coleções, e cada coleção guarda a própria nota sobre ele ("usar na seção 2"). Dentro de uma coleção, <strong>seções</strong> agrupam os itens: módulos de uma trilha (RDF, SPARQL, OWL), com progresso por seção, ou partes de um artigo (Introdução, Trabalhos relacionados), que viram comentários no BibTeX exportado.</p>
+<p><strong>Visões:</strong> Meus itens e as coleções podem ser vistos como <strong>Estante</strong> (capas), <strong>Lista</strong>, <strong>Tabela</strong> (colunas ordenáveis) ou <strong>Kanban</strong> (colunas por estado; nos projetos, por situação: em avaliação, em uso, descartada). No kanban, arraste os cartões no computador ou use "mover para…" em qualquer tela. A visão escolhida fica salva por página.</p>
+<p>Registros e coleções são <strong>privados por padrão</strong>. Em <strong>Conta</strong>, dá para fazer os novos itens nascerem públicos (vale também para o que for adicionado pelo Claude). Quem ainda não tem nada público não aparece na lista de Pessoas, só numa busca pelo username exato. Só os marcados como públicos aparecem no perfil, no feed, na página do item e na média de avaliações.</p>
+<h2 id="documentacao">Documentação<a class="headerlink" href="#documentacao" title="Permanent link">&para;</a></h2>
+<p>A documentação também é publicada em site, em <a href="https://profsergiocosta.github.io/cotidia/">https://profsergiocosta.github.io/cotidia/</a> (MkDocs; para ver localmente: <code>pip install -r requirements-docs.txt</code> e <code>mkdocs serve</code>).</p>
+<ul>
+<li><a href="../arquitetura/">Arquitetura</a>: visão geral no modelo arc42, com diagramas C4, modelo de dados, segurança e riscos.</li>
+<li><a href="../ux/linguagem-visual/">Linguagem visual</a>: cores com função, tipografia e os fundamentos de design.</li>
+<li><a href="../desempenho/">Desempenho</a>: como medimos com dados de anos de uso, o que mudou e como medir de novo (<code>scripts/desempenho</code>).</li>
+<li><a href="../migracao-sqlite-postgres/">Migração do SQLite para o PostgreSQL</a>: a rotina passo a passo, a conferência e como voltar.</li>
+<li><a href="../turma/">Usar o Cotidia numa turma</a>: o <code>.env</code> da turma, as contas dos alunos em lote, os links de criar senha e o fim da disciplina.</li>
+<li><a href="https://github.com/profsergiocosta/cotidia/blob/main/scripts/teste-de-invasao/README.md">Teste de invasão da configuração de turma</a>: como repetir o teste numa cópia local; achados e correções na ADR 0123.</li>
+<li><a href="../guia-de-uso/">Guia de uso</a>: as telas principais, para quem abre o app pela primeira vez.</li>
+<li><a href="../configuracao/">Configuração</a>: todas as variáveis <code>AT_</code> do <code>.env</code>, por assunto.</li>
+<li><a href="../contribuir/">Como contribuir</a>, <a href="../codigo-de-conduta/">Código de Conduta</a> e <a href="../seguranca/">Segurança</a> (como avisar de uma falha).</li>
+<li><a href="../changelog/">CHANGELOG</a>: as mudanças de cada versão.</li>
+<li><a href="../adr/">Decisões de arquitetura (ADRs)</a>: o porquê de cada escolha, no formato MADR. Toda decisão nova ganha um ADR.</li>
+</ul>
+<h2 id="app-desktop-uso-pessoal-sem-instalar-nada">App desktop (uso pessoal, sem instalar nada)<a class="headerlink" href="#app-desktop-uso-pessoal-sem-instalar-nada" title="Permanent link">&para;</a></h2>
+<p>Baixe o executável do seu sistema em <strong>Releases</strong> (a partir da 0.7.0). Quem tem acesso ao repositório também acha os de teste na aba <strong>Actions</strong> (workflow <em>Desktop</em>, artefatos):</p>
+<ul>
+<li><strong>Windows:</strong> <code>cotidia-windows.exe</code>. Na primeira vez, o SmartScreen avisa que o app não é assinado: <em>Mais informações → Executar assim mesmo</em>.</li>
+<li><strong>macOS:</strong> não há executável pronto (o CI deixou de gerar para economizar minutos). Rode a partir do código, como no fim desta seção, ou gere o app com <code>pyinstaller --noconfirm desktop/cotidia.spec</code> depois de <code>pip install ".[desktop]"</code>.</li>
+<li><strong>Linux:</strong> <code>chmod +x cotidia-linux &amp;&amp; ./cotidia-linux</code>. Abre no navegador padrão.</li>
+</ul>
+<p>O app abre numa janela própria, já com você dentro (sem conta nem senha). Feed, pessoas e perfil público ficam escondidos: é o modo de uma pessoa só. Para fechar, feche a janela ou use <strong>Encerrar</strong>.</p>
+<p>Em <strong>Configurações</strong>, duas pastas opcionais:</p>
+<ul>
+<li><strong>Pasta sincronizada</strong> (Google Drive, Dropbox, iCloud, OneDrive): para usar em mais de um computador, <strong>um por vez</strong>. O app trabalha numa cópia local e grava na pasta uma cópia consistente do banco, um backup JSON por dia (guarda 30) e uma trava. Se abrir em outro computador com o app ainda aberto no primeiro, ele avisa. Se dois computadores mudarem sem sincronizar, a versão da pasta vale e a outra vai para <code>conflitos/</code>, sem perder nada (recupere com a importação JSON). No primeiro computador, começa a valer na hora; nos outros, que precisam trazer os dados da pasta, ao reabrir o app.</li>
+<li><strong>Cofre do Obsidian:</strong> as coleções aparecem em <code>Cotidia/</code> dentro do cofre (até a ADR 0113, <code>Academic Tracker/</code>; o app limpa a pasta antiga), atualizadas poucos segundos depois de cada mudança. É só leitura: edições lá são sobrescritas. Com o cofre sincronizado, dá para consultar as trilhas no celular.</li>
+</ul>
+<p>Para trazer os dados do Docker: exporte em JSON na versão web e importe em <strong>Conta</strong> no app desktop.</p>
+<p>Para rodar o modo desktop a partir do código: <code>pip install -e ".[desktop]"</code> e <code>python -m desktop</code> (<code>--sem-janela</code> abre no navegador; <code>--forcar</code> ignora a trava).</p>
+<h2 id="rodar-com-docker-recomendado-para-testar-em-outra-maquina">Rodar com Docker (recomendado para testar em outra máquina)<a class="headerlink" href="#rodar-com-docker-recomendado-para-testar-em-outra-maquina" title="Permanent link">&para;</a></h2>
+<p>Só precisa do Docker. O banco SQLite fica num volume (<code>dados</code>), então sobrevive a <code>docker compose down</code> e a atualizações da imagem. Para um servidor usado todo dia, dá para trocar por PostgreSQL (veja <a href="#migrar-do-sqlite-para-o-postgresql">Migrar do SQLite para o PostgreSQL</a>).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/profsergiocosta/cotidia<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>cotidia
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>cp<span class="w"> </span>.env.exemplo<span class="w"> </span>.env
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># gera uma chave secreta aleatória e grava no .env</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>sed<span class="w"> </span>-i<span class="w"> </span><span class="s2">"s/^AT_CHAVE_SECRETA=.*/AT_CHAVE_SECRETA=</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">32</span><span class="k">)</span><span class="s2">/"</span><span class="w"> </span>.env
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--build
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>docker<span class="w"> </span>compose<span class="w"> </span>ps<span class="w">              </span><span class="c1"># espere aparecer "Up ... (healthy)"</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>web<span class="w"> </span>python<span class="w"> </span>manage.py<span class="w"> </span>createsuperuser
+</code></pre></div>
+<blockquote>
+<p><strong>Não pule a chave.</strong> Com a chave de exemplo (<code>troque-esta-chave</code>), o app se recusa a subir e o container fica reiniciando (<code>Restarting (1)</code> no <code>docker compose ps</code>). Para confirmar, rode <code>docker compose logs web --tail 20</code>: a última linha diz <code>defina uma AT_CHAVE_SECRETA própria</code>. Gere a chave com o comando <code>sed</code> acima e rode <code>docker compose up -d</code> de novo.</p>
+<p>No macOS, o <code>sed</code> precisa de <code>-i ''</code> em vez de <code>-i</code>. Sem <code>openssl</code>, gere a chave com <code>python3 -c "import secrets; print(secrets.token_hex(32))"</code> e cole no <code>.env</code>.</p>
+</blockquote>
+<p>Abra http://localhost:8000. Para acessar de outro computador da rede, inclua o IP da máquina em <code>AT_HOSTS</code> no <code>.env</code> (ex.: <code>localhost,127.0.0.1,192.168.0.10</code>) e rode <code>docker compose up -d</code> de novo.</p>
+<table>
+<thead>
+<tr>
+<th>Tarefa</th>
+<th>Comando</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ver os logs</td>
+<td><code>docker compose logs -f web</code></td>
+</tr>
+<tr>
+<td>Atualizar depois de um <code>git pull</code></td>
+<td><code>docker compose up -d --build</code> (as migrações rodam sozinhas)</td>
+</tr>
+<tr>
+<td>Backup do banco</td>
+<td><code>docker compose exec web python manage.py backup</code> e <code>docker compose cp web:/data/backups ./backups</code></td>
+</tr>
+<tr>
+<td>Parar</td>
+<td><code>docker compose down</code> (os dados ficam no volume)</td>
+</tr>
+<tr>
+<td>Apagar tudo, inclusive os dados</td>
+<td><code>docker compose down -v</code></td>
+</tr>
+</tbody>
+</table>
+<p>Atrás de HTTPS (num servidor com domínio), use <code>AT_HTTPS=1</code> e <code>AT_ORIGENS_CONFIAVEIS=https://seu.dominio</code>.</p>
+<h2 id="no-celular-app-instalavel">No celular (app instalável)<a class="headerlink" href="#no-celular-app-instalavel" title="Permanent link">&para;</a></h2>
+<p>O Cotidia é um PWA: aberto por HTTPS no celular, o menu do navegador oferece <strong>Instalar app</strong> (Android) ou <strong>Adicionar à Tela de Início</strong> (iPhone), e ele passa a abrir em tela cheia, com ícone próprio. Nenhuma página com dados fica guardada no aparelho; sem conexão, aparece um aviso.</p>
+<ul>
+<li><strong>Testar pelo Wi-Fi de casa, com o Docker no computador:</strong> ponha o IP do computador em <code>AT_HOSTS</code> (veja <code>hostname -I</code>), <code>AT_HTTPS=0</code>, <code>docker compose up -d</code> e abra <code>http://IP:8000</code> no celular. Para poder instalar sem HTTPS, no Chrome do Android abra <code>chrome://flags</code>, ative <strong>Insecure origins treated as secure</strong> com <code>http://IP:8000</code> e reinicie o Chrome.</li>
+<li><strong>De qualquer lugar:</strong> use o Tailscale (abaixo), que dá HTTPS válido.</li>
+</ul>
+<h2 id="no-ar-so-para-voce-maquina-virtual-tailscale">No ar só para você (máquina virtual + Tailscale)<a class="headerlink" href="#no-ar-so-para-voce-maquina-virtual-tailscale" title="Permanent link">&para;</a></h2>
+<p>Para usar no celular e em qualquer lugar sem expor o app na internet: o servidor só responde dentro da sua rede privada do <a href="https://tailscale.com">Tailscale</a> (gratuita para uso pessoal), com HTTPS válido.</p>
+<ol>
+<li><strong>Na VM</strong>, instale Docker e Tailscale (<code>curl -fsSL https://tailscale.com/install.sh | sh</code>), rode <code>sudo tailscale up</code> e entre com sua conta.</li>
+<li>Instale o Tailscale no celular e no notebook, na mesma conta.</li>
+<li>Clone o repositório e crie o <code>.env</code> (troque a chave como acima), com o nome da VM no Tailscale (aparece em <code>tailscale status</code>, algo como <code>vm-ufma.tail1234.ts.net</code>):
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>AT_HOSTS=vm-ufma.tail1234.ts.net,localhost,127.0.0.1
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>AT_ORIGENS_CONFIAVEIS=https://vm-ufma.tail1234.ts.net
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>AT_HTTPS=1
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>AT_PUBLICAR=127.0.0.1:8000
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>AT_CADASTRO=0
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>AT_SOCIAL=0
+</code></pre></div>
+   <code>AT_SOCIAL=0</code> tira feed, perfis e seguir: num servidor só seu, a navegação fica com Coleções, Itens, Cartões e Progresso.
+   <code>AT_PUBLICAR</code> faz a porta 8000 existir só dentro da VM: ninguém na rede da UFMA a alcança.</li>
+<li><code>docker compose up -d --build</code> e <code>docker compose exec web python manage.py createsuperuser</code>.</li>
+<li><code>sudo tailscale serve --bg 8000</code>. Na primeira vez, ele pede para ligar HTTPS no painel do Tailscale.</li>
+<li>Abra <code>https://vm-ufma.tail1234.ts.net</code> no celular (com o Tailscale ligado). No navegador, <em>Adicionar à tela inicial</em> cria o ícone.</li>
+</ol>
+<p><strong>Pela VPN da UFMA, em vez do Tailscale:</strong> publique a porta no IP interno da VM (<code>AT_PUBLICAR=10.x.x.x:8000</code>, <code>AT_HOSTS=10.x.x.x</code>, <code>AT_HTTPS=0</code>) e feche o cadastro com <code>AT_CADASTRO=0</code>, porque qualquer pessoa conectada à VPN alcança a página; crie sua conta com <code>createsuperuser</code>. O login pausa por 15 minutos depois de 5 senhas erradas para a mesma conta no mesmo endereço, 20 para a conta vindas de qualquer endereço ou 50 de um mesmo endereço em contas diferentes (<code>AT_LOGIN_TENTATIVAS</code>, <code>AT_LOGIN_TENTATIVAS_CONTA</code>, <code>AT_LOGIN_TENTATIVAS_IP</code>, <code>AT_LOGIN_BLOQUEIO_MINUTOS</code>; ADR 0098). Atrás do <code>tailscale serve</code> ou do Funnel, cada pessoa conta pelo próprio endereço; com outro proxy, ponha o endereço dele em <code>AT_PROXIES_CONFIAVEIS</code>.</p>
+<p><strong>Antes de abrir para fora (Funnel, ADR 0117):</strong> com <code>AT_CADASTRO=0</code>, deixe o admin só para os seus aparelhos na tailnet com <code>AT_ADMIN_REDES=100.64.0.0/10,fd7a:115c:a1e0::/48</code> (de fora, ele responde 404) e, se quiser, troque o endereço com <code>AT_ADMIN_CAMINHO=gestao-algo</code>. Perfil, Pessoas e seguidores já pedem login, e a constância de conta nova aparece só para amigos (quem a pessoa segue de volta). Nas páginas de item, coleção e autor, quem não entrou vê as obras e quantas pessoas as estudam, mas não quem (ADR 0119). A página manda uma Content-Security-Policy que só deixa rodar os scripts do próprio app; se alguma tela parar de responder no navegador, <code>AT_CSP=relatorio</code> libera tudo e mostra no console o que seria bloqueado.</p>
+<p><strong>Trocar a senha ou apagar a conta:</strong> cada pessoa faz isso em <strong>Conta → Acesso</strong>. Apagar leva tudo o que era da pessoa e pede o usuário e a senha; a conta de quem administra não se apaga por ali (ADR 0113).</p>
+<p><strong>Turma de disciplina:</strong> o passo a passo está em <a href="../turma/">Usar o Cotidia numa turma</a>: as linhas do <code>.env</code> (termo, vitrine fechada, sessão de 12 horas, admin só pelo Tailscale), como criar as contas dos alunos de uma vez e entregar os links, e como apagar tudo no fim. Em resumo, as contas saem de uma lista com usuário e nome:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>docker compose exec -T web python manage.py criar_turma &lt; alunos.csv &gt; links.csv
+</code></pre></div>
+ou, para uma pessoa, no <code>manage.py shell</code>: <code>from tracker.turma import aluno</code> e <code>aluno("ana.silva", "Ana Silva")</code>. O endereço do link vem de <code>AT_HOSTS</code> e <code>AT_HTTPS</code>, e cada link vale uma vez e vence em 72 horas (ADRs 0120 a 0124).</p>
+<p><strong>Senha esquecida:</strong> no <code>/admin</code>, abra a conta da pessoa e use <strong>Gerar link para criar senha nova</strong>. Mande o link só para ela, em mensagem direta: vale uma vez e vence em 72 horas (<code>AT_LINK_SENHA_HORAS</code>; ADR 0099). Gere-o pelo endereço que os alunos usam, não por <code>localhost</code>. Não precisa de e-mail.</p>
+<p><strong>Avisos do cronômetro (notificações, ADR 0093):</strong> para o celular avisar o fim do bloco, o fim da pausa e o cronômetro esquecido mesmo com a tela apagada, gere as chaves e cole no <code>.env</code>:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>docker compose run --rm web python manage.py gerar_vapid
+</code></pre></div>
+Ponha seu e-mail em <code>AT_VAPID_CONTATO=mailto:...</code> e rode <code>docker compose up -d</code>. Depois, em <strong>Conta → Avisos do cronômetro</strong>, toque em <strong>Ativar neste aparelho</strong> (no iPhone, só com o app na tela de início, iOS 16.4+). Precisa de HTTPS (o Tailscale dá; pela VPN em <code>http</code>, não funciona) e de saída da VM para a internet (serviços de push do Google e da Apple). Sem as chaves, os avisos simplesmente não aparecem. No Android, com os avisos ligados, sair do app com o cronômetro rodando deixa uma notificação fixa ("Foco até 10:25") com <strong>Pausar</strong> e <strong>Parar e salvar</strong> (ADR 0094).</p>
+<p><strong>Backup:</strong> no Docker, o app grava sozinho uma cópia do banco por dia em <code>/data/backups</code> (guarda 30; <code>AT_BACKUPS</code> e <code>AT_BACKUPS_GUARDADOS</code>), e <code>docker compose exec web python manage.py backup</code> grava uma na hora. Isso protege de erros e exclusões; contra perda da VM, copie de vez em quando para fora: <code>docker compose exec -T web tar -C /data -cf - backups | tar -xf -</code> (o <code>docker compose cp</code> também serve, mas na VM deu <em>permission denied</em>). A exportação JSON em <strong>Conta → Exportar</strong> também serve. Com PostgreSQL, os backups são arquivos <code>.dump</code> do <code>pg_dump</code>; para restaurar um: <code>docker compose exec -T db pg_restore -U cotidia -d cotidia --clean --if-exists &lt; backups/academic_tracker-AAAA-MM-DD.dump</code>.</p>
+<h3 id="migrar-do-sqlite-para-o-postgresql">Migrar do SQLite para o PostgreSQL<a class="headerlink" href="#migrar-do-sqlite-para-o-postgresql" title="Permanent link">&para;</a></h3>
+<p>O SQLite continua o padrão (e é o do app desktop). No servidor, o PostgreSQL aguenta melhor o uso simultâneo do celular, do computador e dos avisos (ADR 0095). A cópia leva tudo: contas e senhas, itens, coleções, sessões, cartões. As capas continuam em <code>/data/midia</code>, e o arquivo SQLite fica intacto em <code>/data</code>, para voltar atrás se preciso.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">cd</span><span class="w"> </span>cotidia<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>pull
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--build<span class="w">            </span><span class="c1"># ainda no SQLite: aplica as migrações novas</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>web<span class="w"> </span>python<span class="w"> </span>manage.py<span class="w"> </span>backup<span class="w">          </span><span class="c1"># cópia do SQLite em /data/backups</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>web<span class="w"> </span>cat<span class="w"> </span>/data/academic_tracker.db<span class="w"> </span>&gt;<span class="w"> </span>antes-do-postgres.db<span class="w">   </span><span class="c1"># e uma fora do volume</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Liga o PostgreSQL no .env</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"COMPOSE_FILE=compose.yaml:compose.postgres.yaml"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>.env
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"AT_PG_SENHA=</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">24</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>.env
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>docker<span class="w"> </span>compose<span class="w"> </span>stop<span class="w"> </span>web<span class="w">                 </span><span class="c1"># ninguém escreve durante a cópia</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>web<span class="w"> </span>python<span class="w"> </span>manage.py<span class="w"> </span>copiar_do_sqlite<span class="w"> </span>/data/academic_tracker.db
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
+</code></pre></div>
+<p>O <code>copiar_do_sqlite</code> cria as tabelas, copia e mostra quantos registros de cada tipo foram, conferindo que as contagens batem dos dois lados; termina com <code>Pronto: N registros copiados, contagens iguais.</code> Ele se recusa a copiar para um banco que já tenha dados. Depois, entre no app e confira se está tudo lá.</p>
+<p><strong>Para voltar ao SQLite:</strong> apague as linhas <code>COMPOSE_FILE</code> e <code>AT_PG_SENHA</code> do <code>.env</code> e rode <code>docker compose up -d</code>. O que foi feito depois da troca fica só no PostgreSQL (leve com Conta → Exportar e Importar).</p>
+<p><strong>Guarde a <code>AT_PG_SENHA</code>:</strong> ela está só no <code>.env</code>, e o volume <code>postgres</code> só abre com ela.</p>
+<p>A rotina completa, com a conferência depois da troca e o que aconteceu na primeira migração da VM, está em <a href="../migracao-sqlite-postgres/">docs/migracao-sqlite-postgres.md</a>.</p>
+<h2 id="rodar-sem-docker-desenvolvimento">Rodar sem Docker (desenvolvimento)<a class="headerlink" href="#rodar-sem-docker-desenvolvimento" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>python<span class="w"> </span>manage.py<span class="w"> </span>migrate
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>python<span class="w"> </span>manage.py<span class="w"> </span>createsuperuser<span class="w">        </span><span class="c1"># sua conta (também dá acesso ao /admin/)</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nv">AT_DEBUG</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>uvicorn<span class="w"> </span>config.asgi:application<span class="w"> </span>--reload
+</code></pre></div>
+<p>Abra http://localhost:8000. O banco é um arquivo SQLite (<code>academic_tracker.db</code>), sem servidor de banco para instalar.</p>
+<p><code>python manage.py runserver</code> também funciona (sem o backup diário automático). Pelo uvicorn, o modo de depuração só liga com <code>AT_DEBUG=1</code>; sem ele, o app exige uma <code>AT_CHAVE_SECRETA</code> própria, como em produção.</p>
+<p>A lista completa, com o que cada uma faz, está em <a href="../configuracao/">docs/configuracao.md</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Variável</th>
+<th>Padrão</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AT_DEBUG</code></td>
+<td><code>1</code> no <code>runserver</code> e nos testes; <code>0</code> pelo uvicorn</td>
+<td><code>0</code> em produção (liga cookies seguros e exige chave)</td>
+</tr>
+<tr>
+<td><code>AT_HSTS_SEGUNDOS</code></td>
+<td><code>0</code></td>
+<td>liga o HSTS num endereço público (comece com <code>3600</code>)</td>
+</tr>
+<tr>
+<td><code>AT_REDIRECIONAR_HTTPS</code></td>
+<td><code>0</code></td>
+<td><code>1</code> manda http para https; pede <code>AT_HTTPS=1</code> e um proxy que avise que é HTTPS</td>
+</tr>
+<tr>
+<td><code>AT_CHAVE_SECRETA</code></td>
+<td>chave de desenvolvimento</td>
+<td><code>SECRET_KEY</code> do Django; obrigatória com <code>AT_DEBUG=0</code></td>
+</tr>
+<tr>
+<td><code>AT_HOSTS</code></td>
+<td><code>127.0.0.1,localhost</code></td>
+<td>hosts aceitos</td>
+</tr>
+<tr>
+<td><code>AT_ORIGENS_CONFIAVEIS</code></td>
+<td>vazio</td>
+<td>origens para CSRF, ex. <code>https://tracker.exemplo.org</code></td>
+</tr>
+<tr>
+<td><code>AT_BANCO</code></td>
+<td><code>academic_tracker.db</code></td>
+<td>caminho do arquivo SQLite (a pasta dele guarda também a mídia)</td>
+</tr>
+<tr>
+<td><code>AT_BANCO_URL</code></td>
+<td>vazio</td>
+<td><code>postgres://usuario:senha@host:5432/nome</code> usa PostgreSQL (<code>pip install -e ".[postgres]"</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="assistentes-de-ia-mcp">Assistentes de IA (MCP)<a class="headerlink" href="#assistentes-de-ia-mcp" title="Permanent link">&para;</a></h2>
+<p>O servidor MCP, que deixava um assistente de IA (Claude Code, LM Studio) registrar estudos, saiu do código (ADR 0074). O último estado está no ramo <code>mcp-arquivado</code>; volta quando houver servidor público com OAuth.</p>
+<h2 id="estrutura">Estrutura<a class="headerlink" href="#estrutura" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>config/            settings, urls, asgi (Django e backup diário)
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>desktop/           lançador do app desktop e receita do PyInstaller
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>tracker/
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>  models.py        Item = catálogo compartilhado; Registro = sua relação com o item
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>  servicos.py      regras de negócio e autorização (as páginas passam por aqui)
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>  recursos.py      o que está ligado em cada modo (web, desktop)
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>  desktop.py       trava, sincronização por pasta, backup diário, espelho no Obsidian
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>  portabilidade.py exportação e importação em JSON
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>  exportar_md.py   coleções em Markdown
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>  catalogo.py      autores e veículos compartilhados (sugestões, mesclagem, plataformas)
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>  colecoes.py      coleções: trilhas, projetos, ordem, progresso, BibTeX
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>  estudo.py        sessões, cronômetro, meta semanal, ofensiva, dashboard
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>  views.py         páginas (só traduzem HTTP &lt;-&gt; serviços)
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>  crossref.py      metadados por DOI
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>  admin.py         configuração do /admin/
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>  templates/       HTML
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>tests/             pytest-django; test_privacidade.py guarda a regra principal
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>scripts/desempenho dados falsos e medição de páginas (docs/desempenho.md)
+</code></pre></div>
+<h2 id="qualidade-e-seguranca">Qualidade e segurança<a class="headerlink" href="#qualidade-e-seguranca" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>ruff<span class="w"> </span>check<span class="w"> </span>.<span class="w">                                   </span><span class="c1"># lint (inclui regras de segurança)</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>python<span class="w"> </span>manage.py<span class="w"> </span>makemigrations<span class="w"> </span>--check<span class="w">        </span><span class="c1"># migrações em dia</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>pytest<span class="w"> </span>-q<span class="w">                                      </span><span class="c1"># testes</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>bandit<span class="w"> </span>-q<span class="w"> </span>-r<span class="w"> </span>config<span class="w"> </span>tracker<span class="w"> </span>-x<span class="w"> </span>tracker/migrations
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>pip-audit<span class="w">                                      </span><span class="c1"># dependências vulneráveis</span>
+</code></pre></div>
+<p>O mesmo roda no GitHub Actions (<code>.github/workflows/ci.yml</code>) a cada push, junto com o <code>pip-audit</code> das versões fixadas e o gitleaks, que procura senhas e chaves no histórico do git. Os testes incluem uma varredura que entra como outra pessoa em todas as rotas e confere que nada privado vaza (<code>tests/test_varredura_autorizacao.py</code>).</p>
+<h3 id="versoes-das-dependencias">Versões das dependências<a class="headerlink" href="#versoes-das-dependencias" title="Permanent link">&para;</a></h3>
+<p>O <code>pyproject.toml</code> diz o mínimo de cada dependência; o <code>requirements.txt</code> fixa a versão exata, com hash, e é o que a imagem Docker instala. O Dependabot (<code>.github/dependabot.yml</code>) junta as versões novas num PR só, uma vez por mês; falha de segurança conhecida abre PR na hora. Para gerar o arquivo de novo depois de mudar o <code>pyproject.toml</code> (com Python 3.13, o mesmo da imagem):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>pip<span class="w"> </span>install<span class="w"> </span>pip-tools
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>pip-compile<span class="w"> </span>--generate-hashes<span class="w"> </span>--extra<span class="w"> </span>postgres<span class="w"> </span>--allow-unsafe<span class="w"> </span>--strip-extras<span class="w"> </span>-o<span class="w"> </span>requirements.txt<span class="w"> </span>pyproject.toml
+</code></pre></div>
+<h2 id="origem">Origem<a class="headerlink" href="#origem" title="Permanent link">&para;</a></h2>
+<p>A ideia vem do TCC "AcademicTracker: Uma rede social com foco em alunos de graduação", de Carlos Eduardo Ferreira Silva e Daniel Tavares de Souza (BICT/UFMA, 2022). Esta versão mantém curadoria, acompanhamento de progresso e perfil público, e deixa de fora mensagens, vagas e feed de posts livres.</p>
+<h2 id="licenca">Licença<a class="headerlink" href="#licenca" title="Permanent link">&para;</a></h2>
+<p>Copyright (C) 2026 Sérgio Souza Costa.</p>
+<p>O Cotidia é software livre: você pode usar, estudar, modificar e redistribuir o código nos termos da <a href="https://github.com/profsergiocosta/cotidia/blob/main/LICENSE">GNU Affero General Public License</a>, versão 3 ou (a seu critério) qualquer versão posterior. Ele é distribuído na esperança de ser útil, mas <strong>sem nenhuma garantia</strong>, nem mesmo a de adequação a um uso específico.</p>
+<p>Se você hospedar uma versão modificada para outras pessoas usarem pela rede, a AGPL pede que o código dessa versão fique disponível para quem a usa (seção 13 da licença).</p>
+<h2 id="como-citar">Como citar<a class="headerlink" href="#como-citar" title="Permanent link">&para;</a></h2>
+<p>Costa, S. S. (2026). <em>Cotidia: diário e hábito de estudo</em> [Software]. Zenodo. https://doi.org/10.5281/zenodo.25653919</p>
+<p>Esse DOI representa todas as versões e leva sempre à mais recente. Para citar uma versão exata, use o DOI dela no Zenodo (a 0.7.0 é <a href="https://doi.org/10.5281/zenodo.25653920">10.5281/zenodo.25653920</a>). Os dados de citação também estão em <a href="https://github.com/profsergiocosta/cotidia/blob/main/CITATION.cff"><code>CITATION.cff</code></a> (o GitHub mostra o botão <em>Cite this repository</em>).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Cotidia é software livre sob a GNU AGPL-3.0 ou posterior. Projeto pessoal de Sérgio Souza Costa.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "search.highlight", "content.code.copy", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
