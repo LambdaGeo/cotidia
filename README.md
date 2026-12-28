@@ -4,6 +4,8 @@
 
 *Estudo de todo dia.* Software livre sob a [GNU AGPL-3.0](LICENSE). (Até dezembro de 2026, chamava-se Academic Tracker; veja o [ADR 0042](docs/adr/0042-nome-cotidia.md).)
 
+Projeto pessoal de [Sérgio Costa](https://github.com/profsergiocosta). A [versão Android offline](https://github.com/profsergiocosta/cotidia-flutter) é desenvolvida separadamente em Flutter.
+
 Um diário e um hábito de estudo pessoal. Você guarda o que está estudando (livros, artigos, cursos, práticas como Duolingo ou conversação com IA), estuda com o cronômetro, anota enquanto lê e revisa o que aprendeu em cartões. O Início mostra o que fazer hoje.
 
 <p align="center">
@@ -70,7 +72,7 @@ Registros e coleções são **privados por padrão**. Em **Conta**, dá para faz
 
 ## Documentação
 
-Quando o repositório for público, a documentação também fica em site, em <https://lambdageo.github.io/cotidia/> (MkDocs; para ver localmente: `pip install -r requirements-docs.txt` e `mkdocs serve`).
+A documentação também é publicada em site, em <https://profsergiocosta.github.io/cotidia/> (MkDocs; para ver localmente: `pip install -r requirements-docs.txt` e `mkdocs serve`).
 
 - [Arquitetura](docs/arquitetura.md): visão geral no modelo arc42, com diagramas C4, modelo de dados, segurança e riscos.
 - [Linguagem visual](docs/ux/linguagem-visual.md): cores com função, tipografia e os fundamentos de design.
@@ -109,7 +111,7 @@ Para rodar o modo desktop a partir do código: `pip install -e ".[desktop]"` e `
 Só precisa do Docker. O banco SQLite fica num volume (`dados`), então sobrevive a `docker compose down` e a atualizações da imagem. Para um servidor usado todo dia, dá para trocar por PostgreSQL (veja [Migrar do SQLite para o PostgreSQL](#migrar-do-sqlite-para-o-postgresql)).
 
 ```bash
-git clone https://github.com/lambdageo/cotidia && cd cotidia
+git clone https://github.com/profsergiocosta/cotidia && cd cotidia
 cp .env.exemplo .env
 # gera uma chave secreta aleatória e grava no .env
 sed -i "s/^AT_CHAVE_SECRETA=.*/AT_CHAVE_SECRETA=$(openssl rand -hex 32)/" .env
@@ -293,7 +295,7 @@ A ideia vem do TCC "AcademicTracker: Uma rede social com foco em alunos de gradu
 
 ## Licença
 
-Copyright (C) 2026 Sérgio Souza Costa (UFMA, grupo de pesquisa LambdaGeo).
+Copyright (C) 2026 Sérgio Souza Costa.
 
 O Cotidia é software livre: você pode usar, estudar, modificar e redistribuir o código nos termos da [GNU Affero General Public License](LICENSE), versão 3 ou (a seu critério) qualquer versão posterior. Ele é distribuído na esperança de ser útil, mas **sem nenhuma garantia**, nem mesmo a de adequação a um uso específico.
 

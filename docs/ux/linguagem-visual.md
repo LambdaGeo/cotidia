@@ -291,7 +291,7 @@ Continuar                             11 cartões para revisar hoje
 | `--cumprida` | #2E7D32 | #66bb6a | **meta cumprida** | semana cumprida, hábitos, gráfico |
 | `--noite` | #0c3b78 | #0c2f5e | **marca, constância** | painel da ofensiva, telas de acesso |
 
-O ciano e o verde vêm da paleta do LambdaGeo (azul, verde, ciano). A regra: uma cor, um
+O ciano e o verde integram a paleta do Cotidia (azul, verde, ciano). A regra: uma cor, um
 significado. Com isso, o olho aprende uma vez e reconhece em todas as telas (Nielsen H4,
 consistência). Segundo a teoria dos **atributos pré-atentivos** (Ware, *Information
 Visualization*), a cor é percebida antes da leitura; por isso ela deve carregar a informação

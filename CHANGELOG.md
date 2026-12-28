@@ -4,6 +4,10 @@ As mudanças de cada versão do Cotidia. Cada item aponta para a decisão de arq
 `docs/adr/`. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as
 versões seguem o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## Não lançado
+
+- Repositório e documentação transferidos para `profsergiocosta/cotidia`; créditos e contato atualizados, sem alteração no DOI, licença ou identificadores de instalação.
+
 ## [0.7.0] - 2026-12-26
 
 A primeira versão como software livre, sob a GNU AGPL-3.0, e a primeira com o nome Cotidia.
@@ -92,5 +96,5 @@ Versão de partida do histórico de releases: Django, coleções, tempo de estud
 calendário de constância, progresso dentro do item, metas anuais, livros pelo ISBN, admin e app
 desktop com sincronização por pasta.
 
-[0.7.0]: https://github.com/lambdageo/cotidia/compare/v0.6.0...v0.7.0
-[0.6.0]: https://github.com/lambdageo/cotidia/releases/tag/v0.6.0
+[0.7.0]: https://github.com/profsergiocosta/cotidia/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/profsergiocosta/cotidia/releases/tag/v0.6.0

@@ -4,11 +4,11 @@ site_description: >
   arquitetura e decisões de arquitetura.
 site_author: "Sérgio Souza Costa"
 # Sem site_url, a página 404 do GitHub Pages busca os estilos na raiz do domínio.
-site_url: https://lambdageo.github.io/cotidia/
-repo_url: https://github.com/lambdageo/cotidia
-repo_name: lambdageo/cotidia
+site_url: https://profsergiocosta.github.io/cotidia/
+repo_url: https://github.com/profsergiocosta/cotidia
+repo_name: profsergiocosta/cotidia
 edit_uri: edit/main/docs/
-copyright: Cotidia é software livre sob a GNU AGPL-3.0 ou posterior. UFMA, grupo de pesquisa LambdaGeo.
+copyright: Cotidia é software livre sob a GNU AGPL-3.0 ou posterior. Projeto pessoal de Sérgio Souza Costa.
 
 docs_dir: docs
 site_dir: site
@@ -72,7 +72,7 @@ markdown_extensions:
       permalink: true
 
 extra_css:
-  - stylesheets/lambdageo.css
+  - stylesheets/cotidia.css
 
 nav:
   - Início: index.md

@@ -14,11 +14,11 @@ authors:
   - family-names: Costa
     given-names: Sérgio Souza
     orcid: "https://orcid.org/0000-0002-0232-4549"
-    affiliation: "Universidade Federal do Maranhão (UFMA), grupo de pesquisa LambdaGeo"
+    affiliation: "Universidade Federal do Maranhão (UFMA)"
 version: "0.7.0"
 date-released: "2026-12-26"
 doi: "10.5281/zenodo.25653919"
-repository-code: "https://github.com/lambdageo/cotidia"
+repository-code: "https://github.com/profsergiocosta/cotidia"
 license: AGPL-3.0-or-later
 keywords:
   - diário de estudo

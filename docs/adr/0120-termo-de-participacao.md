@@ -61,6 +61,10 @@ Alternativas: editar no /admin (precisaria de modelo, histórico e cuidado com H
 banco; o arquivo cabe no backup do servidor e é editado por quem já cuida do `.env`) e
 Markdown (mais simples de escrever, mas o texto atual usa HTML e links do app).
 
+## Adendo: contato do mantenedor (2026-12-28)
+
+O contato atual do projeto é `profsergiocosta@gmail.com`. Para o termo de uma turma mantida pelo autor, configure `AT_TERMO_CONTATO` com o novo e-mail no ambiente do servidor, se ele for o contato responsável. A configuração existente não é alterada automaticamente.
+
 ## Alternativas consideradas
 
 - **Caixas no formulário de criar senha:** um passo a menos, mas não serve para quem já tem

@@ -3,7 +3,7 @@
 ## Como avisar de uma falha
 
 Não abra issue pública para uma falha de segurança. Mande os detalhes para
-**lambdageo@ufma.br**, ou use *Report a vulnerability* na aba *Security* do repositório no
+**profsergiocosta@gmail.com**, ou use *Report a vulnerability* na aba *Security* do repositório no
 GitHub, que mantém o aviso privado até a correção.
 
 Ajuda muito dizer:

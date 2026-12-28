@@ -16,7 +16,7 @@ from pathlib import Path
 
 from mkdocs.structure.files import File
 
-REPOSITORIO = "https://github.com/lambdageo/cotidia"
+REPOSITORIO = "https://github.com/profsergiocosta/cotidia"
 RAIZ = Path(__file__).resolve().parent.parent
 
 # arquivo na raiz -> página no site

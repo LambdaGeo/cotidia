@@ -12,6 +12,8 @@ O Cotidia roda de três jeitos:
 - **App instalável no celular**, a partir do servidor;
 - **App desktop** para Windows e Linux, sem servidor nem conta.
 
+A [versão Android offline em Flutter](https://github.com/profsergiocosta/cotidia-flutter) é mantida em um repositório separado.
+
 ## Por onde começar
 
 - [Instalação](instalacao.md): Docker, app desktop, celular e servidor.
@@ -23,6 +25,6 @@ O Cotidia roda de três jeitos:
 
 ## Licença
 
-Software livre sob a [GNU AGPL-3.0 ou posterior](https://github.com/lambdageo/cotidia/blob/main/LICENSE).
-Feito na Universidade Federal do Maranhão, no grupo de pesquisa LambdaGeo. Para citar, veja o
-[`CITATION.cff`](https://github.com/lambdageo/cotidia/blob/main/CITATION.cff).
+Software livre sob a [GNU AGPL-3.0 ou posterior](https://github.com/profsergiocosta/cotidia/blob/main/LICENSE).
+Projeto pessoal de [Sérgio Costa](https://github.com/profsergiocosta). Para citar, veja o
+[`CITATION.cff`](https://github.com/profsergiocosta/cotidia/blob/main/CITATION.cff).
