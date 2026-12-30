@@ -1,0 +1,64 @@
+# Plano de evolução do Cotidia Web e Desktop
+
+Data: 2026-12-30. Branch: `feature/desktop-evolution`.
+Referências: Cotidia Django (`main`, c3d8186c931d46dd73a3c7ce39263ec3d2db5247) e Cotidia Flutter (`v1.0.0`).
+
+## Objetivo e princípios
+
+Evoluir a mesma aplicação Django, sem criar um segundo backend nem manter uma bifurcação permanente. O servidor continua oferecendo contas, catálogo, recursos sociais opcionais e suporte à turma. O executável desktop continua oferecendo uso individual offline, com SQLite e servidor restrito a loopback. Os novos recursos pessoais são compartilhados pelos dois modos. A versão Android continua separada e interoperável por arquivos.
+
+- Preservar `AT_MODO=web|desktop`, `RECURSOS` e os controles existentes (`tracker/recursos.py`, `config/settings.py`, ADR 0022). Recursos exclusivos de um modo devem usar a política de capacidades já existente.
+- Manter autenticação, autorização, isolamento por usuário, CSRF, CSP e controles de acesso no servidor; no desktop manter a sessão local protegida pelo segredo de janela e acesso somente em loopback (`tracker/acesso_local.py`, `desktop/__main__.py`).
+- Não exigir internet para as funcionalidades pessoais do desktop. Enriquecimento bibliográfico de rede continua opcional e não faz parte da importação local.
+- Preservar as funcionalidades web (incluindo sociais e de turma), o banco SQLite existente, o PostgreSQL no servidor e o contrato de portabilidade. Não alterar a branch main nem gerar release até revisão e testes.
+- Não confundir desktop offline com a PWA: esta já possui cache de leitura e fila limitada de revisão (`tracker/offline.py`, ADR 0133). Não implementar um banco sincronizado multiusuário no navegador neste ciclo.
+
+## Comparação inicial (leitura do código)
+
+| Recurso | Django atual | Flutter 1.0.0 | Decisão |
+|---|---|---|---|
+| Biblioteca, hábitos, cronômetro, coleções, sessões, revisão | Existem | Existem | Preservar |
+| Importação JSON | `tracker/portabilidade.py`, formato academic-tracker v1 | Mesmo formato, com extensões opcionais | Validar compatibilidade bidirecional |
+| Importadores bibliográficos | `tracker/importar_outros.py`: BibTeX, RIS, Goodreads, StoryGraph, Anki em texto; prévia transacional (ADR 0132) | Anki/CSV; exportação BibTeX | Reutilizar os existentes; conferir disponibilidade na interface desktop |
+| Caderno | Diário e Cartões (`_abas_caderno.html`); notas vinculadas a item/sessão | Diário, Anotações livres e Cartões | Acrescentar aba Anotações sem confundir com diário |
+| Importação Markdown | Exportação Markdown de coleções e espelho Obsidian de leitura | Importação de .md e ZIP de Notion/Obsidian | Implementar importação de anotações; preservar espelho existente |
+| Produções | `Registro.producao` booleano | Aba própria e etapas independentes | Evoluir a estrutura existente; não duplicar registro |
+| Capas | Capa oficial no Item compartilhado e lombada simbólica | Imagem privada por registro local | Avaliar capa personalizada por usuário/registro, sem sobrescrever o catálogo compartilhado |
+| Filtros de biblioteca | Tipo, estado, tópico, coleção, texto | Seleção múltipla de tipo e estado | Evoluir os filtros sem quebrar visões e consultas salvas |
+| Backup integral | JSON, backup local e do servidor; sincronização desktop por pasta | ZIP com cotidia.json, manifesto e capas | Intercâmbio explícito; não substituir backup nativo |
+
+## Fases
+
+### 1. Caderno e anotações livres
+- Criar modelo de anotação com dono, título opcional, texto Markdown, tópicos, fixação, datas e vínculos opcionais com registro/item e coleção do próprio usuário.
+- Reutilizar renderizador/editor Markdown do Django; impedir HTML ativo, carregamento automático de conteúdo remoto e XSS. Permitir criar/editar/excluir, buscar, agrupar por tópicos, fixar e converter trecho em cartão.
+- Incluir aba Anotações no Caderno nos dois modos e acesso pelas coleções/itens vinculados. Vínculos opcionais devem ser removidos sem apagar as notas quando o destino for excluído.
+- Migração aditiva, testes de propriedade e isolamento entre contas, testes de título vazio, tema/interface e regressão do Diário e dos Cartões.
+
+### 2. Intercâmbio e importação Markdown
+- Estender o JSON v1 sem invalidar arquivos anteriores. Mapear `_anotacoes` (identificador portátil `_id_local`, título, texto, item, coleção, tópicos, fixação e datas) e vínculo opcional `_colecao` dos cartões, conforme o código Flutter.
+- Preservar prévia, transação única, importação repetida idempotente, sem sobrescrever registros existentes. Não usar IDs de outro sistema como PK Django; resolver referências no contexto do dono. Incluir avisos explícitos para campos não suportados.
+- Importar arquivo Markdown/TXT e ZIP de páginas Markdown do Notion/Obsidian para anotações, mapeando pastas em coleções mediante prévia. Exportar anotações Markdown. Não interpretar anexos ou HTML ativo.
+- Reaproveitar o seletor/importadores existentes; avaliar interface desktop e CSV genérico de cartões, sem reimplementar Anki/BibTeX/RIS/Goodreads/StoryGraph.
+- Limites de tamanho, quantidade e descompressão; proibir caminhos absolutos, traversal, arquivos perigosos e ZIP aninhados não tratados; não aumentar limites globais de upload sem justificativa. Testar fixtures Android reais e ida/volta Django → Flutter → Django.
+
+### 3. Produções
+- Aproveitar `Registro.producao`. Evoluir para etapa opcional e independente do estado de estudo: a definir, planejada, em produção, em espera, concluída e publicada.
+- Aba Produções, mudança de etapa, autoria opcional e sugestões com confirmação, preservando os recursos de catálogo, métricas e registros.
+- Compatibilidade com o campo `_etapa_producao` no registro Flutter. Migração conservadora dos registros antigos; não inventar etapas ou datas.
+
+### 4. Backup integral e capas
+- Avaliar importação/exportação do contêiner `cotidia-backup` v1 (manifesto, cotidia.json e capas PNG) com hashes, limites, validação e prévia; preservar a exportação JSON.
+- Capas pessoais devem pertencer ao usuário e registro; nunca modificar capa de catálogo global por upload individual.
+- Preservar backup SQLite, sincronização por pasta e espelho Obsidian em desktop. Testar restauração sem perda de registros, anexos ou metadados.
+- Transferência manual de arquivos é portabilidade, não sincronização automática entre Android e desktop. Não prometer resolução de conflitos multi-dispositivo neste ciclo.
+
+### 5. UX e validação final
+- Filtros múltiplos (OR dentro de tipo/estado, AND entre grupos e busca), destaque de seleção e limpeza individual; preservar lista, estante, tabela, kanban e consultas.
+- Revisar operações offline, telas pequenas e grandes, estados vazios, navegação, acessibilidade e documentação.
+- Executar suíte Django, verificação de migrações e testes em SQLite e PostgreSQL; testar servidor com contas e recursos sociais ligados/desligados, desktop local e PWA sem regressões. Exercitar o executável empacotado sem rede, instalação/migração de banco existente, importação e exportação real para Android.
+- Registrar decisões novas em ADR conforme convenções do projeto; documentar compatibilidade/limitações e changelog. Abrir PR para revisão antes de integrar na main.
+
+## Estado
+
+Branch criada; diagnóstico e plano documentados. Nenhuma funcionalidade foi implementada, nenhuma migração aplicada e nenhum teste de execução foi realizado nesta etapa. Próximo passo: Fase 1 (Anotações livres), isolada e testável.
