@@ -24,6 +24,7 @@ from .models import (
     Colecao,
     Consulta,
     Entrada,
+    EtapaProducao,
     Item,
     Medida,
     MetaEstudo,
@@ -125,7 +126,7 @@ def exportar(usuario, colecao_ids: list[int] | None = None) -> dict:
     return {
         # O Flutter 1.0 só lê anotações quando reconhece a extensão nativa.
         **({"_cotidia_offline": 1, "_anotacoes": notas_exportadas}
-           if notas_exportadas else {}),
+           if notas_exportadas or any(r.producao for r in registros) else {}),
         "formato": FORMATO, "versao": VERSAO, "exportado_em": timezone.now().isoformat(),
         "usuario": usuario.username,
         "escopo": "tudo" if completo else "colecoes",
@@ -144,6 +145,8 @@ def exportar(usuario, colecao_ids: list[int] | None = None) -> dict:
             "posicao": r.posicao, "total": r.total, "medida": r.medida,
             "iniciado_em": _iso(r.iniciado_em), "concluido_em": _iso(r.concluido_em),
             "arquivado": r.arquivado, "meta_semanal": r.meta_semanal,
+            "producao": r.producao,
+            **({"_etapa_producao": r.etapa_producao} if r.producao else {}),
             "terminar_ate": _iso(r.terminar_ate),
             "criado_em": _iso(r.criado_em), "atualizado_em": _iso(r.atualizado_em),
         } for r in registros],
@@ -416,6 +419,13 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
                 iniciado_em=_data(d.get("iniciado_em"), onde),
                 concluido_em=_data(d.get("concluido_em"), onde),
                 arquivado=d.get("arquivado") is True,
+                producao=d.get("producao") is True,
+                etapa_producao=(
+                    d["_etapa_producao"]
+                    if d.get("producao") is True
+                    and d.get("_etapa_producao") in EtapaProducao.values
+                    else EtapaProducao.INDEFINIDA
+                ),
                 meta_semanal=d["meta_semanal"] if d.get("meta_semanal") in range(1, 8) else None,
                 terminar_ate=_prazo(d.get("terminar_ate"), onde),
             )

@@ -33,7 +33,7 @@
 </div>
 {% if registro.arquivado %}<p class="pilula">arquivado</p>{% endif %}
 {% comment %}Selo e tipo na mesma linha (rodada 43): o cabeçalho cabe no celular pequeno.{% endcomment %}
-<p class="meta item-sub">{% if registro.producao %}<span class="selo-item">{% include "tracker/_icone.html" with nome="editar" %}{{ registro.selo_producao }}</span> {% endif %}{{ registro.item.get_tipo_display }}{% with autores=registro.item.lista_autores %}{% if autores %} de {% for a in autores %}<a href="{% url 'autor' a.id %}">{{ a.nome_completo }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% endwith %}{% if registro.item.ano %}, {{ registro.item.ano }}{% endif %}</p>
+<p class="meta item-sub">{% if registro.producao %}<span class="selo-item">{% include "tracker/_icone.html" with nome="editar" %}{{ registro.selo_producao }}</span> <a href="{% url 'producoes' %}">{{ registro.get_etapa_producao_display }}</a> · {% endif %}{{ registro.item.get_tipo_display }}{% with autores=registro.item.lista_autores %}{% if autores %} de {% for a in autores %}<a href="{% url 'autor' a.id %}">{{ a.nome_completo }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% endwith %}{% if registro.item.ano %}, {{ registro.item.ano }}{% endif %}</p>
 {% comment %}"É você?" (adendo de 24/12/2026 à ADR 0090): um autor da obra tem o nome da conta e a
 obra ainda não está nas publicações. "Não sou eu" esconde o aviso desta obra até a próxima entrada.{% endcomment %}
 {% if autoria.parecido and registro.item.tipo != "pratica" %}

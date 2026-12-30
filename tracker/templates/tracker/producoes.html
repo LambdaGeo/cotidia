@@ -1,0 +1,46 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}Produções · Cotidia{% endblock %}
+{% block conteudo %}
+<h1>Biblioteca</h1>
+{% include "tracker/_abas_biblioteca.html" with aba="producoes" %}
+<p class="meta">Acompanhe o que você está produzindo, sem mudar seu estado de estudo.</p>
+<form method="get" class="cartao">
+  <label for="busca-producao">Buscar produções</label>
+  <input id="busca-producao" type="search" name="q" value="{{ texto }}">
+  <label for="filtro-etapa">Etapa</label>
+  <select id="filtro-etapa" name="etapa">
+    <option value="">Todas ({{ total }})</option>
+    {% for valor, rotulo, quantidade in filtros %}
+    <option value="{{ valor }}"{% if valor == etapa_atual %} selected{% endif %}>{{ rotulo }} ({{ quantidade }})</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Filtrar</button>
+  <a href="{% url 'producoes' %}">Limpar</a>
+</form>
+{% for r in pagina %}
+<article class="cartao">
+  <h2><a href="{% url 'editar_registro' r.id %}">{{ r.item.titulo }}</a></h2>
+  <p class="meta">{{ r.item.get_tipo_display }} · {{ r.get_etapa_producao_display }}</p>
+  <form method="post" action="{% url 'etapa_producao' r.id %}">
+    {% csrf_token %}
+    <label for="etapa-{{ r.id }}">Etapa de produção</label>
+    <select id="etapa-{{ r.id }}" name="etapa">
+      {% for valor, rotulo in etapas %}
+      <option value="{{ valor }}"{% if valor == r.etapa_producao %} selected{% endif %}>{{ rotulo }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Salvar etapa</button>
+  </form>
+</article>
+{% empty %}
+<p class="vazio">{% if total or texto or etapa_atual %}Nenhuma produção neste filtro.{% else %}Ainda não há produções. Marque "Estou produzindo" ao criar ou editar um item da biblioteca.{% endif %}</p>
+<a href="{% url 'meus_itens' %}">Ir para itens</a>
+{% endfor %}
+{% if pagina.has_other_pages %}
+<nav aria-label="Paginação">
+  {% if pagina.has_previous %}<a href="?page={{ pagina.previous_page_number }}&amp;q={{ texto|urlencode }}&amp;etapa={{ etapa_atual }}">Anterior</a>{% endif %}
+  <span>{{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a href="?page={{ pagina.next_page_number }}&amp;q={{ texto|urlencode }}&amp;etapa={{ etapa_atual }}">Próxima</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

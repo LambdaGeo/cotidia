@@ -304,6 +304,15 @@ ROTULO_MEDIDA = {
 }
 
 
+class EtapaProducao(models.TextChoices):
+    INDEFINIDA = "indefinida", "A definir"
+    PLANEJADA = "planejada", "Planejada"
+    PRODUZINDO = "produzindo", "Em produção"
+    PAUSADA = "pausada", "Em espera"
+    CONCLUIDA = "concluida", "Concluída"
+    PUBLICADA = "publicada", "Publicada"
+
+
 class Registro(models.Model):
     usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="registros")
     item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="registros")
@@ -337,6 +346,10 @@ class Registro(models.Model):
     # Marca "Produzindo" (ADR 0114): a obra que a pessoa está produzindo. Só diferencia; status,
     # tempo, metas e publicações não mudam.
     producao = models.BooleanField("estou produzindo", default=False)
+    etapa_producao = models.CharField(
+        "etapa de produção", max_length=12, choices=EtapaProducao.choices,
+        default=EtapaProducao.INDEFINIDA,
+    )
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
 

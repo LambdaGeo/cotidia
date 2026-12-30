@@ -2,4 +2,5 @@
 <nav class="abas-item abas-biblioteca" aria-label="Biblioteca">
   <a href="{% url 'meus_itens' %}"{% if aba == "itens" %} aria-current="true"{% endif %}>Itens</a>
   <a href="{% url 'colecoes' %}"{% if aba == "colecoes" %} aria-current="true"{% endif %}>Coleções</a>
+  <a href="{% url 'producoes' %}"{% if aba == "producoes" %} aria-current="true"{% endif %}>Produções</a>
 </nav>

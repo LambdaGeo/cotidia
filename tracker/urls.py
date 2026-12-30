@@ -12,6 +12,7 @@ from . import (
     views_cartoes,
     views_conta,
     views_desktop,
+    views_producoes,
     views_pwa,
 )
 from .login import EntrarComLimite
@@ -34,6 +35,8 @@ urlpatterns = [
     path("passos/ocultar/", views.ocultar_passos, name="ocultar_passos"),
     path("markdown/previa/", views.previa_markdown, name="previa_markdown"),
     path("meus/", views.meus_itens, name="meus_itens"),
+    path("producoes/", views_producoes.lista, name="producoes"),
+    path("producoes/<int:registro_id>/etapa/", views_producoes.etapa, name="etapa_producao"),
     path("meus/adicionar/", views.adicionar, name="adicionar"),
     path("meus/<int:registro_id>/", views.editar_registro, name="editar_registro"),
     path("meus/<int:registro_id>/colecoes/", views.registro_para_colecao,

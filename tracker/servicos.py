@@ -34,6 +34,7 @@ from . import catalogo, citacoes, crossref, oembed, papeis, recursos
 from . import isbn as isbn_mod
 from .models import (
     Autor,
+    EtapaProducao,
     Indicacao,
     Item,
     Medida,
@@ -749,6 +750,8 @@ def atualizar_registro(
         r.visibilidade = visibilidade
     if producao is not None:  # marca "Produzindo" (ADR 0114)
         r.producao = producao
+        if not producao:
+            r.etapa_producao = EtapaProducao.INDEFINIDA
     if medida is not _MANTER:
         if medida not in Medida.values:
             raise Invalido("unidade de medida inválida")
@@ -772,6 +775,15 @@ def atualizar_registro(
     if topicos is not None:
         definir_topicos(r, topicos)
     return r
+
+
+def definir_etapa_producao(usuario, registro_id: int, etapa: str) -> None:
+    """Etapa pessoal; não altera estado de estudo, datas ou publicação."""
+    r = meu_registro(usuario, registro_id)
+    if not r.producao or etapa not in EtapaProducao.values:
+        raise Invalido("etapa de produção inválida")
+    Registro.objects.filter(pk=r.pk, usuario=usuario, producao=True).update(
+        etapa_producao=etapa, atualizado_em=timezone.now())
 
 
 @transaction.atomic
