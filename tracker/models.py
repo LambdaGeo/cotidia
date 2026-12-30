@@ -878,6 +878,8 @@ class Perfil(models.Model):
     # ser de uma pessoa; apagar o autor (mesclagem no admin) só desfaz a ligação.
     autor = models.OneToOneField(Autor, on_delete=models.SET_NULL, null=True, blank=True,
                                  related_name="perfil")
+    # Nome privado usado nas sugestões de produção, independente da autoria pública.
+    nome_autor_producao = models.CharField(max_length=200, blank=True, default="")
     # Que avisos por push a pessoa quer (ADR 0112). Valem para todos os aparelhos dela.
     avisar_cronometro = models.BooleanField("avisos do cronômetro", default=True)
     avisar_indicacoes = models.BooleanField("avisos de indicações", default=True)

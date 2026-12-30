@@ -15,7 +15,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from . import anotacoes, catalogo, crossref
+from . import anotacoes, catalogo, crossref, producoes
 from .isbn import normalizar_isbn
 from .models import (
     Anotacao,
@@ -128,7 +128,10 @@ def exportar(usuario, colecao_ids: list[int] | None = None, *, mapa=None) -> dic
     return {
         # O Flutter 1.0 só lê anotações quando reconhece a extensão nativa.
         **({"_cotidia_offline": 1, "_anotacoes": notas_exportadas}
-           if notas_exportadas or any(r.producao for r in registros) else {}),
+           if notas_exportadas or any(r.producao for r in registros)
+           or (completo and perfil.nome_autor_producao) else {}),
+        **({"_autor_local": perfil.nome_autor_producao}
+           if completo and perfil.nome_autor_producao else {}),
         "formato": FORMATO, "versao": VERSAO, "exportado_em": timezone.now().isoformat(),
         "usuario": usuario.username,
         "escopo": "tudo" if completo else "colecoes",
@@ -289,6 +292,7 @@ class Resumo:
     anotacoes_novas: int = 0
     anotacoes_existentes: int = 0
     pessoas_seguidas: int = 0
+    autor_producao_importado: bool = False
     capas_novas: int = 0
     capas_preservadas: int = 0
     mapa_registros: dict[str, int] = field(default_factory=dict)
@@ -300,7 +304,8 @@ class Resumo:
     def vazio(self) -> bool:
         return not any((self.registros_novos, self.sessoes_novas, self.colecoes_novas,
                         self.entradas_novas, self.consultas_novas, self.cartoes_novos,
-                        self.anotacoes_novas, self.pessoas_seguidas, self.capas_novas))
+                        self.anotacoes_novas, self.pessoas_seguidas, self.capas_novas,
+                        self.autor_producao_importado))
 
 
 def _achar_item(usuario, doi: str | None, url: str, titulo: str) -> Item | None:
@@ -620,6 +625,15 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
                     caixa=max(0, min(d["caixa"], 6)), proxima_revisao=proxima)
 
     perfil = perfil_de(usuario)
+    if dados.get("_cotidia_offline") == 1 and not perfil.nome_autor_producao:
+        nome = _texto(dados, "_autor_local", 200, "arquivo")
+        if nome:
+            try:
+                perfil.nome_autor_producao = producoes.validar_nome(nome)
+            except ErroDominio as exc:
+                raise ArquivoInvalido(str(exc)) from exc
+            perfil.save(update_fields=["nome_autor_producao"])
+            resumo.autor_producao_importado = True
     p = dados.get("perfil")
     if isinstance(p, dict):
         # Só preenche o que está em branco.

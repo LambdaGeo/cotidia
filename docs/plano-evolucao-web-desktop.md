@@ -82,4 +82,7 @@ ZIP portátil v1 implementado: manifesto e SHA-256 compatíveis com Flutter; cap
 ficam privadas no registro, sem mudar o catálogo. Limite conservador de 8 MB (JSON de 5 MB);
 arquivos maiores podem ser divididos por coleção na exportação Django. A aparência usa o valor
 "system" no manifesto e não modifica o tema do navegador. O ZIP é portabilidade, não substitui
-o backup SQLite do desktop. Sugestões por autoria e teste real Android permanecem pendentes. O CI da etapa de arquitetura passou; a nova etapa de anotações requer sua própria validação.
+o backup SQLite do desktop. Sugestões por autoria implementadas: nome privado opcional, comparação pelo nome completo
+normalizado, seleção explícita apenas entre registros próprios ativos; sem alterar publicações
+ou a identidade de autoria no catálogo. O campo `_autor_local` segue o Flutter v1.0 e só
+preenche uma configuração vazia. O teste real Android permanece pendente. O CI da etapa de arquitetura passou; a nova etapa de anotações requer sua própria validação.

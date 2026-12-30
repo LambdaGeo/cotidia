@@ -4,6 +4,35 @@
 <h1>Biblioteca</h1>
 {% include "tracker/_abas_biblioteca.html" with aba="producoes" %}
 <p class="meta">Acompanhe o que você está produzindo, sem mudar seu estado de estudo.</p>
+<details class="cartao"{% if sugestoes.paginator.count %} open{% endif %}>
+  <summary>Sugestões por autoria{% if sugestoes.paginator.count %} ({{ sugestoes.paginator.count }}){% endif %}</summary>
+  <p class="meta">Informe seu nome completo como aparece nos materiais. A correspondência é feita somente na sua biblioteca, sem alterar a autoria pública.</p>
+  <form method="post" action="{% url 'nome_autor_producao' %}" class="campos">
+    {% csrf_token %}
+    <label for="nome-autor">Nome de autor (opcional)</label>
+    <input id="nome-autor" name="nome" maxlength="200" value="{{ nome_autor }}" placeholder="{{ request.user.get_full_name }}">
+    <button type="submit">Salvar nome</button>
+  </form>
+  {% if sugestoes.paginator.count %}
+  <form method="post" action="{% url 'confirmar_producoes' %}" class="campos">
+    {% csrf_token %}
+    <p>Selecione apenas as obras que são suas produções.</p>
+    <ul class="escolhas">
+      {% for r in sugestoes %}
+      <li><label><input type="checkbox" name="registro" value="{{ r.pk }}"> {{ r.item.titulo }} <span class="meta">· {{ r.item.get_tipo_display }}</span></label></li>
+      {% endfor %}
+    </ul>
+    <button type="submit">Adicionar selecionadas</button>
+  </form>
+  {% if sugestoes.has_other_pages %}
+  <nav aria-label="Paginação de sugestões">
+    {% if sugestoes.has_previous %}<a href="?sugestoes={{ sugestoes.previous_page_number }}&amp;page={{ pagina.number }}&amp;q={{ texto|urlencode }}&amp;etapa={{ etapa_atual }}">Anterior</a>{% endif %}
+    <span>{{ sugestoes.number }} de {{ sugestoes.paginator.num_pages }}</span>
+    {% if sugestoes.has_next %}<a href="?sugestoes={{ sugestoes.next_page_number }}&amp;page={{ pagina.number }}&amp;q={{ texto|urlencode }}&amp;etapa={{ etapa_atual }}">Próxima</a>{% endif %}
+  </nav>
+  {% endif %}
+  {% elif nome_autor %}<p class="meta">Nenhuma outra obra com esse nome na sua biblioteca.</p>{% endif %}
+</details>
 <form method="get" class="cartao">
   <label for="busca-producao">Buscar produções</label>
   <input id="busca-producao" type="search" name="q" value="{{ texto }}">
