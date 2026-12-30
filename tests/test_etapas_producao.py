@@ -8,7 +8,7 @@ from tracker.models import EtapaProducao, Item, Registro, Status
 def test_etapa_pessoal_e_portabilidade(client, logado, criar_usuario):
     ana = logado("ana")
     bob = criar_usuario("bob")
-    obra = Item.objects.create(titulo="Artigo em elaboração")
+    obra = Item.objects.create(titulo="Artigo em elaboração", doi="10.1234/cotidia-teste")
     r = Registro.objects.create(usuario=ana, item=obra, producao=True, status=Status.ESTUDANDO)
     Registro.objects.create(usuario=bob, item=obra, producao=True,
                             etapa_producao=EtapaProducao.PUBLICADA)
