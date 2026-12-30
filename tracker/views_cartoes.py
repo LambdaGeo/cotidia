@@ -106,7 +106,8 @@ def lista(request):
         "n_filtrados": n_filtrados,
         "mostrando": min(limite, n_filtrados),
         "url_mais": mais.urlencode() if n_filtrados > limite else "",
-        "para_hoje": cartoes.para_hoje(request.user, texto, registro_id, topico, colecao_id).count(),
+        "para_hoje": cartoes.para_hoje(
+            request.user, texto, registro_id, topico, colecao_id).count(),
         "favorito": _favorito(request),
         "total": todos.count(),
         "texto": texto, "item_atual": registro_id, "topico_atual": topico,
@@ -192,7 +193,8 @@ def em_lote(request):
 @login_required
 def anki(request):
     texto, registro_id, topico, colecao_id = _filtros(request)
-    conteudo = cartoes.para_anki(cartoes.listar(request.user, texto, registro_id, topico, colecao_id))
+    conteudo = cartoes.para_anki(
+        cartoes.listar(request.user, texto, registro_id, topico, colecao_id))
     resposta = HttpResponse(conteudo, content_type="text/plain; charset=utf-8")
     resposta["Content-Disposition"] = content_disposition_header(True, "cartoes-anki.txt")
     return resposta
