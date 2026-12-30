@@ -13,6 +13,19 @@ Evoluir a mesma aplicação Django, sem criar um segundo backend nem manter uma 
 - Preservar as funcionalidades web (incluindo sociais e de turma), o banco SQLite existente, o PostgreSQL no servidor e o contrato de portabilidade. Não alterar a branch main nem gerar release até revisão e testes.
 - Não confundir desktop offline com a PWA: esta já possui cache de leitura e fila limitada de revisão (`tracker/offline.py`, ADR 0133). Não implementar um banco sincronizado multiusuário no navegador neste ciclo.
 
+## Decisão de arquitetura: desktop local, sem sincronização de pasta
+
+O Desktop seguirá o princípio adotado no Android: dados locais como fonte principal, autonomia offline e transferência explícita de arquivos. A aplicação não dependerá de uma pasta sincronizada por Google Drive, Dropbox, OneDrive ou equivalente.
+
+- Usar SQLite e arquivos de mídia em diretório de dados local da aplicação; separar a localização dos dados ativos dos destinos de backup e exportação.
+- Oferecer, nos dois modos Django, importação/exportação de JSON interoperável e backup/restauração ZIP dos dados pessoais, incluindo capas. Exportações específicas (Markdown, BibTeX, Anki e demais formatos suportados) permanecem independentes.
+- O usuário escolhe quando e onde exportar ou guardar uma cópia, inclusive em uma pasta de nuvem de sua preferência. Isso não configura uma sincronização do banco ativo. Importar/restaurar exige ação explícita, prévia e confirmação.
+- Manter backup local de segurança e recuperação do SQLite, separado do backup portátil iniciado pelo usuário, e manter os backups operacionais do servidor. Não eliminar mecanismos de recuperação por causa da retirada da sincronização.
+- Planejar migração segura das instalações desktop que usam pasta sincronizada: com o banco fechado e sem outra instância escrevendo, identificar a cópia válida, apresentar conflitos ou divergências ao usuário, criar backup de segurança, copiar banco e mídia para o diretório local e validar a integridade antes de trocar a configuração. Não sobrescrever silenciosamente nem apagar a pasta original. Se a migração falhar, preservar a configuração e os dados anteriores.
+- Depois de validar migração e recuperação, desativar a configuração de pasta sincronizada, locks e cópias de conflito específicos desse fluxo. Preservar proteções necessárias ao acesso concorrente local.
+- O espelho Obsidian existente é uma exportação unidirecional, não uma sincronização do banco: preservar compatibilidade nesta etapa, tornar a exportação manual Markdown a alternativa preferencial e avaliar a retirada do espelho automático separadamente.
+- Não implementar sincronização automática entre Web, Desktop e Android nesta evolução.
+
 ## Comparação inicial (leitura do código)
 
 | Recurso | Django atual | Flutter 1.0.0 | Decisão |
@@ -21,11 +34,11 @@ Evoluir a mesma aplicação Django, sem criar um segundo backend nem manter uma 
 | Importação JSON | `tracker/portabilidade.py`, formato academic-tracker v1 | Mesmo formato, com extensões opcionais | Validar compatibilidade bidirecional |
 | Importadores bibliográficos | `tracker/importar_outros.py`: BibTeX, RIS, Goodreads, StoryGraph, Anki em texto; prévia transacional (ADR 0132) | Anki/CSV; exportação BibTeX | Reutilizar os existentes; conferir disponibilidade na interface desktop |
 | Caderno | Diário e Cartões (`_abas_caderno.html`); notas vinculadas a item/sessão | Diário, Anotações livres e Cartões | Acrescentar aba Anotações sem confundir com diário |
-| Importação Markdown | Exportação Markdown de coleções e espelho Obsidian de leitura | Importação de .md e ZIP de Notion/Obsidian | Implementar importação de anotações; preservar espelho existente |
+| Importação Markdown | Exportação Markdown de coleções e espelho Obsidian de leitura | Importação de .md e ZIP de Notion/Obsidian | Implementar importação e exportação manual de anotações; preservar compatibilidade do espelho existente |
 | Produções | `Registro.producao` booleano | Aba própria e etapas independentes | Evoluir a estrutura existente; não duplicar registro |
 | Capas | Capa oficial no Item compartilhado e lombada simbólica | Imagem privada por registro local | Avaliar capa personalizada por usuário/registro, sem sobrescrever o catálogo compartilhado |
 | Filtros de biblioteca | Tipo, estado, tópico, coleção, texto | Seleção múltipla de tipo e estado | Evoluir os filtros sem quebrar visões e consultas salvas |
-| Backup integral | JSON, backup local e do servidor; sincronização desktop por pasta | ZIP com cotidia.json, manifesto e capas | Intercâmbio explícito; não substituir backup nativo |
+| Backup integral | JSON, backup local e do servidor; sincronização desktop por pasta | ZIP com cotidia.json, manifesto e capas | Backup/restauração portátil e intercâmbio explícito; substituir sincronização de pasta por armazenamento local, mantendo backup nativo |
 
 ## Fases
 
@@ -47,18 +60,19 @@ Evoluir a mesma aplicação Django, sem criar um segundo backend nem manter uma 
 - Aba Produções, mudança de etapa, autoria opcional e sugestões com confirmação, preservando os recursos de catálogo, métricas e registros.
 - Compatibilidade com o campo `_etapa_producao` no registro Flutter. Migração conservadora dos registros antigos; não inventar etapas ou datas.
 
-### 4. Backup integral e capas
+### 4. Backup integral, capas e transição do desktop local
 - Avaliar importação/exportação do contêiner `cotidia-backup` v1 (manifesto, cotidia.json e capas PNG) com hashes, limites, validação e prévia; preservar a exportação JSON.
 - Capas pessoais devem pertencer ao usuário e registro; nunca modificar capa de catálogo global por upload individual.
-- Preservar backup SQLite, sincronização por pasta e espelho Obsidian em desktop. Testar restauração sem perda de registros, anexos ou metadados.
+- Implementar backup/restauração pessoal pelo fluxo de arquivos, com distinção clara entre importação de registros e restauração de backup, opções apresentadas em prévia e backup de segurança antes de qualquer substituição. Testar restauração sem perda de registros, anexos ou metadados.
+- Preservar backups SQLite locais e backups operacionais do servidor. Migrar instalações desktop de pastas sincronizadas conforme a decisão de arquitetura; só retirar a configuração legada após validar migração, recuperação e exportação manual. Não modificar os dados originais na pasta sincronizada.
 - Transferência manual de arquivos é portabilidade, não sincronização automática entre Android e desktop. Não prometer resolução de conflitos multi-dispositivo neste ciclo.
 
 ### 5. UX e validação final
 - Filtros múltiplos (OR dentro de tipo/estado, AND entre grupos e busca), destaque de seleção e limpeza individual; preservar lista, estante, tabela, kanban e consultas.
 - Revisar operações offline, telas pequenas e grandes, estados vazios, navegação, acessibilidade e documentação.
-- Executar suíte Django, verificação de migrações e testes em SQLite e PostgreSQL; testar servidor com contas e recursos sociais ligados/desligados, desktop local e PWA sem regressões. Exercitar o executável empacotado sem rede, instalação/migração de banco existente, importação e exportação real para Android.
+- Executar suíte Django, verificação de migrações e testes em SQLite e PostgreSQL; testar servidor com contas e recursos sociais ligados/desligados, desktop local e PWA sem regressões. Exercitar o executável empacotado sem rede, instalação/migração de banco existente (inclusive pasta sincronizada e cópias conflitantes), recuperação após falha, importação e exportação real para Android.
 - Registrar decisões novas em ADR conforme convenções do projeto; documentar compatibilidade/limitações e changelog. Abrir PR para revisão antes de integrar na main.
 
 ## Estado
 
-Branch criada; diagnóstico e plano documentados. Nenhuma funcionalidade foi implementada, nenhuma migração aplicada e nenhum teste de execução foi realizado nesta etapa. Próximo passo: Fase 1 (Anotações livres), isolada e testável.
+Branch criada; diagnóstico e plano documentados. Decisão revisada: desktop local, sem sincronização de pasta, com backup e portabilidade explícitos como no Android. Nenhuma funcionalidade foi implementada, nenhuma migração aplicada e nenhum teste de execução foi realizado nesta etapa. Próximo passo: Fase 1 (Anotações livres), isolada e testável.
