@@ -15,6 +15,7 @@ from conftest import SENHA
 from django.urls import URLPattern, URLResolver, get_resolver
 
 from tracker.models import (
+    Anotacao,
     Cartao,
     Colecao,
     Consulta,
@@ -62,6 +63,8 @@ def dados_da_ana(criar_usuario):
         usuario=ana, registro=reg, data=dt.date.today(), minutos=30, nota="SEGREDO-SESSAO"
     )
     car = Cartao.objects.create(usuario=ana, registro=reg, frente="SEGREDO-CARTAO")
+    anot = Anotacao.objects.create(usuario=ana, registro=reg, colecao=col,
+                                    texto="SEGREDO-ANOTACAO", fixada=True)
     mr = MetaRecorte.objects.create(usuario=ana, recorte="tipo:livro", valor=3)
     ma = MetaAnual.objects.create(usuario=ana, ano=dt.date.today().year, quantidade=5)
     ind = Indicacao.objects.create(de=ana, para=carlos, item=item)
@@ -81,6 +84,7 @@ def dados_da_ana(criar_usuario):
         "entrada_id": [ent.id],
         "sessao_id": [ses.id],
         "cartao_id": [car.id],
+        "anotacao_id": [anot.id],
         "indicacao_id": [ind.id],
         "desafio_id": [des.id],
         "ref_id": [ref.id],
@@ -94,7 +98,7 @@ def dados_da_ana(criar_usuario):
     objetos = {
         "reg": reg, "col": col, "sec": sec, "ent": ent, "ses": ses, "car": car,
         "mr": mr, "ma": ma, "ind": ind, "des": des, "ref": ref,
-        "con": con, "link": link,
+        "con": con, "link": link, "anot": anot,
     }
     return bob, ids, objetos
 
@@ -148,6 +152,9 @@ def test_outra_pessoa_nao_ve_nem_muda_nada_privado(client, dados_da_ana):
     assert Entrada.objects.filter(pk=o["ent"].pk, nota="SEGREDO-ENTRADA").exists()
     assert Sessao.objects.filter(pk=o["ses"].pk, minutos=30).exists()
     assert Cartao.objects.filter(pk=o["car"].pk, frente="SEGREDO-CARTAO").exists()
+    assert Anotacao.objects.filter(pk=o["anot"].pk, texto="SEGREDO-ANOTACAO",
+                                   fixada=True).exists()
+    assert not Anotacao.objects.filter(usuario=bob).exists()
     assert MetaRecorte.objects.filter(pk=o["mr"].pk, valor=3).exists()
     assert MetaAnual.objects.filter(pk=o["ma"].pk, quantidade=5).exists()
     assert Referencia.objects.filter(pk=o["ref"].pk).exists()

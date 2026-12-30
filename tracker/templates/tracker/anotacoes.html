@@ -2,6 +2,7 @@
 {% block titulo %}Anotações · Cotidia{% endblock %}
 {% block conteudo %}
 {% include "tracker/_abas_caderno.html" %}
+<p class="meta"><a href="{% url 'importar_anotacoes' %}">Importar Markdown, texto ou ZIP</a> · <a href="{% url 'exportar' %}">Exportar dados</a></p>
 {% if registro or colecao %}<p class="meta">
   {% if registro %}Item: {{ registro.item.titulo }}{% endif %}
   {% if colecao %}Coleção: {{ colecao.nome }}{% endif %}

@@ -62,6 +62,9 @@ pesquise por texto ou tópico e crie cartões a partir de uma anotação. As not
 privadas mesmo quando o item ou a coleção é público. A exclusão de um vínculo não apaga
 a nota. Tanto no servidor como no desktop, a exportação JSON inclui as anotações e a
 importação preserva as que já existem pelo identificador portátil.
+Em Anotações → Importar Markdown, texto ou ZIP, pré-visualize arquivos do Notion ou Obsidian.
+Pastas podem virar coleções; anexos não são importados. Limite de 5 MB (também descompactado)
+e 500 notas por vez. Cada anotação pode ser baixada como Markdown.
 
 ## Conta e backup
 

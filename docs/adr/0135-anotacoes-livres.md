@@ -22,5 +22,8 @@ Não há sincronização, compartilhamento público nem resolução de conflitos
 
 ## Limites
 
-Importação/exportação Markdown em lote e backup ZIP com capas são etapas posteriores.
+A importação de Markdown, texto e ZIP usa a extensão de portabilidade com IDs derivados
+de caminho e conteúdo, prévia transacional e confirmação. O limite web atual de 5 MB
+se aplica também ao total descompactado; máximo de 500 notas, sem extrair anexos.
+Cada anotação pode ser baixada como Markdown. Backup ZIP com capas segue pendente.
 O teste completo de ida e volta em um aparelho Android ainda precisa ser feito.

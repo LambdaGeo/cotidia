@@ -1,0 +1,30 @@
+{% extends "tracker/base.html" %}
+{% block titulo %}Importar anotações · Cotidia{% endblock %}
+{% block conteudo %}
+<p class="meta"><a href="{% url 'anotacoes' %}">← Anotações</a></p>
+<h1>Importar anotações</h1>
+{% if resumo %}
+<div class="cartao">
+  <h2>Prévia</h2>
+  <p><strong>{{ resumo.anotacoes_novas }}</strong> anotações novas e {{ resumo.anotacoes_existentes }} já existentes (preservadas).</p>
+  <p>{{ resumo.colecoes_novas }} novas coleções.</p>
+  {% for aviso in resumo.avisos %}<p class="meta">{{ aviso }}</p>{% endfor %}
+  {% if not resumo.vazio %}
+  <form method="post" action="{% url 'confirmar_anotacoes' %}">
+    {% csrf_token %}<input type="hidden" name="token" value="{{ token }}">
+    <button type="submit">Importar</button> <a href="{% url 'anotacoes' %}">Cancelar</a>
+  </form>
+  {% else %}<p>Nada de novo para importar.</p>{% endif %}
+</div>
+{% else %}
+<form class="campos cartao" method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <p><label for="arquivo">Arquivo Markdown, texto ou ZIP</label>
+    <input type="file" id="arquivo" name="arquivo" required accept=".md,.markdown,.txt,.zip">
+  </p>
+  <p><label><input type="checkbox" name="organizar" checked> Organizar pastas em coleções</label></p>
+  <p class="ajuda">Use Markdown e CSV (com subpáginas) no Notion ou compacte as notas do Obsidian. Anexos não entram. Limite: 5 MB inclusive descompactado, até 500 notas por vez.</p>
+  <button type="submit">Ver prévia</button>
+</form>
+{% endif %}
+{% endblock %}

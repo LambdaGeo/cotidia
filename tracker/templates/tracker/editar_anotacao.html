@@ -22,6 +22,7 @@
   <div class="md">{{ nota.texto|markdown }}</div>
   <p class="meta">Atualizada em {{ nota.atualizado_em|date:"d/m/Y H:i" }}</p>
   <p class="linha-ferramentas"><a href="{% url 'novo_cartao' %}?anotacao={{ nota.pk }}">Criar cartão a partir da anotação</a></p>
+  <p><a href="{% url 'exportar_anotacao_md' nota.pk %}">Baixar Markdown</a></p>
   <p><a href="{% url 'remover_anotacao' nota.pk %}">Excluir anotação…</a></p>
 </div>
 {% endif %}

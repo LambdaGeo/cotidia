@@ -1,14 +1,18 @@
 """Anotações livres privadas, independentes do Diário e dos Cartões."""
 
+import secrets
+
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import content_disposition_header
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
-from . import anotacoes, cartoes
+from . import anotacoes, cartoes, envios, markdown_intercambio, portabilidade
 from .models import Anotacao, Colecao, Registro, Topico
 from .rotulos import SemDoisPontos
 
@@ -93,10 +97,11 @@ def lista(request):
 @login_required
 @never_cache
 @require_http_methods(["GET", "POST"])
-def editar(request, pk=None):
-    nota = _nota(request, pk) if pk is not None else Anotacao(usuario=request.user)
+def editar(request, anotacao_id=None):
+    nota = (_nota(request, anotacao_id) if anotacao_id is not None
+            else Anotacao(usuario=request.user))
     inicial = {}
-    if pk is None and request.method == "GET":
+    if anotacao_id is None and request.method == "GET":
         inicial = {"registro": _vinculo(request, "item", request.user.registros.all()),
                    "colecao": _vinculo(request, "colecao", request.user.colecoes.all())}
     form = AnotacaoForm(request.POST if request.method == "POST" else None,
@@ -104,15 +109,15 @@ def editar(request, pk=None):
     if request.method == "POST" and form.is_valid():
         nota = anotacoes.salvar(form, request.user)
         messages.success(request, "Anotação guardada.")
-        return redirect("editar_anotacao", pk=nota.pk)
+        return redirect("editar_anotacao", anotacao_id=nota.pk)
     return render(request, "tracker/editar_anotacao.html", {"form": form, "nota": nota})
 
 
 @login_required
 @never_cache
 @require_POST
-def fixar(request, pk):
-    nota = _nota(request, pk)
+def fixar(request, anotacao_id):
+    nota = _nota(request, anotacao_id)
     nota.fixada = request.POST.get("fixada") == "1"
     nota.save(update_fields=["fixada"])
     return redirect("anotacoes")
@@ -121,10 +126,73 @@ def fixar(request, pk):
 @login_required
 @never_cache
 @require_http_methods(["GET", "POST"])
-def remover(request, pk):
-    nota = _nota(request, pk)
+def remover(request, anotacao_id):
+    nota = _nota(request, anotacao_id)
     if request.method == "POST":
         nota.delete()
         messages.success(request, "Anotação removida.")
         return redirect("anotacoes")
     return render(request, "tracker/remover_anotacao.html", {"nota": nota})
+
+
+_CHAVE_IMPORTACAO_MD = "importacao_anotacoes_md"
+
+
+@login_required
+@never_cache
+@require_http_methods(["GET", "POST"])
+def importar_md(request):
+    if request.method == "POST":
+        request.session.pop(_CHAVE_IMPORTACAO_MD, None)
+        arquivo = request.FILES.get("arquivo")
+        try:
+            if envios.grande_demais(request):
+                raise portabilidade.ArquivoInvalido("O arquivo passa de 5 MB.")
+            if arquivo is None:
+                raise portabilidade.ArquivoInvalido("Escolha um arquivo.")
+            if arquivo.size > portabilidade.TAMANHO_MAXIMO:
+                raise portabilidade.ArquivoInvalido("O arquivo passa de 5 MB.")
+            dados = markdown_intercambio.importar(
+                arquivo.read(), arquivo.name, organizar=request.POST.get("organizar") == "on")
+            resumo = portabilidade.importar(request.user, dados, confirmar=False)
+        except portabilidade.ArquivoInvalido as erro:
+            messages.error(request, str(erro))
+        else:
+            token = secrets.token_urlsafe(16)
+            request.session[_CHAVE_IMPORTACAO_MD] = {"dados": dados, "token": token}
+            return render(request, "tracker/importar_anotacoes.html",
+                          {"resumo": resumo, "token": token})
+    return render(request, "tracker/importar_anotacoes.html")
+
+
+@login_required
+@never_cache
+@require_POST
+def confirmar_md(request):
+    pendente = request.session.get(_CHAVE_IMPORTACAO_MD)
+    if not pendente or pendente["token"] != request.POST.get("token"):
+        messages.error(request, "Prévia expirada. Envie o arquivo novamente.")
+        return redirect("importar_anotacoes")
+    request.session.pop(_CHAVE_IMPORTACAO_MD, None)
+    try:
+        resumo = portabilidade.importar(request.user, pendente["dados"])
+    except portabilidade.ArquivoInvalido as erro:
+        messages.error(request, str(erro))
+        return redirect("importar_anotacoes")
+    messages.success(request, f"{resumo.anotacoes_novas} anotações importadas; "
+                              f"{resumo.anotacoes_existentes} já existentes preservadas.")
+    return redirect("anotacoes")
+
+
+@login_required
+@never_cache
+@require_http_methods(["GET"])
+def exportar_md(request, anotacao_id):
+    nota = _nota(request, anotacao_id)
+    texto = nota.texto
+    if nota.titulo and not texto.lstrip().startswith(f"# {nota.titulo}\n"):
+        titulo = " ".join(nota.titulo.splitlines())
+        texto = f"# {titulo}\n\n{texto}"
+    resposta = HttpResponse(texto, content_type="text/markdown; charset=utf-8")
+    resposta["Content-Disposition"] = content_disposition_header(True, f"anotacao-{anotacao_id}.md")
+    return resposta
