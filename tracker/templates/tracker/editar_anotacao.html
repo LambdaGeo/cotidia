@@ -1,0 +1,28 @@
+{% extends "tracker/base.html" %}{% load tracker_extras %}
+{% block titulo %}Anotação · Cotidia{% endblock %}
+{% block conteudo %}
+<p class="meta"><a href="{% url 'anotacoes' %}">← Anotações</a></p>
+<h1>{% if nota.pk %}Editar anotação{% else %}Nova anotação{% endif %}</h1>
+<form method="post" class="cartao campos">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <p>{{ form.titulo.label_tag }}{{ form.titulo }}{{ form.titulo.errors }}<span class="ajuda">Opcional.</span></p>
+  {{ form.texto.label_tag }}{{ form.texto.errors }}
+  {% include "tracker/_editor_markdown.html" with campo=form.texto %}
+  {% include "tracker/_campo_topicos.html" with campo=form.topicos_texto registro=nota.registro %}
+  <p>{{ form.registro.label_tag }}{{ form.registro }}{{ form.registro.errors }}</p>
+  <p>{{ form.colecao.label_tag }}{{ form.colecao }}{{ form.colecao.errors }}</p>
+  <p><label>{{ form.fixada }} Fixar anotação</label>{{ form.fixada.errors }}</p>
+  <button type="submit">Guardar</button>
+</form>
+{% if nota.pk %}
+<div class="cartao">
+  <h2>Leitura</h2>
+  {% if nota.titulo %}<p><strong>{{ nota.titulo }}</strong></p>{% endif %}
+  <div class="md">{{ nota.texto|markdown }}</div>
+  <p class="meta">Atualizada em {{ nota.atualizado_em|date:"d/m/Y H:i" }}</p>
+  <p class="linha-ferramentas"><a href="{% url 'novo_cartao' %}?anotacao={{ nota.pk }}">Criar cartão a partir da anotação</a></p>
+  <p><a href="{% url 'remover_anotacao' nota.pk %}">Excluir anotação…</a></p>
+</div>
+{% endif %}
+{% endblock %}

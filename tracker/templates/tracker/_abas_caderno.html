@@ -1,12 +1,15 @@
 {# Caderno (ADR 0061): o que você aprendeu. Revisar fica sempre à mão. #}
 <div class="titulo-com-acao" style="margin-bottom:.6rem"><h1>Caderno</h1>
-  <a class="botao secundario novo-topo" href="{% if aba == 'cartoes' %}#novo-cartao{% else %}{% url 'cartoes' %}#novo-cartao{% endif %}"{% if aba == 'cartoes' %} data-abrir-alvo{% endif %}>+ Novo cartão</a></div>
-<a class="fab so-com-js" href="{% if aba == 'cartoes' %}#novo-cartao{% else %}{% url 'cartoes' %}#novo-cartao{% endif %}"{% if aba == 'cartoes' %} data-abrir-alvo{% endif %} aria-label="Novo cartão" title="Novo cartão">+</a>
+  {% if aba == "anotacoes" %}<a class="botao secundario novo-topo" href="{% url 'nova_anotacao' %}{% if registro %}?item={{ registro.pk }}{% elif colecao %}?colecao={{ colecao.pk }}{% endif %}">+ Nova anotação</a>
+  {% else %}<a class="botao secundario novo-topo" href="{% if aba == 'cartoes' %}#novo-cartao{% else %}{% url 'cartoes' %}#novo-cartao{% endif %}"{% if aba == 'cartoes' %} data-abrir-alvo{% endif %}>+ Novo cartão</a>{% endif %}</div>
+{% if aba == "anotacoes" %}<a class="fab so-com-js" href="{% url 'nova_anotacao' %}{% if registro %}?item={{ registro.pk }}{% elif colecao %}?colecao={{ colecao.pk }}{% endif %}" aria-label="Nova anotação" title="Nova anotação">+</a>
+{% else %}<a class="fab so-com-js" href="{% if aba == 'cartoes' %}#novo-cartao{% else %}{% url 'cartoes' %}#novo-cartao{% endif %}"{% if aba == 'cartoes' %} data-abrir-alvo{% endif %} aria-label="Novo cartão" title="Novo cartão">+</a>{% endif %}
 <a class="revisar-hoje" href="{% url 'revisar_cartoes' %}">
   <span>{% if para_hoje %}<strong class="num">{{ para_hoje }}</strong> cart{{ para_hoje|pluralize:"ão,ões" }} para revisar hoje{% else %}Cartões em dia{% endif %}</span>
   <span class="botao{% if not para_hoje %} secundario{% endif %}">Revisar</span>
 </a>
 <nav class="abas-item" aria-label="Caderno">
   <a href="{% url 'caderno' %}"{% if aba == "diario" %} aria-current="true"{% endif %}>Diário</a>
+  <a href="{% url 'anotacoes' %}"{% if aba == "anotacoes" %} aria-current="true"{% endif %}>Anotações</a>
   <a href="{% url 'cartoes' %}"{% if aba == "cartoes" %} aria-current="true"{% endif %}>Cartões</a>
 </nav>

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import re
 from dataclasses import dataclass, field
 
 from django.contrib.auth import get_user_model
@@ -14,9 +15,10 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from . import catalogo, crossref
+from . import anotacoes, catalogo, crossref
 from .isbn import normalizar_isbn
 from .models import (
+    Anotacao,
     Cartao,
     CategoriaVeiculo,
     Colecao,
@@ -107,7 +109,23 @@ def exportar(usuario, colecao_ids: list[int] | None = None) -> dict:
                          for e in entradas if e.registro.item_id in ref],
         })
     completo = colecao_ids is None
+    ids_colecoes = set(minhas.values_list("id", flat=True))
+    ids_registros = {r.id for r in registros}
+    notas = Anotacao.objects.filter(usuario=usuario).select_related(
+        "registro", "colecao").prefetch_related("topicos").order_by("criado_em", "id")
+    if not completo:
+        notas = notas.filter(Q(registro_id__in=ids_registros) | Q(colecao_id__in=ids_colecoes))
+    notas_exportadas = [{
+        "_id_local": str(n.id_portatil), "titulo": n.titulo, "texto": n.texto,
+        "item": ref.get(n.registro.item_id) if n.registro_id in ids_registros else None,
+        "colecao": n.colecao.nome if n.colecao_id in ids_colecoes else None,
+        "topicos": sorted(t.nome for t in n.topicos.all()), "fixada": n.fixada,
+        "criado_em": _iso(n.criado_em), "atualizado_em": _iso(n.atualizado_em),
+    } for n in notas]
     return {
+        # O Flutter 1.0 só lê anotações quando reconhece a extensão nativa.
+        **({"_cotidia_offline": 1, "_anotacoes": notas_exportadas}
+           if notas_exportadas else {}),
         "formato": FORMATO, "versao": VERSAO, "exportado_em": timezone.now().isoformat(),
         "usuario": usuario.username,
         "escopo": "tudo" if completo else "colecoes",
@@ -263,6 +281,8 @@ class Resumo:
     consultas_novas: int = 0
     cartoes_novos: int = 0
     cartoes_existentes: int = 0
+    anotacoes_novas: int = 0
+    anotacoes_existentes: int = 0
     pessoas_seguidas: int = 0
     avisos: list[str] = field(default_factory=list)
     # Alguns títulos dos itens novos na lista, para a prévia (ADR 0132).
@@ -272,7 +292,7 @@ class Resumo:
     def vazio(self) -> bool:
         return not any((self.registros_novos, self.sessoes_novas, self.colecoes_novas,
                         self.entradas_novas, self.consultas_novas, self.cartoes_novos,
-                        self.pessoas_seguidas))
+                        self.anotacoes_novas, self.pessoas_seguidas))
 
 
 def _achar_item(usuario, doi: str | None, url: str, titulo: str) -> Item | None:
@@ -440,6 +460,7 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
             defaults={"posicao": _inteiro(d, "posicao", 0, 1_000_000, onde), "inicio": inicio})
         resumo.sessoes_novas += criada
 
+    colecoes_importadas = {}
     for n, d in enumerate(_lista(dados, "colecoes", "arquivo"), 1):
         onde = f"coleção {n}"
         if not isinstance(d, dict):
@@ -453,6 +474,7 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
                 usuario=usuario, nome=nome, descricao=_texto(d, "descricao", 20_000, onde),
                 visibilidade=_visibilidade(d, manter_visibilidade, onde))
             resumo.colecoes_novas += 1
+        colecoes_importadas[nome.casefold()] = c
         secoes = {s.nome.lower(): s for s in c.secoes.all()}
         for s in _lista(d, "secoes", onde)[:500]:
             if not isinstance(s, dict):
@@ -505,6 +527,50 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
                 usuario=usuario, de=de, para=None, url=url,
                 defaults={"titulo": _texto(d, "titulo", 300, onde) or url, "nota": nota})
         resumo.consultas_novas += criada
+
+    for n, d in enumerate(_lista(dados, "_anotacoes", "arquivo"), 1):
+        onde = f"anotação {n}"
+        if not isinstance(d, dict):
+            raise ArquivoInvalido(f"{onde}: formato inválido")
+        id_portatil = _texto(d, "_id_local", 100, onde, obrigatorio=True)
+        if not re.fullmatch(r"[a-zA-Z0-9:_-]+", id_portatil):
+            raise ArquivoInvalido(f"{onde}: identificador inválido")
+        titulo = _texto(d, "titulo", 200, onde)
+        texto = _texto(d, "texto", 50_000, onde)
+        if not titulo and not texto.strip():
+            raise ArquivoInvalido(f"{onde}: sem conteúdo")
+        topicos = _lista(d, "topicos", onde)
+        if len(topicos) > 30 or any(not isinstance(t, str) or len(t) > 80 for t in topicos):
+            raise ArquivoInvalido(f"{onde}: tópicos inválidos")
+        fixada = d.get("fixada", False)
+        if not isinstance(fixada, bool):
+            raise ArquivoInvalido(f"{onde}: fixada deve ser verdadeiro ou falso")
+        item = d.get("item")
+        if item is not None and not isinstance(item, str):
+            raise ArquivoInvalido(f"{onde}: item inválido")
+        registro = registro_de(d, onde) if item is not None else None
+        nome_colecao = d.get("colecao")
+        colecao = None
+        if nome_colecao is not None:
+            if not isinstance(nome_colecao, str):
+                raise ArquivoInvalido(f"{onde}: coleção inválida")
+            colecao = colecoes_importadas.get(nome_colecao.strip().casefold())
+            if colecao is None:
+                raise ArquivoInvalido(f"{onde}: coleção não encontrada no arquivo")
+        criado = _momento(d.get("criado_em"), onde)
+        atualizado = _momento(d.get("atualizado_em"), onde) or criado
+        nota, nova = Anotacao.objects.get_or_create(
+            usuario=usuario, id_portatil=id_portatil,
+            defaults={"titulo": titulo, "texto": texto, "registro": registro,
+                      "colecao": colecao, "fixada": fixada})
+        if nova:
+            anotacoes.definir_topicos(nota, topicos)
+            if criado or atualizado:
+                Anotacao.objects.filter(pk=nota.pk).update(
+                    criado_em=criado or nota.criado_em,
+                    atualizado_em=atualizado or nota.atualizado_em)
+        resumo.anotacoes_novas += nova
+        resumo.anotacoes_existentes += not nova
 
     from .cartoes import guardar as guardar_cartao
 

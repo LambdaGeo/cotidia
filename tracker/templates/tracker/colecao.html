@@ -6,7 +6,8 @@
   <details class="menu-acoes">
     <summary aria-label="Mais ações da coleção" title="Mais ações">⋯</summary>
     <div class="painel">
-      {% if eh_dono %}<a href="{% url 'editar_colecao' colecao.id %}">Editar coleção</a>{% endif %}
+      {% if eh_dono %}<a href="{% url 'editar_colecao' colecao.id %}">Editar coleção</a>
+      <a href="{% url 'anotacoes' %}?colecao={{ colecao.id }}">Anotações livres</a>{% endif %}
       <a href="{% url 'markdown_colecao' colecao.id %}">Exportar Markdown</a>
       {% if tem_referencias %}<a href="{% url 'bibtex' colecao.id %}">Exportar BibTeX</a>{% endif %}
     </div>

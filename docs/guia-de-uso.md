@@ -54,6 +54,15 @@ de uma disciplina. Cada item tem situação (em avaliação, em uso, descartado)
 coleção pode ter seções com data, que aparecem nos prazos do Início. Sai em BibTeX, RIS e
 Markdown.
 
+## Anotações livres
+
+No Caderno, abra **Anotações** para registrar ideias e trechos sem vincular uma sessão.
+Título, item e coleção são opcionais; o texto aceita Markdown. Fixe notas importantes,
+pesquise por texto ou tópico e crie cartões a partir de uma anotação. As notas permanecem
+privadas mesmo quando o item ou a coleção é público. A exclusão de um vínculo não apaga
+a nota. Tanto no servidor como no desktop, a exportação JSON inclui as anotações e a
+importação preserva as que já existem pelo identificador portátil.
+
 ## Conta e backup
 
 - **Preferências:** visibilidade padrão dos itens novos, minhas publicações e avisos do

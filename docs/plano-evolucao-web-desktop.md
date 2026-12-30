@@ -75,4 +75,4 @@ O Desktop seguirá o princípio adotado no Android: dados locais como fonte prin
 
 ## Estado
 
-Primeira etapa de arquitetura implementada na branch: sincronização automática removida do lançador, armazenamento local exclusivo, backup diário local e recuperação explícita da pasta anterior. Importação/exportação JSON continua compartilhada. ZIP portátil com capas, anotações livres e demais fases permanecem pendentes. Validação completa em servidor, desktop empacotado e PostgreSQL ainda necessária.
+Primeira etapa de arquitetura implementada na branch: sincronização automática removida do lançador, armazenamento local exclusivo, backup diário local e recuperação explícita da pasta anterior. Importação/exportação JSON continua compartilhada. Anotações livres adicionadas no Caderno dos dois modos e incluídas no JSON v1 (`_anotacoes`). A integração Android foi mapeada pelo código Flutter v1.0; o teste real no Android segue pendente. ZIP portátil com capas, importação Markdown em lote e demais fases permanecem pendentes. O CI da etapa de arquitetura passou; a nova etapa de anotações requer sua própria validação.

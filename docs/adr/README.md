@@ -140,3 +140,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0132 | [Importar em lote de outros apps](0132-importar-de-outros-apps.md) | Proposta |
 | 0133 | [Uso sem rede: fila da revisão e cópia das páginas lidas](0133-uso-sem-rede.md) | Proposta |
 | 0134 | [Desktop local e portabilidade explícita](0134-desktop-local-portabilidade.md) | Aceita na branch de evolução |
+| 0135 | [Anotações livres no Caderno](0135-anotacoes-livres.md) | Aceita na branch de evolução |

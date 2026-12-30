@@ -5,6 +5,8 @@ pessoal de um usuário com um item (status, notas, avaliação, visibilidade).
 O usuário é o User padrão do Django.
 """
 
+import uuid
+
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -723,6 +725,33 @@ class MetaRecorte(models.Model):
 
     def __str__(self):
         return f"{self.usuario} · {self.recorte}: {self.valor} {self.tipo}"
+
+
+class Anotacao(models.Model):
+    """Nota pessoal, independente de uma sessão de estudo."""
+
+    usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="anotacoes")
+    id_portatil = models.CharField(max_length=100, default=uuid.uuid4, editable=False)
+    titulo = models.CharField("título", max_length=200, blank=True)
+    texto = models.TextField(blank=True, max_length=50_000)
+    registro = models.ForeignKey(Registro, on_delete=models.SET_NULL, null=True, blank=True,
+                                 related_name="anotacoes")
+    colecao = models.ForeignKey(Colecao, on_delete=models.SET_NULL, null=True, blank=True,
+                                related_name="anotacoes")
+    topicos = models.ManyToManyField(Topico, blank=True, related_name="anotacoes")
+    fixada = models.BooleanField(default=False)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "anotação"
+        verbose_name_plural = "anotações"
+        ordering = ["-fixada", "-atualizado_em", "-id"]
+        constraints = [models.UniqueConstraint(fields=["usuario", "id_portatil"],
+                                               name="anotacao_id_portatil_unico")]
+
+    def __str__(self) -> str:
+        return self.titulo or "Sem título"
 
 
 class Cartao(models.Model):

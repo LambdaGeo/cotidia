@@ -5,15 +5,16 @@ from datetime import timedelta
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse, JsonResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import content_disposition_header, url_has_allowed_host_and_scheme
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from . import cartoes, offline, revisao, servicos
 from .forms import CartaoForm
-from .models import EnvioRevisao
+from .models import Anotacao, EnvioRevisao
 from .offline import guardar_offline, login_json
 
 
@@ -292,6 +293,16 @@ def _do_compartilhado(request) -> dict:
     o endereço vira a referência."""
     from urllib.parse import urlsplit
 
+    nota_id = request.GET.get("anotacao", "")
+    if nota_id:
+        if not nota_id.isascii() or not nota_id.isdigit() or len(nota_id) > 18:
+            raise Http404
+        nota = get_object_or_404(Anotacao, usuario=request.user, pk=int(nota_id))
+        return {"frente": nota.titulo or (nota.texto if len(nota.texto) <= 500 else ""),
+                "exemplo": nota.texto[:5000] if nota.titulo or len(nota.texto) > 500 else "",
+                "registro": nota.registro_id,
+                "topicos_texto": ", ".join(nota.topicos.values_list("nome", flat=True))}
+
     texto = (request.GET.get("text") or request.GET.get("frente") or "").strip()
     url = (request.GET.get("url") or "").strip()
     if not url and texto.startswith("http") and " " not in texto:
@@ -318,6 +329,7 @@ def _do_compartilhado(request) -> dict:
 
 
 @login_required
+@never_cache
 def novo(request):
     """Novo cartão a partir de texto de fora: alvo do "Compartilhar" do Android (PWA
     share_target) e do favorito "＋ Cartão" no computador (ADR 0027)."""

@@ -218,6 +218,7 @@ def verificar(url: str, porta: int) -> int:
     base = f"http://127.0.0.1:{porta}"
     try:
         for caminho in (url, base + "/meus/", base + "/colecoes/", base + "/conta/exportar/",
+                        base + "/caderno/anotacoes/", base + "/caderno/anotacoes/nova/",
                         base + "/desktop/configuracoes/", base + "/static/admin/css/base.css",
                         # Os estáticos do próprio app (CSS, fila.js) também precisam vir no pacote.
                         base + "/static/tracker/cotidia.css", base + "/static/tracker/fila.js"):

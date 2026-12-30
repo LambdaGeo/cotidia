@@ -31,6 +31,9 @@ def test_desktop_esconde_social_cadastro_e_login(client, criar_usuario):
     html = client.get(reverse("meus_itens")).content.decode()
     assert "<span>Amigos</span>" not in html and "Configurações" in html and "Encerrar" in html
     assert "seguir" not in [p.chave for p in servicos.proximos_passos(u)]
+    assert client.get(reverse("anotacoes")).status_code == 200
+    assert client.post(reverse("nova_anotacao"), {"texto": "Offline"}).status_code == 302
+    assert u.anotacoes.get().texto == "Offline"
 
 
 def test_web_continua_com_tudo(client, logado):

@@ -2279,7 +2279,8 @@ def confirmar_importacao(request):
     if formato == "json":
         messages.success(request, f"Importação concluída: {resumo.registros_novos} itens, "
                                   f"{resumo.colecoes_novas} coleções e {resumo.sessoes_novas} "
-                                  "sessões novas.")
+                                  f"sessões novas e {resumo.anotacoes_novas} "
+                                  "anotações livres novas.")
         return redirect("meus_itens")
     if formato == "anki":
         messages.success(request, f"Importação concluída: {resumo.cartoes_novos} "
