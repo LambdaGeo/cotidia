@@ -23,7 +23,7 @@ RECURSOS = {
     "social": not _DESKTOP and _SOCIAL,  # feed, pessoas, perfil público, seguir
     "cadastro": not _DESKTOP and _CADASTRO,  # criar conta
     "login": not _DESKTOP,     # telas de entrar e sair
-    "desktop": _DESKTOP,       # acesso local, configurações, sincronização, espelho
+    "desktop": _DESKTOP,       # acesso local, configurações, backup local, espelho
 }
 # Avisos do cronômetro por Web Push (ADR 0093). Sem as chaves VAPID, ficam desligados.
 # Gere com: python manage.py gerar_vapid

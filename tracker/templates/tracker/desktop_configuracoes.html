@@ -3,10 +3,20 @@
 {% block conteudo %}
 <h1>Configurações</h1>
 {% if primeira %}
-<div class="cartao"><p><strong>Bem-vindo!</strong> Seus dados já estão sendo salvos neste computador. Se quiser usar em mais de um computador, ou ver suas coleções no celular pelo Obsidian, escolha as pastas abaixo. Dá para fazer isso depois, em Configurações.</p>
+<div class="cartao"><p><strong>Bem-vindo!</strong> Seus dados já estão sendo salvos neste computador. Para levar seus registros a outro dispositivo, exporte um arquivo e importe-o no destino.</p>
 <p><a href="{% url 'inicio' %}">Pular por enquanto</a></p></div>
 {% endif %}
-{% for aviso in estado.avisos %}<div class="cartao aviso"><p>⚠ {{ aviso }}</p></div>{% endfor %}
+{% for aviso in estado.avisos %}<div class="cartao aviso"><p>{{ aviso }}</p></div>{% endfor %}
+<div class="cartao">
+  <h2>Backup e portabilidade</h2>
+  <p>Seus dados permanecem neste computador. Guarde uma cópia em outro local ou transfira seus registros manualmente.</p>
+  <p><a class="botao" href="{% url 'exportar' %}">Exportar dados</a> <a href="{% url 'conta' %}">Importar dados (Conta)</a></p>
+  <p class="meta">Backup de segurança diário: <code>{{ estado.local }}/backups</code>{% if ultimo_backup %} · {{ ultimo_backup }}{% endif %}.</p>
+  {% if estado.config.pasta_sincronizada %}
+  <p><strong>Pasta antiga:</strong> <code>{{ estado.config.pasta_sincronizada }}</code>. Não é mais sincronizada. Nenhum arquivo foi apagado.</p>
+  <p>Para recuperar aquela versão, feche todas as instalações e execute o lançador com <code>--recuperar-pasta-antiga</code>. O banco local anterior será guardado. Para confirmar que prefere continuar com o banco local, use <code>--manter-local</code>.</p>
+  {% endif %}
+</div>
 <form class="cartao campos" method="post">
   {% csrf_token %}
   {% for campo in form %}
@@ -20,10 +30,7 @@
 <div class="cartao">
   <h2>Situação</h2>
   <ul>
-    {% if sincronizando %}
-    <li>Sincronizando com <code>{{ estado.config.pasta_sincronizada }}</code>{% if ultimo_envio %} · último envio em {{ ultimo_envio }}{% endif %}</li>
-    {% elif estado.config.pasta_sincronizada %}<li>Pasta sincronizada escolhida, ainda não em uso: encerre e abra o app.</li>
-    {% else %}<li>Sem pasta sincronizada: os dados ficam só neste computador.</li>{% endif %}
+    <li>Armazenamento local, sem sincronização automática.</li>
     {% if estado.config.pasta_obsidian %}<li>Espelho em <code>{{ estado.config.pasta_obsidian }}/Cotidia</code></li>{% endif %}
     <li>Dados deste computador: <code>{{ estado.local }}</code></li>
   </ul>

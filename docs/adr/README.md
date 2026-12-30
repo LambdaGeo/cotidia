@@ -28,7 +28,7 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0020 | [Markdown nas notas, renderizado e sanitizado no servidor](0020-markdown-nas-notas.md) | Aceita (implementada em 2026-11-28) |
 | 0021 | [Autores e veículos como tabelas compartilhadas](0021-autores-e-veiculos.md) | Aceita |
 | 0022 | [Modo desktop: o mesmo código, avisado pelo lançador](0022-modo-desktop.md) | Aceita |
-| 0023 | [Sincronização pessoal por pasta (Google Drive) e espelho no Obsidian](0023-sincronizacao-pessoal.md) | Aceita |
+| 0023 | [Sincronização pessoal por pasta (Google Drive) e espelho no Obsidian](0023-sincronizacao-pessoal.md) | Substituída parcialmente pela 0134 |
 | 0024 | [Progresso dentro do item, datas de início e fim, meta anual e calendário de constância](0024-progresso-datas-e-constancia.md) | Aceita |
 | 0025 | [Livros pelo ISBN e unidade de medida escolhida (e-books)](0025-isbn-e-medida-do-progresso.md) | Aceita |
 | 0026 | [App instalável no celular (PWA), sem guardar dados no aparelho](0026-app-instalavel-pwa.md) | Aceita |
@@ -139,3 +139,4 @@ Para uma decisão nova, copie [`modelo.md`](modelo.md) com o próximo número.
 | 0131 | [Revisão de cartões como hábito, com tempo contado](0131-revisao-como-habito.md) | Proposta |
 | 0132 | [Importar em lote de outros apps](0132-importar-de-outros-apps.md) | Proposta |
 | 0133 | [Uso sem rede: fila da revisão e cópia das páginas lidas](0133-uso-sem-rede.md) | Proposta |
+| 0134 | [Desktop local e portabilidade explícita](0134-desktop-local-portabilidade.md) | Aceita na branch de evolução |

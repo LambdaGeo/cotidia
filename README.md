@@ -19,7 +19,7 @@ Um diário e um hábito de estudo pessoal. Você guarda o que está estudando (l
 
 Tudo funciona sem a parte social: dá para ter uma conta com a biblioteca toda privada. O social é opcional e serve para descobrir coisas boas e ver o que outras pessoas estão estudando, não para montar vitrine ou currículo, que já têm lugar próprio (LinkedIn, Lattes, ResearchGate). Veja o [ADR 0043](docs/adr/0043-diario-de-estudo-social-opcional.md).
 
-Versão 0.7: Django, com páginas web, coleções, tempo de estudo, ofensiva e calendário de constância, progresso dentro do item, metas anuais, livros pelo ISBN, admin e app desktop com sincronização por pasta.
+Versão 0.7: Django, com páginas web, coleções, tempo de estudo, ofensiva e calendário de constância, progresso dentro do item, metas anuais, livros pelo ISBN, admin e app desktop com armazenamento local.
 
 ## O que tem
 
@@ -98,13 +98,14 @@ O app abre numa janela própria, já com você dentro (sem conta nem senha). Fee
 
 Em **Configurações**, duas pastas opcionais:
 
-- **Pasta sincronizada** (Google Drive, Dropbox, iCloud, OneDrive): para usar em mais de um computador, **um por vez**. O app trabalha numa cópia local e grava na pasta uma cópia consistente do banco, um backup JSON por dia (guarda 30) e uma trava. Se abrir em outro computador com o app ainda aberto no primeiro, ele avisa. Se dois computadores mudarem sem sincronizar, a versão da pasta vale e a outra vai para `conflitos/`, sem perder nada (recupere com a importação JSON). No primeiro computador, começa a valer na hora; nos outros, que precisam trazer os dados da pasta, ao reabrir o app.
+- **Backup e portabilidade:** o banco e as capas ficam neste computador. Em Conta → Exportar, baixe JSON para importar em outro dispositivo; use Markdown para leitura. Os backups diários de segurança (JSON e SQLite, até 30 de cada) ficam na pasta local de dados, em `backups/`. Guarde cópias fora da máquina. O backup SQLite não inclui os arquivos de mídia; preserve também `midia/`.
+- **Instalações antigas:** não há mais sincronização de pasta. O banco local continua valendo; a pasta antiga não é modificada. Se precisar recuperar o banco da pasta anterior, feche todas as instalações antigas e execute `python -m desktop --recuperar-pasta-antiga` (ou o executável com a mesma opção). A versão local é guardada em `recuperacao/` antes da troca. Para confirmar a opção de manter a versão local (ou começar sem o banco antigo), use `--manter-local`. Não há mesclagem automática.
 - **Cofre do Obsidian:** as coleções aparecem em `Cotidia/` dentro do cofre (até a ADR 0113, `Academic Tracker/`; o app limpa a pasta antiga), atualizadas poucos segundos depois de cada mudança. É só leitura: edições lá são sobrescritas. Com o cofre sincronizado, dá para consultar as trilhas no celular.
 
 Para trazer os dados do Docker: exporte em JSON na versão web e importe em **Conta** no app desktop.
 
 
-Para rodar o modo desktop a partir do código: `pip install -e ".[desktop]"` e `python -m desktop` (`--sem-janela` abre no navegador; `--forcar` ignora a trava).
+Para rodar o modo desktop a partir do código: `pip install -e ".[desktop]"` e `python -m desktop` (`--sem-janela` abre no navegador; o banco local só admite uma instância do lançador).
 
 ## Rodar com Docker (recomendado para testar em outra máquina)
 
@@ -254,7 +255,7 @@ tracker/
   models.py        Item = catálogo compartilhado; Registro = sua relação com o item
   servicos.py      regras de negócio e autorização (as páginas passam por aqui)
   recursos.py      o que está ligado em cada modo (web, desktop)
-  desktop.py       trava, sincronização por pasta, backup diário, espelho no Obsidian
+  desktop.py       trava local, recuperação legada, backup diário, espelho no Obsidian
   portabilidade.py exportação e importação em JSON
   exportar_md.py   coleções em Markdown
   catalogo.py      autores e veículos compartilhados (sugestões, mesclagem, plataformas)

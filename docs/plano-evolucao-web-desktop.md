@@ -75,4 +75,4 @@ O Desktop seguirá o princípio adotado no Android: dados locais como fonte prin
 
 ## Estado
 
-Branch criada; diagnóstico e plano documentados. Decisão revisada: desktop local, sem sincronização de pasta, com backup e portabilidade explícitos como no Android. Nenhuma funcionalidade foi implementada, nenhuma migração aplicada e nenhum teste de execução foi realizado nesta etapa. Próximo passo: Fase 1 (Anotações livres), isolada e testável.
+Primeira etapa de arquitetura implementada na branch: sincronização automática removida do lançador, armazenamento local exclusivo, backup diário local e recuperação explícita da pasta anterior. Importação/exportação JSON continua compartilhada. ZIP portátil com capas, anotações livres e demais fases permanecem pendentes. Validação completa em servidor, desktop empacotado e PostgreSQL ainda necessária.

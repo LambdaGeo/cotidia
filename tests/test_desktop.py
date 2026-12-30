@@ -1,4 +1,4 @@
-"""Modo desktop (ADR 0022) e sincronização pessoal (ADR 0023)."""
+"""Modo desktop, recuperação legada e backup local."""
 
 import datetime as dt
 import sqlite3
@@ -65,30 +65,15 @@ def test_usuario_local_reaproveita_o_superusuario(criar_usuario):
     assert usuario_local().id == novo.id
 
 
-# --- Trava -------------------------------------------------------------------
+# --- Trava local e recuperação ------------------------------------------------
 
 
-def test_trava_entre_maquinas(tmp_path):
-    casa = desktop.Trava(tmp_path, "casa")
-    assert casa.adquirir() is None
-    ufma = desktop.Trava(tmp_path, "ufma")
-    outra = ufma.adquirir()
-    assert outra and outra.maquina == "casa"
-    assert ufma.adquirir(forcar=True) is None  # "abrir mesmo assim"
-    casa.liberar()  # a trava já não é da casa: não apaga a da UFMA
-    assert (tmp_path / desktop.NOME_TRAVA).exists()
-    ufma.liberar()
-    assert not (tmp_path / desktop.NOME_TRAVA).exists()
-
-
-def test_trava_abandonada_expira(tmp_path, monkeypatch):
-    desktop.Trava(tmp_path, "casa").adquirir()
-    depois = desktop.agora() + dt.timedelta(minutes=11)
-    monkeypatch.setattr(desktop, "agora", lambda: depois)
-    assert desktop.Trava(tmp_path, "ufma").adquirir() is None
-
-
-# --- Sincronização por pasta ---------------------------------------------------
+def test_trava_local(tmp_path):
+    with desktop.TravaLocal(tmp_path):
+        with pytest.raises(OSError), desktop.TravaLocal(tmp_path):
+            pytest.fail("não deveria acessar os dados simultaneamente")
+    with desktop.TravaLocal(tmp_path):
+        assert (tmp_path / "cotidia-local.lock").exists()
 
 
 def _banco(caminho, valor):
@@ -108,60 +93,52 @@ def _valor(caminho):
         con.close()
 
 
-@pytest.fixture
-def duas_maquinas(tmp_path):
-    drive = tmp_path / "drive"
-    casa, ufma = tmp_path / "casa", tmp_path / "ufma"
-    for p in (drive, casa, ufma):
-        p.mkdir()
-    return drive, desktop.Sincronizador(casa, drive, "casa"), desktop.Sincronizador(
-        ufma, drive, "ufma")
+def _banco_legado(caminho, valor):
+    _banco(caminho, valor)
+    con = sqlite3.connect(caminho)
+    try:
+        con.execute("create table django_migrations (id integer)")
+        con.execute("create table auth_user (id integer)")
+        con.commit()
+    finally:
+        con.close()
 
 
-def test_enviar_e_puxar(duas_maquinas):
-    drive, casa, ufma = duas_maquinas
-    _banco(casa.banco_local, "da casa")
-    assert casa.ha_envio_pendente  # a pasta ainda não tem cópia
-    assert casa.enviar()
-    ufma.puxar()
-    assert _valor(ufma.banco_local) == "da casa"
-    _banco(ufma.banco_local, "da ufma")
-    ufma.marcar_alterado()
-    assert ufma.enviar()
-    casa.puxar()
-    assert _valor(casa.banco_local) == "da ufma"
-    assert not (drive / "conflitos").exists()
+def test_recuperacao_explicita_preserva_ambos(tmp_path):
+    local, drive = tmp_path / "local", tmp_path / "drive"
+    local.mkdir(), drive.mkdir()
+    banco = local / "trabalho.db"
+    remoto = drive / desktop.NOME_BANCO
+    _banco(banco, "local")
+    _banco_legado(remoto, "legado")
+    original = remoto.read_bytes()
+    cfg = desktop.Config(pasta_sincronizada=str(drive))
+    desktop.recuperar_pasta_antiga(local, cfg)
+    assert _valor(banco) == "legado"
+    (copia,) = (local / "recuperacao").glob("antes-*.db")
+    assert _valor(copia) == "local"
+    assert remoto.read_bytes() == original
 
 
-def test_conflito_ao_abrir_guarda_a_versao_local(duas_maquinas):
-    drive, casa, ufma = duas_maquinas
-    _banco(casa.banco_local, "v1")
-    casa.enviar()
-    ufma.puxar()
-    _banco(casa.banco_local, "casa offline")
-    casa.marcar_alterado()  # mudou e não enviou (travou)
-    _banco(ufma.banco_local, "ufma")
-    ufma.marcar_alterado()
-    ufma.enviar()
-    casa.puxar()
-    assert _valor(casa.banco_local) == "ufma"
-    (conflito,) = (drive / "conflitos").glob("casa-*.db")
-    assert _valor(conflito) == "casa offline" and casa.avisos
+def test_recuperacao_invalida_nao_substitui(tmp_path):
+    local, drive = tmp_path / "local", tmp_path / "drive"
+    local.mkdir(), drive.mkdir()
+    banco = local / "trabalho.db"
+    _banco(banco, "local")
+    (drive / desktop.NOME_BANCO).write_bytes(b"arquivo invalido")
+    with pytest.raises(sqlite3.Error):
+        desktop.recuperar_pasta_antiga(local, desktop.Config(pasta_sincronizada=str(drive)))
+    assert _valor(banco) == "local"
 
 
-def test_nao_sobrescreve_envio_de_outra_maquina(duas_maquinas):
-    drive, casa, ufma = duas_maquinas
-    _banco(casa.banco_local, "v1")
-    casa.enviar()
-    ufma.puxar()
-    _banco(ufma.banco_local, "ufma")
-    ufma.marcar_alterado()
-    ufma.enviar()
-    _banco(casa.banco_local, "casa ao mesmo tempo")  # abriu "mesmo assim"
-    casa.marcar_alterado()
-    assert not casa.enviar()
-    assert _valor(casa.banco_remoto) == "ufma"
-    assert list((drive / "conflitos").glob("casa-*.db")) and casa.avisos
+def test_recuperacao_recusa_trava_ativa(tmp_path):
+    local, drive = tmp_path / "local", tmp_path / "drive"
+    local.mkdir(), drive.mkdir()
+    _banco_legado(drive / desktop.NOME_BANCO, "legado")
+    desktop._gravar_json(drive / desktop.NOME_TRAVA, {"batida": desktop.agora().isoformat()})
+    with pytest.raises(ValueError, match="feche"):
+        desktop.recuperar_pasta_antiga(local, desktop.Config(pasta_sincronizada=str(drive)))
+    assert not (local / "trabalho.db").exists()
 
 
 # --- Backup e espelho ------------------------------------------------------------
@@ -197,26 +174,24 @@ def test_espelho_no_obsidian(criar_usuario, tmp_path):
     assert (pasta / "minha nota.md").exists()  # nota da pessoa nunca é apagada
 
 
-def test_tarefas_espelham_e_enviam(transactional_db, criar_usuario, tmp_path):
-    # As tarefas rodam noutra thread, com outra conexão: os dados precisam estar gravados.
-    # (No SQLite em memória dos testes a conexão é compartilhada; no PostgreSQL, não.)
+def test_tarefas_backup_local_sem_sincronizar(transactional_db, criar_usuario, tmp_path):
     u = criar_usuario("ana")
     colecoes.criar_colecao(u, "Trilha")
     local, drive, cofre = tmp_path / "local", tmp_path / "drive", tmp_path / "cofre"
     for p in (local, drive, cofre):
         p.mkdir()
     _banco(local / "trabalho.db", "dados")
+    _banco(drive / desktop.NOME_BANCO, "antigo")
+    antes = {p.name: p.read_bytes() for p in drive.iterdir()}
     estado = desktop.Estado(local=local, config=desktop.Config(
         pasta_sincronizada=str(drive), pasta_obsidian=str(cofre)))
-    estado.sincronizador = desktop.Sincronizador(local, drive)
-    estado.trava = desktop.Trava(drive)
-    estado.trava.adquirir()
-    tarefas = desktop.Tarefas(estado, u.id)
-    tarefas.parar()  # passo final: espelha, envia, faz o backup e libera a trava
+    desktop.Tarefas(estado, u.id).parar()
     assert (cofre / desktop.PASTA_ESPELHO / "Trilha.md").exists()
-    assert _valor(drive / desktop.NOME_BANCO) == "dados"
-    assert list((drive / "backups").glob("*.json"))
-    assert not (drive / desktop.NOME_TRAVA).exists() and not estado.avisos
+    assert list((local / "backups").glob("*.json"))
+    (copia,) = (local / "backups").glob("*.db")
+    assert _valor(copia) == "dados"
+    assert {p.name: p.read_bytes() for p in drive.iterdir()} == antes
+    assert not estado.avisos
 
 
 def test_sinais_marcam_mudanca(criar_usuario, tmp_path):
@@ -226,7 +201,7 @@ def test_sinais_marcam_mudanca(criar_usuario, tmp_path):
     try:
         u = criar_usuario("ana")
         colecoes.criar_colecao(u, "Nova")
-        assert estado.sujo_espelho and estado.sujo_envio
+        assert estado.sujo_espelho
     finally:
         desktop.ESTADO = None
 
@@ -239,33 +214,15 @@ def test_pagina_de_configuracoes(client, db, tmp_path, monkeypatch):
     monkeypatch.setattr(desktop, "ESTADO", desktop.Estado(local=tmp_path, config=desktop.Config()))
     client.get("/desktop/entrar/", {"s": SEGREDO})
     url = reverse("desktop_configuracoes")
-    r = client.post(url, {"pasta_sincronizada": "relativa", "pasta_obsidian": ""})
+    r = client.post(url, {"pasta_obsidian": "relativa"})
     assert "caminho completo" in r.content.decode()
     cofre = tmp_path / "cofre"
     cofre.mkdir()
-    client.post(url, {"pasta_sincronizada": "", "pasta_obsidian": str(cofre)})
-    assert desktop.Config.carregar(tmp_path).pasta_obsidian == str(cofre)
+    client.post(url, {"pasta_sincronizada": str(tmp_path), "pasta_obsidian": str(cofre)})
+    cfg = desktop.Config.carregar(tmp_path)
+    assert cfg.pasta_obsidian == str(cofre)
+    assert not cfg.pasta_sincronizada
     assert "Situação" in client.get(url).content.decode()
-
-
-def test_escolher_pasta_vazia_sincroniza_sem_reabrir(criar_usuario, tmp_path):
-    u = criar_usuario("ana")
-    local, drive = tmp_path / "local", tmp_path / "drive"
-    local.mkdir(), drive.mkdir()
-    _banco(local / "trabalho.db", "dados")
-    estado = desktop.Estado(local=local, config=desktop.Config(pasta_sincronizada=str(drive)))
-    assert desktop.trocar_pasta_sincronizada(estado) == "ativa"
-    desktop.Tarefas(estado, u.id).passo()
-    assert _valor(drive / desktop.NOME_BANCO) == "dados"
-    assert (drive / desktop.NOME_TRAVA).exists()
-    outro = tmp_path / "outro"
-    outro.mkdir()
-    (outro / desktop.NOME_BANCO).write_bytes((drive / desktop.NOME_BANCO).read_bytes())
-    estado.config.pasta_sincronizada = str(outro)
-    assert desktop.trocar_pasta_sincronizada(estado) == "reabrir"  # tem dados: trazer ao abrir
-    assert not (drive / desktop.NOME_TRAVA).exists()  # largou a trava da pasta anterior
-    estado.config.pasta_sincronizada = ""
-    assert desktop.trocar_pasta_sincronizada(estado) == "desligada"
 
 
 def test_espelho_antigo_sai_e_notas_ficam(criar_usuario, tmp_path):

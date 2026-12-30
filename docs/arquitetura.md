@@ -94,7 +94,7 @@ Um único processo serve as páginas; o ciclo de vida ASGI liga o backup diário
 | `catalogo.py` | Autores e veículos compartilhados: reaproveitar, sugerir, mesclar, detectar plataforma, páginas visíveis |
 | `normalizacao.py` | Chaves sem acento e sem caixa que identificam a mesma pessoa ou veículo |
 | `recursos.py` | O que está ligado em cada modo (web, desktop) e o decorador `requer_recurso` |
-| `desktop.py`, `acesso_local.py`, `views_desktop.py` | Modo desktop: trava, sincronização por pasta, backup diário, espelho no Obsidian, acesso com segredo, configurações |
+| `desktop.py`, `acesso_local.py`, `views_desktop.py` | Modo desktop: trava local, recuperação legada, backup diário, espelho no Obsidian, acesso com segredo, configurações |
 | `crossref.py` | Busca de metadados por DOI, inclusive periódico, editora, volume e páginas (substituível nos testes) |
 | `isbn.py` | Livros pelo ISBN: validação, Open Library e Google Books (substituível nos testes) |
 | `oembed.py` | Título e canal de vídeos do YouTube (substituível nos testes) |
@@ -194,7 +194,7 @@ flowchart LR
 - Atrás de HTTPS (proxy reverso), usar `AT_HTTPS=1` para cookies seguros.
 - Backup: copiar `/data/academic_tracker.db` (`docker compose cp`), ou exportar em JSON pela página Conta ([0018](adr/0018-exportacao-importacao-json.md)).
 
-### 7.1 App desktop ([0022](adr/0022-modo-desktop.md), [0023](adr/0023-sincronizacao-pessoal.md))
+### 7.1 App desktop ([0022](adr/0022-modo-desktop.md), [0134](adr/0134-desktop-local-portabilidade.md))
 
 ```mermaid
 flowchart LR
@@ -202,27 +202,25 @@ flowchart LR
         lanc["Lançador (desktop/)<br/>AT_MODO=desktop"]
         janela["Janela (pywebview)<br/>ou navegador"]
         srv["Uvicorn 127.0.0.1:8765<br/>Django"]
-        local[("Pasta local<br/>trabalho.db, chave, config")]
-        tarefas["Tarefas em 2º plano<br/>espelho, envio, trava, backup"]
+        local[("Pasta local<br/>trabalho.db, mídia, chave, config")]
+        tarefas["Tarefas em 2º plano<br/>espelho, backup local"]
         lanc --> srv & tarefas & janela
         janela -- "segredo da execução" --> srv
         srv --- local
         tarefas --- local
     end
-    subgraph nuvem["Pasta sincronizada (Google Drive…)"]
-        copia[("academic-tracker.db<br/>estado.json, trava, backups/")]
-    end
+    arquivos["JSON / Markdown<br/>transferência manual"]
+    srv -- "exportar" --> arquivos
+    arquivos -- "importar JSON" --> srv
     subgraph cofre["Cofre do Obsidian"]
         md["Cotidia/*.md"]
     end
-    tarefas -- "cópia consistente" --> copia
-    copia -- "ao abrir, se mais nova" --> local
     tarefas --> md
 ```
 
 - O mesmo código da versão web; `settings.RECURSOS` liga e desliga social, cadastro, login e as peças do desktop.
 - Executáveis gerados pelo workflow `desktop.yml` (PyInstaller) para Windows e Linux, cada um verificado com `--verificar` (o macOS saiu em 25/12/2026; o `.spec` ainda gera o app à mão).
-- Mais de um computador: um por vez, com trava; conflitos vão para `conflitos/` sem perder dados.
+- Uma instância por diretório local, com trava do sistema operacional. Transferência entre computadores é manual.
 
 ## 8. Conceitos transversais
 

@@ -3,9 +3,8 @@
     python -m desktop            abre o app (janela própria ou navegador)
     python -m desktop --verificar  sobe, confere que responde e sai (usado no CI)
 
-Ordem: configuração → trava → puxar a cópia da pasta sincronizada → Django →
-servidor em 127.0.0.1 → tarefas em segundo plano → janela. Ao fechar: envia a cópia,
-libera a trava e encerra o servidor."""
+Ordem: configuração → trava local → Django → servidor em 127.0.0.1 → backup local →
+janela. Ao fechar: encerra o servidor e libera a trava. Não sincroniza pastas."""
 
 from __future__ import annotations
 
@@ -13,6 +12,7 @@ import argparse
 import os
 import secrets
 import socket
+import sqlite3
 import sys
 import threading
 import time
@@ -49,44 +49,6 @@ def porta_livre(preferida: int) -> int:
     raise RuntimeError("nenhuma porta livre")
 
 
-def perguntar_trava(outra: desktop.OutraMaquina, com_janela: bool) -> bool:
-    """True se a pessoa quer abrir mesmo assim."""
-    msg = (f"O Cotidia parece estar aberto em “{outra.maquina}” "
-           f"(desde {outra.desde[:16].replace('T', ' ')} UTC).\n\n"
-           "Abrir aqui ao mesmo tempo pode gerar versões em conflito. Feche lá primeiro. "
-           "Se aquele computador travou ou foi desligado sem fechar o app, "
-           "pode abrir mesmo assim.")
-    if com_janela:
-        try:
-            import webview
-
-            resposta = {"abrir": False}
-
-            class Api:
-                def abrir(self):
-                    resposta["abrir"] = True
-                    janela.destroy()
-
-                def sair(self):
-                    janela.destroy()
-
-            html = (
-                "<body style='font-family:sans-serif;margin:2rem;line-height:1.5'>"
-                "<h2>Já está aberto em outro lugar</h2><p style='white-space:pre-line'>"
-                + msg.replace("<", "&lt;") +
-                "</p><button onclick='pywebview.api.sair()'>Sair</button> "
-                "<button onclick='pywebview.api.abrir()'>Abrir mesmo assim</button></body>")
-            janela = webview.create_window("Cotidia", html=html, js_api=Api(),
-                                           width=560, height=380)
-            webview.start()
-            return resposta["abrir"]
-        except ImportError:
-            pass
-    print(msg, file=sys.stderr)
-    print("Use --forcar para abrir mesmo assim.", file=sys.stderr)
-    return False
-
-
 def preparar_django(local: Path, segredo: str) -> None:
     os.environ.update({
         "AT_MODO": "desktop",
@@ -94,6 +56,9 @@ def preparar_django(local: Path, segredo: str) -> None:
         "AT_HTTPS": "0",
         "AT_HOSTS": "127.0.0.1,localhost",
         "AT_BANCO": str(local / "trabalho.db"),
+        "AT_BANCO_URL": "",  # o desktop nunca usa o PostgreSQL do ambiente do servidor
+        "AT_MIDIA": str(local / "midia"),
+        "AT_BACKUPS": "",  # o desktop tem seu próprio backup local
         "AT_CHAVE_SECRETA": desktop.chave_secreta(local),
         "AT_SEGREDO_JANELA": segredo,
         "DJANGO_SETTINGS_MODULE": "config.settings",
@@ -116,13 +81,30 @@ def _saida_para_arquivo(local: Path) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="cotidia")
-    p.add_argument("--forcar", action="store_true", help="abrir mesmo com a trava de outra máquina")
+    migracao = p.add_mutually_exclusive_group()
+    migracao.add_argument("--recuperar-pasta-antiga", action="store_true",
+                          help="recuperar o banco da pasta antiga, guardando o banco local")
+    migracao.add_argument("--manter-local", action="store_true",
+                          help="confirmar uso do banco local e abandonar a pasta antiga")
     p.add_argument("--sem-janela", action="store_true", help="usar o navegador padrão")
     p.add_argument("--verificar", action="store_true", help="subir, testar e sair (CI)")
     args = p.parse_args(argv)
 
     local = desktop.pasta_local()
     _saida_para_arquivo(local)
+    trava = desktop.TravaLocal(local)
+    try:
+        trava.__enter__()
+    except OSError as erro:
+        print(f"Não foi possível obter acesso exclusivo aos dados locais: {erro}", file=sys.stderr)
+        return 2
+    try:
+        return executar(args, local)
+    finally:
+        trava.__exit__(None, None, None)
+
+
+def executar(args, local: Path) -> int:
     config = desktop.Config.carregar(local)
     primeira = not (local / "config.json").exists()
     if primeira:
@@ -135,21 +117,22 @@ def main(argv: list[str] | None = None) -> int:
         com_janela = False
 
     estado = desktop.Estado(local=local, config=config)
-    if config.existe_sincronizada:
-        pasta = Path(config.pasta_sincronizada)
-        estado.trava = desktop.Trava(pasta)
-        outra = estado.trava.adquirir(forcar=args.forcar)
-        if outra and not perguntar_trava(outra, com_janela):
+    if args.recuperar_pasta_antiga:
+        try:
+            desktop.recuperar_pasta_antiga(local, config)
+        except (OSError, ValueError, sqlite3.Error) as erro:
+            print(f"Recuperação não realizada: {erro}", file=sys.stderr)
             return 2
-        if outra:
-            estado.trava.adquirir(forcar=True)
-        estado.sincronizador = desktop.Sincronizador(local, pasta)
-        estado.sincronizador.puxar()
-        estado.avisos.extend(estado.sincronizador.avisos)
-    elif config.pasta_sincronizada:
-        estado.avisos.append(f"A pasta sincronizada {config.pasta_sincronizada} não foi "
-                             "encontrada (o Drive está conectado?). Os dados ficam só neste "
-                             "computador até ela voltar.")
+        estado.avisos.append("Banco recuperado. A pasta antiga foi preservada.")
+    elif config.pasta_sincronizada and not args.manter_local:
+        if not (local / "trabalho.db").is_file():
+            print("Ainda há uma pasta antiga configurada e não há banco local. "
+                  "Feche as outras instalações e execute --recuperar-pasta-antiga "
+                  "ou --manter-local para começar sem os dados antigos.", file=sys.stderr)
+            return 2
+        estado.avisos.append("A sincronização foi encerrada. O banco local está em uso. "
+                             "A pasta anterior foi preservada. Consulte Configurações "
+                             "para recuperar a versão antiga, se necessário.")
 
     porta = porta_livre(config.porta)
     estado.porta = porta
@@ -158,6 +141,9 @@ def main(argv: list[str] | None = None) -> int:
                              f"{porta}.")
     segredo = secrets.token_urlsafe(32)
     preparar_django(local, segredo)
+    if args.recuperar_pasta_antiga or args.manter_local:
+        config.pasta_sincronizada = ""
+        config.salvar(local)
 
     import uvicorn
 
@@ -217,9 +203,9 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         pass
     finally:
-        tarefas.parar()
         servidor.should_exit = True
         fio_servidor.join(timeout=5)
+        tarefas.parar()
     return codigo
 
 
