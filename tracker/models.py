@@ -782,6 +782,8 @@ class Cartao(models.Model):
     usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="cartoes")
     registro = models.ForeignKey(Registro, on_delete=models.SET_NULL, null=True, blank=True,
                                  related_name="cartoes", verbose_name="de onde veio")
+    colecao = models.ForeignKey(Colecao, on_delete=models.SET_NULL, null=True, blank=True,
+                                related_name="cartoes", verbose_name="coleção")
     # Várias linhas e Markdown leve na frente, no verso e no exemplo (ADR 0079).
     # Na tela: Frente, Resposta e Contexto (ADR 0115); os nomes das colunas ficam.
     frente = models.CharField(max_length=1000,

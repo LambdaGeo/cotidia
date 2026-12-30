@@ -34,19 +34,27 @@ def _filtros(request):
         registro_id = int(request.GET.get("item") or 0) or None
     except ValueError:
         registro_id = None
-    return request.GET.get("q", ""), registro_id, request.GET.get("topico", "")
+    try:
+        colecao_id = int(request.GET.get("colecao") or 0) or None
+        if colecao_id and not -1 <= colecao_id <= 2**63 - 1:
+            colecao_id = None
+    except ValueError:
+        colecao_id = None
+    return request.GET.get("q", ""), registro_id, request.GET.get("topico", ""), colecao_id
 
 
 @login_required
 @guardar_offline
 def lista(request):
     form = CartaoForm(request.POST or None, usuario=request.user,
-                      initial={"registro": request.GET.get("item") or None})
+                      initial={"registro": request.GET.get("item") or None,
+                               "colecao": request.GET.get("colecao") or None})
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
         try:
             r = cartoes.guardar(request.user, d["frente"], d["verso"], d["exemplo"],
                                 registro_id=d["registro"], referencia=d["referencia"],
+                                colecao_id=d["colecao"],
                                 topicos=servicos.topicos_de_texto(d["topicos_texto"]))
         except servicos.NaoEncontrado:
             raise Http404 from None
@@ -58,9 +66,9 @@ def lista(request):
             else:
                 messages.info(request, f"Você já tinha um cartão “{r.cartao.frente}”.")
             return _voltar(request, reverse("cartoes"))
-    texto, registro_id, topico = _filtros(request)
+    texto, registro_id, topico, colecao_id = _filtros(request)
     todos = cartoes.listar(request.user)
-    filtrados = cartoes.listar(request.user, texto, registro_id, topico)
+    filtrados = cartoes.listar(request.user, texto, registro_id, topico, colecao_id)
     try:
         limite = max(POR_PAGINA, int(request.GET.get("n") or POR_PAGINA))
     except ValueError:
@@ -68,9 +76,11 @@ def lista(request):
     n_filtrados = filtrados.count()
     mais = request.GET.copy()
     mais["n"] = limite + POR_PAGINA
-    filtrado = bool(texto or registro_id or topico)
+    filtrado = bool(texto or registro_id or topico or colecao_id)
     # Sem filtro, a página mostra os grupos (ADR 0049); "ver=todos" mostra a lista corrida.
-    por = "fonte" if request.GET.get("por") == "fonte" else "topico"
+    por = request.GET.get("por")
+    if por not in ("fonte", "topico", "colecao"):
+        por = "topico"
     em_grupos = not filtrado and request.GET.get("ver") != "todos"
     if topico == cartoes.SEM_TOPICO:
         rotulo_filtro = "sem tópico"
@@ -79,6 +89,11 @@ def lista(request):
     elif registro_id:
         r = request.user.registros.filter(id=registro_id).select_related("item").first()
         rotulo_filtro = r.item.titulo if r else ""
+    elif colecao_id == cartoes.SEM:
+        rotulo_filtro = "sem coleção"
+    elif colecao_id:
+        c = request.user.colecoes.filter(pk=colecao_id).first()
+        rotulo_filtro = c.nome if c else ""
     else:
         rotulo_filtro = topico
     return render(request, "tracker/cartoes.html", {
@@ -91,10 +106,11 @@ def lista(request):
         "n_filtrados": n_filtrados,
         "mostrando": min(limite, n_filtrados),
         "url_mais": mais.urlencode() if n_filtrados > limite else "",
-        "para_hoje": cartoes.para_hoje(request.user, texto, registro_id, topico).count(),
+        "para_hoje": cartoes.para_hoje(request.user, texto, registro_id, topico, colecao_id).count(),
         "favorito": _favorito(request),
         "total": todos.count(),
         "texto": texto, "item_atual": registro_id, "topico_atual": topico,
+        "colecao_atual": colecao_id, "colecoes": request.user.colecoes.order_by("nome"),
         "itens": (request.user.registros.filter(cartoes__isnull=False).distinct()
                   .select_related("item").order_by("item__titulo")),
         "topicos": sorted({t.nome for c in todos for t in c.topicos.all()}),
@@ -110,7 +126,7 @@ def editar(request, cartao_id):
         raise Http404 from None
     form = CartaoForm(request.POST or None, usuario=request.user, initial={
         "frente": c.frente, "verso": c.verso, "exemplo": c.exemplo,
-        "registro": c.registro_id, "referencia": c.referencia,
+        "registro": c.registro_id, "referencia": c.referencia, "colecao": c.colecao_id,
         "topicos_texto": ", ".join(t.nome for t in c.topicos.all())})
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
@@ -118,7 +134,10 @@ def editar(request, cartao_id):
             cartoes.editar(request.user, c.id, frente=d["frente"], verso=d["verso"],
                            exemplo=d["exemplo"], registro_id=d["registro"],
                            referencia=d["referencia"],
+                           **({"colecao_id": d["colecao"]} if "colecao" in request.POST else {}),
                            topicos=servicos.topicos_de_texto(d["topicos_texto"]))
+        except servicos.NaoEncontrado:
+            raise Http404 from None
         except servicos.Invalido as e:
             form.add_error("frente", str(e))
         else:
@@ -172,8 +191,8 @@ def em_lote(request):
 
 @login_required
 def anki(request):
-    texto, registro_id, topico = _filtros(request)
-    conteudo = cartoes.para_anki(cartoes.listar(request.user, texto, registro_id, topico))
+    texto, registro_id, topico, colecao_id = _filtros(request)
+    conteudo = cartoes.para_anki(cartoes.listar(request.user, texto, registro_id, topico, colecao_id))
     resposta = HttpResponse(conteudo, content_type="text/plain; charset=utf-8")
     resposta["Content-Disposition"] = content_disposition_header(True, "cartoes-anki.txt")
     return resposta
@@ -185,20 +204,21 @@ def revisar(request):
     """Modo de estudo: um cartão por vez, frente e verso (ADR 0027), em rodadas de 20.
     Repetição espaçada simples (caixas de Leitner): entram os que vencem hoje; "sabia"
     empurra o cartão para mais longe, "não sabia" faz ele voltar hoje."""
-    texto, registro_id, topico = _filtros(request)
+    texto, registro_id, topico, colecao_id = _filtros(request)
     todos = request.GET.get("todos") == "1"
     lista = [
         {"id": c.id, "frente": cartoes.html(c.frente), "verso": cartoes.html(c.verso),
          "exemplo": cartoes.html(c.exemplo),
          "origem": " · ".join(x for x in (c.registro.item.titulo if c.registro else "",
                                            c.referencia) if x)}
-        for c in cartoes.para_revisar(request.user, texto, registro_id, topico, todos=todos)
+        for c in cartoes.para_revisar(request.user, texto, registro_id, topico, todos=todos,
+                                      colecao_id=colecao_id)
     ]
     filtro = request.GET.copy()
     for k in ("n", "todos"):
         filtro.pop(k, None)
-    vencem = cartoes.para_hoje(request.user, texto, registro_id, topico)
-    proxima = (cartoes.listar(request.user, texto, registro_id, topico)
+    vencem = cartoes.para_hoje(request.user, texto, registro_id, topico, colecao_id)
+    proxima = (cartoes.listar(request.user, texto, registro_id, topico, colecao_id)
                .filter(proxima_revisao__isnull=False).order_by("proxima_revisao")
                .values_list("proxima_revisao", flat=True).first())
     # Revisão como hábito (ADR 0131): o tempo da rodada vira sessão da "Revisão de cartões".
@@ -210,7 +230,7 @@ def revisar(request):
         "cronometro_contando": contando,
         "cartoes_json": lista, "total": len(lista), "todos": todos,
         "para_hoje": vencem.count(),
-        "no_filtro": cartoes.listar(request.user, texto, registro_id, topico).count(),
+        "no_filtro": cartoes.listar(request.user, texto, registro_id, topico, colecao_id).count(),
         "proxima": proxima,
         "filtro": filtro.urlencode(),
     })
@@ -300,7 +320,7 @@ def _do_compartilhado(request) -> dict:
         nota = get_object_or_404(Anotacao, usuario=request.user, pk=int(nota_id))
         return {"frente": nota.titulo or (nota.texto if len(nota.texto) <= 500 else ""),
                 "exemplo": nota.texto[:5000] if nota.titulo or len(nota.texto) > 500 else "",
-                "registro": nota.registro_id,
+                "registro": nota.registro_id, "colecao": nota.colecao_id,
                 "topicos_texto": ", ".join(nota.topicos.values_list("nome", flat=True))}
 
     texto = (request.GET.get("text") or request.GET.get("frente") or "").strip()
@@ -343,6 +363,7 @@ def novo(request):
         try:
             r = cartoes.guardar(request.user, d["frente"], d["verso"], d["exemplo"],
                                 registro_id=d["registro"], referencia=d["referencia"],
+                                colecao_id=d["colecao"],
                                 topicos=servicos.topicos_de_texto(d["topicos_texto"]))
         except servicos.NaoEncontrado:
             raise Http404 from None

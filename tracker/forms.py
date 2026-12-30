@@ -330,6 +330,8 @@ class CartaoForm(SemDoisPontos, forms.Form):
             "rows": 2, "placeholder": "ex.: acontece nos cloroplastos das folhas"}))
     registro = forms.TypedChoiceField(label="De onde veio", required=False, coerce=int,
                                       empty_value=None)
+    colecao = forms.TypedChoiceField(label="Coleção (opcional)", required=False, coerce=int,
+                                     empty_value=None)
     referencia = forms.CharField(label="Referência", max_length=100, required=False,
                                  widget=forms.TextInput(attrs={"placeholder": "página, lição…"}))
     topicos_texto = forms.CharField(label="Tópicos", required=False,
@@ -349,3 +351,6 @@ class CartaoForm(SemDoisPontos, forms.Form):
                        usuario.registros.select_related("item").order_by("item__titulo")
                        if revisao is None or r.id != revisao.id]
         self.fields["registro"].choices = opcoes
+        self.fields["colecao"].choices = [("", "—")] + (
+            list(usuario.colecoes.order_by("nome", "id").values_list("id", "nome"))
+            if usuario is not None else [])

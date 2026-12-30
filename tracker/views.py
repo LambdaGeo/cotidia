@@ -742,7 +742,7 @@ def editar_registro(request, registro_id):
             "calendario": estudo.calendario(request.user, dias=182, registro_id=registro.id)
             if tem_sessao else None,
             "cartoes_do_item": list(cartoes.listar(request.user, registro_id=registro.id)),
-            "cartao_form": CartaoForm(usuario=None),
+            "cartao_form": CartaoForm(usuario=request.user),
             "medidas": Medida.choices,
             "refs": citacoes.resumo(registro.item, request.user),
             # Autoria à vista (adendo de 24/12/2026 à ADR 0090): link em Detalhes e "É você?".

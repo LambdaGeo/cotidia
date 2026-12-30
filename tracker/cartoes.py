@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from django.db.models import Q, QuerySet
 
+from .colecoes import minha_colecao
 from .models import Cartao, Topico
 from .servicos import Invalido, NaoEncontrado, meu_registro
 
@@ -29,7 +30,7 @@ def _topicos(cartao: Cartao, nomes: list[str] | None) -> None:
 
 def meu_cartao(usuario, cartao_id: int) -> Cartao:
     try:
-        return Cartao.objects.select_related("registro__item").get(id=cartao_id,
+        return Cartao.objects.select_related("registro__item", "colecao").get(id=cartao_id,
                                                                     usuario=usuario)
     except Cartao.DoesNotExist:
         raise NaoEncontrado("cartão não encontrado") from None
@@ -37,18 +38,19 @@ def meu_cartao(usuario, cartao_id: int) -> Cartao:
 
 def guardar(usuario, frente: str, verso: str = "", exemplo: str = "", *,
             registro_id: int | None = None, referencia: str = "",
-            topicos: list[str] | None = None) -> Resultado:
+            topicos: list[str] | None = None, colecao_id: int | None = None) -> Resultado:
     """Cria o cartão; se a mesma frente já existe, devolve o existente (sem mexer nele)."""
     frente = frente.strip()
     if not frente:
         raise Invalido("escreva a frente do cartão (a pergunta, o termo, a expressão, o trecho)")
     if len(frente) > 500:
         raise Invalido("a frente passa de 500 caracteres; ponha o resto na resposta ou no contexto")
+    colecao = minha_colecao(usuario, colecao_id) if colecao_id else None
     existente = Cartao.objects.filter(usuario=usuario, chave=_chave(frente)).first()
     if existente:
         return Resultado(existente, False)
     registro = meu_registro(usuario, registro_id) if registro_id else None
-    c = Cartao.objects.create(usuario=usuario, registro=registro, frente=frente,
+    c = Cartao.objects.create(usuario=usuario, registro=registro, colecao=colecao, frente=frente,
                               verso=verso.strip()[:5000], exemplo=exemplo.strip()[:5000],
                               referencia=referencia.strip()[:100])
     if not topicos and registro is not None:
@@ -58,9 +60,12 @@ def guardar(usuario, frente: str, verso: str = "", exemplo: str = "", *,
     return Resultado(c, True)
 
 
+_MANTER = object()
+
+
 def editar(usuario, cartao_id: int, *, frente: str, verso: str = "", exemplo: str = "",
            registro_id: int | None = None, referencia: str = "",
-           topicos: list[str] | None = None) -> Cartao:
+           topicos: list[str] | None = None, colecao_id=_MANTER) -> Cartao:
     c = meu_cartao(usuario, cartao_id)
     frente = frente.strip()
     if not frente:
@@ -71,6 +76,8 @@ def editar(usuario, cartao_id: int, *, frente: str, verso: str = "", exemplo: st
     c.frente, c.verso, c.exemplo = frente[:500], verso.strip()[:5000], exemplo.strip()[:5000]
     c.referencia = referencia.strip()[:100]
     c.registro = meu_registro(usuario, registro_id) if registro_id else None
+    if colecao_id is not _MANTER:
+        c.colecao = minha_colecao(usuario, colecao_id) if colecao_id else None
     c.save()
     _topicos(c, topicos)
     return c
@@ -93,9 +100,9 @@ def remover(usuario, cartao_id: int) -> None:
 
 
 def listar(usuario, texto: str = "", registro_id: int | None = None,
-           topico: str = "") -> QuerySet[Cartao]:
+           topico: str = "", colecao_id: int | None = None) -> QuerySet[Cartao]:
     qs = (Cartao.objects.filter(usuario=usuario)
-          .select_related("registro__item").prefetch_related("topicos"))
+          .select_related("registro__item", "colecao").prefetch_related("topicos"))
     if texto.strip():
         t = texto.strip()
         qs = qs.filter(Q(frente__icontains=t) | Q(verso__icontains=t) | Q(exemplo__icontains=t))
@@ -103,6 +110,10 @@ def listar(usuario, texto: str = "", registro_id: int | None = None,
         qs = qs.filter(registro__isnull=True)
     elif registro_id:
         qs = qs.filter(registro_id=registro_id)
+    if colecao_id == SEM:
+        qs = qs.filter(colecao__isnull=True)
+    elif colecao_id:
+        qs = qs.filter(colecao_id=colecao_id, colecao__usuario=usuario)
     if topico == SEM_TOPICO:
         qs = qs.filter(topicos__isnull=True)
     elif topico:
@@ -136,11 +147,17 @@ def grupos(usuario, por: str = "topico") -> list[Grupo]:
         if por == "fonte":
             chaves = ([(c.registro.item.titulo, urlencode({"item": c.registro_id}))]
                       if c.registro_id else [])
+        elif por == "colecao":
+            chaves = ([(c.colecao.nome, urlencode({"colecao": c.colecao_id}))]
+                      if c.colecao_id and c.colecao.usuario_id == usuario.id else [])
         else:
             chaves = [(t.nome, urlencode({"topico": t.nome})) for t in c.topicos.all()]
         if not chaves:
-            sem = sem or Grupo("sem fonte" if por == "fonte" else "sem tópico",
-                               f"item={SEM}" if por == "fonte" else f"topico={SEM_TOPICO}")
+            rotulo, filtro = {
+                "fonte": ("sem fonte", f"item={SEM}"),
+                "colecao": ("sem coleção", f"colecao={SEM}"),
+            }.get(por, ("sem tópico", f"topico={SEM_TOPICO}"))
+            sem = sem or Grupo(rotulo, filtro)
             sem.total += 1
             sem.hoje += vence
         for rotulo, filtro in chaves:
@@ -163,20 +180,22 @@ def _hoje():
     return timezone.localdate()
 
 
-def para_hoje(usuario, texto: str = "", registro_id: int | None = None, topico: str = ""):
+def para_hoje(usuario, texto: str = "", registro_id: int | None = None, topico: str = "",
+              colecao_id: int | None = None):
     """Cartões que vencem hoje (ou antes) e os nunca revisados."""
-    return listar(usuario, texto, registro_id, topico).filter(
+    return listar(usuario, texto, registro_id, topico, colecao_id).filter(
         Q(proxima_revisao__isnull=True) | Q(proxima_revisao__lte=_hoje()))
 
 
 def para_revisar(usuario, texto: str = "", registro_id: int | None = None, topico: str = "",
-                 quantos: int = RODADA, todos: bool = False) -> list[Cartao]:
+                 quantos: int = RODADA, todos: bool = False,
+                 colecao_id: int | None = None) -> list[Cartao]:
     """Uma rodada: primeiro os atrasados (o mais atrasado antes), depois os novos.
     Com `todos`, ignora o calendário e pega os que vencem mais cedo."""
     from django.db.models import F
 
-    qs = (listar(usuario, texto, registro_id, topico) if todos
-          else para_hoje(usuario, texto, registro_id, topico))
+    qs = (listar(usuario, texto, registro_id, topico, colecao_id) if todos
+          else para_hoje(usuario, texto, registro_id, topico, colecao_id))
     qs = qs.order_by(F("proxima_revisao").asc(nulls_last=True), "criado_em")
     return list(qs[:quantos])
 

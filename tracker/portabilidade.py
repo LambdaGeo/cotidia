@@ -27,6 +27,7 @@ from .models import (
     EtapaProducao,
     Item,
     Medida,
+    MetaAnual,
     MetaEstudo,
     MetaRecorte,
     Registro,
@@ -125,11 +126,30 @@ def exportar(usuario, colecao_ids: list[int] | None = None, *, mapa=None) -> dic
         "topicos": sorted(t.nome for t in n.topicos.all()), "fixada": n.fixada,
         "criado_em": _iso(n.criado_em), "atualizado_em": _iso(n.atualizado_em),
     } for n in notas]
+    cartoes_qs = Cartao.objects.filter(usuario=usuario).select_related(
+        "registro", "colecao").prefetch_related("topicos").order_by("criado_em", "id")
+    if not completo:
+        cartoes_qs = cartoes_qs.filter(Q(registro_id__in=ids_registros)
+                                      | Q(colecao_id__in=ids_colecoes))
+    cartoes_exportados = [{
+        "frente": c.frente, "verso": c.verso, "exemplo": c.exemplo,
+        "referencia": c.referencia,
+        "item": ref.get(c.registro.item_id) if c.registro_id in ids_registros else None,
+        **({"_colecao": c.colecao.nome} if c.colecao_id in ids_colecoes else {}),
+        "topicos": sorted(t.nome for t in c.topicos.all()),
+        **({"caixa": c.caixa, "proxima_revisao": _iso(c.proxima_revisao),
+           "revisado_em": _iso(c.revisado_em)} if completo and
+           (c.proxima_revisao or c.revisado_em) else {}),
+    } for c in cartoes_qs]
+    anuais = list(MetaAnual.objects.filter(usuario=usuario).exclude(tipo=TipoItem.PRATICA)
+                  .order_by("ano", "tipo").values("ano", "tipo", "quantidade")) if completo else []
     return {
-        # O Flutter 1.0 só lê anotações quando reconhece a extensão nativa.
+        # O Flutter 1.0 só lê as extensões quando reconhece o marcador nativo.
         **({"_cotidia_offline": 1, "_anotacoes": notas_exportadas}
            if notas_exportadas or any(r.producao for r in registros)
-           or (completo and perfil.nome_autor_producao) else {}),
+           or (completo and perfil.nome_autor_producao)
+           or anuais or any("_colecao" in c for c in cartoes_exportados) else {}),
+        **({"_metas_anuais": anuais} if anuais else {}),
         **({"_autor_local": perfil.nome_autor_producao}
            if completo and perfil.nome_autor_producao else {}),
         "formato": FORMATO, "versao": VERSAO, "exportado_em": timezone.now().isoformat(),
@@ -169,16 +189,7 @@ def exportar(usuario, colecao_ids: list[int] | None = None, *, mapa=None) -> dic
                       for c in Consulta.objects.filter(usuario=usuario, de__in=registros)
                       .select_related("de", "para").order_by("criada_em", "id")
                       if c.para_id is None or c.para.item_id in ref],
-        "cartoes": [{
-            "frente": c.frente, "verso": c.verso, "exemplo": c.exemplo,
-            "referencia": c.referencia,
-            "item": ref.get(c.registro.item_id) if c.registro else None,
-            "topicos": sorted(t.nome for t in c.topicos.all()),
-            **({"caixa": c.caixa, "proxima_revisao": c.proxima_revisao.isoformat()}
-               if completo and c.proxima_revisao else {}),
-        } for c in Cartao.objects.filter(usuario=usuario).select_related("registro")
-            .prefetch_related("topicos").order_by("criado_em", "id")
-            if completo or (c.registro and c.registro.item_id in ref)],
+        "cartoes": cartoes_exportados,
     }
 
 
@@ -292,6 +303,7 @@ class Resumo:
     anotacoes_novas: int = 0
     anotacoes_existentes: int = 0
     pessoas_seguidas: int = 0
+    metas_anuais_novas: int = 0
     autor_producao_importado: bool = False
     capas_novas: int = 0
     capas_preservadas: int = 0
@@ -305,7 +317,7 @@ class Resumo:
         return not any((self.registros_novos, self.sessoes_novas, self.colecoes_novas,
                         self.entradas_novas, self.consultas_novas, self.cartoes_novos,
                         self.anotacoes_novas, self.pessoas_seguidas, self.capas_novas,
-                        self.autor_producao_importado))
+                        self.autor_producao_importado, self.metas_anuais_novas))
 
 
 def _achar_item(usuario, doi: str | None, url: str, titulo: str) -> Item | None:
@@ -604,14 +616,24 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
             raise ArquivoInvalido(f"{onde}: formato inválido")
         frente = _texto(d, "frente", 500, onde, obrigatorio=True)
         r = registro_de(d, onde) if d.get("item") else None
+        colecao = None
+        if dados.get("_cotidia_offline") == 1 and d.get("_colecao") is not None:
+            nome = _texto(d, "_colecao", 200, onde, obrigatorio=True)
+            colecao = colecoes_importadas.get(nome.casefold())
+            if colecao is None:
+                raise ArquivoInvalido(f"{onde}: coleção não encontrada no arquivo")
         res = guardar_cartao(usuario, frente, _texto(d, "verso", 5000, onde),
                              _texto(d, "exemplo", 5000, onde),
                              registro_id=r.id if r else None,
+                             colecao_id=colecao.id if colecao else None,
                              referencia=_texto(d, "referencia", 100, onde),
                              topicos=[t[:80] for t in _lista(d, "topicos", onde)[:50]
                                       if isinstance(t, str)])
         resumo.cartoes_novos += res.criado
         resumo.cartoes_existentes += not res.criado
+        if res.criado and d.get("revisado_em"):
+            Cartao.objects.filter(pk=res.cartao.pk).update(
+                revisado_em=_momento(d["revisado_em"], onde))
         if res.criado and isinstance(d.get("caixa"), int) and isinstance(
                 d.get("proxima_revisao"), str):
             from datetime import date
@@ -647,6 +669,21 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
             valor=_inteiro(m, "valor", 1, 10080, "meta") or 4)
 
     _importar_metas_recorte(usuario, dados)
+    if dados.get("_cotidia_offline") == 1:
+        for n, d in enumerate(_lista(dados, "_metas_anuais", "arquivo"), 1):
+            onde = f"meta anual {n}"
+            if not isinstance(d, dict):
+                raise ArquivoInvalido(f"{onde}: formato inválido")
+            ano = _inteiro(d, "ano", 2000, 2100, onde)
+            quantidade = _inteiro(d, "quantidade", 1, 1000, onde)
+            tipo = d.get("tipo", "")
+            if tipo not in ("", *TipoItem.values) or tipo == TipoItem.PRATICA:
+                raise ArquivoInvalido(f"{onde}: tipo inválido")
+            if ano is None or quantidade is None:
+                raise ArquivoInvalido(f"{onde}: ano e quantidade são obrigatórios")
+            _, criada = MetaAnual.objects.get_or_create(
+                usuario=usuario, ano=ano, tipo=tipo, defaults={"quantidade": quantidade})
+            resumo.metas_anuais_novas += criada
 
     Usuario = get_user_model()
     for nome in _lista(dados, "seguindo", "arquivo")[:5000]:

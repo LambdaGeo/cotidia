@@ -85,4 +85,10 @@ arquivos maiores podem ser divididos por coleção na exportação Django. A apa
 o backup SQLite do desktop. Sugestões por autoria implementadas: nome privado opcional, comparação pelo nome completo
 normalizado, seleção explícita apenas entre registros próprios ativos; sem alterar publicações
 ou a identidade de autoria no catálogo. O campo `_autor_local` segue o Flutter v1.0 e só
-preenche uma configuração vazia. O teste real Android permanece pendente. O CI da etapa de arquitetura passou; a nova etapa de anotações requer sua própria validação.
+preenche uma configuração vazia. Cartões agora têm coleção opcional e privada, filtro, agrupamento e revisão por coleção;
+JSON/ZIP usa `_colecao` para o nome da coleção e preserva a última revisão e metas anuais
+compatíveis (`_metas_anuais`). Em exportação parcial, cartões de coleções selecionadas são
+incluídos mesmo sem item associado; links a itens ou coleções fora do escopo são omitidos.
+Datas de revisão são preservadas na exportação completa, como antes. O histórico
+`_rodadas_revisao` do Flutter não tem equivalência direta com sessões de tempo do Django
+e não é convertido em sessões fictícias. O teste real Android permanece pendente. O CI da etapa de arquitetura passou; a nova etapa de anotações requer sua própria validação.

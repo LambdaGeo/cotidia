@@ -5,6 +5,7 @@
   {% if c.exemplo %}<div class="exemplo md">{{ c.exemplo|markdown }}</div>{% endif %}
   <div class="linha meta">
     {% if mostrar_origem and c.registro %}<a href="{% url 'editar_registro' c.registro_id %}">{{ c.registro.item.titulo|truncatechars:60 }}</a>{% endif %}
+    {% if c.colecao and c.colecao.usuario_id == request.user.id %}<a href="{% url 'cartoes' %}?colecao={{ c.colecao_id }}">{{ c.colecao.nome|truncatechars:60 }}</a>{% endif %}
     {% if c.referencia %}<span>{{ c.referencia }}</span>{% endif %}
     {% for t in c.topicos.all %}<a class="pilula" href="{% url 'cartoes' %}?topico={{ t.nome|urlencode }}">{{ t.nome }}</a>{% endfor %}
     <a href="{% url 'editar_cartao' c.id %}" class="toque" style="margin-left:auto">editar</a>

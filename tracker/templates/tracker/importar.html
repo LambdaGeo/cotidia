@@ -17,6 +17,7 @@
     {% if resumo.anotacoes_novas or resumo.anotacoes_existentes %}
     <li><strong>{{ resumo.anotacoes_novas }}</strong> anotações livres novas; {{ resumo.anotacoes_existentes }} já existentes (preservadas)</li>
     {% endif %}
+    {% if resumo.metas_anuais_novas %}<li><strong>{{ resumo.metas_anuais_novas }}</strong> metas anuais novas</li>{% endif %}
     {% if resumo.autor_producao_importado %}
     <li>Nome de autor para sugestões de produção será importado.</li>
     {% endif %}

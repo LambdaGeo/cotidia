@@ -19,6 +19,7 @@
 <form class="linha-ferramentas" method="get" style="margin:.5rem 0 1rem">
   <input type="search" name="q" value="{{ texto }}" placeholder="Buscar nos cartões" aria-label="Buscar nos cartões" style="flex:1 1 12rem">
   {% if itens %}<select name="item" aria-label="De onde veio"><option value="">todos os itens</option>{% for r in itens %}<option value="{{ r.id }}"{% if r.id == item_atual %} selected{% endif %}>{{ r.item.titulo|truncatechars:50 }}</option>{% endfor %}</select>{% endif %}
+  {% if colecoes %}<select name="colecao" aria-label="Coleção"><option value="">todas as coleções</option><option value="-1"{% if colecao_atual == -1 %} selected{% endif %}>sem coleção</option>{% for c in colecoes %}<option value="{{ c.id }}"{% if c.id == colecao_atual %} selected{% endif %}>{{ c.nome|truncatechars:50 }}</option>{% endfor %}</select>{% endif %}
   {% if topicos %}<select name="topico" aria-label="Tópico"><option value="">todos os tópicos</option>{% for t in topicos %}<option{% if t == topico_atual %} selected{% endif %}>{{ t }}</option>{% endfor %}</select>{% endif %}
   <button class="secundario" type="submit">Filtrar</button>
 </form>
@@ -29,6 +30,7 @@
   <span class="meta">{{ total }} cart{{ total|pluralize:"ão,ões" }}, agrupados por</span>
   <a href="?por=topico"{% if por == "topico" %} aria-current="true"{% endif %}>tópico</a>
   <a href="?por=fonte"{% if por == "fonte" %} aria-current="true"{% endif %}>fonte</a>
+  <a href="?por=colecao"{% if por == "colecao" %} aria-current="true"{% endif %}>coleção</a>
 </nav>
 <ul class="grupos-cartoes">
 {% for g in grupos %}
