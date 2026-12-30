@@ -87,7 +87,7 @@ revisão de 06/12 separou perfil público de preferências). Um formulário só,
       <span class="ajuda">Um backup do Cotidia ou a exportação de outro app. Só acrescenta: o que você já tem fica como está. Antes de gravar, você vê uma prévia.</span></p>
     <p class="escolher-arquivo">
       <label class="botao secundario" for="arquivo">{% include "tracker/_icone.html" with nome="artigo" %} Escolher arquivo</label>
-      <input type="file" name="arquivo" id="arquivo" accept=".json,.bib,.bibtex,.ris,.csv,.txt,.tsv,application/json,text/plain,text/csv" required data-nome-em="nome-arquivo">
+      <input type="file" name="arquivo" id="arquivo" accept=".json,.zip,.bib,.bibtex,.ris,.csv,.txt,.tsv,application/json,application/zip,text/plain,text/csv" required data-nome-em="nome-arquivo">
       <span class="meta" id="nome-arquivo">nenhum arquivo</span></p>
     <details class="formatos-importar">
       <summary>De quais apps</summary>
@@ -95,7 +95,7 @@ revisão de 06/12 separou perfil público de preferências). Um formulário só,
         <li><strong>Zotero, Mendeley, JabRef:</strong> BibTeX (.bib) ou RIS (.ris)</li>
         <li><strong>Goodreads e StoryGraph:</strong> o CSV da exportação da biblioteca</li>
         <li><strong>Anki:</strong> “Notas em texto simples” (.txt)</li>
-        <li><strong>Cotidia:</strong> o backup em JSON</li>
+        <li><strong>Cotidia:</strong> JSON (5 MB) ou ZIP portátil com capas (8 MB)</li>
       </ul>
     </details>
     <p><label><input type="checkbox" name="manter_visibilidade"> Manter a visibilidade do arquivo</label>

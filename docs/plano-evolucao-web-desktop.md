@@ -78,4 +78,8 @@ O Desktop seguirá o princípio adotado no Android: dados locais como fonte prin
 Primeira etapa de arquitetura implementada na branch: sincronização automática removida do lançador, armazenamento local exclusivo, backup diário local e recuperação explícita da pasta anterior. Importação/exportação JSON continua compartilhada. Anotações livres adicionadas no Caderno dos dois modos e incluídas no JSON v1 (`_anotacoes`). A integração Android foi mapeada pelo código Flutter v1.0; o teste real no Android segue pendente. Importação Markdown/TXT/ZIP com prévia e agrupamento opcional por pasta, mais exportação individual Markdown, implementadas. A aba Produções e as seis etapas independentes foram implementadas nos dois modos, com migração
 conservadora para "A definir", filtro, paginação e intercâmbio JSON usando os mesmos identificadores
 do Flutter. Desmarcar uma produção limpa sua etapa, como no aplicativo móvel.
-Sugestões por autoria e ZIP portátil com capas permanecem pendentes. O CI da etapa de arquitetura passou; a nova etapa de anotações requer sua própria validação.
+ZIP portátil v1 implementado: manifesto e SHA-256 compatíveis com Flutter; capas importadas
+ficam privadas no registro, sem mudar o catálogo. Limite conservador de 8 MB (JSON de 5 MB);
+arquivos maiores podem ser divididos por coleção na exportação Django. A aparência usa o valor
+"system" no manifesto e não modifica o tema do navegador. O ZIP é portabilidade, não substitui
+o backup SQLite do desktop. Sugestões por autoria e teste real Android permanecem pendentes. O CI da etapa de arquitetura passou; a nova etapa de anotações requer sua própria validação.

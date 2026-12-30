@@ -65,7 +65,7 @@ def _iso(valor):
     return valor.isoformat() if valor else None
 
 
-def exportar(usuario, colecao_ids: list[int] | None = None) -> dict:
+def exportar(usuario, colecao_ids: list[int] | None = None, *, mapa=None) -> dict:
     """Tudo o que é da pessoa; nada de senha nem dados de outras pessoas.
     Com `colecao_ids`, só essas coleções e os itens (com notas e sessões) que estão nelas;
     perfil, meta e quem a pessoa segue ficam de fora."""
@@ -82,6 +82,8 @@ def exportar(usuario, colecao_ids: list[int] | None = None) -> dict:
         .order_by("criado_em", "id")
     )
     ref = {r.item_id: f"i{n}" for n, r in enumerate(registros, 1)}
+    if mapa is not None:
+        mapa.update({ref[r.item_id]: r for r in registros})
     itens = []
     for r in registros:
         i = r.item
@@ -287,6 +289,9 @@ class Resumo:
     anotacoes_novas: int = 0
     anotacoes_existentes: int = 0
     pessoas_seguidas: int = 0
+    capas_novas: int = 0
+    capas_preservadas: int = 0
+    mapa_registros: dict[str, int] = field(default_factory=dict)
     avisos: list[str] = field(default_factory=list)
     # Alguns títulos dos itens novos na lista, para a prévia (ADR 0132).
     titulos: list[str] = field(default_factory=list)
@@ -295,7 +300,7 @@ class Resumo:
     def vazio(self) -> bool:
         return not any((self.registros_novos, self.sessoes_novas, self.colecoes_novas,
                         self.entradas_novas, self.consultas_novas, self.cartoes_novos,
-                        self.anotacoes_novas, self.pessoas_seguidas))
+                        self.anotacoes_novas, self.pessoas_seguidas, self.capas_novas))
 
 
 def _achar_item(usuario, doi: str | None, url: str, titulo: str) -> Item | None:
@@ -387,11 +392,13 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
         if not isinstance(d, dict):
             raise ArquivoInvalido(f"item {n}: formato inválido")
         ref = _texto(d, "ref", 50, f"item {n}", obrigatorio=True)
+        if ref in por_ref:
+            raise ArquivoInvalido(f"item {n}: referência duplicada")
         por_ref[ref] = _importar_item(usuario, d, n, resumo, por_titulo=outro_app)
 
     def item_de(d: dict, onde: str) -> Item:
         ref = d.get("item")
-        if ref not in por_ref:
+        if not isinstance(ref, str) or ref not in por_ref:
             raise ArquivoInvalido(f"{onde}: referência a item inexistente ({ref!r})")
         return por_ref[ref]
 
@@ -441,11 +448,13 @@ def _aplicar(usuario, dados: dict, manter_visibilidade: bool) -> Resumo:
             if len(resumo.titulos) < 8:
                 resumo.titulos.append(item.titulo)
         registros[item.id] = r
+        resumo.mapa_registros[d["item"]] = r.pk
 
     def registro_de(d: dict, onde: str) -> Registro:
         item = item_de(d, onde)
         if item.id not in registros:
             registros[item.id] = Registro.objects.get_or_create(usuario=usuario, item=item)[0]
+        resumo.mapa_registros[d["item"]] = registros[item.id].pk
         return registros[item.id]
 
     for n, d in enumerate(_lista(dados, "sessoes", "arquivo"), 1):

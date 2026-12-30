@@ -17,6 +17,9 @@
     {% if resumo.anotacoes_novas or resumo.anotacoes_existentes %}
     <li><strong>{{ resumo.anotacoes_novas }}</strong> anotações livres novas; {{ resumo.anotacoes_existentes }} já existentes (preservadas)</li>
     {% endif %}
+    {% if resumo.capas_novas or resumo.capas_preservadas %}
+    <li><strong>{{ resumo.capas_novas }}</strong> capas pessoais novas; {{ resumo.capas_preservadas }} preservadas</li>
+    {% endif %}
     {% if resumo.consultas_novas %}<li><strong>{{ resumo.consultas_novas }}</strong> consultas ligadas entre itens</li>{% endif %}
     {% endif %}
     {% if resumo.cartoes_novos or formato == "anki" %}<li><strong>{{ resumo.cartoes_novos }}</strong> {% if resumo.cartoes_novos == 1 %}cartão novo{% else %}cartões novos{% endif %}</li>{% endif %}

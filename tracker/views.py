@@ -1,5 +1,6 @@
 """Páginas web. As views só traduzem HTTP <-> serviços; as regras ficam em servicos.py."""
 
+import base64
 from datetime import date, timedelta
 from urllib.parse import urlencode
 
@@ -19,6 +20,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from . import (
     avisos,
+    backup_portatil,
     cartoes,
     catalogo,
     citacoes,
@@ -1680,6 +1682,17 @@ def _servir_capa(arquivo):
 
 
 @login_required
+def capa_pessoal(request, registro_id):
+    """Uma capa importada é sempre privada, mesmo quando o registro é público."""
+    r = _404(servicos.meu_registro, request.user, registro_id)
+    if not r.capa_pessoal:
+        raise Http404
+    resposta = HttpResponse(bytes(r.capa_pessoal), content_type="image/webp")
+    resposta["Cache-Control"] = "private, no-store"
+    return resposta
+
+
+@login_required
 def capa_item(request, item_id):
     """Capa oficial do catálogo: qualquer pessoa logada, se pode ver o item (ADR 0096)."""
     item = _404(servicos.item_visivel, request.user, item_id)
@@ -2176,7 +2189,7 @@ def exportar(request):
     """Sem parâmetros, mostra a página de escolha; com `formato`, baixa o arquivo."""
     minhas = list(colecoes.minhas_colecoes(request.user).order_by("nome"))
     formato = request.GET.get("formato")
-    if formato not in ("json", "md", "bibtex", "ris"):
+    if formato not in ("json", "zip", "md", "bibtex", "ris"):
         return render(request, "tracker/exportar.html", {"colecoes": minhas})
     if formato in ("bibtex", "ris"):  # sempre a biblioteca inteira (ADR 0121)
         hoje = f"{timezone.localdate():%Y-%m-%d}"
@@ -2195,6 +2208,14 @@ def exportar(request):
             messages.error(request, "Escolha pelo menos uma coleção.")
             return redirect("exportar")
     hoje = f"{timezone.localdate():%Y-%m-%d}"
+    if formato == "zip":
+        try:
+            dados_zip = backup_portatil.exportar(
+                request.user, None if tudo else [c.id for c in escolhidas])
+        except portabilidade.ArquivoInvalido as exc:
+            messages.error(request, str(exc))
+            return redirect("exportar")
+        return _baixar(dados_zip, f"cotidia-{request.user.username}-{hoje}.zip", "application/zip")
     if formato == "json":
         ids = None if tudo else [c.id for c in escolhidas]
         return _baixar(portabilidade.exportar_texto(request.user, ids),
@@ -2234,11 +2255,24 @@ def importar(request):
     prévia e guarda o arquivo na sessão."""
     arquivo = request.FILES.get("arquivo")
     manter = request.POST.get("manter_visibilidade") == "on"
+    request.session.pop(_CHAVE_IMPORTACAO, None)
     try:
         if envios.grande_demais(request):
             raise portabilidade.ArquivoInvalido("o arquivo passa de 5 MB")
         if arquivo is None:
             raise portabilidade.ArquivoInvalido("escolha um arquivo")
+        if arquivo.name.lower().endswith(".zip"):
+            if arquivo.size > backup_portatil.LIMITE_ZIP:
+                raise portabilidade.ArquivoInvalido("o backup ZIP passa de 8 MB")
+            conteudo_zip = arquivo.read()
+            resumo = backup_portatil.importar(
+                request.user, conteudo_zip, confirmar=False, manter_visibilidade=manter)
+            request.session[_CHAVE_IMPORTACAO] = {
+                "zip": base64.b64encode(conteudo_zip).decode("ascii"), "manter": manter,
+            }
+            return render(request, "tracker/importar.html", {
+                "resumo": resumo, "manter": manter, "formato": "json",
+            })
         if arquivo.size > portabilidade.TAMANHO_MAXIMO:
             raise portabilidade.ArquivoInvalido("o arquivo passa de 5 MB")
         conteudo = importar_outros.decodificar(arquivo.read())
@@ -2268,6 +2302,13 @@ def confirmar_importacao(request):
         messages.error(request, "Nada para importar. Envie o arquivo de novo.")
         return redirect("conta")
     try:
+        if "zip" in pendente:
+            resumo = backup_portatil.importar(
+                request.user, base64.b64decode(pendente["zip"]),
+                manter_visibilidade=pendente["manter"])
+            messages.success(request, f"Backup importado: {resumo.registros_novos} itens novos, "
+                                      f"{resumo.capas_novas} capas pessoais novas.")
+            return redirect("meus_itens")
         formato, dados = importar_outros.ler(pendente["conteudo"])
         if formato in importar_outros.SEM_STATUS:
             dados = importar_outros.com_status(dados, request.POST.get("status", ""))

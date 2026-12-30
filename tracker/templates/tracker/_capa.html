@@ -2,7 +2,9 @@
 vez de emoji, autor em caixa normal. Abaixo, uma informação só: a barra com o percentual
 quando há progresso, senão o status em texto.{% endcomment %}
 <a class="capa-item" href="{% url 'editar_registro' r.id %}" title="{{ r.item.titulo }}" data-selecionavel="{{ r.id }}">
-  {% if r.capa_url %}
+  {% if r.usuario_id == request.user.id and r.capa_pessoal %}
+  <div class="capa capa-foto"><img src="{{ r.capa_pessoal_url }}" alt="" loading="lazy" width="300" height="450"></div>
+  {% elif r.capa_url %}
   <div class="capa capa-foto"><img src="{{ r.capa_url }}" alt="" loading="lazy" width="300" height="450"></div>
   {% else %}
   <div class="capa{% with f=r.item|forma_lombada %}{% if f %} {{ f }}{% endif %}{% endwith %}" style="--capa:{{ r.item.titulo|cor_capa }}">

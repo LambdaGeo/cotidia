@@ -350,6 +350,8 @@ class Registro(models.Model):
         "etapa de produção", max_length=12, choices=EtapaProducao.choices,
         default=EtapaProducao.INDEFINIDA,
     )
+    # Capa privada importada do backup móvel; fica no banco e desaparece com o registro.
+    capa_pessoal = models.BinaryField(null=True, blank=True, editable=False)
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
 
@@ -390,6 +392,12 @@ class Registro(models.Model):
     def quantidade(self, n) -> str:
         """'212 páginas', '40%'."""
         return f"{n}%" if self.medida == Medida.PERCENTUAL else f"{n} {self.unidade}"
+
+    @property
+    def capa_pessoal_url(self) -> str:
+        from django.urls import reverse
+
+        return reverse("capa_pessoal", args=[self.id]) if self.capa_pessoal else ""
 
     @property
     def capa_url(self) -> str:

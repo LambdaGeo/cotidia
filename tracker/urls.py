@@ -118,6 +118,7 @@ urlpatterns = [
     path("meus/lote/", views.acao_em_lote, name="acao_em_lote"),
     path("meus/lote/remover/", views.remover_em_lote, name="remover_em_lote"),
     path("itens/<int:item_id>/capa.webp", views.capa_item, name="capa_item"),
+    path("meus/<int:registro_id>/capa-pessoal.webp", views.capa_pessoal, name="capa_pessoal"),
     path("meus/<int:registro_id>/progresso/", views.progresso_do_item, name="progresso_do_item"),
     path("meus/<int:registro_id>/cronometro/", views.iniciar_cronometro,
          name="iniciar_cronometro"),
