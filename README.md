@@ -19,7 +19,7 @@ Um diário e um hábito de estudo pessoal. Você guarda o que está estudando (l
 
 Tudo funciona sem a parte social: dá para ter uma conta com a biblioteca toda privada. O social é opcional e serve para descobrir coisas boas e ver o que outras pessoas estão estudando, não para montar vitrine ou currículo, que já têm lugar próprio (LinkedIn, Lattes, ResearchGate). Veja o [ADR 0043](docs/adr/0043-diario-de-estudo-social-opcional.md).
 
-Versão 0.7: Django, com páginas web, coleções, tempo de estudo, ofensiva e calendário de constância, progresso dentro do item, metas anuais, livros pelo ISBN, admin e app desktop com armazenamento local.
+**Versão 0.8:** uma aplicação Django para servidor web (individual ou multiusuário) e desktop offline (uso pessoal, sem cadastro). Inclui anotações livres, produções, cartões por coleção e backup portátil com capas. A transferência entre dispositivos é manual, sem sincronização automática.
 
 ## O que tem
 
@@ -28,6 +28,8 @@ Versão 0.7: Django, com páginas web, coleções, tempo de estudo, ofensiva e c
 | Início | `/` | o que fazer hoje: hábitos que faltam (▶ e ✓ feito), cartões para revisar, continuar e a semana numa linha |
 | Biblioteca → Itens | `/meus/` | seus itens, com abas por tipo, filtro por status, tópico, coleção ou texto, e visões estante (capa oficial pelo ISBN, que também dá a cor da lombada na lista), lista, tabela e kanban; "+" adiciona livro, e-book, prática, artigo ou outro item |
 | Item (seu) | `/meus/<id>/` | abas **Estudo** (cronômetro, sessões, hábito), **Anotações** (Markdown, status, tópicos, diário de leitura) e **Cartões** |
+| Biblioteca → Produções | `/producoes/` | acompanhe suas produções por etapa, independentemente do estado de estudo |
+| Caderno → Anotações | `/caderno/anotacoes/` | notas livres privadas em Markdown, com tópicos, fixação, busca e importação Markdown/TXT/ZIP |
 | Cartões | `/cartoes/` | o que você aprendeu, com revisão espaçada em rodadas e exportação para o Anki |
 | Biblioteca → Coleções | `/colecoes/` | trilhas de estudo (em ordem, com progresso) e projetos: recursos de um artigo, TCC, software ou disciplina, com situação (em avaliação, em uso, descartada), nota de uso e exportação BibTeX |
 | Progresso | `/progresso/` | aba **Resumo** (ofensiva, meta semanal, minutos por semana, tempo por coleção, tópico e item) e aba **Sessões** (`/progresso/sessoes/`: o que você estudou, dia a dia, com exportação CSV e .ics) |
@@ -54,7 +56,7 @@ Versão 0.7: Django, com páginas web, coleções, tempo de estudo, ofensiva e c
 
 **Progresso e constância:** informe o total de páginas, aulas ou minutos de um item (ou escolha medir em porcentagem, para e-books e cursos como o Busuu, ou em posições do Kindle) e, a cada sessão, onde parou; o cartão mostra a barra ("212 de 616 páginas") e a página do item estima quanto falta no seu ritmo. As datas de início e conclusão são preenchidas sozinhas ao mudar o status. Em Progresso, o calendário dos últimos 12 meses mostra a constância dia a dia, e "Ano em números" traz metas anuais ("12 livros em 2027"), horas, dias com estudo, maior sequência, concluídos e tópicos.
 
-**Backup e exportação:** em Conta → Exportar, escolha tudo ou só algumas coleções, em JSON (para guardar ou importar) ou Markdown (para ler no GitHub, MkDocs ou Obsidian: trilha vira checklist, projeto vira lista de recursos com a situação; uma coleção baixa um `.md`, várias um `.zip`). O JSON completo leva itens, notas, coleções, sessões, meta e quem você segue (sem senha nem tokens). A importação mostra uma prévia e só acrescenta: nada do que você já tem é alterado, e importar o mesmo arquivo de novo não duplica. Por padrão tudo entra como privado; marque "manter a visibilidade do arquivo" para restaurar o que era público. Serve para backup e para levar seus dados do Docker local para um servidor.
+**Backup e exportação:** em Conta → Exportar, escolha tudo ou só algumas coleções, em JSON (para guardar ou importar), ZIP portátil com capas ou Markdown (para ler no GitHub, MkDocs ou Obsidian: trilha vira checklist, projeto vira lista de recursos com a situação; uma coleção baixa um `.md`, várias um `.zip`). O JSON completo leva itens, notas, coleções, sessões, meta e quem você segue (sem senha nem tokens). A importação mostra uma prévia e só acrescenta: nada do que você já tem é alterado, e importar o mesmo arquivo de novo não duplica. Por padrão tudo entra como privado; marque "manter a visibilidade do arquivo" para restaurar o que era público. Serve para backup e para levar seus dados entre servidor, desktop e Android. O ZIP portátil (até 8 MB, com JSON de até 5 MB) inclui capas; o JSON sozinho não inclui as imagens. O intercâmbio não substitui o backup operacional do banco, não restaura o tema nem converte o histórico de rodadas de revisão do Android em sessões de estudo Django.
 
 **Autores e veículos:** autores, periódicos, eventos, editoras, plataformas e instituições ficam em tabelas compartilhadas. Ao digitar, o sistema sugere os já cadastrados, e grafias diferentes do mesmo nome ("Câmara, Gilberto" e "Gilberto Camara", "YouTube" e "Youtube") viram um só. Com DOI, o Crossref traz periódico, editora, volume, número e páginas; links do YouTube trazem título e canal; Coursera, Udemy, GitHub, arXiv e outras plataformas são reconhecidas pelo endereço. Cada autor e veículo tem uma página com os itens públicos dele. Duplicatas que escaparem são mescladas no admin. O BibTeX das coleções sai com journal, booktitle, publisher, school, volume e páginas.
 
@@ -96,16 +98,16 @@ Baixe o executável do seu sistema em **Releases** (a partir da 0.7.0). Quem tem
 
 O app abre numa janela própria, já com você dentro (sem conta nem senha). Feed, pessoas e perfil público ficam escondidos: é o modo de uma pessoa só. Para fechar, feche a janela ou use **Encerrar**.
 
-Em **Configurações**, duas pastas opcionais:
+Em **Configurações**, veja as opções de armazenamento e portabilidade:
 
-- **Backup e portabilidade:** o banco e as capas ficam neste computador. Em Conta → Exportar, baixe JSON para importar em outro dispositivo; use Markdown para leitura. Os backups diários de segurança (JSON e SQLite, até 30 de cada) ficam na pasta local de dados, em `backups/`. Guarde cópias fora da máquina. O backup SQLite não inclui os arquivos de mídia; preserve também `midia/`.
+- **Backup e portabilidade:** o banco e as capas ficam neste computador. Em Conta → Exportar, baixe JSON ou ZIP com capas para importar em outro dispositivo; use Markdown para leitura. Os backups diários de segurança (JSON e SQLite, até 30 de cada) ficam na pasta local de dados, em `backups/`. Guarde cópias fora da máquina. O backup SQLite não inclui os arquivos de mídia; preserve também `midia/`.
 - **Instalações antigas:** não há mais sincronização de pasta. O banco local continua valendo; a pasta antiga não é modificada. Se precisar recuperar o banco da pasta anterior, feche todas as instalações antigas e execute `python -m desktop --recuperar-pasta-antiga` (ou o executável com a mesma opção). A versão local é guardada em `recuperacao/` antes da troca. Para confirmar a opção de manter a versão local (ou começar sem o banco antigo), use `--manter-local`. Não há mesclagem automática.
 - **Cofre do Obsidian:** as coleções aparecem em `Cotidia/` dentro do cofre (até a ADR 0113, `Academic Tracker/`; o app limpa a pasta antiga), atualizadas poucos segundos depois de cada mudança. É só leitura: edições lá são sobrescritas. Com o cofre sincronizado, dá para consultar as trilhas no celular.
 
-Para trazer os dados do Docker: exporte em JSON na versão web e importe em **Conta** no app desktop.
+Para transferir dados pessoais entre Docker, desktop e Android: exporte JSON ou ZIP com capas na origem e importe em **Conta** no Django ou pela opção de importação do Android. Confira a prévia. A importação acrescenta dados, não sobrescreve os existentes. Antes de atualizar uma instalação, faça backup do banco e preserve a mídia.
 
 
-Para rodar o modo desktop a partir do código: `pip install -e ".[desktop]"` e `python -m desktop` (`--sem-janela` abre no navegador; o banco local só admite uma instância do lançador).
+Para rodar o modo desktop a partir do código (Python 3.12 ou superior): `pip install -e ".[desktop]"` e `python -m desktop` (`--sem-janela` abre no navegador; o banco local só admite uma instância do lançador).
 
 ## Rodar com Docker (recomendado para testar em outra máquina)
 

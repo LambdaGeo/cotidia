@@ -1,8 +1,8 @@
 {
   "title": "Cotidia: diário e hábito de estudo",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "upload_type": "software",
-  "description": "<p>Cotidia é um diário e um hábito de estudo pessoal, com parte social opcional. Guarda o que a pessoa estuda (livros, artigos, cursos e práticas), mede o tempo com cronômetro, reúne anotações em Markdown, revisa o que foi aprendido em cartões com revisão espaçada e organiza coleções de referências exportáveis em BibTeX e RIS. Roda como aplicação web em Django (SQLite ou PostgreSQL), como app instalável no celular e como app desktop.</p>",
+  "description": "<p>Cotidia é um diário e um hábito de estudo pessoal, com parte social opcional. Guarda o que a pessoa estuda (livros, artigos, cursos e práticas), mede o tempo com cronômetro, reúne anotações em Markdown, revisa o que foi aprendido em cartões com revisão espaçada e organiza coleções de referências exportáveis em BibTeX e RIS. Roda como aplicação web em Django (SQLite ou PostgreSQL), como app instalável no celular a partir do servidor e como app desktop offline, com dados locais, anotações livres, acompanhamento de produções e transferência manual de backups.</p>",
   "creators": [
     {
       "name": "Costa, Sérgio Souza",

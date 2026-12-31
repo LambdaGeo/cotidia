@@ -9,14 +9,14 @@ abstract: >-
   revisa o que foi aprendido em cartões com revisão espaçada e organiza
   coleções de referências exportáveis em BibTeX e RIS. Roda como
   aplicação web em Django (SQLite ou PostgreSQL), como app instalável no
-  celular e como app desktop.
+  celular a partir do servidor e como app desktop offline, com dados locais
+  e transferência manual de backups.
 authors:
   - family-names: Costa
     given-names: Sérgio Souza
     orcid: "https://orcid.org/0000-0002-0232-4549"
     affiliation: "Universidade Federal do Maranhão (UFMA)"
-version: "0.7.0"
-date-released: "2026-12-26"
+version: "0.8.0"
 doi: "10.5281/zenodo.25653919"
 repository-code: "https://github.com/profsergiocosta/cotidia"
 license: AGPL-3.0-or-later

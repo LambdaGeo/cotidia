@@ -4,9 +4,31 @@ As mudanças de cada versão do Cotidia. Cada item aponta para a decisão de arq
 `docs/adr/`. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as
 versões seguem o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
-## Não lançado
+## [0.8.0] - Em preparação
+
+Evolução do Cotidia Web e Desktop com foco em autonomia offline, portabilidade e organização da aprendizagem e da produção. O mesmo código Django continua atendendo os dois modos; a versão Android em Flutter é independente.
 
 - Repositório e documentação transferidos para `profsergiocosta/cotidia`; créditos e contato atualizados, sem alteração no DOI, licença ou identificadores de instalação.
+
+### Desktop e portabilidade
+
+- Banco SQLite local com acesso exclusivo por instância; o desktop não depende de uma pasta sincronizada.
+- Backup diário local (SQLite e JSON) e recuperação explícita do banco legado, preservando a pasta original e uma cópia da versão local.
+- Exportação e importação manual de JSON e ZIP portátil com capas, manifesto e hashes SHA-256, com prévia e confirmação. A importação é incremental, sem substituir registros existentes.
+- Capas pessoais importadas não alteram o catálogo compartilhado. Não há sincronização automática entre dispositivos.
+
+### Aprendizagem e produção
+
+- Anotações livres privadas no Caderno, com Markdown, título opcional, tópicos, fixação, busca e vínculos opcionais com itens e coleções.
+- Importação de anotações Markdown/TXT/ZIP, com prévia, opção de organizar pastas em coleções e exportação individual em Markdown.
+- Aba Produções, com seis etapas independentes do estado de estudo, filtros, paginação e sugestões de autoria que exigem confirmação.
+- Coleções opcionais nos cartões privados, com filtro, agrupamento e revisão por coleção; intercâmbio de vínculos e metas anuais compatíveis.
+
+### Compatibilidade e atualização
+
+- Migrações aditivas 0063 a 0067. Faça backup do banco e dos arquivos de mídia antes de atualizar; as migrações são aplicadas ao iniciar o desktop ou o serviço Docker.
+- Limites do intercâmbio: JSON de 5 MB e ZIP portátil de 8 MB. O tema e o histórico de rodadas de revisão do Flutter não são restaurados no Django; a transferência não é uma sincronização.
+- O servidor mantém autenticação, permissões, papéis e recursos sociais opcionais. A PWA continua com suporte offline limitado, distinto do desktop local.
 
 ## [0.7.0] - 2026-12-26
 
@@ -96,5 +118,6 @@ Versão de partida do histórico de releases: Django, coleções, tempo de estud
 calendário de constância, progresso dentro do item, metas anuais, livros pelo ISBN, admin e app
 desktop com sincronização por pasta.
 
+[0.8.0]: https://github.com/profsergiocosta/cotidia/compare/v0.7.0...feature/desktop-evolution
 [0.7.0]: https://github.com/profsergiocosta/cotidia/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/profsergiocosta/cotidia/releases/tag/v0.6.0

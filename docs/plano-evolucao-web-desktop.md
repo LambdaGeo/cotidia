@@ -71,7 +71,7 @@ O Desktop seguirá o princípio adotado no Android: dados locais como fonte prin
 - Filtros múltiplos (OR dentro de tipo/estado, AND entre grupos e busca), destaque de seleção e limpeza individual; preservar lista, estante, tabela, kanban e consultas.
 - Revisar operações offline, telas pequenas e grandes, estados vazios, navegação, acessibilidade e documentação.
 - Executar suíte Django, verificação de migrações e testes em SQLite e PostgreSQL; testar servidor com contas e recursos sociais ligados/desligados, desktop local e PWA sem regressões. Exercitar o executável empacotado sem rede, instalação/migração de banco existente (inclusive pasta sincronizada e cópias conflitantes), recuperação após falha, importação e exportação real para Android.
-- Registrar decisões novas em ADR conforme convenções do projeto; documentar compatibilidade/limitações e changelog. Abrir PR para revisão antes de integrar na main.
+- Registrar decisões novas em ADR conforme convenções do projeto; documentar compatibilidade/limitações e changelog. Revisar e validar a branch diretamente, sem abrir PR nem integrar na main.
 
 ## Estado
 
@@ -91,4 +91,15 @@ compatíveis (`_metas_anuais`). Em exportação parcial, cartões de coleções 
 incluídos mesmo sem item associado; links a itens ou coleções fora do escopo são omitidos.
 Datas de revisão são preservadas na exportação completa, como antes. O histórico
 `_rodadas_revisao` do Flutter não tem equivalência direta com sessões de tempo do Django
-e não é convertido em sessões fictícias. O teste real Android permanece pendente. O CI da etapa de arquitetura passou; a nova etapa de anotações requer sua própria validação.
+e não é convertido em sessões fictícias. O intercâmbio completo Android → Django → Android ainda requer validação com arquivos reais. O CI do commit fce31b9 passou em SQLite e PostgreSQL, incluindo Docker, segurança e migrações. Em 31/12/2026, o desenvolvedor confirmou que testou o modo desktop offline e que a importação funcionou (formato e cobertura dos dados não especificados).
+
+## Preparação da versão 0.8.0
+
+- [x] CI da implementação aprovado.
+- [x] Teste manual inicial de desktop e importação confirmado pelo desenvolvedor.
+- [x] Versão, changelog, citação e documentação preparados na branch.
+- [ ] Revalidar CI no commit de preparação.
+- [ ] Gerar e verificar os executáveis Windows/Linux com o workflow Desktop, selecionando a branch.
+- [ ] Testar exportação e restauração com dados reais nos dois sentidos Android/Django, incluindo capas e reimportação.
+- [ ] Confirmar a atualização de uma instalação 0.7.x e manter cópia do banco e mídia.
+- [ ] Definir data efetiva da release no CHANGELOG e CITATION.cff, confirmar a tag v0.8.0 e publicar somente após decisão do desenvolvedor. Não abrir PR nem fazer merge nesta preparação.

@@ -19,11 +19,11 @@ ser pulado. Num servidor de turma, a primeira tela é o termo de participação.
 
 - **Início:** o que fazer hoje. Hábitos que faltam (▶ para estudar, ✓ para marcar feito),
   cartões para revisar, prazos das próximas semanas e a semana numa linha.
-- **Biblioteca:** os seus itens e as coleções. O filtro escolhe tipo, situação e tópico (vários
+- **Biblioteca:** os seus itens, as coleções e as produções. O filtro escolhe tipo, situação e tópico (vários
   de uma vez), e a visão pode ser estante, lista, tabela ou kanban.
 - **+ (no meio):** adiciona um item. Livro pelo ISBN, artigo pelo DOI, curso, prática, vídeo
   ou qualquer outro item por link.
-- **Caderno:** o diário do que você anotou e os cartões.
+- **Caderno:** o diário do que você anotou, as anotações livres e os cartões.
 - **Progresso:** minutos por semana, ofensiva, metas e o histórico de sessões, com exportação
   em CSV e .ics.
 - **Amigos:** quem você segue e o que estão estudando (só com o social ligado no servidor).
@@ -54,6 +54,10 @@ de uma disciplina. Cada item tem situação (em avaliação, em uso, descartado)
 coleção pode ter seções com data, que aparecem nos prazos do Início. Sai em BibTeX, RIS e
 Markdown.
 
+## Produções
+
+Na Biblioteca, abra **Produções** para acompanhar trabalhos, artigos e projetos que você marcou como produção. As etapas são A definir, Planejada, Em produção, Em espera, Concluída e Publicada; não alteram o estado de estudo. As sugestões por autoria dependem de confirmação.
+
 ## Anotações livres
 
 No Caderno, abra **Anotações** para registrar ideias e trechos sem vincular uma sessão.
@@ -70,7 +74,7 @@ e 500 notas por vez. Cada anotação pode ser baixada como Markdown.
 
 - **Preferências:** visibilidade padrão dos itens novos, minhas publicações e avisos do
   cronômetro no aparelho. O tema (automático, claro ou escuro) fica no menu.
-- **Backup:** baixar tudo em JSON e trazer de volta, e importar de outros apps (BibTeX, RIS,
+- **Backup:** baixar tudo em JSON ou ZIP portátil com capas e trazer de volta, e importar de outros apps (BibTeX, RIS,
   Anki, Goodreads e StoryGraph), sempre com prévia e só acrescentando.
 - **Leve seus dados:** como levar a biblioteca, as anotações, os cartões e o tempo de estudo
   para outros apps (BibTeX, RIS, Markdown, Anki, CSV e .ics).
@@ -87,6 +91,6 @@ esperam numa fila até a rede voltar.
 Para usar sozinho, sem servidor: baixe o executável em *Releases* (Windows ou Linux; no macOS,
 rode a partir do código). O app abre já com você dentro, sem conta nem senha, e guarda tudo no computador. Em
 *Configurações* mostra o destino dos backups locais e dá acesso à exportação e importação.
-Não há sincronização de banco: para usar outro dispositivo, transfira o JSON manualmente.
+Não há sincronização de banco: para usar outro dispositivo, transfira o JSON (até 5 MB) ou ZIP com capas (até 8 MB) manualmente. A importação acrescenta dados e preserva os registros existentes. O tema e o histórico de rodadas de revisão do Android não são restaurados pelo Django. Antes de atualizar, guarde uma cópia do banco e da mídia.
 O espelho opcional de coleções no Obsidian continua disponível. Veja a seção
 [App desktop](../README.md#app-desktop-uso-pessoal-sem-instalar-nada) do README.
